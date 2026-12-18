@@ -1,6 +1,6 @@
 // A page for each project. It opens over the home page from the project's card:
 // the card's window grows to fill the screen, then the page arrives. The address
-// changes to #/work/<id>, so Back closes it and a page can be linked to directly.
+// changes to #work-<id> (plain names, so hosts that only pass simple anchors keep the link), so Back closes it and a page can be linked to directly.
 import gsap from 'gsap';
 import './pages.css';
 import { PROJECTS } from './projects.js';
@@ -22,7 +22,7 @@ function render(p, index) {
   <header class="pp__bar">
     <a class="pill pill--soft" href="#work" data-close><i class="dot"></i> All work</a>
     <p class="label"><span>${two(index + 1)}</span> of ${two(PROJECTS.length)}</p>
-    <a class="pill pill--ink" href="#/work/${next.id}">Next <i class="dot"></i></a>
+    <a class="pill pill--ink" href="#work-${next.id}">Next <i class="dot"></i></a>
   </header>
   <section class="pp__head">
     <h1 data-in>${p.name}</h1>
@@ -56,7 +56,7 @@ function render(p, index) {
     ${fig(phone, 'shot--phone', 390, 844)}
     <div class="pp__credit" data-in><h2 class="label"><span>(f)</span> Credit and status</h2><p>${p.credit}</p></div>
   </section>
-  <a class="pp__next" href="#/work/${next.id}" data-in><span class="label">Next project</span><strong>${next.name}</strong><em>${next.line}</em></a>
+  <a class="pp__next" href="#work-${next.id}" data-in><span class="label">Next project</span><strong>${next.name}</strong><em>${next.line}</em></a>
 </article>`;
 }
 
@@ -118,7 +118,7 @@ export function createProjects({ host, windowRect, onToggle }) {
   }
 
   const route = () => {
-    const m = location.hash.match(/^#\/work\/([a-z]+)/);
+    const m = location.hash.match(/^#work-([a-z]+)$/);
     if (m && PROJECTS.some((p) => p.id === m[1])) open(m[1]);
     else close();
   };

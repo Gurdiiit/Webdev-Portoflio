@@ -19,7 +19,7 @@
 .pp__facts div { padding-top: 12px; border-top: 1px solid var(--line); }
 .pp__facts dt { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); }
 .pp__facts dd { margin: 6px 0 0; font-size: 15px; }
-.pp__facts .status::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--accent); margin-right: 8px; vertical-align: 2px; }
+.pp__facts .status::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--dot); margin-right: 8px; vertical-align: 2px; }
 
 [data-material='cloth'] .pp__slab { background: #1a3c27 url('./sites/img/khadi-tex-neem.webp') 0 0 / 240px; }
 [data-material='clay'] .pp__slab { background: #7b1c13 url('./sites/img/tanjore-tex-terracotta.webp') 0 0 / 460px; }

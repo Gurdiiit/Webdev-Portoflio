@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gurdit Singh, web design and build</title>
   <meta name="description" content="Gurdit Singh designs and builds online stores and websites. Selected work on Shopify and WordPress, each shown as a live miniature built from its real parts.">
-  <meta name="theme-color" content="#eceef2">
+  <meta name="theme-color" content="#f1ede2">
   <script>
     (function () {
       try {
@@ -13,6 +13,10 @@
         if (!t && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'night';
         if (t === 'night') document.documentElement.setAttribute('data-theme', 'night');
       } catch (e) {}
+      // colour study: ?palette=name in the address, else the last one worn, else the first
+      var names = ['blueprint', 'stone', 'gallery', 'rani', 'volt'], p = null;
+      try { p = new URLSearchParams(location.search).get('palette') || localStorage.getItem('gs-palette'); } catch (e) {}
+      document.documentElement.setAttribute('data-palette', names.indexOf(p) < 0 ? names[0] : p);
     })();
   </script>
   <link rel="stylesheet" href="/src/style.css">
@@ -48,7 +52,7 @@
             <span class="flat flat--woodizm">Explore coasters</span>
           </div>
           <div class="loader" data-loader role="status" aria-live="polite">
-            <span class="loader__fill"></span>
+            <span class="loader__fill" data-label="Loading 000"></span>
             <span class="loader__label"><span data-loader-word>Loading</span> <span data-loader-num>000</span></span>
           </div>
         </div>
@@ -84,13 +88,13 @@
 
       <div class="grid">
         <article class="card" data-card="khadi" data-material="cloth">
-          <a class="card__media" href="#/work/khadi" aria-label="Open the Khadi India project">
+          <a class="card__media" href="#work-khadi" aria-label="Open the Khadi India project">
             <div class="card__window" data-mini="khadi"></div>
             <span class="card__open">Open project <i class="dot"></i></span>
           </a>
           <div class="card__meta">
             <div>
-              <h3><a href="#/work/khadi">Khadi India</a></h3>
+              <h3><a href="#work-khadi">Khadi India</a></h3>
               <p>Make the product's craft visible.</p>
             </div>
             <ul>
@@ -102,13 +106,13 @@
         </article>
 
         <article class="card" data-card="tanjore" data-material="clay">
-          <a class="card__media" href="#/work/tanjore" aria-label="Open the Tanjore project">
+          <a class="card__media" href="#work-tanjore" aria-label="Open the Tanjore project">
             <div class="card__window" data-mini="tanjore"></div>
             <span class="card__open">Open project <i class="dot"></i></span>
           </a>
           <div class="card__meta">
             <div>
-              <h3><a href="#/work/tanjore">Tanjore</a></h3>
+              <h3><a href="#work-tanjore">Tanjore</a></h3>
               <p>Turn the café visit into a website.</p>
             </div>
             <ul>
@@ -120,13 +124,13 @@
         </article>
 
         <article class="card" data-card="shiva" data-material="glass">
-          <a class="card__media" href="#/work/shiva" aria-label="Open the Shiva Opticals project">
+          <a class="card__media" href="#work-shiva" aria-label="Open the Shiva Opticals project">
             <div class="card__window" data-mini="shiva"></div>
             <span class="card__open">Open project <i class="dot"></i></span>
           </a>
           <div class="card__meta">
             <div>
-              <h3><a href="#/work/shiva">Shiva Opticals</a></h3>
+              <h3><a href="#work-shiva">Shiva Opticals</a></h3>
               <p>Keep the exact frame in view from browsing to cart.</p>
             </div>
             <ul>
@@ -138,13 +142,13 @@
         </article>
 
         <article class="card" data-card="crsr" data-material="steel">
-          <a class="card__media" href="#/work/crsr" aria-label="Open the Chothu Ram Sant Ram project">
+          <a class="card__media" href="#work-crsr" aria-label="Open the Chothu Ram Sant Ram project">
             <div class="card__window" data-mini="crsr"></div>
             <span class="card__open">Open project <i class="dot"></i></span>
           </a>
           <div class="card__meta">
             <div>
-              <h3><a href="#/work/crsr">Chothu Ram Sant Ram</a></h3>
+              <h3><a href="#work-crsr">Chothu Ram Sant Ram</a></h3>
               <p>Make a tool catalogue useful for enquiries.</p>
             </div>
             <ul>
@@ -158,13 +162,13 @@
         <p class="grid__label label"><span>(02b)</span> Design exploration</p>
 
         <article class="card" data-card="woodizm" data-material="resin">
-          <a class="card__media" href="#/work/woodizm" aria-label="Open the Woodizm Studio project">
+          <a class="card__media" href="#work-woodizm" aria-label="Open the Woodizm Studio project">
             <div class="card__window" data-mini="woodizm"></div>
             <span class="card__open">Open project <i class="dot"></i></span>
           </a>
           <div class="card__meta">
             <div>
-              <h3><a href="#/work/woodizm">Woodizm Studio</a></h3>
+              <h3><a href="#work-woodizm">Woodizm Studio</a></h3>
               <p>Show what the object is made of.</p>
             </div>
             <ul>

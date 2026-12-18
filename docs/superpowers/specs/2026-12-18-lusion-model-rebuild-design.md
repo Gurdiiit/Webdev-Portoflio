@@ -1,6 +1,6 @@
 # Portfolio rebuild on the Lusion model: design
 
-Date: 18 December 2026. Status: proposed, awaiting Gurdit's answer on the reference pick.
+Date: 18 December 2026, revised 19 December (see "Round 2" at the end, which replaces the hero parts, the cards and the project list below). Status: built; Gurdit approved the round 2 plan.
 
 ## Intent
 
@@ -109,10 +109,9 @@ to the pointer:
 | Shiva Opticals | Dark glass | A lens follows the pointer and brings the capture into focus |
 | Chothu Ram Sant Ram | Brushed steel | A band of light sweeps the plate with the pointer |
 | Woodizm Studio | Poured resin | Resin flows around the capture and the pointer stirs it |
-| Pummy Wears | Cut paper | Paper layers shift against each other with the pointer |
 
-Lead work is Khadi India, Tanjore, Shiva Opticals and Chothu Ram Sant Ram. Woodizm Studio and
-Pummy Wears sit under "Design explorations". Bon-Ton appears only as a one-line live
+Lead work is Khadi India, Tanjore, Shiva Opticals and Chothu Ram Sant Ram.
+Woodizm Studio sits under "Design exploration" (Pummy Wears was removed in round 2). Bon-Ton appears only as a one-line live
 reference. Every card carries its platform and its true status.
 
 ### Close
@@ -150,7 +149,7 @@ supplies what he wants public.
 3. Physics pile with pointer push and the real toggle.
 4. Loader button and the open.
 5. Assemble on scroll, statement, release.
-6. Card planes, six material shaders, entrances.
+6. Card planes, material shaders (five after round 2), entrances.
 7. Bridge: tiles to cards.
 8. Phone layout, fallback without WebGL, weight check.
 9. Film in headless Chromium, fix, publish a private preview, open the pull request.
@@ -159,3 +158,41 @@ supplies what he wants public.
 
 - Contact details and any line about where he works.
 - Whether he wants sound (Lusion has a sound toggle). Left out for now.
+
+## Round 2 (19 December 2026)
+
+Gurdit's notes on the first build: "The motion on the work templates make the websites
+underneath muddy and blurry", "instead of showing the website we should show a mini version
+of the site highlighting the work done at depth like the ui elements, motion etc", "upon
+clicking the website, it can open up into a page dedicated for each work", "remove pummy
+wears", and "i want the ui elements in the motion hero to be actually my own designed
+elements". He approved the plan with all five sites in the hero, which lifts the earlier
+rule against stitched parts there.
+
+What changed:
+
+- **Hero parts.** The invented interface parts are gone. The pile is 22 of his own
+  components, rebuilt as solid objects from the values in `docs/source-notes/`: Khadi's
+  stitched buttons, number tab, bow and needle; Tanjore's leaf button, terracotta button,
+  chip and stone dock; Shiva's gold button, variant chip, lens ring, dock and theme button
+  (which still switches the page between day and night); Chothu Ram Sant Ram's mark, red
+  button, enquiry button and dock; Woodizm's wood-and-resin button, note, photo and star.
+- **Hero story.** Scrolling sorts the parts by project onto five boards, one per project in
+  its card's material. As the panel narrows the boards gather into a stack. On release the
+  first row's boards fly to their cards; the others arrive from the side as their cards
+  come into view. Each board turns over and its far side is the card.
+- **Cards.** No site capture sits under a shader any more. The shader draws only the
+  material slab. The site is a live miniature in HTML laid over the slab, above the 3D
+  layer, so it is always sharp. Each miniature is a 640 x 400 stage scaled to fit, with a
+  scripted demo (scroll, add to cart, filter, switch variant, open the tray) that pauses
+  when a visitor takes over.
+- **Project pages.** Each card opens `#work-<id>`: facts, the miniature at full size and
+  interactive, the problem and what was built, the colour, type and texture system, real
+  page captures and the credit line. Content follows the handoff brief; nothing claims a
+  launch, sale or ownership that is not verified.
+- **Projects.** Five: Khadi India, Tanjore, Shiva Opticals, Chothu Ram Sant Ram, and
+  Woodizm Studio as a design exploration. Pummy Wears is removed.
+- **Colour.** The first palette (porcelain, ink, violet, lime) was rejected. Five researched
+  palettes are on a switch for him to choose from: Blueprint (recommended), Stone, Gallery,
+  Rani and Volt. Evidence: 104 reference sites measured (66 use neutrals only; light grounds
+  are neutral or warm, never cool; violet and magenta accents are the rarest).

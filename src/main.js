@@ -4,6 +4,7 @@ import Lenis from 'lenis';
 import { mountMini } from './sites/index.js';
 import { img } from './sites/kit.js';
 import { createProjects } from './pages.js';
+import { createStudy } from './palette.js';
 import glassGround from './sites/img/shiva-campaign.webp';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -20,6 +21,7 @@ const els = {
   pin: $('[data-pin]'),
   panel: $('[data-panel]'),
   loader: $('[data-loader]'),
+  fill: $('.loader__fill'),
   word: $('[data-loader-word]'),
   num: $('[data-loader-num]'),
   statement: $('[data-statement]'),
@@ -72,12 +74,17 @@ let lenis = null;
 
 // ---------- theme ----------
 
+// the browser's own bars take the page colour of whichever palette is worn
+function paintChrome() {
+  $('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--ground').trim();
+}
+
 function night() { return root.dataset.theme === 'night'; }
 function setTheme(on) {
   root.dataset.theme = on ? 'night' : 'day';
   try { localStorage.setItem('gs-theme', on ? 'night' : 'day'); } catch (e) { /* private mode */ }
   els.themeButton.setAttribute('aria-pressed', String(on));
-  $('meta[name="theme-color"]').content = on ? '#0a0b0f' : '#eceef2';
+  paintChrome();
   if (stage) stage.hero.setToggle(on);
 }
 els.themeButton.addEventListener('click', () => setTheme(!night()));
@@ -146,7 +153,7 @@ function tick(dt) {
     if (target >= 1 && state.shown > 0.96) state.shown = 1;
     setVar(els.panel, '--load', state.shown.toFixed(4));
     const n = String(Math.round(state.shown * 100)).padStart(3, '0');
-    if (els.num.textContent !== n) els.num.textContent = n;
+    if (els.num.textContent !== n) { els.num.textContent = n; els.fill.dataset.label = `${els.word.textContent} ${n}`; }
     if (state.ready && state.shown >= 1) openPanel();
   }
   if (state.growing) state.grow = Math.min(1, state.grow + dt / 0.9);
@@ -233,6 +240,7 @@ function openPanel() {
   state.opened = true;
   els.word.textContent = 'Open';
   els.num.textContent = '';
+  els.fill.dataset.label = 'Open';
   gsap.timeline()
     .to(state, { press: 1, duration: 0.13, ease: 'power2.in' }, 0.12)
     .add(() => {
@@ -285,7 +293,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(fa
 // in-page links
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]');
-  if (!a || a.getAttribute('href').startsWith('#/')) return;
+  if (!a || a.getAttribute('href').startsWith('#work-')) return;
   const target = a.getAttribute('href') === '#top' ? 0 : $(a.getAttribute('href'));
   if (target === null) return;
   e.preventDefault();
@@ -313,6 +321,9 @@ const rise = new IntersectionObserver((entries) => {
   for (const en of entries) if (en.isIntersecting) { en.target.classList.add('is-in'); rise.unobserve(en.target); }
 }, { rootMargin: '0px 0px -12% 0px' });
 $$('.work__head > *, .card__meta, .grid__label, .reference, .about > *, .contact__panel > *').forEach((el) => { el.dataset.rise = ''; rise.observe(el); });
+
+// colour study switch
+createStudy(paintChrome);
 
 // ---------- start ----------
 

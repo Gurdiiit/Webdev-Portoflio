@@ -107,6 +107,8 @@ export class Hero {
   // Is this viewport point on the toggle part?
   overToggle(px, py) {
     this._t.set((px / this.W) * 2 - 1, -((py / this.H) * 2 - 1), 0);
+    this.camera.updateMatrixWorld();
+    this.toggle.obj.updateWorldMatrix(true, true);
     this.ray.setFromCamera(this._t, this.camera);
     return this.ray.intersectObject(this.toggle.obj, true).length > 0;
   }

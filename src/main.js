@@ -37,7 +37,10 @@ const state = {
   pointer: { x: -1e4, y: -1e4, active: false, inside: false },
   lastY: 0,
   draw: true,
+  dprCap: 2, slow: 0,
 };
+// Canvas pixels per CSS pixel: capped, and lowered again if frames run slow.
+const pixelRatio = () => Math.min(window.devicePixelRatio || 1, state.mobile ? 1.75 : 2, state.dprCap);
 const items = els.cards.map((card) => {
   const media = $('.card__media', card);
   return { el: card, media, id: card.dataset.card, material: card.dataset.material, src: $('img', media).src, doc: { x: 0, y: 0, w: 1, h: 1 } };
@@ -93,7 +96,7 @@ function measure() {
     it.doc = { x: r.left, y: r.top + sy, w: r.width, h: r.height };
     it.radius = parseFloat(getComputedStyle(it.media).borderRadius) || 24;
   }
-  if (stage) stage.setSize(W, H, Math.min(window.devicePixelRatio || 1, mobile ? 1.75 : 2), full.w, full.w < full.h * 0.9);
+  if (stage) stage.setSize(W, H, pixelRatio(), full.w, full.w < full.h * 0.9);
 }
 
 // ---------- per frame ----------
@@ -268,10 +271,16 @@ async function boot() {
 
   let last = performance.now();
   const loop = (now) => {
-    const dt = Math.min((now - last) / 1000, 0.05);
+    const gap = now - last;
+    const dt = Math.min(gap / 1000, 0.05);
     last = now;
     if (lenis) lenis.raf(now);
     tick(dt);
+    // A run of slow frames on a dense screen: draw fewer pixels instead of stuttering.
+    if (stage && state.opened && state.draw && pixelRatio() > 1) {
+      state.slow = gap > 26 && gap < 250 ? state.slow + 1 : Math.max(0, state.slow - 2);
+      if (state.slow > 45) { state.dprCap = Math.max(1, pixelRatio() - 0.5); state.slow = 0; measure(); }
+    }
     requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
@@ -287,7 +296,7 @@ async function boot() {
     state.load.code = 1;
     await wait(0);
     const made = createStage({ canvas: els.canvas, items });
-    made.setSize(state.W, state.H, Math.min(window.devicePixelRatio || 1, state.mobile ? 1.75 : 2), state.full.w, state.full.w < state.full.h * 0.9);
+    made.setSize(state.W, state.H, pixelRatio(), state.full.w, state.full.w < state.full.h * 0.9);
     made.hero.setToggle(night());
     tick(0);
     await made.warm(frame);

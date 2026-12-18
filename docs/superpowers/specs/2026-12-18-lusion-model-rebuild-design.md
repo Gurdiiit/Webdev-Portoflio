@@ -59,9 +59,9 @@ The page ground, the name and the menu paint first. In the centre is one dark pi
 It fills with the accent colour as real work finishes (fonts, the 3D code, the lighting, the
 parts, the first three captures). At 100 the label changes from the percentage to "Open",
 the button presses itself, and the pressed button grows into the hero panel. The interface
-parts burst out of the point where the button was. Hard limit: if 3D is not ready after 6
+parts burst out of the point where the button was. Hard limit: if 3D is not ready after 7
 seconds, or WebGL is missing, the panel opens with a flat composition and the rest of the
-page works.
+page works with plain captures in the cards.
 
 ### Hero panel
 
@@ -85,8 +85,10 @@ The panel is pinned. Over the first half of the pin, every part leaves the pile 
 its place in a storefront, facing the viewer: a navigation row (avatar, search, toggle,
 cart), a banner with the Buy now button and the cursor about to click it, filters (checkbox,
 radio, slider, stepper), a row of three product tiles with the price tag, heart, star and
-their buttons, and the floating tray at the bottom. Scrolling back undoes it. Then a short
-hold while the statement reads: "Every part, considered. Then put together."
+their buttons, and the floating tray at the bottom. Scrolling back undoes it. While the
+parts assemble, the panel turns from dark to light as a disc that opens from its middle,
+and it narrows to a browser-shaped window on the right. Then a short hold while the
+statement reads beside it: "Every part, considered. Then put together."
 
 ### Bridge: tiles become the work
 
@@ -129,14 +131,17 @@ supplies what he wants public.
 
 - Vite, plain JavaScript modules, three.js 0.187, GSAP 3.15, Lenis for smooth scrolling on
   desktop (native scrolling on touch). No paid services.
-- One fixed full-screen WebGL canvas. The hero scene renders to an offscreen target and is
-  drawn through a rounded mask that follows the panel element, so the panel is a normal page
-  element that can pin and scroll. Tiles in flight and the work cards draw straight to the
-  screen. Card planes follow their page elements every frame.
+- One fixed full-screen WebGL canvas. The hero scene is drawn clipped to the panel's
+  rectangle, then a mask pass wipes what falls outside its rounded corners, so the panel is
+  a normal page element that can pin and scroll. Tiles in flight draw in a second pass
+  without the clip, and the work cards draw last. Card planes follow cached page positions,
+  so no layout is read during a frame.
 - All motion is a function of time, scroll position and pointer, advanced by one `tick`, so
   tests can step the clock and render single frames.
 - Phones: same scene at a lower pixel ratio, a portrait storefront layout, one column of
-  cards.
+  cards. The panel keeps its full size (it does not narrow) and the statement follows the
+  hero as its own block.
+- If frames run slow on a dense screen, the canvas drops to a lower pixel ratio by itself.
 
 ## Build order
 

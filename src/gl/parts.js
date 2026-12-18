@@ -304,8 +304,17 @@ const LABELS = {
 
 // ---------- materials ----------
 
+// At full strength the coat turns into a mirror at the silhouette, which draws a
+// dark broken line around light parts. Capping it keeps the gloss and loses the line.
+function softEdge(shader) {
+  shader.fragmentShader = shader.fragmentShader.replace(
+    '#include <lights_physical_fragment>',
+    '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\n\tmaterial.clearcoatF90 = 0.3;\n#endif',
+  );
+}
+
 function gloss(color, map) {
-  return new THREE.MeshPhysicalMaterial({
+  const m = new THREE.MeshPhysicalMaterial({
     color: map ? '#ffffff' : color,
     map: map || null,
     roughness: 0.34,
@@ -314,6 +323,8 @@ function gloss(color, map) {
     clearcoatRoughness: 0.16,
     envMapIntensity: 1,
   });
+  m.onBeforeCompile = softEdge;
+  return m;
 }
 
 // ---------- parts ----------

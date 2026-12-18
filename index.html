@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en" data-theme="day">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gurdit Singh, web design and build</title>
+  <meta name="description" content="Gurdit Singh designs and builds online stores and websites. Selected work on Shopify and WordPress, each shown in its own material.">
+  <meta name="theme-color" content="#eceef2">
+  <script>
+    (function () {
+      try {
+        var t = localStorage.getItem('gs-theme');
+        if (!t && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'night';
+        if (t === 'night') document.documentElement.setAttribute('data-theme', 'night');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="is-loading">
+  <canvas id="gl" aria-hidden="true"></canvas>
+
+  <header class="nav" data-nav>
+    <a class="nav__mark" href="#top" aria-label="Gurdit Singh, back to top">Gurdit Singh</a>
+    <p class="nav__line">Stores and sites, designed and built</p>
+    <div class="nav__right">
+      <button class="theme" type="button" data-theme-toggle aria-label="Switch between day and night" aria-pressed="false"><span></span></button>
+      <a class="pill pill--ink" href="#contact">Let's talk <i class="dot"></i></a>
+      <button class="pill pill--soft" type="button" data-menu-button aria-expanded="false" aria-controls="menu">Menu <i class="dots"></i></button>
+    </div>
+    <nav class="menu" id="menu" data-menu hidden>
+      <a href="#top">Home</a>
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <section class="hero" data-hero aria-label="Introduction">
+      <div class="hero__pin" data-pin>
+        <div class="panel" data-panel>
+          <div class="panel__flat" aria-hidden="true">
+            <span class="flat flat--a">Add to cart</span>
+            <span class="flat flat--b">Buy now</span>
+            <span class="flat flat--c"></span>
+            <span class="flat flat--d">Enquire</span>
+          </div>
+          <div class="loader" data-loader role="status" aria-live="polite">
+            <span class="loader__fill"></span>
+            <span class="loader__label"><span data-loader-word>Loading</span> <span data-loader-num>000</span></span>
+          </div>
+        </div>
+
+        <div class="statement" data-statement>
+          <p class="label"><span>(01)</span> Approach</p>
+          <h1 class="statement__title">
+            <span class="line"><span>Every part,</span></span>
+            <span class="line"><span>considered.</span></span>
+            <span class="line"><span>Then put</span></span>
+            <span class="line"><span>together.</span></span>
+          </h1>
+          <p class="statement__text">I design and build online stores and websites. Each one starts as loose parts: a menu, a cart, a tray, a button that feels right. The work is making them belong to one shop.</p>
+          <a class="pill pill--soft" href="#work">See the work <i class="dot"></i></a>
+        </div>
+
+        <div class="hero__foot" data-foot>
+          <i class="plus"></i>
+          <span>Scroll to put it together</span>
+          <i class="plus"></i>
+        </div>
+      </div>
+    </section>
+
+    <section class="work" id="work" aria-labelledby="work-title">
+      <div class="work__head">
+        <h2 id="work-title">Selected work</h2>
+        <div class="work__aside">
+          <p class="label"><span>(02)</span> Six projects</p>
+          <p>Each project is shown as a slab of its own material, and each material moves in its own way. Move across them.</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <article class="card" data-card="khadi" data-material="cloth">
+          <div class="card__media"><img src="/captures/khadi.webp" alt="Khadi India home page" width="1280" height="800" loading="lazy" decoding="async"></div>
+          <div class="card__meta">
+            <div>
+              <h3>Khadi India</h3>
+              <p>Make the product's craft visible.</p>
+            </div>
+            <ul>
+              <li>Woven cloth</li>
+              <li>Custom Shopify theme</li>
+              <li class="status">Archived local replay</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card" data-card="tanjore" data-material="clay">
+          <div class="card__media"><img src="/captures/tanjore.webp" alt="Tanjore home page" width="1280" height="800" loading="lazy" decoding="async"></div>
+          <div class="card__meta">
+            <div>
+              <h3>Tanjore</h3>
+              <p>Turn the café visit into a website.</p>
+            </div>
+            <ul>
+              <li>Clay</li>
+              <li>WordPress</li>
+              <li class="status">Local copy of the site</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card" data-card="shiva" data-material="glass">
+          <div class="card__media"><img src="/captures/shiva.webp" alt="Shiva Opticals home page" width="1280" height="800" loading="lazy" decoding="async"></div>
+          <div class="card__meta">
+            <div>
+              <h3>Shiva Opticals</h3>
+              <p>Keep the exact frame in view from browsing to cart.</p>
+            </div>
+            <ul>
+              <li>Glass</li>
+              <li>Shopify theme</li>
+              <li class="status">Unpublished theme review</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card" data-card="crsr" data-material="steel">
+          <div class="card__media"><img src="/captures/crsr.webp" alt="Chothu Ram Sant Ram home page" width="1280" height="800" loading="lazy" decoding="async"></div>
+          <div class="card__meta">
+            <div>
+              <h3>Chothu Ram Sant Ram</h3>
+              <p>Make a tool catalogue useful for enquiries.</p>
+            </div>
+            <ul>
+              <li>Brushed steel</li>
+              <li>WordPress and WooCommerce</li>
+              <li class="status">Local archive</li>
+            </ul>
+          </div>
+        </article>
+
+        <p class="grid__label label"><span>(02b)</span> Design explorations</p>
+
+        <article class="card" data-card="woodizm" data-material="resin">
+          <div class="card__media"><img src="/captures/woodizm.webp" alt="Woodizm Studio home page" width="1280" height="800" loading="lazy" decoding="async"></div>
+          <div class="card__meta">
+            <div>
+              <h3>Woodizm Studio</h3>
+              <p>Show what the object is made of.</p>
+            </div>
+            <ul>
+              <li>Poured resin</li>
+              <li>Shopify storefront proposal</li>
+              <li class="status">Interactive proposal</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card" data-card="pummy" data-material="paper">
+          <div class="card__media"><img src="/captures/pummy.webp" alt="Pummy Wears home page" width="1280" height="800" loading="lazy" decoding="async"></div>
+          <div class="card__meta">
+            <div>
+              <h3>Pummy Wears</h3>
+              <p>An illustrated boutique in Delhi.</p>
+            </div>
+            <ul>
+              <li>Cut paper</li>
+              <li>Storefront concept</li>
+              <li class="status">Illustrated prototype</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <p class="reference"><span class="label">Reference</span> Bon-Ton Inner Circle, a live storefront kept as a reference. It is not shown as authored work.</p>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+      <p class="label"><span>(03)</span> About</p>
+      <h2 id="about-title">I'm Gurdit Singh. I design the look, write the theme and tune the motion myself, on Shopify and WordPress.</h2>
+      <ul class="about__list">
+        <li><strong>Design</strong>Identity, material and layout for each brand, so no two shops look alike.</li>
+        <li><strong>Build</strong>Custom Shopify themes and WordPress sites, with the menus, trays and carts a shop needs.</li>
+        <li><strong>Motion</strong>Loading, navigation and the small states in between, tuned by hand.</li>
+      </ul>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="contact__panel">
+        <p class="label"><span>(04)</span> Contact</p>
+        <h2 id="contact-title">Have a shop that deserves better parts?</h2>
+        <a class="pill pill--light" href="#contact" data-contact>Let's talk <i class="dot"></i></a>
+        <p class="contact__note">Contact details to be added before this goes public.</p>
+      </div>
+      <footer class="foot">
+        <span>© 2026 Gurdit Singh</span>
+        <a href="#top">Back to top</a>
+      </footer>
+    </section>
+  </main>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

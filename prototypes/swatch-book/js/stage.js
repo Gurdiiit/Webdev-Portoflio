@@ -58,6 +58,7 @@ export function createStage({ root, tray }) {
     th = Math.round((tw * 11) / 12);
     root.style.setProperty('--tw', tw + 'px');
     root.style.setProperty('--th', th + 'px');
+    root.classList.toggle('is-small', tw < 300);    // the tags on the loose swatches are shortened to fit
   }
 
   // A material has arrived (or failed): give its flyer the real surface.

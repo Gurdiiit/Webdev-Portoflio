@@ -1,0 +1,425 @@
+/* Swatch book intro. Styles for the first screen, the tray and the short page under it.
+   Motion is set by the scripts in js/. This file holds the resting state of everything. */
+
+@font-face{font-family:"Anek Latin";font-weight:100 800;font-stretch:75% 125%;font-display:swap;src:url(../assets/fonts/anek-latin-var.woff2) format("woff2")}
+@font-face{font-family:"DM Mono";font-weight:400;font-display:swap;src:url(../assets/fonts/dm-mono-400.woff2) format("woff2")}
+@font-face{font-family:"DM Mono";font-weight:500;font-display:swap;src:url(../assets/fonts/dm-mono-500.woff2) format("woff2")}
+
+:root{
+  /* Layout idea: a cutting table. Name and offer on the left, the unfolded sample on the right,
+     the swatch tray at the bottom edge, and one red thread that runs through all of it. */
+  --ground:#e8e0cf;            /* kora: unbleached cloth */
+  --ink:#1b1915;
+  --ink-soft:#5d5648;
+  --thread:#c2262d;            /* the one accent */
+  --thread-lit:#ee6a63;
+  --thread-dark:#7d1519;
+  --line:rgba(27,25,21,.22);
+  --label:#f6f0e2;
+  --label-ink:#1b1915;
+  --tray:#1b1915;
+  --tray-ink:#efe8d8;
+  --weave-blend:multiply;
+  --weave-alpha:1;
+
+  --display:"Anek Name","Anek Latin","Arial Narrow",system-ui,sans-serif;
+  --text:"Anek Latin",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"DM Mono",ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+
+  --pad:clamp(16px,3.4vw,48px);
+  --bar-h:72px;
+  --rail:clamp(18px,2.4vw,34px);            /* room kept on the right for the scroll thread */
+  --left:clamp(300px,36vw,540px);
+  --gap:clamp(24px,3.9vw,56px);
+  --rest:350px;                             /* height of everything in the first column except the name */
+  --tw:min(calc((100vw - var(--pad)*2 - var(--rail) - var(--left) - var(--gap))/2),calc((100svh - var(--bar-h) - 112px)*6/11),440px);
+  --th:calc(var(--tw)*11/12);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --ground:#161c35;          /* neel: indigo-dyed cloth */
+    --ink:#efe8d8;
+    --ink-soft:#a9abbb;
+    --thread:#e8474c;
+    --thread-lit:#ff8f86;
+    --thread-dark:#8e1c22;
+    --line:rgba(239,232,216,.24);
+    --label:#efe8d8;
+    --label-ink:#161c35;
+    --tray:#efe8d8;
+    --tray-ink:#161c35;
+    --weave-blend:soft-light;
+    --weave-alpha:.55;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#161c35;
+  --ink:#efe8d8;
+  --ink-soft:#a9abbb;
+  --thread:#e8474c;
+  --thread-lit:#ff8f86;
+  --thread-dark:#8e1c22;
+  --line:rgba(239,232,216,.24);
+  --label:#efe8d8;
+  --label-ink:#161c35;
+  --tray:#efe8d8;
+  --tray-ink:#161c35;
+  --weave-blend:soft-light;
+  --weave-alpha:.55;
+  color-scheme:dark;
+}
+
+*,*::before,*::after{box-sizing:border-box}
+html{height:100%;-webkit-text-size-adjust:100%;scrollbar-width:thin;scrollbar-color:var(--line) transparent;scroll-behavior:smooth}
+body{
+  margin:0;min-height:100%;
+  background-color:var(--ground);
+  color:var(--ink);
+  font-family:var(--text);font-size:17px;line-height:1.45;font-stretch:100%;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;
+  overflow-x:hidden;
+}
+/* the woven ground: one grey tile laid over the ground colour */
+body::before{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background:url(../assets/ground.webp) 0 0/256px 256px;
+  mix-blend-mode:var(--weave-blend);opacity:var(--weave-alpha);
+}
+img{max-width:100%}
+a{color:inherit}
+h1,h2,h3,p,ol,ul,figure{margin:0;padding:0}
+ol,ul{list-style:none}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+:focus-visible{outline:2px solid var(--thread);outline-offset:3px;border-radius:3px}
+.skip{position:fixed;left:var(--pad);top:-60px;z-index:100;background:var(--ink);color:var(--ground);padding:10px 14px;border-radius:4px;font:500 13px var(--mono)}
+.skip:focus{top:12px}
+
+/* ------------------------------------------------------------------ type */
+.kicker{font:400 12px/1.3 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--ink-soft)}
+h2{font:650 clamp(30px,3.5vw,54px)/1.02 var(--text);font-stretch:88%;letter-spacing:-.022em;text-wrap:balance;max-width:19ch}
+h3{font:650 21px/1.1 var(--text);font-stretch:92%;letter-spacing:-.01em}
+
+/* ------------------------------------------------------------------ bar */
+.bar{
+  position:fixed;z-index:40;top:0;left:0;right:0;height:var(--bar-h);
+  display:flex;align-items:center;gap:14px;
+  padding:0 calc(var(--pad) + var(--rail)) 0 var(--pad);
+}
+/* nothing behind the bar at the top of the page; once the page moves, a soft blur keeps the menu readable */
+.bar::before{
+  content:"";position:absolute;inset:0 0 -20px 0;z-index:-1;pointer-events:none;
+  background:color-mix(in srgb,var(--ground) 80%,transparent);
+  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  -webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent);
+  opacity:0;transition:opacity .35s ease;
+}
+.is-scrolled .bar::before,html:not(.js) .bar::before{opacity:1}
+.mark{
+  position:relative;display:grid;place-items:center;width:46px;height:30px;flex:none;
+  background:var(--ink);color:var(--ground);text-decoration:none;border-radius:2px;
+  font:700 15px/1 var(--text);font-stretch:112%;letter-spacing:.02em;
+}
+.mark span{transform:translateY(1px)}
+/* a woven label is held by two stitches at each end */
+.mark::before,.mark::after,.wlabel::before,.wlabel::after{
+  content:"";position:absolute;top:50%;width:2.5px;height:7px;margin-top:-9px;border-radius:2px;
+  background:var(--thread);box-shadow:0 11px 0 var(--thread);
+}
+.mark::before,.wlabel::before{left:4px}
+.mark::after,.wlabel::after{right:4px}
+
+.nav{margin-left:auto;display:flex;align-items:center;gap:clamp(14px,2.2vw,30px);font:400 12px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase}
+.nav a,.nav__soon{padding:10px 0;text-decoration:none;white-space:nowrap}
+.nav a,.link,.try{
+  background:repeating-linear-gradient(90deg,var(--thread) 0 7px,transparent 7px 11px) 0 calc(100% - 3px)/0 2.5px no-repeat;
+  transition:background-size .42s cubic-bezier(.3,.8,.2,1);
+}
+.nav a:hover,.nav a:focus-visible,.nav a[aria-current="true"]{background-size:100% 2.5px}
+.nav__soon{color:var(--ink-soft)}
+.nav__soon i{font-style:normal;font-size:9px;letter-spacing:.06em;vertical-align:5px;margin-left:2px;opacity:.85}
+
+.replay{position:relative;display:flex;align-items:stretch;border:1px solid var(--line);border-radius:4px;font:400 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase}
+.replay__go{padding:9px 10px 9px 12px;white-space:nowrap}
+.replay__more{padding:0 9px;border-left:1px solid var(--line);display:grid;place-items:center}
+.replay__go:hover,.replay__more:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.replay__menu{
+  position:absolute;top:calc(100% + 8px);left:0;width:min(300px,calc(100vw - var(--pad)*2));
+  background:var(--label);color:var(--label-ink);border-radius:6px;padding:8px;
+  box-shadow:0 18px 40px -12px rgba(0,0,0,.45),0 2px 6px rgba(0,0,0,.2);
+  display:grid;gap:2px;text-transform:none;letter-spacing:0;
+}
+.replay__menu[hidden]{display:none}
+.replay__note{font:400 11px/1.35 var(--mono);opacity:.7;padding:6px 8px 8px}
+.replay__menu button{display:grid;gap:3px;text-align:left;padding:9px 8px;border-radius:4px}
+.replay__menu button:hover,.replay__menu button:focus-visible{background:color-mix(in srgb,var(--label-ink) 9%,transparent)}
+.replay__menu b{font:600 15px/1.1 var(--text)}
+.replay__menu span{font:400 11px/1.3 var(--mono);opacity:.72}
+
+/* ------------------------------------------------------------------ hero */
+.hero{
+  position:relative;
+  min-height:min(100svh,1080px);
+  display:grid;grid-template-columns:var(--left) auto;justify-content:space-between;align-items:center;gap:var(--gap);
+  padding:calc(var(--bar-h) + 8px) calc(var(--pad) + var(--rail)) 104px var(--pad);
+}
+.intro{display:grid;gap:18px;justify-items:start;min-width:0}
+.namewrap{display:inline-grid;gap:10px;max-width:100%}
+.name{
+  --wdth:100;
+  font-family:var(--display);font-weight:800;
+  font-variation-settings:"wdth" var(--wdth);
+  /* as large as the column allows, but never so tall that the buttons slide under the tray */
+  font-size:max(72px,min(calc(var(--left)/3.0),calc((100svh - var(--bar-h) - 112px - var(--rest))/1.64)));line-height:.82;letter-spacing:-.035em;
+  margin:6px 0 0 -.045em;white-space:nowrap;
+}
+.name span{display:block}
+.seamrow{display:flex;align-items:center;gap:14px;min-height:28px}
+.seam{flex:1 1 0;width:0;min-width:0;height:28px;overflow:visible;transform-origin:0 50%}   /* width 0: an svg would otherwise ask for 300px and push the count off a phone */
+.seam__static{stroke:var(--thread);stroke-width:5;stroke-linecap:round;stroke-dasharray:13 8}
+.count{flex:none;font:400 12px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-soft);font-variant-numeric:tabular-nums;white-space:nowrap}
+.count__n{color:var(--ink);font-weight:500}
+.offer{font:600 clamp(24px,2.35vw,34px)/1.06 var(--text);font-stretch:90%;letter-spacing:-.018em;text-wrap:balance;max-width:17ch;margin-top:6px}
+.sub{max-width:44ch;color:var(--ink-soft);font-size:16.5px;line-height:1.48}
+.actions{display:flex;flex-wrap:wrap;align-items:center;gap:14px 26px;margin-top:8px}
+
+.btn{
+  position:relative;display:inline-grid;place-items:center;
+  padding:17px 28px 16px;min-height:54px;
+  background:var(--ink);color:var(--ground);text-decoration:none;border-radius:5px;
+  font:600 17px/1 var(--text);font-stretch:96%;letter-spacing:.005em;
+  transition:transform .18s cubic-bezier(.3,.8,.2,1);
+}
+.btn>span{transition:transform .3s cubic-bezier(.3,.8,.2,1)}
+.btn:active{transform:scale(.975)}
+.btn__stitch{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+.btn__stitch rect{fill:none;stroke:currentColor;stroke-opacity:.5;stroke-width:1.5;stroke-dasharray:6 4.5;stroke-linecap:round;transition:stroke .25s,stroke-opacity .25s}
+.btn:hover .btn__stitch rect,.btn:focus-visible .btn__stitch rect,.btn.is-running .btn__stitch rect{stroke:var(--thread-lit);stroke-opacity:1;animation:run .5s linear infinite}
+@keyframes run{to{stroke-dashoffset:-10.5}}
+.link{font:500 13px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;text-decoration:none;padding:10px 0;background-size:100% 2.5px}
+.link span{display:inline-block;transition:transform .3s cubic-bezier(.3,.8,.2,1)}
+.link:hover span{transform:translateY(3px)}
+.foot .link:hover span{transform:translateY(-3px)}
+
+/* ------------------------------------------------------------------ stage */
+.stage{position:relative;width:calc(var(--tw)*2);height:calc(var(--th)*2);flex:none;z-index:2}
+.spread{position:absolute;inset:0;perspective:2300px;perspective-origin:50% 45%}
+.spread__shadow{
+  position:absolute;inset:18px 12px -14px;border-radius:10px;transform-origin:0 0;
+  background:rgba(10,8,4,.36);filter:blur(17px);will-change:transform;
+}
+.tile{position:absolute;left:0;top:0;width:var(--tw);height:var(--th)}
+.tile img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+.tile__shade{position:absolute;inset:0;background:#070605;opacity:0;pointer-events:none;-webkit-mask:var(--mask) 0 0/100% 100% no-repeat;mask:var(--mask) 0 0/100% 100% no-repeat}
+.tile--tr img,.tile--tr .tile__shade{transform:scaleX(-1)}
+.tile--bl img,.tile--bl .tile__shade{transform:scaleY(-1)}
+.tile--br img,.tile--br .tile__shade{transform:scale(-1,-1)}
+.flap{position:absolute;will-change:transform;transform-style:preserve-3d}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.js .flap--r .face--back{transform:rotateY(180deg)}
+.js .flap--b .face--back{transform:rotateX(180deg)}
+html:not(.js) .face--back{display:none}
+/* the shadow a flap throws on the table while it is in the air */
+.cast{position:absolute;background:rgba(8,6,3,.5);filter:blur(16px);border-radius:10px;opacity:0;pointer-events:none}
+.cast--r{left:var(--tw);top:4%;width:var(--tw);height:calc(var(--th)*.94);transform-origin:0 50%}
+.cast--b{left:2%;top:var(--th);width:calc(var(--tw)*1.96);height:var(--th);transform-origin:50% 0}
+.flap--r{left:var(--tw);top:0;width:var(--tw);height:var(--th);transform-origin:0 50%}
+.flap--b{left:0;top:var(--th);width:calc(var(--tw)*2);height:var(--th);transform-origin:50% 0}
+.tile--right{left:var(--tw)}
+
+/* the work, tacked onto the material */
+.card{position:absolute;left:13%;top:50%;width:74%;transform:translateY(-54%);display:grid;justify-items:center;z-index:6}   /* above the tiles and flaps, which the script stacks at 1 to 3 */
+.card__frame{position:relative;width:100%;border-radius:7px;background:#111;box-shadow:0 22px 34px -14px rgba(0,0,0,.6),0 3px 8px rgba(0,0,0,.35),0 0 0 1px rgba(0,0,0,.25)}
+.card__img{display:block;width:100%;height:auto;aspect-ratio:16/10;object-fit:cover;border-radius:7px}
+.tack{position:absolute;width:17px;height:4.5px;border-radius:3px;background:var(--thread);box-shadow:0 1.5px 1.5px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.3)}
+.tack--tl{left:-6px;top:3px;transform:rotate(-45deg)}
+.tack--tr{right:-6px;top:3px;transform:rotate(45deg)}
+.tack--bl{left:-6px;bottom:3px;transform:rotate(45deg)}
+.tack--br{right:-6px;bottom:3px;transform:rotate(-45deg)}
+
+.wlabel{
+  position:relative;display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:2px 12px;
+  margin-top:-13px;max-width:96%;padding:9px 22px 8px;border-radius:2px;
+  background:
+    repeating-linear-gradient(90deg,rgba(0,0,0,.035) 0 1px,transparent 1px 3px),
+    var(--label);
+  color:var(--label-ink);
+  box-shadow:0 8px 14px -6px rgba(0,0,0,.5),0 1px 2px rgba(0,0,0,.3);
+}
+.wlabel__no{font:500 11px/1 var(--mono);letter-spacing:.09em;text-transform:uppercase;color:var(--thread-dark)}
+:root[data-theme="dark"] .wlabel__no{color:#a3161d}
+.wlabel__name{font:700 17px/1 var(--text);font-stretch:96%;letter-spacing:-.005em}
+.wlabel__meta{font:400 11px/1.25 var(--mono);letter-spacing:.04em;opacity:.78;flex-basis:100%;text-align:center}
+
+/* a swatch in flight: dealt onto the table, carried to the tray or to the spread */
+.swatch{position:absolute;left:0;top:0;width:var(--tw);height:var(--th);pointer-events:none;will-change:transform;z-index:3}
+.swatch__shadow{position:absolute;inset:14px 10px -6px;border-radius:8px;background:rgba(10,8,4,.42);filter:blur(13px)}   /* a filled blur: it slides out from under the sample while it is in the air */
+.swatch__in{position:absolute;inset:0;display:block}
+.swatch img{position:relative;display:block;width:100%;height:100%;user-select:none}
+.swatch__fill{position:absolute;inset:0;border-radius:3px}      /* stands in until the material has loaded */
+.swatch__tag{
+  position:absolute;left:8%;bottom:9%;padding:9px 16px 8px;border-radius:2px;
+  background:var(--label);color:var(--label-ink);white-space:nowrap;
+  font:500 17px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;
+  box-shadow:0 5px 10px -4px rgba(0,0,0,.55),0 1px 2px rgba(0,0,0,.3);
+}
+.swatch__tag b{font-weight:inherit}
+
+/* ------------------------------------------------------------------ tray */
+.tray{
+  position:fixed;z-index:50;left:0;right:0;bottom:18px;margin-inline:auto;width:max-content;   /* centred without a transform, which the script needs for the rise */
+  display:flex;align-items:center;gap:10px;padding:8px 8px 8px 14px;
+  background:
+    repeating-linear-gradient(0deg,rgba(128,128,128,.07) 0 1px,transparent 1px 3px),
+    var(--tray);
+  color:var(--tray-ink);border-radius:11px;
+  box-shadow:0 20px 36px -12px rgba(0,0,0,.55),0 3px 8px rgba(0,0,0,.28);
+  outline:1px dashed color-mix(in srgb,var(--tray-ink) 34%,transparent);outline-offset:-5px;
+}
+.tray__chips{display:flex;align-items:center;gap:7px;padding:5px 2px 7px}
+.tray__chips li{display:block}
+.chip{position:relative;display:block;width:42px;aspect-ratio:12/11;border-radius:2px;transition:transform .32s cubic-bezier(.3,.8,.2,1)}
+.tray__chips li:nth-child(odd) .chip{transform:rotate(-3deg)}
+.tray__chips li:nth-child(even) .chip{transform:rotate(2.5deg)}
+.tray__chips li .chip:hover,.tray__chips li .chip:focus-visible{transform:translateY(-5px) rotate(0)}
+.chip img{display:block;width:100%;height:100%;border-radius:2px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.4));transition:opacity .2s}
+/* the open swatch is out on the table, so its place in the tray is empty */
+.chip::before{content:"";position:absolute;inset:1px;border:1px dashed color-mix(in srgb,var(--tray-ink) 55%,transparent);border-radius:2px;opacity:0;transition:opacity .2s}
+.chip::after{content:"";position:absolute;left:50%;bottom:-7px;width:15px;height:3px;margin-left:-7.5px;border-radius:2px;background:var(--thread);transform:scaleX(0);transition:transform .3s cubic-bezier(.3,.8,.2,1)}
+.chip.is-on::after{transform:scaleX(1)}
+.chip.is-out::before{opacity:1}
+.chip.is-out img{opacity:0}
+.chip__tip{
+  position:absolute;left:50%;bottom:calc(100% + 16px);translate:-50% 6px;padding:7px 11px 6px;border-radius:2px;
+  background:var(--label);color:var(--label-ink);white-space:nowrap;pointer-events:none;opacity:0;
+  font:500 11px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;
+  box-shadow:0 8px 14px -6px rgba(0,0,0,.5),0 0 0 1px rgba(0,0,0,.08);
+  transition:opacity .18s,translate .25s cubic-bezier(.3,.8,.2,1);
+}
+.chip:hover .chip__tip,.chip:focus-visible .chip__tip{opacity:1;translate:-50% 0}
+.tray__rule{width:1px;height:30px;background:color-mix(in srgb,var(--tray-ink) 26%,transparent)}
+.ground{display:grid;place-items:center;width:40px;height:40px;border-radius:50%}
+.ground:hover{background:color-mix(in srgb,var(--tray-ink) 12%,transparent)}
+.ground__disc{
+  width:20px;height:20px;border-radius:50%;
+  background:linear-gradient(90deg,#e8e0cf 50%,#161c35 50%);
+  box-shadow:0 0 0 1.5px var(--tray-ink);
+  transition:transform .6s cubic-bezier(.5,0,.1,1);
+}
+:root[data-theme="dark"] .ground__disc{transform:rotate(180deg)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ground__disc{transform:rotate(180deg)}}
+.btn--tray{background:var(--thread);color:#fff;min-height:44px;padding:13px 18px 12px;font-size:15px;border-radius:6px}
+.btn--tray i{font-style:normal}
+.btn--tray .btn__stitch rect{stroke:#fff;stroke-opacity:.6}
+.btn--tray:hover .btn__stitch rect,.btn--tray:focus-visible .btn__stitch rect,.btn--tray.is-running .btn__stitch rect{stroke:#fff}
+.tray.is-nudged{animation:nudge .9s cubic-bezier(.3,.8,.2,1)}
+@keyframes nudge{20%{translate:0 -14px}45%{translate:0 0}65%{translate:0 -6px}100%{translate:0 0}}
+
+/* ------------------------------------------------------------------ thread layer */
+.thread{position:fixed;inset:0;width:100%;height:100%;z-index:60;pointer-events:none;overflow:visible}
+
+/* ------------------------------------------------------------------ the page under the hero */
+.book,.std,.foot{padding:clamp(64px,9vw,128px) calc(var(--pad) + var(--rail)) 0 var(--pad)}
+.sect{display:grid;gap:14px;margin-bottom:clamp(28px,4vw,52px)}
+.rows{border-bottom:1px dashed var(--line)}
+.row{
+  position:relative;display:grid;align-items:center;
+  grid-template-columns:44px 74px minmax(0,1.05fr) minmax(0,1.7fr) minmax(0,.95fr) minmax(0,.8fr);
+  gap:0 18px;padding:18px 8px;border-top:1px dashed var(--line);
+  transition:background-color .3s;
+}
+.row:hover,.row:focus-within{background:color-mix(in srgb,var(--ink) 5.5%,transparent)}
+.row__open{position:absolute;inset:0;z-index:1}
+.row__no{font:400 12px var(--mono);letter-spacing:.08em;color:var(--ink-soft)}
+.row__chip{display:block;width:56px;transition:transform .45s cubic-bezier(.3,.8,.2,1)}
+.row__chip img{display:block;width:100%;height:auto;aspect-ratio:12/11;filter:drop-shadow(0 4px 5px rgba(0,0,0,.3))}
+.row:nth-child(odd) .row__chip{transform:rotate(-4deg)}
+.row:nth-child(even) .row__chip{transform:rotate(3deg)}
+.row:hover .row__chip,.row:focus-within .row__chip{transform:rotate(0) scale(1.14)}
+.row__name{font:650 clamp(19px,1.9vw,27px)/1.05 var(--text);font-stretch:90%;letter-spacing:-.015em}
+.row__line{color:var(--ink-soft);font-size:15.5px;line-height:1.35;max-width:46ch}
+.row__meta,.row__status{font:400 12px/1.35 var(--mono);letter-spacing:.04em}
+.row__meta i{display:block;font-style:normal;color:var(--ink-soft)}
+.row__status{justify-self:start;padding:6px 10px 5px;border:1px dashed var(--line);border-radius:3px;color:var(--ink-soft)}
+
+.stds{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:34px 28px}
+.stds li{display:grid;gap:10px;align-content:start;justify-items:start;padding-top:16px;border-top:1px dashed var(--line)}
+.stds p{color:var(--ink-soft);font-size:15.5px;line-height:1.42;max-width:38ch}
+.try{font:500 12px/1 var(--mono);letter-spacing:.07em;text-transform:uppercase;padding:9px 0;background-size:100% 2.5px;margin-top:2px}
+.try:hover{color:var(--thread)}
+
+.foot{display:grid;gap:16px;justify-items:start;padding-bottom:150px}
+.foot__p{max-width:52ch;color:var(--ink-soft)}
+
+/* ------------------------------------------------------------------ before the scripts set the stage */
+.js.pre .seam__static{visibility:hidden}
+.js.pre.intro-full .spread,.js.pre.intro-reduced .spread{visibility:hidden}
+.js.pre.intro-full .tray,.js.pre.intro-reduced .tray{visibility:hidden}
+.js.pre.intro-full .count{visibility:hidden}
+.js.pre.intro-full .name{--wdth:116}
+.js.pre.intro-return .flap,.js.pre.intro-return .card{visibility:hidden}
+.js .seam__static{display:none}
+
+/* the ground is dyed from the switch outward */
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-new(root){animation:dye .75s cubic-bezier(.65,0,.2,1) both}
+@keyframes dye{from{clip-path:circle(0 at var(--dye-x,50%) var(--dye-y,100%))}to{clip-path:circle(var(--dye-r,150vmax) at var(--dye-x,50%) var(--dye-y,100%))}}
+
+/* ------------------------------------------------------------------ small screens */
+@media (max-width:900px){
+  :root{
+    --bar-h:58px;--rail:16px;
+    --left:calc(100vw - var(--pad)*2 - var(--rail));
+    --tw:min(calc((100vw - var(--pad)*2 - var(--rail))/2),230px);
+  }
+  body{font-size:16px}
+  .hero{grid-template-columns:minmax(0,1fr);justify-items:start;align-content:start;gap:26px;min-height:0;padding-top:calc(var(--bar-h) + 6px);padding-bottom:36px}
+  .intro{gap:13px}
+  .name{font-size:min(calc(var(--left)/5.45),88px);line-height:.86}
+  .js.pre.intro-full .name{--wdth:104}
+  .name span{display:inline}
+  .offer{font-size:25px;max-width:16ch;margin-top:2px}
+  .sub{font-size:15.5px}
+  .actions .btn{display:none}                 /* on a phone the tray carries this button */
+  .stage{justify-self:center}
+  .nav{gap:14px;font-size:11px}
+  .nav__soon{display:none}
+  .replay__go{padding:8px 9px}
+  .wlabel{padding:8px 18px 7px}
+  .wlabel__name{font-size:15px}
+  .wlabel__meta{font-size:10px}
+  .swatch__tag{font-size:16px;white-space:normal;max-width:96%;line-height:1.15}
+  .swatch__tag b{display:none}                /* a phone's swatches are too small for the number as well */
+  .kicker{font-size:10.5px;letter-spacing:.07em}
+  .tray{bottom:12px;gap:6px;padding:7px 7px 7px 10px;max-width:calc(100vw - 16px)}
+  .tray__chips{gap:5px}
+  .chip{width:31px}
+  .ground{width:34px;height:34px}
+  .btn--tray{padding:12px 13px 11px;font-size:14px;min-height:42px}
+  .row{grid-template-columns:30px 54px minmax(0,1fr);gap:4px 12px;padding:16px 4px}
+  .row__no{grid-row:1/4;align-self:start;padding-top:6px}
+  .row__chip{grid-row:1/4;align-self:start;width:46px}
+  .row__name,.row__line,.row__meta,.row__status{grid-column:3}
+  .row__meta i{display:inline}
+  .row__meta i::before{content:"· "}
+  .foot{padding-bottom:120px}
+}
+@media (max-width:420px){
+  .btn--tray i{display:none}
+  .replay__long{display:none}
+  .mark{width:40px}
+}
+@media (max-height:760px) and (min-width:901px){
+  :root{--rest:258px}
+  .sub{display:none}
+}
+@media (max-height:720px) and (max-width:900px){
+  .sub{display:none}                          /* a short phone: bring the swatch up into view */
+}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition-duration:.01ms !important;animation-duration:.01ms !important}
+  ::view-transition-new(root){animation:none}
+}

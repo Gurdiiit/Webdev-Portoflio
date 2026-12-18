@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Swatch book intro</title>
+<meta name="claude:search" content="A prototype of the loading-in and first screen for Gurdit Singh's web portfolio. A red thread stitches under his name as the page loads, six material swatches are dealt, and the top one unfolds into the hero. Pick a swatch in the floating tray to open another client's material, switch between a day and a night ground, and replay the intro. Also called the swatch book with thread concept.">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light dark">
+<link rel="preload" href="assets/fonts/anek-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/dm-mono-400.woff2" as="font" type="font/woff2" crossorigin>
+<style>
+/* The ten letters of the name, inlined so the name is set in its own face on the first paint. */
+@font-face{font-family:"Anek Name";font-weight:800;font-stretch:75% 125%;font-display:block;src:url(data:font/woff2;base64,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) format("woff2")}
+</style>
+<link rel="stylesheet" href="css/site.css">
+<script>
+/* Decide the opening before the first paint, so nothing flashes in its final place and then jumps. */
+(function () {
+  var d = document.documentElement, mode = 'full', theme = null;
+  try { theme = localStorage.getItem('sb-ground'); } catch (e) {}
+  if (theme === 'night' || theme === 'day') d.setAttribute('data-theme', theme === 'night' ? 'dark' : 'light');
+  try { if (sessionStorage.getItem('sb-seen')) mode = 'return'; } catch (e) {}
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) mode = 'reduced';
+  d.className = 'js pre intro-' + mode;
+  d.setAttribute('data-intro', mode);
+  /* If the scripts never arrive, show the finished page instead of an empty stage. */
+  window.__sbFail = setTimeout(function () { d.className = ''; }, 5000);
+})();
+</script>
+</head>
+<body id="top">
+<a class="skip" href="#work">Skip to the work</a>
+
+<header class="bar">
+  <a class="mark" href="#top" aria-label="Gurdit Singh, back to the top"><span>GS</span></a>
+  <div class="replay" data-replay>
+    <button class="replay__go" type="button" data-replay-run="full">Replay<span class="replay__long"> intro</span></button>
+    <button class="replay__more" type="button" aria-expanded="false" aria-controls="replay-menu" aria-label="More ways to replay the intro"><svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="replay__menu" id="replay-menu" hidden>
+      <p class="replay__note">Prototype controls. They are not part of the site.</p>
+      <button type="button" data-replay-run="full"><b>First visit</b><span>The whole intro, about three seconds</span></button>
+      <button type="button" data-replay-run="return"><b>Return visit</b><span>Only the last beat</span></button>
+      <button type="button" data-replay-run="slow"><b>Slow connection</b><span>Swatches arrive late, the page opens at 3.5 s anyway</span></button>
+      <button type="button" data-replay-run="reduced"><b>Reduced motion</b><span>A cross-fade with no travel</span></button>
+    </div>
+  </div>
+  <nav class="nav" aria-label="Main">
+    <a href="#work">Work</a>
+    <a href="#standards">Standards</a>
+    <span class="nav__soon" aria-disabled="true">Library <i>soon</i></span>
+    <span class="nav__soon" aria-disabled="true">Process <i>soon</i></span>
+    <a href="#contact">Contact</a>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="name">
+    <div class="intro">
+      <p class="kicker">Swatch book <span aria-hidden="true">·</span> Shopify and WordPress stores</p>
+      <div class="namewrap">
+        <h1 class="name" id="name"><span>Gurdit</span> <span>Singh</span></h1>
+        <div class="seamrow">
+          <svg class="seam" aria-hidden="true" focusable="false"><line class="seam__static" x1="0" y1="14" x2="100%" y2="14"/></svg>
+          <p class="count" role="status" aria-live="polite"><span class="count__n">24</span> <span class="count__of">stitches</span></p>
+        </div>
+      </div>
+      <p class="offer">Stores made from each brand’s own material.</p>
+      <p class="sub">I design and build Shopify and WordPress storefronts. Each one starts with a material from the brand’s world. The menus, carts and trays are then cut from it.</p>
+      <div class="actions">
+        <a class="btn" href="#contact"><span>Start a project</span></a>
+        <a class="link" href="#work">See all six swatches <span aria-hidden="true">↓</span></a>
+      </div>
+    </div>
+
+    <div class="stage" data-stage>
+      <div class="spread" data-spread>
+        <div class="spread__shadow" aria-hidden="true"></div>
+        <div class="cast cast--r" aria-hidden="true"></div>
+        <div class="cast cast--b" aria-hidden="true"></div>
+        <div class="tile tile--tl" aria-hidden="true"><img alt="" src="assets/swatches/01-khadi-720.webp" decoding="async"><i class="tile__shade"></i></div>
+        <!-- Each flap has two sides. Folded over, its back shows the same cloth as the corner it covers. -->
+        <div class="flap flap--r" aria-hidden="true">
+          <div class="face face--back"><div class="tile"><img alt="" src="assets/swatches/01-khadi-720.webp" decoding="async"><i class="tile__shade"></i></div></div>
+          <div class="face face--front"><div class="tile tile--tr"><img alt="" src="assets/swatches/01-khadi-720.webp" decoding="async"><i class="tile__shade"></i></div></div>
+        </div>
+        <div class="flap flap--b" aria-hidden="true">
+          <div class="face face--back"><div class="tile"><img alt="" src="assets/swatches/01-khadi-720.webp" decoding="async"><i class="tile__shade"></i></div><div class="tile tile--tr tile--right"><img alt="" src="assets/swatches/01-khadi-720.webp" decoding="async"><i class="tile__shade"></i></div></div>
+          <div class="face face--front"><div class="tile tile--bl"><img alt="" src="assets/swatches/01-khadi-720.webp" decoding="async"><i class="tile__shade"></i></div><div class="tile tile--br tile--right"><img alt="" src="assets/swatches/01-khadi-720.webp" decoding="async"><i class="tile__shade"></i></div></div>
+        </div>
+        <figure class="card" data-card>
+          <div class="card__frame">
+            <img class="card__img" src="assets/captures/khadi-home.webp" width="1120" height="700" alt="Home page of the Khadi India store: a woven parcel tied with red ribbon and the word Khadi in Devanagari." decoding="async">
+            <i class="tack tack--tl"></i><i class="tack tack--tr"></i><i class="tack tack--bl"></i><i class="tack tack--br"></i>
+          </div>
+          <figcaption class="wlabel">
+            <span class="wlabel__no" data-f="no">No. 01</span>
+            <span class="wlabel__name" data-f="name">Khadi India</span>
+            <span class="wlabel__meta" data-f="meta">Shopify · Custom theme · Archived local replay</span>
+          </figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section class="book" id="work" aria-labelledby="work-h">
+    <header class="sect">
+      <p class="kicker">The swatch book</p>
+      <h2 id="work-h">Six client worlds, each in its own material.</h2>
+    </header>
+    <ol class="rows" data-rows>
+      <li class="row" data-i="0">
+        <button type="button" class="row__open" data-open="0" aria-label="Open the Khadi India swatch"></button>
+        <span class="row__no">01</span>
+        <span class="row__chip"><img alt="" src="assets/swatches/01-khadi-720.webp" loading="lazy" decoding="async"></span>
+        <span class="row__name">Khadi India</span>
+        <span class="row__line">Woven cloth, stitched edges and a parcel that opens as you scroll.</span>
+        <span class="row__meta">Shopify <i>Custom theme</i></span>
+        <span class="row__status">Archived local replay</span>
+      </li>
+      <li class="row" data-i="1">
+        <button type="button" class="row__open" data-open="1" aria-label="Open the Tanjore swatch"></button>
+        <span class="row__no">02</span>
+        <span class="row__chip"><img alt="" src="assets/swatches/02-leaf-720.webp" loading="lazy" decoding="async"></span>
+        <span class="row__name">Tanjore</span>
+        <span class="row__line">A South Indian café told through banana leaf, terracotta and its own rooms.</span>
+        <span class="row__meta">WordPress <i>Café website</i></span>
+        <span class="row__status">Local WordPress copy</span>
+      </li>
+      <li class="row" data-i="2">
+        <button type="button" class="row__open" data-open="2" aria-label="Open the Shiva Opticals swatch"></button>
+        <span class="row__no">03</span>
+        <span class="row__chip"><img alt="" src="assets/swatches/03-glass-720.webp" loading="lazy" decoding="async"></span>
+        <span class="row__name">Shiva Opticals</span>
+        <span class="row__line">Glass navigation and the exact frame, kept in view from browsing to cart.</span>
+        <span class="row__meta">Shopify <i>Theme study</i></span>
+        <span class="row__status">Unpublished theme review</span>
+      </li>
+      <li class="row" data-i="3">
+        <button type="button" class="row__open" data-open="3" aria-label="Open the Chothu Ram Sant Ram swatch"></button>
+        <span class="row__no">04</span>
+        <span class="row__chip"><img alt="" src="assets/swatches/04-steel-720.webp" loading="lazy" decoding="async"></span>
+        <span class="row__name">Chothu Ram Sant Ram</span>
+        <span class="row__line">An industrial catalogue in steel and red that gathers tools into one enquiry.</span>
+        <span class="row__meta">WordPress + WooCommerce <i>Catalogue</i></span>
+        <span class="row__status">Local archive</span>
+      </li>
+      <li class="row" data-i="4">
+        <button type="button" class="row__open" data-open="4" aria-label="Open the Woodizm Studio swatch"></button>
+        <span class="row__no">05</span>
+        <span class="row__chip"><img alt="" src="assets/swatches/05-wood-720.webp" loading="lazy" decoding="async"></span>
+        <span class="row__name">Woodizm Studio</span>
+        <span class="row__line">Wood grain and blue resin for objects you want to pick up.</span>
+        <span class="row__meta">Shopify <i>Storefront proposal</i></span>
+        <span class="row__status">Design exploration</span>
+      </li>
+      <li class="row" data-i="5">
+        <button type="button" class="row__open" data-open="5" aria-label="Open the Pummy Wears swatch"></button>
+        <span class="row__no">06</span>
+        <span class="row__chip"><img alt="" src="assets/swatches/06-paper-720.webp" loading="lazy" decoding="async"></span>
+        <span class="row__name">Pummy Wears</span>
+        <span class="row__line">An illustrated Delhi boutique in terracotta, cream and teal.</span>
+        <span class="row__meta">Shopify <i>Storefront prototype</i></span>
+        <span class="row__status">Design exploration</span>
+      </li>
+    </ol>
+  </section>
+
+  <section class="std" id="standards" aria-labelledby="std-h">
+    <header class="sect">
+      <p class="kicker">Standards</p>
+      <h2 id="std-h">Five things I build into a store. This page uses all five.</h2>
+    </header>
+    <ul class="stds">
+      <li>
+        <h3>Day and night</h3>
+        <p>A store can have a second ground for the evening. This page has two: kora, the unbleached cloth, and neel, the indigo.</p>
+        <button type="button" class="try" data-try="ground">Switch the ground</button>
+      </li>
+      <li>
+        <h3>Floating tray</h3>
+        <p>Compare, cart and back-to-top stay within reach. Here the tray carries the six swatches.</p>
+        <button type="button" class="try" data-try="tray">Show me the tray</button>
+      </li>
+      <li>
+        <h3>Sticky buy button</h3>
+        <p>On a phone the button that matters never scrolls away. Here it says Start a project.</p>
+        <button type="button" class="try" data-try="sticky">Point to it</button>
+      </li>
+      <li>
+        <h3>Motion hero</h3>
+        <p>The first banner moves for a reason. Here the top swatch unfolds into the work.</p>
+        <button type="button" class="try" data-try="intro">Replay the intro</button>
+      </li>
+      <li>
+        <h3>Button motion</h3>
+        <p>Buttons answer the hand. Hover or focus any button here and a stitch runs round it.</p>
+        <button type="button" class="try" data-try="button">Run the stitch</button>
+      </li>
+    </ul>
+  </section>
+
+  <footer class="foot" id="contact">
+    <p class="kicker">Prototype 01</p>
+    <h2>This is the loading-in and the first screen.</h2>
+    <p class="foot__p">Project pages, the UI library, the working store copies and the contact form come with the full build. Nothing here is public.</p>
+    <a class="link" href="#top">Back to the top <span aria-hidden="true">↑</span></a>
+  </footer>
+</main>
+
+<nav class="tray" aria-label="Swatches and tools" data-tray>
+  <ul class="tray__chips" role="list">
+    <li><button type="button" class="chip is-on is-out" data-chip="0" aria-pressed="true" aria-label="Khadi India"><img alt="" src="assets/swatches/01-khadi-720.webp" decoding="async"><span class="chip__tip">Khadi India</span></button></li>
+    <li><button type="button" class="chip" data-chip="1" aria-pressed="false" aria-label="Tanjore"><img alt="" src="assets/swatches/02-leaf-720.webp" decoding="async"><span class="chip__tip">Tanjore</span></button></li>
+    <li><button type="button" class="chip" data-chip="2" aria-pressed="false" aria-label="Shiva Opticals"><img alt="" src="assets/swatches/03-glass-720.webp" decoding="async"><span class="chip__tip">Shiva Opticals</span></button></li>
+    <li><button type="button" class="chip" data-chip="3" aria-pressed="false" aria-label="Chothu Ram Sant Ram"><img alt="" src="assets/swatches/04-steel-720.webp" decoding="async"><span class="chip__tip">Chothu Ram Sant Ram</span></button></li>
+    <li><button type="button" class="chip" data-chip="4" aria-pressed="false" aria-label="Woodizm Studio"><img alt="" src="assets/swatches/05-wood-720.webp" decoding="async"><span class="chip__tip">Woodizm Studio</span></button></li>
+    <li><button type="button" class="chip" data-chip="5" aria-pressed="false" aria-label="Pummy Wears"><img alt="" src="assets/swatches/06-paper-720.webp" decoding="async"><span class="chip__tip">Pummy Wears</span></button></li>
+  </ul>
+  <span class="tray__rule" aria-hidden="true"></span>
+  <button type="button" class="ground" data-ground aria-label="Switch to the night ground" aria-pressed="false"><span class="ground__disc" aria-hidden="true"></span></button>
+  <a class="btn btn--tray" href="#contact"><span><b>Start</b><i> a project</i></span></a>
+</nav>
+
+<svg class="thread" data-thread aria-hidden="true" focusable="false"></svg>
+
+<script src="vendor/gsap.min.js"></script>
+<script src="vendor/CustomEase.min.js"></script>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

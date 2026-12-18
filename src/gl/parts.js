@@ -1,9 +1,15 @@
-// Builds the interface parts as solid objects: geometry, materials and painted labels.
+// Builds the hero parts as solid objects. Each is one of Gurdit's own components:
+// its real shape, colours, material and lettering, painted from the values read off
+// the client themes (docs/source-notes) and the textures captured from them.
 import * as THREE from 'three';
-import { PARTS, COLORS } from './partspec.js';
+import { PARTS, BOARDS, BOARD } from './partspec.js';
 
-const PX = 120; // label pixels per scene unit
-const FONT = 'Geist, system-ui, sans-serif';
+const PX = 150; // label pixels per scene unit
+const FONT = {
+  fig: "'Figtree', system-ui, sans-serif", dm: "'DM Sans', system-ui, sans-serif", plex: "'IBM Plex Sans', system-ui, sans-serif",
+  fr: "'Fraunces', Georgia, serif", mono: "'Geist Mono', ui-monospace, monospace", geo: "Georgia, 'Times New Roman', serif",
+};
+export const HERO_FONTS = ["700 20px 'Figtree'", "600 20px 'DM Sans'", "600 20px 'IBM Plex Sans'", "600 20px 'Fraunces'", "500 12px 'Geist Mono'"];
 
 // ---------- shapes ----------
 
@@ -23,58 +29,32 @@ function roundRect(w, h, r) {
   return s;
 }
 
-function circle(r) {
+// Tanjore's leaf outline (leaf-contour.svg, 300 x 80), stretched to the button.
+function leaf(w, h) {
+  const X = (x) => (x / 300 - 0.5) * w, Y = (y) => (0.5 - y / 80) * h;
   const s = new THREE.Shape();
-  s.absarc(0, 0, r, 0, Math.PI * 2, false);
+  s.moveTo(X(1), Y(44));
+  s.bezierCurveTo(X(21), Y(11), X(79), Y(2), X(144), Y(6));
+  s.bezierCurveTo(X(212), Y(9), X(268), Y(22), X(299), Y(36));
+  s.bezierCurveTo(X(276), Y(66), X(220), Y(79), X(151), Y(75));
+  s.bezierCurveTo(X(84), Y(72), X(29), Y(61), X(1), Y(44));
   return s;
 }
 
-function star(R, r) {
+// Shiva's lens-shaped reading ring (40 x 40 icon), as a ring.
+function lens(size) {
+  const trace = (target, k) => {
+    const X = (x) => ((x - 20) * k) / 33 * size, Y = (y) => ((19.5 - y) * k) / 33 * size;
+    target.moveTo(X(20), Y(3.5));
+    target.bezierCurveTo(X(28.2), Y(3.5), X(35.5), Y(6.1), X(35.5), Y(13.5));
+    target.bezierCurveTo(X(35.5), Y(23.7), X(29.1), Y(36.5), X(20), Y(36.5));
+    target.bezierCurveTo(X(10.9), Y(36.5), X(4.5), Y(23.7), X(4.5), Y(13.5));
+    target.bezierCurveTo(X(4.5), Y(6.1), X(11.8), Y(3.5), X(20), Y(3.5));
+  };
   const s = new THREE.Shape();
-  for (let i = 0; i < 10; i++) {
-    const a = Math.PI / 2 + (i * Math.PI) / 5;
-    const d = i % 2 ? r : R;
-    if (i === 0) s.moveTo(Math.cos(a) * d, Math.sin(a) * d);
-    else s.lineTo(Math.cos(a) * d, Math.sin(a) * d);
-  }
-  s.closePath();
-  return s;
-}
-
-function heart(size) {
-  const k = size * 0.42;
-  const s = new THREE.Shape();
-  s.moveTo(0, -1.05 * k);
-  s.bezierCurveTo(-1.75 * k, 0.05 * k, -1.0 * k, 1.35 * k, 0, 0.55 * k);
-  s.bezierCurveTo(1.0 * k, 1.35 * k, 1.75 * k, 0.05 * k, 0, -1.05 * k);
-  return s;
-}
-
-function cursor(size) {
-  const pts = [[0, 0], [0, -1.0], [0.25, -0.77], [0.43, -1.17], [0.61, -1.09], [0.43, -0.7], [0.76, -0.7]];
-  const s = new THREE.Shape();
-  pts.forEach(([x, y], i) => {
-    const px = (x - 0.36) * size * 0.86, py = (y + 0.58) * size * 0.86;
-    if (i === 0) s.moveTo(px, py); else s.lineTo(px, py);
-  });
-  s.closePath();
-  return s;
-}
-
-function tag(w, h) {
-  const s = new THREE.Shape();
-  const x0 = -w / 2, x1 = w / 2, y0 = -h / 2, y1 = h / 2, r = h * 0.22, neck = h * 0.5;
-  s.moveTo(x0 + neck, y0);
-  s.lineTo(x1 - r, y0);
-  s.absarc(x1 - r, y0 + r, r, -Math.PI / 2, 0, false);
-  s.lineTo(x1, y1 - r);
-  s.absarc(x1 - r, y1 - r, r, 0, Math.PI / 2, false);
-  s.lineTo(x0 + neck, y1);
-  s.quadraticCurveTo(x0 + neck * 0.75, y1, x0 + 0.08, 0.12);
-  s.quadraticCurveTo(x0, 0, x0 + 0.08, -0.12);
-  s.quadraticCurveTo(x0 + neck * 0.75, y0, x0 + neck, y0);
+  trace(s, 1);
   const hole = new THREE.Path();
-  hole.absarc(x0 + neck * 0.95, 0, h * 0.12, 0, Math.PI * 2, true);
+  trace(hole, 0.68);
   s.holes.push(hole);
   return s;
 }
@@ -83,7 +63,7 @@ function tag(w, h) {
 
 // Extrude a shape into a slab with soft edges. Flat faces get clean label
 // coordinates; the rim gets smooth normals so highlights roll around it.
-function slab(shape, depth, bevel = 0.1, curve = 8) {
+function slab(shape, depth, bevel = 0.1, curve = 8, twoFaces = false) {
   const g = new THREE.ExtrudeGeometry(shape, {
     depth: depth - 2 * bevel,
     bevelEnabled: true,
@@ -105,6 +85,8 @@ function slab(shape, depth, bevel = 0.1, curve = 8) {
     let u = (pos.getX(i) - bb.min.x) / w;
     const v = (pos.getY(i) - bb.min.y) / h;
     if (back) u = 1 - u;
+    // a part with a different back face keeps both pictures side by side in one texture
+    if (twoFaces) u = back ? 0.5 + u * 0.5 : u * 0.5;
     uv.setXY(i, u, v);
     nor.setXYZ(i, 0, 0, back ? -1 : 1);
   }
@@ -143,166 +125,237 @@ function slab(shape, depth, bevel = 0.1, curve = 8) {
   return { geometry: g, w, h, bb };
 }
 
-// ---------- labels ----------
+// ---------- painting ----------
 
-function paint(w, h, bg, draw, anisotropy) {
+function paint(w, h, draw, anisotropy) {
   const c = document.createElement('canvas');
   c.width = Math.round(w * PX);
   c.height = Math.round(h * PX);
   const x = c.getContext('2d');
-  x.fillStyle = bg;
-  x.fillRect(0, 0, c.width, c.height);
   draw(x, c.width, c.height);
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   t.anisotropy = anisotropy;
   return t;
 }
-
-function text(x, str, cx, cy, size, color, weight = 560, align = 'center') {
-  x.font = `${weight} ${size}px ${FONT}`;
+function text(x, str, cx, cy, size, color, font = FONT.fig, weight = 600, align = 'center') {
+  x.font = `${weight} ${size}px ${font}`;
   x.fillStyle = color;
   x.textAlign = align;
   x.textBaseline = 'middle';
   x.fillText(str, cx, cy + size * 0.04);
 }
-
-function stroke(x, color, width) {
-  x.strokeStyle = color;
-  x.lineWidth = width;
-  x.lineCap = 'round';
-  x.lineJoin = 'round';
+function cloth(x, W, H, image, size, tint) {
+  if (image) {
+    const p = x.createPattern(image, 'repeat');
+    p.setTransform(new DOMMatrix().scale(size / image.width));
+    x.fillStyle = p;
+  } else x.fillStyle = tint;
+  x.fillRect(0, 0, W, H);
 }
-
-function rrect(x, px, py, w, h, r) {
-  x.beginPath();
-  x.roundRect(px, py, w, h, r);
+function stitches(x, W, H, inset, r, color, lw) {
+  x.save();
+  x.setLineDash([lw * 3.3, lw * 3]);
+  x.strokeStyle = color; x.lineWidth = lw; x.lineCap = 'butt';
+  x.beginPath(); x.roundRect(inset, inset, W - 2 * inset, H - 2 * inset, Math.max(0, r)); x.stroke();
+  x.restore();
 }
+// one of the sites' own line icons, drawn from its SVG path (24 x 24 unless said)
+function icon(x, d, cx, cy, size, color, lw = 1.6, box = 24) {
+  const k = size / box;
+  x.save();
+  x.translate(cx - size / 2, cy - size / 2); x.scale(k, k);
+  x.strokeStyle = color; x.lineWidth = lw; x.lineCap = 'round'; x.lineJoin = 'round';
+  x.stroke(new Path2D(d));
+  x.restore();
+}
+function ringArrow(x, cx, cy, r, color) {
+  x.strokeStyle = color; x.lineWidth = r * 0.13;
+  x.beginPath(); x.arc(cx, cy, r, 0, 7); x.stroke();
+  icon(x, 'M4 12h16m-6-6 6 6-6 6', cx, cy, r * 1.15, color, 2.2);
+}
+function gradient(x, W, H, a, b, angle = 0.6) {
+  const g = x.createLinearGradient(0, 0, W * Math.cos(angle), W * Math.sin(angle));
+  g.addColorStop(0, a); g.addColorStop(1, b);
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+}
+const ICON = {
+  bag: 'M5 8h14l1 13H4L5 8Z M8.5 9V6.5a3.5 3.5 0 0 1 7 0V9',
+  whatsapp: 'M20 11.5a8 8 0 0 1-12 7l-5 1 1-5A8 8 0 1 1 20 11.5Z M8 7c-3 3 4 10 7 7l-2-2-1 1-3-3 1-1Z',
+  chat: 'M20 11a8 8 0 0 1-8 8H5l-3 3V11a9 9 0 0 1 18 0Z M7 10h9M7 14h6',
+  top: 'M12 19V5m-6 6 6-6 6 6',
+  compare: 'M9 4H4v16h5M15 4h5v16h-5M9 8h6M9 16h6M12 5v14',
+  cart: 'M5 7h14l1 14H4L5 7Z M8 8V6a4 4 0 0 1 8 0v2',
+  sun: 'M12 8a4 4 0 1 0 0 8a4 4 0 0 0 0-8Z M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5',
+  moon: 'M20.3 14.8A8.8 8.8 0 0 1 9.2 3.7a8.8 8.8 0 1 0 11.1 11.1Z',
+  lens: 'M20 3.5C28.2 3.5 35.5 6.1 35.5 13.5c0 10.2-6.4 23-15.5 23S4.5 23.7 4.5 13.5C4.5 6.1 11.8 3.5 20 3.5Z',
+  tray: 'M8 5H5v16h14V5h-3M9 3h6v4H9zM8 12h8M8 16h5',
+  swap: 'M8 4H4v16h4M16 4h4v16h-4M8 9h8m-3-3 3 3-3 3M16 15H8m3-3-3 3 3 3',
+};
 
+// What is painted on the face of each part. A = the loaded textures and photos.
 const LABELS = {
-  add(x, W, H) {
-    text(x, 'Add to cart', W * 0.46, H / 2, H * 0.34, COLORS.white);
-    x.fillStyle = COLORS.white;
-    x.beginPath(); x.arc(W * 0.86, H / 2, H * 0.07, 0, 7); x.fill();
+  'kh-btn'(x, W, H, A) {
+    cloth(x, W, H, A.neem, W * 0.7, '#1a3c27');
+    stitches(x, W, H, H * 0.115, H * 0.2, '#e9b949', H * 0.026);
+    text(x, 'Shop Best Sellers', W * 0.455, H / 2, H * 0.27, '#fbf3df', FONT.fig, 700);
+    icon(x, 'M4 12h16m-6-6 6 6-6 6', W * 0.86, H / 2, H * 0.3, '#fbf3df', 2.2);
   },
-  buy(x, W, H) {
-    text(x, 'Buy now', W * 0.5, H / 2, H * 0.35, COLORS.ink);
+  'kh-add'(x, W, H, A) {
+    cloth(x, W, H, A.haldi, W * 0.8, '#e9a21b');
+    stitches(x, W, H, H * 0.115, H * 0.2, 'rgba(101,13,28,0.8)', H * 0.026);
+    icon(x, ICON.bag, W * 0.2, H * 0.49, H * 0.34, '#2a1703', 2);
+    text(x, 'Add to cart', W * 0.57, H / 2, H * 0.29, '#2a1703', FONT.fig, 700);
   },
-  enquire(x, W, H) {
-    text(x, 'Enquire', W * 0.44, H / 2, H * 0.35, COLORS.ink);
-    stroke(x, COLORS.ink, H * 0.055);
-    const cx = W * 0.82, cy = H / 2, s = H * 0.12;
-    x.beginPath(); x.moveTo(cx - s, cy + s); x.lineTo(cx + s, cy - s); x.moveTo(cx - s * 0.5, cy - s); x.lineTo(cx + s, cy - s); x.lineTo(cx + s, cy + s * 0.5); x.stroke();
+  'kh-no'(x, W, H, A) {
+    cloth(x, W, H, A.neem, W * 1.8, '#1a3c27');
+    stitches(x, W, H, H * 0.08, H * 0.16, '#e9b949', H * 0.022);
+    text(x, 'NO.', W / 2, H * 0.3, H * 0.13, '#f0c156', FONT.mono, 500);
+    text(x, '01', W / 2, H * 0.58, H * 0.36, '#fbf3df', FONT.fr, 600);
   },
-  search(x, W, H) {
-    stroke(x, COLORS.ink, H * 0.06);
-    const cx = H * 0.62, cy = H * 0.48, r = H * 0.15;
-    x.beginPath(); x.arc(cx, cy, r, 0, 7); x.moveTo(cx + r * 0.75, cy + r * 0.75); x.lineTo(cx + r * 1.6, cy + r * 1.6); x.stroke();
-    text(x, 'Search the shop', H * 1.12, H / 2, H * 0.3, 'rgba(22,23,29,0.42)', 480, 'left');
-    x.fillStyle = COLORS.mist;
-    rrect(x, W - H * 1.05, H * 0.27, H * 0.72, H * 0.46, H * 0.12); x.fill();
-    text(x, '/', W - H * 0.69, H / 2, H * 0.28, 'rgba(22,23,29,0.55)', 520);
-  },
-  cart(x, W, H) {
-    stroke(x, COLORS.white, H * 0.06);
-    const s = H * 0.2, cx = W * 0.36, cy = H * 0.5;
-    x.beginPath();
-    x.moveTo(cx - s * 1.5, cy - s * 0.95); x.lineTo(cx - s * 1.0, cy - s * 0.95); x.lineTo(cx - s * 0.55, cy + s * 0.45); x.lineTo(cx + s * 0.95, cy + s * 0.45); x.lineTo(cx + s * 1.25, cy - s * 0.45); x.lineTo(cx - s * 0.85, cy - s * 0.45);
-    x.stroke();
-    x.fillStyle = COLORS.white;
-    x.beginPath(); x.arc(cx - s * 0.35, cy + s * 0.95, s * 0.17, 0, 7); x.arc(cx + s * 0.75, cy + s * 0.95, s * 0.17, 0, 7); x.fill();
-    text(x, 'Cart', W * 0.66, H / 2, H * 0.3, COLORS.white, 520);
-  },
-  stepper(x, W, H) {
-    stroke(x, COLORS.ink, H * 0.06);
-    const s = H * 0.14;
-    x.beginPath(); x.moveTo(W * 0.18 - s, H / 2); x.lineTo(W * 0.18 + s, H / 2); x.stroke();
-    x.beginPath(); x.moveTo(W * 0.82 - s, H / 2); x.lineTo(W * 0.82 + s, H / 2); x.moveTo(W * 0.82, H / 2 - s); x.lineTo(W * 0.82, H / 2 + s); x.stroke();
-    text(x, '1', W / 2, H / 2, H * 0.4, COLORS.ink, 560);
-    x.fillStyle = 'rgba(22,23,29,0.12)';
-    x.fillRect(W * 0.345, H * 0.24, 2, H * 0.52); x.fillRect(W * 0.655, H * 0.24, 2, H * 0.52);
-  },
-  tray(x, W, H) {
-    stroke(x, COLORS.white, H * 0.06);
-    const s = H * 0.16, y = H / 2;
-    const at = (i) => W * (0.14 + i * 0.24);
-    // compare
-    x.beginPath(); x.moveTo(at(0) - s, y - s * 0.5); x.lineTo(at(0) + s, y - s * 0.5); x.lineTo(at(0) + s * 0.4, y - s * 1.1);
-    x.moveTo(at(0) + s, y + s * 0.5); x.lineTo(at(0) - s, y + s * 0.5); x.lineTo(at(0) - s * 0.4, y + s * 1.1); x.stroke();
-    // bag
-    x.beginPath(); x.roundRect(at(1) - s, y - s * 0.55, s * 2, s * 1.7, s * 0.3); x.stroke();
-    x.beginPath(); x.arc(at(1), y - s * 0.55, s * 0.5, Math.PI, 0); x.stroke();
-    // sun
-    x.beginPath(); x.arc(at(2), y, s * 0.5, 0, 7); x.stroke();
-    for (let i = 0; i < 8; i++) {
-      const a = (i * Math.PI) / 4;
-      x.beginPath(); x.moveTo(at(2) + Math.cos(a) * s * 0.9, y + Math.sin(a) * s * 0.9); x.lineTo(at(2) + Math.cos(a) * s * 1.2, y + Math.sin(a) * s * 1.2); x.stroke();
-    }
-    // top
-    x.beginPath(); x.moveTo(at(3), y + s); x.lineTo(at(3), y - s); x.moveTo(at(3) - s * 0.7, y - s * 0.3); x.lineTo(at(3), y - s); x.lineTo(at(3) + s * 0.7, y - s * 0.3); x.stroke();
-    x.fillStyle = 'rgba(243,244,247,0.16)';
-    for (let i = 0; i < 3; i++) x.fillRect(W * (0.26 + i * 0.24), H * 0.28, 2, H * 0.44);
-  },
-  check(x, W, H) {
-    stroke(x, COLORS.white, H * 0.1);
-    x.beginPath(); x.moveTo(W * 0.3, H * 0.52); x.lineTo(W * 0.45, H * 0.67); x.lineTo(W * 0.72, H * 0.36); x.stroke();
-  },
-  avatar(x, W, H) {
-    text(x, 'GS', W / 2, H / 2, H * 0.36, COLORS.white, 600);
-  },
-  tag(x, W, H) {
-    text(x, '₹1,499', W * 0.6, H / 2, H * 0.38, COLORS.ink, 600);
-  },
-  banner(x, W, H) {
-    // artwork on the right
-    x.save();
-    rrect(x, 0, 0, W, H, 0); x.clip();
-    x.fillStyle = COLORS.violet;
-    x.beginPath(); x.arc(W * 0.86, H * 0.42, H * 0.62, 0, 7); x.fill();
-    x.fillStyle = COLORS.lime;
-    x.beginPath(); x.arc(W * 0.66, H * 0.95, H * 0.3, 0, 7); x.fill();
-    x.fillStyle = COLORS.white;
-    x.beginPath(); x.arc(W * 0.93, H * 0.9, H * 0.16, 0, 7); x.fill();
+  'tj-leaf'(x, W, H, A) {
+    cloth(x, W, H, A.leaf, W * 0.62, '#354d2c');
+    x.save(); x.scale(W / 300, H / 80); x.lineCap = 'round';
+    x.strokeStyle = 'rgba(182,202,121,0.68)'; x.lineWidth = 1.7; x.stroke(new Path2D('M7 13C88 27 206 51 292 66'));
+    x.strokeStyle = 'rgba(182,202,121,0.34)'; x.lineWidth = 0.8;
+    x.stroke(new Path2D('M33 18 36 3m15 19L58 3m14 23L81 5m12 25 12-24m10 29 14-27m7 31 17-29m7 33 19-28m3 32 21-24m1 28 22-20m0 25 20-15M37 19 18 29m40-6L32 42m46-15L52 52m48-21L75 60m47-24-22 30m45-25-19 30m41-26-15 30m36-26-10 28m32-23-5 23m27-19v20m22-15 3 13'));
     x.restore();
-    // chip and headline
-    x.fillStyle = 'rgba(243,244,247,0.14)';
-    rrect(x, W * 0.05, H * 0.1, H * 0.46, H * 0.15, H * 0.075); x.fill();
-    text(x, 'New in', W * 0.05 + H * 0.23, H * 0.175, H * 0.078, COLORS.white, 520);
-    text(x, 'Made to be', W * 0.05, H * 0.36, H * 0.14, COLORS.white, 560, 'left');
-    text(x, 'picked up.', W * 0.05, H * 0.51, H * 0.14, COLORS.white, 560, 'left');
+    text(x, 'Explore the menu', W * 0.44, H * 0.52, H * 0.23, '#fafbf9', FONT.dm, 600);
+    ringArrow(x, W * 0.76, H * 0.52, H * 0.15, '#fafbf9');
   },
-  tile(art) {
-    return (x, W, H) => {
-      const m = H * 0.07;
-      const ih = H * 0.62;
-      x.save();
-      rrect(x, m, m, W - 2 * m, ih, H * 0.07); x.clip();
-      x.fillStyle = COLORS.mist; x.fillRect(0, 0, W, H);
-      if (art === 0) {
-        x.fillStyle = COLORS.lime; x.beginPath(); x.arc(W * 0.7, m + ih * 0.36, ih * 0.2, 0, 7); x.fill();
-        x.fillStyle = COLORS.violet; x.beginPath(); x.arc(W * 0.34, m + ih * 1.15, ih * 0.62, 0, 7); x.fill();
-        x.fillStyle = COLORS.ink; x.beginPath(); x.arc(W * 0.78, m + ih * 1.3, ih * 0.6, 0, 7); x.fill();
-      } else if (art === 1) {
-        x.fillStyle = COLORS.ink; rrect(x, W * 0.36, m + ih * 0.2, W * 0.28, ih * 0.9, W * 0.05); x.fill();
-        x.fillStyle = COLORS.violet; x.fillRect(W * 0.36, m + ih * 0.5, W * 0.28, ih * 0.22);
-        x.fillStyle = COLORS.white; rrect(x, W * 0.44, m + ih * 0.08, W * 0.12, ih * 0.16, W * 0.02); x.fill();
-      } else {
-        x.fillStyle = COLORS.violet; x.beginPath(); x.arc(W * 0.4, m + ih * 0.55, ih * 0.3, 0, 7); x.fill();
-        x.fillStyle = COLORS.ink; x.beginPath(); x.arc(W * 0.6, m + ih * 0.55, ih * 0.3, 0, 7); x.fill();
-        x.fillStyle = COLORS.lime; x.beginPath(); x.arc(W * 0.5, m + ih * 0.55, ih * 0.13, 0, 7); x.fill();
-      }
-      x.restore();
-      x.fillStyle = 'rgba(22,23,29,0.82)';
-      rrect(x, m * 1.3, m + ih + H * 0.065, W * 0.42, H * 0.055, H * 0.03); x.fill();
-      x.fillStyle = 'rgba(22,23,29,0.28)';
-      rrect(x, m * 1.3, m + ih + H * 0.155, W * 0.24, H * 0.05, H * 0.025); x.fill();
-      x.fillStyle = COLORS.violet;
-      x.beginPath(); x.arc(W - m * 1.9, m + ih + H * 0.12, H * 0.055, 0, 7); x.fill();
-    };
+  'tj-terra'(x, W, H, A) {
+    cloth(x, W, H, A.terracotta, W * 1.1, '#7b1c13');
+    text(x, 'Visit Tanjore', W * 0.42, H / 2, H * 0.3, '#fafbf9', FONT.dm, 600);
+    ringArrow(x, W * 0.82, H / 2, H * 0.21, '#fafbf9');
+  },
+  'tj-chip'(x, W, H) {
+    x.fillStyle = '#f5f5f4'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#7b1c13'; x.lineWidth = H * 0.05;
+    x.beginPath(); x.roundRect(H * 0.09, H * 0.09, W - H * 0.18, H * 0.82, H * 0.28); x.stroke();
+    text(x, 'Dosa', W / 2, H / 2, H * 0.36, '#7b1c13', FONT.dm, 500);
+  },
+  'tj-dock'(x, W, H, A) {
+    cloth(x, W, H, A.stone, W * 0.8, '#414644');
+    [ICON.whatsapp, ICON.chat, ICON.top].forEach((d, i) => icon(x, d, W * (0.2 + i * 0.3), H / 2, H * 0.44, '#fafbf9', 1.5));
+  },
+  'sv-gold'(x, W, H) {
+    gradient(x, W, H, '#dcc494', '#c3a877');
+    text(x, 'Explore sunglasses', W * 0.44, H / 2, H * 0.27, '#102b2d', FONT.plex, 600);
+    icon(x, 'M4 12h16m-6-6 6 6-6 6', W * 0.86, H / 2, H * 0.3, '#102b2d', 1.9);
+  },
+  'sv-chip'(x, W, H, A) {
+    x.fillStyle = '#163234'; x.fillRect(0, 0, W, H);
+    x.strokeStyle = '#d4bb8a'; x.lineWidth = H * 0.05;
+    x.beginPath(); x.roundRect(H * 0.08, H * 0.08, W - H * 0.16, H * 0.84, H * 0.24); x.stroke();
+    x.fillStyle = '#fff'; x.beginPath(); x.roundRect(H * 0.2, H * 0.2, H * 0.92, H * 0.6, H * 0.14); x.fill();
+    if (A.frame) x.drawImage(A.frame, H * 0.2, H * 0.12, H * 0.92, H * 0.92 * (A.frame.height / A.frame.width));
+    text(x, 'Grey', W * 0.72, H / 2, H * 0.3, '#f5f3e9', FONT.plex, 500);
+  },
+  'sv-dock'(x, W, H) {
+    gradient(x, W, H, '#1c4144', '#132f31');
+    x.strokeStyle = 'rgba(215,234,217,0.3)'; x.lineWidth = H * 0.025;
+    x.beginPath(); x.roundRect(H * 0.03, H * 0.03, W - H * 0.06, H * 0.94, H * 0.3); x.stroke();
+    const at = (i) => W * (0.14 + i * 0.24);
+    [[ICON.compare, 'Compare'], [ICON.cart, 'Cart'], [ICON.sun, 'Theme']].forEach(([d, label], i) => {
+      icon(x, d, at(i), H * 0.4, H * 0.34, '#f5f3e9', 1.5);
+      text(x, label, at(i), H * 0.74, H * 0.14, '#f5f3e9', FONT.plex, 500);
+    });
+    icon(x, ICON.lens, at(3), H * 0.4, H * 0.42, '#d4bb8a', 2.2, 40);
+    icon(x, 'M12 16V8m-3.5 3.5L12 8l3.5 3.5', at(3), H * 0.38, H * 0.3, '#f5f3e9', 1.8);
+    text(x, 'Top', at(3), H * 0.74, H * 0.14, '#f5f3e9', FONT.plex, 500);
+    x.fillStyle = '#d4bb8a';
+    for (const i of [0, 1]) { x.beginPath(); x.arc(at(i) + H * 0.17, H * 0.22, H * 0.075, 0, 7); x.fill(); }
+  },
+  'sv-flip'(x, W, H) {
+    // night face on the left half, day face on the right
+    const w = W / 2;
+    x.fillStyle = '#163234'; x.fillRect(0, 0, w, H);
+    x.fillStyle = '#f6f5ef'; x.fillRect(w, 0, w, H);
+    x.lineWidth = H * 0.03;
+    x.strokeStyle = 'rgba(215,234,217,0.34)'; x.beginPath(); x.roundRect(H * 0.05, H * 0.05, w - H * 0.1, H * 0.9, H * 0.26); x.stroke();
+    x.strokeStyle = '#c5ab78'; x.beginPath(); x.roundRect(w + H * 0.05, H * 0.05, w - H * 0.1, H * 0.9, H * 0.26); x.stroke();
+    icon(x, ICON.moon, w / 2, H / 2, H * 0.46, '#f5f3e9', 1.6);
+    icon(x, ICON.sun, w + w / 2, H / 2, H * 0.5, '#173d3d', 1.6);
+  },
+  'cr-logo'(x, W, H) {
+    x.fillStyle = '#1d292f'; x.fillRect(0, 0, W, H);
+    x.save(); x.scale(W / 64, H / 64); x.lineCap = 'square'; x.lineJoin = 'miter';
+    x.strokeStyle = '#70818a'; x.lineWidth = 1; x.stroke(new Path2D('M32 5v54M5 32h54'));
+    x.strokeStyle = '#f8fafb'; x.lineWidth = 3.2;
+    x.stroke(new Path2D('M24 12H13l-3 3v11l3 3h11M38 29V12h11l3 3v4l-3 3H38m8 0 7 7M24 38H13l-3 3v3l3 3h8l3 3v3l-3 3H10M38 56V39h11l3 3v4l-3 3H38m8 0 7 7'));
+    x.strokeStyle = '#b42318'; x.lineWidth = 5; x.stroke(new Path2D('M54 5h5v11'));
+    x.restore();
+  },
+  'cr-red'(x, W, H) {
+    gradient(x, W, H, '#c93a30', '#a0211a', 0.5);
+    const g = x.createRadialGradient(W / 2, 0, 0, W / 2, 0, W * 0.4);
+    g.addColorStop(0, 'rgba(255,255,255,0.4)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+    x.fillStyle = g; x.fillRect(0, 0, W, H);
+    text(x, 'Send an enquiry', W * 0.45, H / 2, H * 0.29, '#fff', FONT.plex, 700);
+    icon(x, 'M7 17 17 7M9 7h8v8', W * 0.86, H / 2, H * 0.32, '#fff', 2.2);
+  },
+  'cr-add'(x, W, H) {
+    gradient(x, W, H, '#fdfeff', '#dde8ed', 0.5);
+    x.strokeStyle = 'rgba(143,167,180,0.75)'; x.lineWidth = H * 0.03;
+    x.beginPath(); x.roundRect(H * 0.03, H * 0.03, W - H * 0.06, H * 0.94, H * 0.27); x.stroke();
+    text(x, 'Add to enquiry tray', W * 0.45, H / 2, H * 0.29, '#233e4a', FONT.plex, 700);
+    icon(x, 'M12 5v14M5 12h14', W * 0.88, H / 2, H * 0.3, '#233e4a', 2.2);
+  },
+  'cr-dock'(x, W, H) {
+    gradient(x, W, H, '#ffffff', '#e3edf1', 0.5);
+    [[ICON.tray, '#294754'], [ICON.swap, '#294754'], [ICON.whatsapp, '#0d704d']].forEach(([d, c], i) => icon(x, d, W * (0.2 + i * 0.3), H / 2, H * 0.46, c, 1.6));
+    x.fillStyle = '#b42318'; x.beginPath(); x.arc(W * 0.27, H * 0.27, H * 0.13, 0, 7); x.fill();
+    text(x, '1', W * 0.27, H * 0.27, H * 0.17, '#fff', FONT.plex, 700);
+  },
+  'wz-wood'(x, W, H, A) {
+    x.fillStyle = '#5a3521'; x.fillRect(0, 0, W, H);
+    if (A.wood) x.drawImage(A.wood, -W * 0.035, -H * 0.1, W * 1.07, H * 1.2);
+    x.shadowColor = 'rgba(0,0,0,0.85)'; x.shadowBlur = H * 0.06; x.shadowOffsetY = H * 0.012;
+    text(x, 'Explore coasters', W * 0.36, H * 0.5, H * 0.21, '#fff8df', FONT.dm, 700);
+    x.shadowColor = 'transparent';
+    icon(x, 'M7 17 17 7M9 7h8v8', W * 0.87, H * 0.47, H * 0.3, '#082e40', 2);
+  },
+  'wz-note'(x, W, H) {
+    x.fillStyle = '#88d8ee'; x.fillRect(0, 0, W, H);
+    text(x, 'NATURE HAS', W / 2, H * 0.26, H * 0.085, '#34251f', FONT.dm, 600);
+    text(x, 'THE BEST', W / 2, H * 0.38, H * 0.085, '#34251f', FONT.dm, 600);
+    text(x, 'ideas.', W / 2, H * 0.6, H * 0.26, '#34251f', FONT.geo, 400);
+    x.save(); x.font = `italic 400 ${H * 0.26}px ${FONT.geo}`; x.restore();
+    x.save(); x.translate(W * 0.32, H * 0.76); x.scale(W / 110, W / 110);
+    x.strokeStyle = '#34616a'; x.lineWidth = 1.6; x.lineCap = 'round';
+    x.stroke(new Path2D('M2 5c4-4 6 3 10 0s6-3 9 0 6 2 9-1 5-1 8 1')); x.restore();
+  },
+  'wz-pola'(x, W, H, A) {
+    x.fillStyle = '#f5efdf'; x.fillRect(0, 0, W, H);
+    const m = W * 0.075;
+    x.fillStyle = '#352b27'; x.fillRect(m, m, W - 2 * m, W - 2 * m);
+    if (A.table) x.drawImage(A.table, m, m, W - 2 * m, W - 2 * m);
+    text(x, 'STEP INTO THE', W / 2, H * 0.86, H * 0.045, '#34251f', FONT.dm, 600);
+    text(x, 'WOODIZM WORLD.', W / 2, H * 0.92, H * 0.045, '#34251f', FONT.dm, 600);
   },
 };
 
-// ---------- materials ----------
+// The lid finish and the colour of the rim for each part.
+const LOOK = {
+  'kh-btn': ['#16331f', 'cloth'], 'kh-add': ['#c98a12', 'cloth'], 'kh-no': ['#16331f', 'cloth'],
+  'tj-leaf': ['#2a3f24', 'satin'], 'tj-terra': ['#6a1810', 'clay'], 'tj-chip': ['#e9e6e1', 'clay'], 'tj-dock': ['#383d3b', 'clay'],
+  'sv-gold': ['#c2a878', 'metal'], 'sv-chip': ['#132b2d', 'gloss'], 'sv-dock': ['#132b2d', 'gloss'], 'sv-flip': ['#1b3c3e', 'gloss'],
+  'cr-logo': ['#1d292f', 'gloss'], 'cr-red': ['#9d2019', 'gloss'], 'cr-add': ['#d9e4e9', 'metal'], 'cr-dock': ['#dde7ec', 'metal'],
+  'wz-wood': ['#4a2817', 'gloss'], 'wz-note': ['#7ccbe0', 'paper'], 'wz-pola': ['#ece4d0', 'paper'],
+};
+const FINISH = {
+  cloth: { roughness: 0.92, clearcoat: 0, env: 0.5 },
+  clay: { roughness: 0.8, clearcoat: 0.05, env: 0.55 },
+  paper: { roughness: 0.85, clearcoat: 0, env: 0.5 },
+  satin: { roughness: 0.5, clearcoat: 0.5, env: 0.8 },
+  gloss: { roughness: 0.32, clearcoat: 1, env: 0.9 },
+  metal: { roughness: 0.3, clearcoat: 0.6, env: 1, metalness: 0.35 },
+  steel: { roughness: 0.24, clearcoat: 0, env: 1.2, metalness: 1 },
+  // the boards are quieter than the parts on them, so they do not mirror the room
+  pane: { roughness: 0.42, clearcoat: 0.5, env: 0.45 },
+  sheet: { roughness: 0.36, clearcoat: 0.3, env: 0.75, metalness: 0.3 },
+  wood: { roughness: 0.6, clearcoat: 0.25, env: 0.4 },
+};
 
 // At full strength the coat turns into a mirror at the silhouette, which draws a
 // dark broken line around light parts. Capping it keeps the gloss and loses the line.
@@ -312,124 +365,97 @@ function softEdge(shader) {
     '#include <lights_physical_fragment>\n#ifdef USE_CLEARCOAT\n\tmaterial.clearcoatF90 = 0.3;\n#endif',
   );
 }
-
-function gloss(color, map) {
+function material(color, map, finish) {
+  const f = FINISH[finish];
   const m = new THREE.MeshPhysicalMaterial({
-    color: map ? '#ffffff' : color,
-    map: map || null,
-    roughness: 0.34,
-    metalness: 0,
-    clearcoat: 1,
-    clearcoatRoughness: 0.16,
-    envMapIntensity: 1,
+    color: map ? '#ffffff' : color, map: map || null,
+    roughness: f.roughness, metalness: f.metalness || 0,
+    clearcoat: f.clearcoat, clearcoatRoughness: 0.18, envMapIntensity: f.env,
   });
   m.onBeforeCompile = softEdge;
   return m;
 }
-
-// ---------- parts ----------
-
-function mesh(geometry, material) {
-  const m = new THREE.Mesh(geometry, material);
+function mesh(geometry, mat) {
+  const m = new THREE.Mesh(geometry, mat);
   m.castShadow = true;
   m.receiveShadow = true;
   return m;
 }
 
-export function buildParts(anisotropy = 4) {
-  const flat = {};
-  for (const k of Object.keys(COLORS)) flat[k] = gloss(COLORS[k]);
-  // dark parts pick up less of the room, so they stay dark on a light panel
-  flat.ink.envMapIntensity = 0.4;
-  flat.ink.clearcoatRoughness = 0.22;
+// ---------- parts ----------
 
-  const labelled = (spec, shape, depth, labelFn, bevel, curve) => {
-    const s = slab(shape, depth, bevel, curve);
-    let lid = flat[spec.color];
-    if (labelFn) {
-      lid = gloss(null, paint(s.w, s.h, COLORS[spec.color], labelFn, anisotropy));
-      lid.envMapIntensity = flat[spec.color].envMapIntensity;
-      lid.clearcoatRoughness = flat[spec.color].clearcoatRoughness;
-    }
-    return mesh(s.geometry, [lid, flat[spec.color]]);
+export function buildParts(anisotropy = 4, A = {}) {
+  const faced = (spec, shape, bevel, curve, twoFaces = false) => {
+    const [rim, finish] = LOOK[spec.name];
+    const s = slab(shape, spec.d, spec.bevel || bevel, curve, twoFaces);
+    const lid = material(null, paint(s.w * (twoFaces ? 2 : 1), s.h, (x, W, H) => LABELS[spec.name](x, W, H, A), anisotropy), finish);
+    return mesh(s.geometry, [lid, material(rim, null, finish)]);
   };
 
   return PARTS.map((spec) => {
     const obj = new THREE.Group();
     const part = { spec, obj, name: spec.name };
-
     switch (spec.kind) {
-      case 'pill':
-        obj.add(labelled(spec, roundRect(spec.w, spec.h, spec.h / 2), spec.d, LABELS[spec.name], 0.13, 10));
-        if (spec.name === 'cart') {
-          const badge = mesh(new THREE.SphereGeometry(0.34, 32, 20), flat.lime);
-          badge.position.set(spec.w / 2 - 0.22, spec.h / 2 - 0.12, 0.12);
-          obj.add(badge);
+      case 'box':
+        obj.add(faced(spec, roundRect(spec.w, spec.h, spec.r), Math.min(0.11, spec.d * 0.3), 10));
+        break;
+      case 'leaf':
+        obj.add(faced(spec, leaf(spec.w, spec.h), 0.1, 16));
+        break;
+      case 'flip': {
+        // Shiva's theme button: it turns over to change the whole page between day and night
+        const body = faced(spec, roundRect(spec.w, spec.h, spec.r), 0.1, 10, true);
+        obj.add(body);
+        part.toggle = { body, value: 0, target: 0 };
+        break;
+      }
+      case 'lens': {
+        const s = slab(lens(spec.size), spec.d, 0.09, 20);
+        obj.add(mesh(s.geometry, material('#d4bb8a', null, 'metal')));
+        break;
+      }
+      case 'bow': {
+        // Khadi's bow, from the hero's own curves (300 x 330 drawing), as red thread
+        const k = spec.size / 274;
+        const P = (x, y) => new THREE.Vector3(x * k, (18 - y) * k, 0);
+        const cubic = (a) => new THREE.CubicBezierCurve3(P(a[0], a[1]), P(a[2], a[3]), P(a[4], a[5]), P(a[6], a[7]));
+        const runs = [
+          [[-8, -3, -44, -60, -134, -62, -137, -12], [-137, -12, -139, 32, -58, 29, -8, 5]],
+          [[8, -3, 46, -62, 131, -56, 135, -10], [135, -10, 138, 34, 56, 28, 8, 5]],
+          [[-3, 8, -10, 28, -32, 36, -30, 60], [-30, 60, -29, 72, -37, 82, -40, 92]],
+          [[3, 8, 12, 34, 37, 48, 35, 76], [35, 76, 34, 88, 39, 96, 37, 104]],
+        ];
+        const thread = material('#a3122a', null, 'cloth');
+        runs.forEach((run, i) => {
+          const path = new THREE.CurvePath();
+          run.forEach((a) => path.add(cubic(a)));
+          const tube = mesh(new THREE.TubeGeometry(path, 56, 0.075, 10, false), thread);
+          tube.position.z = i < 2 ? 0.05 : -0.03;
+          obj.add(tube);
+        });
+        const knot = mesh(slab(roundRect(26 * k, 20 * k, 8 * k), 0.24, 0.07, 8).geometry, material('#8f0f24', null, 'cloth'));
+        knot.position.set(0, 18 * k, 0.06);
+        obj.add(knot);
+        break;
+      }
+      case 'needle': {
+        const steel = material('#cfd5d9', null, 'steel');
+        const shaft = mesh(new THREE.CylinderGeometry(0.015, 0.075, spec.w, 16), steel);
+        shaft.rotation.z = -Math.PI / 2;
+        const eye = mesh(new THREE.TorusGeometry(0.11, 0.045, 12, 28), steel);
+        eye.scale.set(1.5, 0.75, 1);
+        eye.position.x = -spec.w / 2 - 0.1;
+        obj.add(shaft, eye);
+        break;
+      }
+      case 'star': {
+        // Woodizm's asterisk, in resin blue
+        const resin = material('#62c6e4', null, 'gloss');
+        for (let i = 0; i < 4; i++) {
+          const arm = mesh(new THREE.CapsuleGeometry(0.085, spec.size - 0.17, 6, 14), resin);
+          arm.rotation.z = (i * Math.PI) / 4;
+          obj.add(arm);
         }
-        break;
-      case 'slab':
-        obj.add(labelled(spec, roundRect(spec.w, spec.h, spec.r), spec.d, LABELS[spec.name], 0.1, 8));
-        break;
-      case 'tile':
-        obj.add(labelled(spec, roundRect(spec.w, spec.h, spec.r), spec.d, LABELS.tile(spec.art), 0.09, 8));
-        break;
-      case 'disc':
-        obj.add(labelled(spec, circle(spec.r), spec.d, LABELS[spec.name], 0.12, 20));
-        break;
-      case 'tag':
-        obj.add(labelled(spec, tag(spec.w, spec.h), spec.d, LABELS.tag, 0.07, 8));
-        break;
-      case 'star':
-        obj.add(labelled(spec, star(spec.r, spec.r * 0.5), spec.d, null, 0.12, 4));
-        break;
-      case 'heart':
-        obj.add(labelled(spec, heart(spec.size), spec.d, null, 0.13, 14));
-        break;
-      case 'cursor':
-        obj.add(labelled(spec, cursor(spec.size), spec.d, null, 0.07, 4));
-        break;
-      case 'ball':
-        obj.add(mesh(new THREE.SphereGeometry(spec.r, 28, 18), flat[spec.color]));
-        break;
-      case 'radio': {
-        obj.add(mesh(new THREE.TorusGeometry(spec.r, 0.15, 20, 48), flat.white));
-        obj.add(mesh(new THREE.SphereGeometry(0.25, 28, 18), flat.violet));
-        break;
-      }
-      case 'percent': {
-        const k = spec.size / 1.5;
-        const ring = new THREE.TorusGeometry(0.27 * k, 0.115 * k, 18, 36);
-        const a = mesh(ring, flat.lime); a.position.set(-0.42 * k, 0.42 * k, 0);
-        const b = mesh(ring, flat.lime); b.position.set(0.42 * k, -0.42 * k, 0);
-        const bar = mesh(new THREE.CapsuleGeometry(0.115 * k, 1.5 * k, 8, 18), flat.lime);
-        bar.rotation.z = -Math.PI / 4;
-        obj.add(a, b, bar);
-        break;
-      }
-      case 'slider': {
-        const knobX = 0.6;
-        const left = spec.w / 2 + knobX, right = spec.w / 2 - knobX;
-        const filled = mesh(new THREE.CapsuleGeometry(0.15, left, 8, 18), flat.violet);
-        filled.rotation.z = Math.PI / 2; filled.position.x = -spec.w / 2 + left / 2;
-        const rest = mesh(new THREE.CapsuleGeometry(0.15, right, 8, 18), flat.mist);
-        rest.rotation.z = Math.PI / 2; rest.position.x = knobX + right / 2;
-        const knob = mesh(new THREE.SphereGeometry(0.44, 32, 20), flat.white);
-        knob.position.x = knobX;
-        obj.add(filled, rest, knob);
-        break;
-      }
-      case 'toggle': {
-        const s = slab(roundRect(spec.w, spec.h, spec.h / 2), spec.d, 0.13, 10);
-        const track = gloss(COLORS.ink);
-        track.envMapIntensity = 0.5;
-        const body = mesh(s.geometry, track);
-        const knob = mesh(new THREE.SphereGeometry(0.47, 32, 20), flat.white);
-        knob.scale.z = 0.92;
-        obj.add(body, knob);
-        const off = new THREE.Color('#3a3c48'), on = new THREE.Color(COLORS.violet);
-        part.toggle = { knob, track, value: 0, target: 0, off, on, travel: spec.w / 2 - spec.h / 2 };
-        knob.position.x = -part.toggle.travel;
-        track.color.copy(off);
         break;
       }
       default:
@@ -439,10 +465,64 @@ export function buildParts(anisotropy = 4) {
   });
 }
 
-// Ease the toggle's knob and track colour toward its state.
+// One board per project, painted in the material its card is made of.
+const BOARD_ART = {
+  khadi(x, W, H, A) {
+    cloth(x, W, H, A.ivory, W * 0.42, '#ebe2ca');
+    x.fillStyle = 'rgba(214,196,150,0.25)'; x.fillRect(0, 0, W, H);
+    x.fillStyle = '#28593c'; x.fillRect(W * 0.03, 0, W * 0.024, H);
+    x.fillStyle = '#b3212b'; x.fillRect(W * 0.064, 0, W * 0.009, H);
+  },
+  tanjore(x, W, H, A) { cloth(x, W, H, A.terracotta, W * 0.75, '#a04a2c'); x.fillStyle = 'rgba(196,110,72,0.35)'; x.fillRect(0, 0, W, H); },
+  shiva(x, W, H) { gradient(x, W, H, '#1d4749', '#0d2325', 0.9); },
+  crsr(x, W, H) {
+    gradient(x, W, H, '#b9c0c9', '#8b939e', 1.57);
+    for (let i = 0; i < 900; i++) {
+      const y = Math.random() * H, w = W * (0.1 + Math.random() * 0.6);
+      x.fillStyle = Math.random() > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(40,50,60,0.05)';
+      x.fillRect(Math.random() * W - w / 2, y, w, 1 + Math.random());
+    }
+  },
+  woodizm(x, W, H) {
+    gradient(x, W, H, '#6b3f25', '#3f2415', 0.4);
+    x.strokeStyle = 'rgba(30,14,8,0.28)'; x.lineWidth = 1.4;
+    for (let i = 0; i < 46; i++) {
+      const y = (i / 46) * H * 1.2 - H * 0.1;
+      x.beginPath(); x.moveTo(0, y);
+      x.bezierCurveTo(W * 0.3, y + Math.sin(i) * 14, W * 0.6, y - Math.cos(i * 1.7) * 16, W, y + Math.sin(i * 0.6) * 10); x.stroke();
+    }
+    // the resin river
+    x.save(); x.translate(W / 2, H / 2); x.rotate(-0.6);
+    const g = x.createLinearGradient(0, -H * 0.2, 0, H * 0.2);
+    g.addColorStop(0, '#0a3f6e'); g.addColorStop(0.5, '#1c8fc4'); g.addColorStop(1, '#0c4a7c');
+    x.fillStyle = g; x.fillRect(-W, -H * 0.17, W * 2, H * 0.34);
+    x.restore();
+  },
+};
+const BOARD_FINISH = { khadi: 'cloth', tanjore: 'clay', shiva: 'pane', crsr: 'sheet', woodizm: 'wood' };
+const BOARD_RIM = { khadi: '#d9cfb4', tanjore: '#8a3c24', shiva: '#0f292b', crsr: '#9aa2ac', woodizm: '#3a2114' };
+
+export function buildBoards(anisotropy = 4, A = {}) {
+  return BOARDS.map((spec, index) => {
+    const s = slab(roundRect(BOARD.w, BOARD.h, BOARD.r), BOARD.d, 0.08, 10);
+    const finish = BOARD_FINISH[spec.name];
+    const lid = material(null, paint(BOARD.w, BOARD.h, (x, W, H) => {
+      BOARD_ART[spec.name](x, W, H, A);
+      // where the live site will sit once the board reaches its card
+      x.fillStyle = 'rgba(0,0,0,0.2)';
+      x.beginPath(); x.roundRect(W * 0.1, H * 0.1667, W * 0.8, H * 0.6667, W * 0.014); x.fill();
+    }, anisotropy), finish);
+    const obj = new THREE.Group();
+    obj.add(mesh(s.geometry, [lid, material(BOARD_RIM[spec.name], null, finish)]));
+    return { spec, obj, name: spec.name, index };
+  });
+}
+
+// Ease the theme button over to its other face.
 export function updateToggle(t, dt) {
-  const k = 1 - Math.exp(-dt * 14);
+  const k = 1 - Math.exp(-dt * 9);
   t.value += (t.target - t.value) * k;
-  t.knob.position.x = THREE.MathUtils.lerp(-t.travel, t.travel, t.value);
-  t.track.color.copy(t.off).lerp(t.on, t.value);
+  const e = t.value;
+  t.body.rotation.y = e * Math.PI;
+  t.body.position.z = Math.sin(e * Math.PI) * 0.5;
 }

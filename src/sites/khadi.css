@@ -1,0 +1,104 @@
+/* Khadi India */
+.m-khadi { background: #fbf8f2; }
+.kh { position: absolute; inset: 0; font-family: 'Figtree', system-ui, sans-serif; color: #10231a; background: #fbf8f2 url('./img/khadi-tex-ivory.webp') 0 0 / 150px; }
+.kh .sw--red rect { stroke: rgba(163, 18, 42, 0.62); }
+.kh .sw--gold rect { stroke: #e9b949; }
+.kh .sw--dark rect { stroke: rgba(101, 13, 28, 0.7); }
+.kh small { font-family: 'Geist Mono', monospace; text-transform: uppercase; letter-spacing: 0.08em; }
+
+.kh-strip { height: 18px; overflow: hidden; background: #e9a21b url('./img/khadi-tex-haldi.webp') 0 0 / 150px; position: relative; }
+.kh-strip::before, .kh-strip::after { content: ''; position: absolute; left: 0; right: 0; height: 1px; top: 2px; background: repeating-linear-gradient(90deg, #a3122a80 0 4px, transparent 4px 7.5px); }
+.kh-strip::after { top: auto; bottom: 2px; }
+.kh-strip__row { display: flex; align-items: center; gap: 12px; width: max-content; height: 18px; animation: m-marquee 36s linear infinite; font: 500 7px/1 'Geist Mono', monospace; letter-spacing: 0.08em; text-transform: uppercase; color: #2a1703; white-space: nowrap; }
+.kh-strip__row b { color: #a3122a; font-weight: 700; }
+
+.kh-head { position: absolute; left: 0; top: 18px; width: 100%; height: 46px; padding: 0 22px; display: flex; align-items: center; gap: 18px; background: #fbf8f2 url('./img/khadi-tex-ivory.webp') 40px 20px / 150px; transition: transform 1.15s cubic-bezier(0.65, 0, 0.2, 1), box-shadow 0.6s; z-index: 5; }
+.kh-head::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 1px; background: repeating-linear-gradient(90deg, #a3122a80 0 4px, transparent 4px 7.5px); }
+.is-open .kh-head { transform: translateY(-18px); box-shadow: 0 6px 14px -8px rgba(16, 35, 26, 0.35); }
+.kh-logo img { width: 112px; height: auto; }
+.kh-head nav { flex: 1; display: flex; justify-content: center; gap: 15px; font-size: 9.5px; font-weight: 500; }
+.kh-cart { position: relative; display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 9px; border-radius: 8px; background: #e9a21b url('./img/khadi-tex-haldi.webp') 0 0 / 120px; color: #2a1703; font-size: 9px; font-weight: 700; box-shadow: inset 0 0 0 1px rgba(42, 23, 3, 0.25); }
+
+.kh-hero { position: relative; height: 336px; margin-top: 46px; overflow: hidden; }
+.kh-band { position: absolute; left: 236px; top: 0; bottom: 0; width: 40px; background: #1a3c27 url('./img/khadi-tex-neem.webp') 0 0 / 130px; transition: transform 1.3s var(--e); }
+.kh-band::before { content: ''; position: absolute; left: 100%; top: 0; bottom: 0; width: 30px; background: #a3122a; box-shadow: inset 2px 0 0 rgba(101, 13, 28, 0.6), inset -6px 0 0 -4px rgba(251, 243, 223, 0.5); }
+.kh-band::after { content: ''; position: absolute; left: calc(100% + 30px); top: 0; bottom: 0; width: 5px; background: conic-gradient(from 45deg at 0 50%, #a3122a 90deg, transparent 0) 0 0 / 5px 7px; }
+.kh-cord { position: absolute; background: repeating-linear-gradient(115deg, #a3122a 0 2.6px, #650d1c 2.6px 3.6px); box-shadow: 0 0 0 1.4px #fbf3df, 0 2px 3px rgba(16, 35, 26, 0.25); transition: transform 1.2s var(--e); }
+.kh-cord--a, .kh-cord--b { left: 0; right: 0; height: 3px; top: 108px; }
+.kh-cord--b { top: 188px; }
+.kh-cord--v { top: 0; bottom: 0; width: 3px; left: 145px; background: repeating-linear-gradient(25deg, #a3122a 0 2.6px, #650d1c 2.6px 3.6px); }
+.kh-bow { position: absolute; left: 80px; top: 113px; }
+.kh-loop, .kh-tail { stroke-dasharray: 1; stroke-dashoffset: 0; transition: stroke-dashoffset 1s var(--e); }
+.kh-knot { transition: opacity 0.4s 0.5s; }
+.kh-word { position: absolute; left: 334px; top: 86px; font: 400 96px/1.25 'Tiro Devanagari Hindi', serif; color: #a3122a; text-shadow: 2px 2px 0 #f0c156, 0 3px 4px rgba(58, 5, 15, 0.3); white-space: nowrap; transition: transform 1.2s var(--e); }
+.kh-label { position: absolute; left: 322px; top: 208px; width: 214px; height: 30px; display: grid; place-items: center; border-radius: 9px; background: #fbf8f2 url('./img/khadi-tex-ivory.webp') 30px 60px / 150px; box-shadow: 0 0 0 1px rgba(16, 35, 26, 0.18), 0 3px 8px rgba(16, 35, 26, 0.12); font: 500 11.5px/1 'Fraunces', Georgia, serif; }
+.kh-cta { position: absolute; left: 20px; top: 252px; width: 196px; height: 60px; padding: 11px 0 0 12px; display: flex; gap: 8px; border-radius: 16px; background: #fbf8f2 url('./img/khadi-tex-ivory.webp') 80px 10px / 150px; box-shadow: 0 0 0 1px rgba(16, 35, 26, 0.2), 0 8px 18px -6px rgba(16, 35, 26, 0.3); }
+.kh-btn { position: relative; width: 122px; height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 12px; background: #1a3c27 url('./img/khadi-tex-neem.webp') 0 0 / 130px; color: #fbf3df; font-size: 10.5px; font-weight: 700; box-shadow: 0 2px 5px rgba(16, 35, 26, 0.35); transition: transform 0.35s var(--e), filter 0.3s; }
+.kh-btn i { font-style: normal; transition: transform 0.4s var(--e); }
+.kh-btn:is(:hover, .is-hover) { transform: translateY(-1px); filter: brightness(1.12); }
+.kh-btn:is(:hover, .is-hover) i { transform: translateX(3px); }
+.kh-btn:is(:hover, .is-hover) .sw rect, .kh-add:is(:hover, .is-hover) .sw rect { animation: m-run 0.7s linear infinite; }
+.kh-btn.is-press, .kh-add.is-press { transform: scale(0.95); }
+.kh-wheel { transform-origin: 28px 30px; transform-box: view-box; transition: rotate 1.2s cubic-bezier(0.65, 0, 0.2, 1); }
+.kh-btn:is(:hover, .is-hover) ~ .kh-charkha .kh-wheel { animation: m-spin 1.3s linear infinite; }
+.is-open .kh-wheel { rotate: 420deg; }
+
+/* scrolled: the cords are pulled, the bow unties, the wrap slides off */
+.is-open .kh-cord--a { transform: translateX(-104%); }
+.is-open .kh-cord--b { transform: translateX(104%); }
+.is-open .kh-cord--v { transform: translateY(104%); }
+.is-open .kh-loop, .is-open .kh-tail { stroke-dashoffset: 1; }
+.is-open .kh-knot { opacity: 0; transition-delay: 0s; }
+.is-open .kh-band { transform: translateY(-40%); }
+
+.kh-best { position: relative; height: 344px; padding: 20px 20px 0; }
+.kh-sec { display: flex; align-items: center; gap: 12px; height: 44px; }
+.kh-no { position: relative; width: 40px; height: 42px; border-radius: 10px; display: grid; place-content: center; text-align: center; background: #1a3c27 url('./img/khadi-tex-neem.webp') 0 0 / 130px; color: #fbf3df; }
+.kh-no small { font-size: 6px; color: #f0c156; }
+.kh-no b { font: 600 14px/1 'Fraunces', serif; }
+.kh-sec__t small { font-size: 7.5px; color: #a3122a; font-weight: 500; }
+.kh-sec__t h2 { font: 500 22px/1.05 'Fraunces', Georgia, serif; letter-spacing: -0.01em; }
+.kh-rule { flex: 1; height: 9px; align-self: flex-end; margin-bottom: 8px; position: relative; background: repeating-linear-gradient(90deg, rgba(16, 35, 26, 0.45) 0 1px, transparent 1px 6px) 0 100% / 100% 5px no-repeat, linear-gradient(rgba(16, 35, 26, 0.45), rgba(16, 35, 26, 0.45)) 0 100% / 100% 1px no-repeat; }
+.kh-rule b { position: absolute; left: 0; bottom: -3px; width: 7px; height: 7px; border-radius: 50%; background: #a3122a; transition: left 1.6s var(--e) 0.5s; }
+.is-open .kh-rule b { left: 62%; }
+.kh-all { display: inline-flex; align-items: center; gap: 6px; height: 28px; padding: 0 4px 0 11px; border-radius: 10px; font-size: 10px; font-weight: 700; background: #fbf8f2; box-shadow: inset 0 0 0 1px rgba(16, 35, 26, 0.25); }
+.kh-all em { font: 500 8px 'Geist Mono', monospace; color: #a3122a; font-style: normal; }
+.kh-all i { width: 20px; height: 20px; border-radius: 7px; display: grid; place-items: center; background: #1a3c27; color: #fbf3df; font-style: normal; font-size: 10px; }
+
+.kh-panel { position: relative; height: 228px; margin-top: 12px; border-radius: 16px; background: #1a3c27 url('./img/khadi-tex-neem.webp') 0 0 / 130px; color: #fbf3df; box-shadow: 0 12px 24px -12px rgba(16, 35, 26, 0.6); }
+.kh-door { position: absolute; left: 34px; top: 20px; width: 150px; }
+.kh-door__out { width: 142px; height: 176px; margin: 0 auto; padding: 7px 7px 0; clip-path: url(#kh-arch); background: #e9a21b url('./img/khadi-tex-haldi.webp') 0 0 / 120px; transition: transform 0.9s var(--e) 0.5s; transform: translateY(26px); }
+.is-open .kh-door__out { transform: none; }
+.kh-door__in { width: 128px; height: 169px; clip-path: url(#kh-arch); background: radial-gradient(circle at 50% 78%, #fffdf8, #f1e7d2 70%); display: grid; place-items: end center; }
+.kh-door__in img { width: 96px; height: auto; margin-bottom: 4px; mix-blend-mode: multiply; }
+.kh-sill { display: block; height: 8px; border-radius: 3px; background: #e9a21b url('./img/khadi-tex-haldi.webp') 0 0 / 120px; box-shadow: 0 3px 6px rgba(0, 0, 0, 0.3); position: relative; }
+.kh-sill::after { content: ''; position: absolute; left: 4px; right: 4px; top: 3.5px; height: 1px; background: repeating-linear-gradient(90deg, #650d1c 0 4px, transparent 4px 7.5px); }
+.kh-flag { position: absolute; left: -6px; top: 34px; padding: 4px 12px 4px 7px; background: #a3122a; color: #fff3ec; font: 600 5.5px/1 'Geist Mono', monospace; letter-spacing: 0.12em; text-transform: uppercase; clip-path: polygon(0 0, 100% 0, 88% 50%, 100% 100%, 0 100%); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.3); }
+.kh-flag em { display: block; font: italic 500 10px/1 'Fraunces', Georgia, serif; letter-spacing: 0; text-transform: none; margin-bottom: 1px; }
+.kh-info { position: absolute; left: 222px; top: 34px; right: 30px; }
+.kh-info small { font-size: 7.5px; color: #f0c156; }
+.kh-info h3 { margin-top: 7px; font: 500 23px/1.08 'Fraunces', Georgia, serif; letter-spacing: -0.01em; max-width: 11em; }
+.kh-price { margin-top: 10px; display: flex; align-items: baseline; gap: 10px; }
+.kh-price b { font-size: 15px; font-weight: 700; }
+.kh-price span { font: 500 8.5px 'Geist Mono', monospace; color: #f0c156; }
+.kh-chips { display: flex; gap: 6px; margin-top: 11px; }
+.kh-chips li { display: inline-flex; align-items: center; gap: 5px; height: 20px; padding: 0 8px; border-radius: 7px; font-size: 9px; font-weight: 600; background: rgba(251, 243, 223, 0.08); box-shadow: inset 0 0 0 1px rgba(240, 193, 86, 0.55); transition: background-color 0.3s; }
+.kh-chips li::before { content: ''; width: 4px; height: 4px; border-radius: 50%; background: #e9a21b; }
+.kh-chips li:is(:hover, .is-hover) { background: rgba(251, 243, 223, 0.2); }
+.kh-buy { display: flex; gap: 8px; margin-top: 14px; }
+.kh-add { position: relative; width: 124px; height: 34px; display: inline-flex; align-items: center; justify-content: center; gap: 7px; border-radius: 11px; background: #e9a21b url('./img/khadi-tex-haldi.webp') 0 0 / 120px; color: #2a1703; font-size: 10.5px; font-weight: 700; box-shadow: 0 3px 8px rgba(0, 0, 0, 0.3); transition: transform 0.3s var(--e), filter 0.3s; }
+.kh-add:is(:hover, .is-hover) { transform: translateY(-1px); filter: brightness(1.08); }
+.kh-wish { width: 34px; height: 34px; border-radius: 11px; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(251, 243, 223, 0.5); }
+
+.kh-tray { position: absolute; right: 16px; bottom: 18px; display: flex; align-items: center; gap: 4px; padding: 4px; border-radius: 13px; background: #1a3c27 url('./img/khadi-tex-neem.webp') 0 0 / 130px; box-shadow: 0 8px 18px -6px rgba(16, 35, 26, 0.6), inset 0 0 0 1px rgba(233, 185, 73, 0.5); z-index: 6; transition: transform 0.5s var(--e); }
+.has-items .kh-tray { transform: translateY(-2px); }
+.kh-traybtn { position: relative; height: 28px; padding: 0 22px 0 8px; display: inline-flex; align-items: center; gap: 5px; border-radius: 9px; background: #e9a21b url('./img/khadi-tex-haldi.webp') 0 0 / 120px; color: #2a1703; font-size: 9px; font-weight: 700; }
+.kh-traybtn b, .kh-cart b { display: grid; place-items: center; min-width: 13px; height: 13px; padding: 0 3px; border-radius: 5px; background: #a3122a; color: #fff3ec; font-size: 7.5px; font-weight: 800; }
+.kh-traybtn b { position: absolute; right: 5px; top: 7.5px; }
+.kh-trayheart { width: 26px; height: 28px; display: grid; place-items: center; color: #fbf3df; }
+.kh-hem { position: absolute; left: 14px; right: 14px; bottom: 6px; height: 5px; z-index: 6; pointer-events: none; }
+.kh-hem i { position: absolute; left: 0; top: 2px; height: 1.6px; width: 9%; background: repeating-linear-gradient(90deg, #a3122a 0 5px, transparent 5px 8px); transition: width 1.15s cubic-bezier(0.65, 0, 0.2, 1); }
+.kh-needle { position: absolute; left: 9%; top: 0; margin-left: 2px; transition: left 1.15s cubic-bezier(0.65, 0, 0.2, 1); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3)); }
+.is-open .kh-hem i { width: 62%; }
+.is-open .kh-needle { left: 62%; }
+.kh-fly { position: absolute; left: 0; top: 0; width: 34px; height: auto; opacity: 0; z-index: 7; pointer-events: none; mix-blend-mode: multiply; }

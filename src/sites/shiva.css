@@ -1,0 +1,75 @@
+/* Shiva Opticals */
+.m-shiva { background: #0d2325; }
+.sv { position: absolute; inset: 0; font-family: 'IBM Plex Sans', system-ui, sans-serif; font-size: 9.5px;
+  --bg: #0d2325; --surface: #163234; --ink: #f5f3e9; --muted: #b3c1ba; --line: #3c5350; --ctl: #819c94; --gold: #d4bb8a; --on-gold: #102b2d;
+  --glass: color-mix(in srgb, #163234 86%, transparent); --rim: #d7ead94d; --hi: inset 0 1px 0 #ebffe447, inset 0 -1px 0 #06171880; --gshadow: 0 16px 40px #0314164d;
+  background: var(--bg); color: var(--ink); transition: background-color 0.7s var(--e), color 0.7s var(--e); }
+.sv.is-light { --bg: #f6f5ef; --surface: #fffefa; --ink: #173d3d; --muted: #526563; --line: #d6ddd4; --ctl: #7e9188; --gold: #c5ab78; --on-gold: #173d3d;
+  --glass: linear-gradient(132deg, #fffefac9, #e6eee5b3 48%, #fffdf5c2); --rim: #ffffffdd; --hi: inset 0 1px 0 #fffffff0, inset 0 -1px 0 #8d9f8d30; --gshadow: 0 14px 34px #173d3d1a; }
+.sv-glass { background: var(--glass); -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25); box-shadow: 0 0 0 1px var(--rim), var(--hi), var(--gshadow); transition: box-shadow 0.7s, height 0.55s var(--e), border-radius 0.55s var(--e); }
+
+.sv-island { position: absolute; left: 10px; right: 10px; top: 9px; height: 58px; padding: 0 14px; display: flex; align-items: center; gap: 14px; border-radius: 18px; z-index: 5; }
+.is-open .sv-island { height: 44px; border-radius: 14px; }
+.sv-logo { width: 128px; height: 22px; background: var(--ink); -webkit-mask: url('./img/shiva-logo.webp') 0 50% / contain no-repeat; mask: url('./img/shiva-logo.webp') 0 50% / contain no-repeat; transition: width 0.55s var(--e), background-color 0.7s; }
+.is-open .sv-logo { width: 110px; }
+.sv-island nav { flex: 1; display: flex; justify-content: center; gap: 15px; font-size: 9px; font-weight: 500; }
+.sv-acts { display: flex; align-items: center; gap: 9px; height: 28px; padding: 0 10px; border-radius: 11px; box-shadow: inset 0 0 0 1px var(--ctl); }
+.sv-bagi { position: relative; }
+.sv-bagi b, .sv-dock b { position: absolute; display: grid; place-items: center; min-width: 10px; height: 10px; padding: 0 2px; border-radius: 10px; background: var(--gold); color: var(--on-gold); font-size: 6.5px; font-weight: 600; }
+.sv-bagi b { right: -6px; top: -5px; }
+
+.sv-hero { position: relative; height: 400px; }
+.sv-copy { position: absolute; left: 24px; top: 104px; width: 250px; }
+.sv-copy h1 { font: 500 47px/1 'Cormorant Garamond', Georgia, serif; letter-spacing: -0.025em; max-width: 5.4em; }
+.sv-copy p { margin-top: 12px; color: var(--muted); font-size: 10.5px; max-width: 16em; line-height: 1.5; transition: color 0.7s; }
+.sv-gold { display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 32px; padding: 0 16px; margin-top: 16px; border-radius: 11px; color: var(--on-gold); font-size: 9.5px; font-weight: 600; white-space: nowrap; background: linear-gradient(140deg, var(--gold), color-mix(in srgb, var(--gold) 90%, #163234)); box-shadow: inset 0 1px #ffffff38, inset 0 -1px #0000001a, 0 5px 12px #173d3d0d; transition: transform 0.35s var(--e), filter 0.3s; }
+.sv-gold svg { transition: transform 0.4s var(--e); }
+.sv-gold:is(:hover, .is-hover) { transform: translateY(-1px); filter: brightness(1.08); }
+.sv-gold:is(:hover, .is-hover) svg { transform: translateX(3px); }
+.sv-gold.is-press { transform: translateY(1px) scale(0.98); }
+.sv-link { display: block; margin-top: 14px; font-size: 9.5px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+.sv-photo { position: absolute; left: 292px; top: 82px; width: 334px; height: 252px; border-radius: 16px; overflow: hidden; }
+.sv-photo img { width: 100%; height: 100%; object-fit: cover; object-position: 100% 50%; transform: scale(1.04); transition: transform 1.6s var(--e); }
+.is-open .sv-photo img { transform: scale(1.12) translateY(10px); }
+.sv-photo figcaption { position: absolute; left: 10px; right: 10px; bottom: 10px; height: 27px; padding: 0 12px; display: flex; align-items: center; justify-content: space-between; border-radius: 12px; font-size: 8px; }
+.sv-photo figcaption b { display: inline-flex; align-items: center; gap: 7px; font-weight: 500; font-size: 8.5px; }
+.sv-brands { position: absolute; left: 0; right: 0; top: 352px; height: 48px; padding-left: 150px; display: flex; align-items: center; gap: 34px; border-top: 1px solid var(--line); font: 600 13px/1 'Cormorant Garamond', Georgia, serif; letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); white-space: nowrap; transition: border-color 0.7s, color 0.7s; }
+
+.sv-product { position: relative; height: 338px; }
+.sv-gallery { position: absolute; left: 24px; top: 20px; width: 276px; }
+.sv-shot { position: relative; height: 204px; border-radius: 14px; background: #fff; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.sv-shot img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transform: scale(0.96); transition: opacity 0.5s, transform 0.8s var(--e); }
+.sv-shot img.is-on { opacity: 1; transform: none; }
+.sv-shot span { position: absolute; left: 9px; top: 8px; font-size: 8px; color: #3a5551; }
+.sv-thumbs { display: flex; justify-content: flex-end; gap: 7px; margin-top: 8px; }
+.sv-thumbs button { width: 54px; height: 44px; border-radius: 8px; background: #fff; overflow: hidden; box-shadow: 0 0 0 1px var(--line); transition: box-shadow 0.3s; }
+.sv-thumbs button.is-on { box-shadow: 0 0 0 2px var(--gold); }
+.sv-thumbs img { width: 100%; height: 100%; object-fit: contain; }
+.sv-detail { position: absolute; left: 324px; top: 26px; width: 292px; }
+.sv-detail h2 { font: 500 34px/1 'Cormorant Garamond', Georgia, serif; letter-spacing: -0.02em; }
+.sv-model { margin-top: 6px; color: var(--muted); font-size: 10px; transition: color 0.7s; }
+.sv-model i { font-style: normal; margin: 0 4px; }
+.sv-price { margin-top: 12px; font-size: 14px; font-weight: 500; }
+.sv-price span { margin-left: 6px; font-size: 8.5px; font-weight: 400; color: var(--muted); }
+.sv-lab { margin-top: 16px; font-size: 9px; color: var(--muted); }
+.sv-lab b { margin-left: 6px; color: var(--ink); font-weight: 500; }
+.sv-chips { display: flex; gap: 7px; margin-top: 7px; }
+.sv-chip { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; border-radius: 10px; font-size: 9.5px; font-weight: 500; box-shadow: inset 0 0 0 1px var(--ctl); transition: box-shadow 0.3s, transform 0.35s var(--e), background-color 0.3s; }
+.sv-chip--pic { padding-left: 5px; }
+.sv-chip img { width: 38px; height: 26px; border-radius: 6px; background: #fff; object-fit: contain; }
+.sv-chip.is-on { box-shadow: inset 0 0 0 1px var(--gold), 0 0 0 1px var(--gold); }
+.sv-chip:is(:hover, .is-hover) { background: color-mix(in srgb, var(--surface) 70%, transparent); }
+.sv-chip.is-press { transform: scale(0.96); }
+.sv-gold--wide { width: 100%; height: 36px; margin-top: 18px; }
+
+.sv-dock { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 3px; padding: 4px; border-radius: 15px; z-index: 6; }
+.sv-dock button { position: relative; width: 35px; height: 38px; display: grid; place-content: center; justify-items: center; gap: 2px; border-radius: 11px; font-size: 7px; font-weight: 500; transition: background-color 0.3s, transform 0.3s var(--e); }
+.sv-dock button:is(:hover, .is-hover) { background: color-mix(in srgb, var(--surface) 60%, transparent); transform: translateY(-1px); }
+.sv-dock button.is-press { transform: translateY(1px) scale(0.96); }
+.sv-dock b { right: 4px; top: 3px; }
+.sv-theme > span { grid-area: 1 / 1; transition: opacity 0.4s, rotate 0.7s var(--e), scale 0.7s var(--e); }
+.sv-moon, .is-light .sv-sun { opacity: 0; rotate: -90deg; scale: 0.5; }
+.is-light .sv-moon { opacity: 1; rotate: 0deg; scale: 1; }
+.sv-ring__t { stroke: var(--ctl); stroke-opacity: 0.72; stroke-width: 1.6; }
+.sv-ring__f { stroke: var(--gold); stroke-width: 2; stroke-dasharray: 100; stroke-dashoffset: 97; transition: stroke-dashoffset 1.15s cubic-bezier(0.65, 0, 0.2, 1); }
+.is-open .sv-ring__f { stroke-dashoffset: 22; }

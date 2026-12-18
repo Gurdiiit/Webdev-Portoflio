@@ -1,5 +1,5 @@
-// The work cards: one plane per project, drawn where its page element is,
-// each with its own material shader.
+// The work cards: one plane per project, drawn where its page element is, each with its
+// own material shader. The site itself is a live window the page lays over the middle.
 import * as THREE from 'three';
 import * as S from './shaders.js';
 
@@ -9,7 +9,6 @@ const MATERIALS = {
   glass: { fragment: S.glassFragment },
   steel: { fragment: S.steelFragment },
   resin: { fragment: S.resinFragment },
-  paper: { fragment: S.paperFragment },
 };
 
 const ease = (t) => { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); };
@@ -40,6 +39,7 @@ export class Cards {
         uMouse: { value: new THREE.Vector2(0.5, 0.5) },
         uVel: { value: new THREE.Vector2() },
         uShot: { value: blank },
+        uInset: { value: new THREE.Vector2(100, 62) },
         uStir: { value: 0.3 },
         uTrail: { value: Array.from({ length: 8 }, () => new THREE.Vector3(0, 0, -100)) },
       };
@@ -60,9 +60,9 @@ export class Cards {
         hover: 0, enter: 0, entered: false, landed: false, hitAt: -100,
         last: new THREE.Vector2(0.5, 0.5), dentAt: new THREE.Vector2(1e5, 1e5), dent: 0,
         load: () => new Promise((resolve) => {
-          if (card.loading) return resolve();
+          if (card.loading || !item.ground) return resolve();
           card.loading = true;
-          loader.load(item.src, (tex) => {
+          loader.load(item.ground, (tex) => {
             tex.colorSpace = THREE.SRGBColorSpace;
             tex.anisotropy = aniso;
             uniforms.uShot.value = tex;
@@ -161,6 +161,7 @@ export class Cards {
       card.mesh.scale.set(r.w * sx, r.h * sy, 1);
       u.uSize.value.set(r.w, r.h);
       u.uRadius.value = r.radius || 24;
+      u.uInset.value.set((r.iw || r.w * 0.8) / 2, (r.ih || r.w * 0.5) / 2);
       u.uTime.value = time;
       u.uHover.value = card.hover;
       u.uIn.value = card.enter;

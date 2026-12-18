@@ -1,6 +1,10 @@
 import './style.css';
 import gsap from 'gsap';
 import Lenis from 'lenis';
+import { mountMini } from './sites/index.js';
+import { img } from './sites/kit.js';
+import { createProjects } from './pages.js';
+import glassGround from './sites/img/shiva-campaign.webp';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -27,7 +31,22 @@ const els = {
 };
 
 // How far through the pinned hero each thing happens (0 = top, 1 = pin ends).
-const BEAT = { assembled: 0.4, narrowFrom: 0.24, narrowTo: 0.5, say: 0.44, release: 0.8, bridge: 0.84 };
+const BEAT = { assembled: 0.34, narrowFrom: 0.4, narrowTo: 0.64, say: 0.56, release: 0.8, bridge: 0.84 };
+
+// His own textures and photos, painted onto the hero parts and boards.
+const HERO_ART = {
+  neem: 'khadi-tex-neem', haldi: 'khadi-tex-haldi', ivory: 'khadi-tex-ivory',
+  leaf: 'tanjore-tex-leaf', terracotta: 'tanjore-tex-terracotta', stone: 'tanjore-tex-stone',
+  frame: 'shiva-prada-02v-grey', wood: 'woodizm-button', table: 'woodizm-table',
+};
+function loadArt() {
+  return Promise.all(Object.entries(HERO_ART).map(([key, name]) => new Promise((resolve) => {
+    const image = new Image();
+    image.onload = () => resolve([key, image]);
+    image.onerror = () => resolve([key, null]);
+    image.src = img(name);
+  }))).then(Object.fromEntries);
+}
 
 const state = {
   W: 0, H: 0, mobile: false, g: 24, navH: 84, footH: 60, pinLen: 0,
@@ -43,9 +62,11 @@ const state = {
 const pixelRatio = () => Math.min(window.devicePixelRatio || 1, state.mobile ? 1.75 : 2, state.dprCap);
 const items = els.cards.map((card) => {
   const media = $('.card__media', card);
-  return { el: card, media, id: card.dataset.card, material: card.dataset.material, src: $('img', media).src, doc: { x: 0, y: 0, w: 1, h: 1 } };
+  const material = card.dataset.material;
+  // only the glass slab needs a picture behind it, to have something to bend
+  return { el: card, media, win: $('[data-mini]', card), id: card.dataset.card, material, ground: material === 'glass' ? glassGround : null, doc: { x: 0, y: 0, w: 1, h: 1 }, live: false, mini: null };
 });
-const frame = { panel: { x: 0, y: 0, w: 1, h: 1, r: 28 }, A: 0, R: 0, open: 0, tiles: [], cards: [], pointer: state.pointer };
+const frame = { panel: { x: 0, y: 0, w: 1, h: 1, r: 28 }, A: 0, N: 0, R: 0, open: 0, tiles: [], cards: [], pointer: state.pointer };
 let stage = null;
 let lenis = null;
 
@@ -68,7 +89,7 @@ function measure() {
   const W = window.innerWidth, H = window.innerHeight;
   const mobile = W < 760;
   const g = mobile ? 12 : 24, navH = mobile ? 64 : 84, footH = mobile ? 48 : 60;
-  Object.assign(state, { W, H, mobile, g, navH, footH, pinLen: Math.round(H * 2.6) });
+  Object.assign(state, { W, H, mobile, g, navH, footH, pinLen: Math.round(H * (mobile ? 2.1 : 2.6)) });
   root.style.setProperty('--vh', `${H}px`);
   root.style.setProperty('--foot', `${footH}px`);
   els.hero.style.height = `${H + state.pinLen}px`;
@@ -95,6 +116,7 @@ function measure() {
     const r = it.media.getBoundingClientRect();
     it.doc = { x: r.left, y: r.top + sy, w: r.width, h: r.height };
     it.radius = parseFloat(getComputedStyle(it.media).borderRadius) || 24;
+    it.iw = it.win.offsetWidth; it.ih = it.win.offsetHeight;
   }
   if (stage) stage.setSize(W, H, pixelRatio(), full.w, full.w < full.h * 0.9);
 }
@@ -164,21 +186,44 @@ function tick(dt) {
   P.inside = P.active && P.x >= p.x && P.x <= p.x + p.w && P.y >= p.y && P.y <= p.y + p.h;
 
   frame.A = clamp01(sc / BEAT.assembled);
+  frame.N = N;
   frame.R = clamp01((s - BEAT.release) / (1 - BEAT.release));
   frame.open = state.grow;
-  const y0 = BEAT.bridge * pinLen;
+  const leave = BEAT.bridge * pinLen, gone = pinLen + H;
   for (let i = 0; i < items.length; i++) {
     const d = items[i].doc;
     const c = frame.cards[i] || (frame.cards[i] = {});
-    c.x = d.x; c.y = d.y - y; c.w = d.w; c.h = d.h; c.radius = items[i].radius;
-    if (i < 3) {
+    const it = items[i];
+    c.x = d.x; c.y = d.y - y; c.w = d.w; c.h = d.h; c.radius = it.radius; c.iw = it.iw; c.ih = it.ih;
+    if (stage) {
+      // A board from the hero lands on every card. The first row's fly straight from the
+      // panel; the rest wait until the panel has left and come in from the side.
       const y1 = d.y + d.h / 2 - H * 0.58;
+      const from = Math.max(y1 - H * 0.95, gone);
+      c.late = y1 - from >= H * 0.5;
+      const y0 = c.late ? from : leave;
+      const mid = d.x + d.w / 2;
+      c.side = Math.abs(mid - W / 2) < W * 0.08 ? (i % 2 ? 1 : -1) : (mid < W / 2 ? -1 : 1);
       c.t = clamp01((y - y0) / Math.max(1, y1 - y0));
       frame.tiles[i] = c;
     }
+    if (!it.mini && c.y < H * 2.2) it.mini = mountMini(it.win, it.id);
   }
 
-  if (stage) stage.frame(dt, frame, state.draw);
+  if (stage) stage.frame(dt, frame, state.draw && !state.covered);
+
+  // The live window is the far side of the board: it turns into view as the board turns over.
+  for (let i = 0; i < items.length; i++) {
+    const it = items[i], c = frame.cards[i];
+    let sx = 1, live;
+    if (stage) {
+      sx = c.t >= 1 ? 1 : c.flip > Math.PI / 2 ? Math.abs(Math.cos(c.flip)) : 0;
+      live = sx > 0.02;
+    } else live = it.live || c.y < H * 0.8;
+    if (live !== it.live) { it.live = live; it.el.classList.toggle('is-live', live); }
+    const v = sx.toFixed(3);
+    if (it.sx !== v) { it.sx = v; it.win.style.setProperty('--sx', v); }
+  }
 }
 
 // ---------- opening ----------
@@ -225,7 +270,7 @@ window.addEventListener('click', (e) => {
   const inside = e.clientX >= p.x && e.clientX <= p.x + p.w && e.clientY >= p.y && e.clientY <= p.y + p.h;
   if (!inside) return;
   if (stage.hero.overToggle(e.clientX, e.clientY)) setTheme(!night());
-  else if (frame.A < 0.25) stage.hero.shock(e.clientX, e.clientY);
+  else if (frame.A < 0.2) stage.hero.shock(e.clientX, e.clientY);
 });
 
 // menu
@@ -240,7 +285,7 @@ document.addEventListener('keydown', (e) => { if (e.key === 'Escape') setMenu(fa
 // in-page links
 document.addEventListener('click', (e) => {
   const a = e.target.closest('a[href^="#"]');
-  if (!a) return;
+  if (!a || a.getAttribute('href').startsWith('#/')) return;
   const target = a.getAttribute('href') === '#top' ? 0 : $(a.getAttribute('href'));
   if (target === null) return;
   e.preventDefault();
@@ -248,6 +293,19 @@ document.addEventListener('click', (e) => {
   if (lenis) lenis.scrollTo(target, { duration: 1.6 });
   else if (target === 0) window.scrollTo({ top: 0, behavior: 'smooth' });
   else target.scrollIntoView({ behavior: 'smooth' });
+});
+
+// project pages
+const projects = createProjects({
+  host: $('[data-project]'),
+  windowRect: (id) => {
+    const it = items.find((x) => x.id === id);
+    if (!it || !it.live) return null;
+    const r = it.win.getBoundingClientRect();
+    return r.bottom > 0 && r.top < window.innerHeight ? r : null;
+  },
+  // while a project page covers the home page, the home page rests
+  onToggle: (open) => { state.covered = open; if (lenis) { if (open) lenis.stop(); else lenis.start(); } },
 });
 
 // plain text blocks rise as they enter
@@ -267,6 +325,7 @@ async function boot() {
 
   if (window.matchMedia('(pointer: fine)').matches) {
     lenis = new Lenis({ autoRaf: false, lerp: 0.11 });
+    if (state.covered) lenis.stop();
   }
 
   let last = performance.now();
@@ -292,17 +351,22 @@ async function boot() {
   state.load.fonts = 1;
 
   try {
-    const { createStage } = await import('./gl/stage.js');
+    const art = loadArt();
+    const { createStage, HERO_FONTS } = await import('./gl/stage.js');
     state.load.code = 1;
+    // the parts are painted with his textures and typefaces, so those come first
+    const [assets] = await Promise.race([
+      Promise.all([art, ...HERO_FONTS.map((font) => document.fonts.load(font))]),
+      wait(4000).then(() => [{}]),
+    ]).catch(() => [{}]);
+    state.load.shots = 1;
     await wait(0);
-    const made = createStage({ canvas: els.canvas, items });
+    const made = createStage({ canvas: els.canvas, items, assets });
     made.setSize(state.W, state.H, pixelRatio(), state.full.w, state.full.w < state.full.h * 0.9);
     made.hero.setToggle(night());
     tick(0);
     await made.warm(frame);
     state.load.scene = 1;
-    await Promise.race([Promise.all(made.cards.cards.slice(0, 3).map((c) => c.load())), wait(2500)]);
-    state.load.shots = 1;
     stage = made;
     root.classList.remove('no-gl');
     root.classList.add('gl');
@@ -315,5 +379,5 @@ async function boot() {
   state.ready = true;
 }
 
-window.__gs = { state, frame, tick, get stage() { return stage; }, get lenis() { return lenis; } };
+window.__gs = { state, frame, tick, items, projects, get stage() { return stage; }, get lenis() { return lenis; } };
 boot();

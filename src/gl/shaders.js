@@ -1,5 +1,6 @@
 // Shaders for the work cards. One material per project, each with its own motion.
-// Colours are authored in display space: the capture is converted once on sampling.
+// The site itself is never drawn here: it is a live window the page lays on top, so it stays sharp.
+// Colours are authored in display space.
 
 const common = /* glsl */ `
 precision highp float;
@@ -12,6 +13,7 @@ uniform float uRadius;   // corner radius in px
 uniform vec2 uMouse;     // pointer in card uv, eased
 uniform vec2 uVel;       // pointer speed, card widths per second
 uniform sampler2D uShot;
+uniform vec2 uInset;     // half size of the site window in px
 varying vec2 vUv;
 
 float sdBox(vec2 p, vec2 b, float r) {
@@ -36,10 +38,8 @@ float fbm(vec2 p) {
 vec3 shot(vec2 uv) { return pow(texture2D(uShot, uv).rgb, vec3(0.4545)); }
 vec3 shotSoft(vec2 uv, float bias) { return pow(texture2D(uShot, uv, bias).rgb, vec3(0.4545)); }
 
-// The capture sits in a 16:10 window in the middle of the card.
-const vec2 INSET = vec2(0.80, 0.80 / 1.6);
-vec2 insetHalf() { return vec2(INSET.x * uSize.x, INSET.y * uSize.x) * 0.5; }
-vec2 insetUv(vec2 p) { vec2 h = insetHalf(); return p / (2.0 * h) + 0.5; }
+// The live site window sits in the middle of the card, drawn by the page on top of this.
+vec2 insetHalf() { return uInset; }
 
 float cardAlpha(vec2 p) {
   float d = sdBox(p, uSize * 0.5, uRadius);
@@ -122,17 +122,19 @@ void main() {
   cloth = mix(cloth, vec3(0.16, 0.36, 0.25), green * 0.9);
   cloth = mix(cloth, vec3(0.70, 0.13, 0.13), red * 0.9);
 
-  // the capture is printed on the cloth, so it moves with it
+  // the site window is tacked to the cloth with a running stitch that moves with the folds
   vec2 pp = p + n.xy * 26.0;
-  vec2 suv = insetUv(pp);
-  float sd = sdBox(pp, insetHalf(), 6.0) + (noise(pp * 0.4) - 0.5) * 2.0;
-  float inkMask = 1.0 - smoothstep(-1.5, 1.5, sd);
-  vec3 print = shot(clamp(suv, 0.0, 1.0));
-  vec3 col = mix(cloth, print, inkMask * 0.96);
+  float sdw = sdBox(pp, insetHalf(), 8.0);
+  vec2 qe = abs(pp) - insetHalf();
+  float along = qe.x > qe.y ? pp.y : pp.x;
+  float seam = (1.0 - smoothstep(0.7, 1.5, abs(sdw - 11.0))) * step(0.42, fract(along / 9.0));
+  vec3 col = mix(cloth, vec3(0.64, 0.07, 0.16), seam * 0.9);
+  float under = 1.0 - smoothstep(-4.0, 28.0, sdBox(p - vec2(4.0, -9.0), insetHalf(), 10.0));
 
   col *= weave;
   col *= 0.8 + 0.32 * diff;
   col += pow(max(diff, 0.0), 14.0) * 0.05;
+  col *= 1.0 - under * 0.4;
   // unroll from the top on entrance
   float roll = 1.0 - uIn;
   float cut = smoothstep(roll - 0.02, roll + 0.02, vUv.y + (noise(vec2(vUv.x * 30.0, 2.0)) - 0.5) * 0.01);
@@ -182,23 +184,13 @@ void main() {
   col += pow(max(dot(reflect(-L, n), vec3(0.0, 0.0, 1.0)), 0.0), 18.0) * 0.07;
   col *= 1.0 + h * 0.35;
 
-  // the capture is a glazed tile pressed into the slab
+  // the site window sits in a recess pressed into the slab
   vec2 hb = insetHalf();
   float sd = sdBox(p, hb, 9.0);
-  float tile = 1.0 - smoothstep(-0.75, 0.75, sd);
-  // presses reach the tile too: the picture bends and shades with them
-  float dh = dents(p);
-  vec2 dn = vec2(dents(p + vec2(3.0, 0.0)) - dh, dents(p + vec2(0.0, 3.0)) - dh) / 3.0;
-  vec2 suv = insetUv(p + dn * 520.0);
-  vec3 glaze = shot(clamp(suv, 0.0, 1.0));
-  glaze *= 1.0 + dh * 0.22 - dot(dn, L.xy) * 9.0;
-  glaze += pow(max(-dot(normalize(dn + 1e-5), L.xy), 0.0), 3.0) * length(dn) * 6.0;
-  float inner = smoothstep(-16.0, 0.0, sd);                 // shade where the tile sits below the clay
   vec2 gd = vec2(sdBox(p + vec2(1.0, 0.0), hb, 9.0) - sd, sdBox(p + vec2(0.0, 1.0), hb, 9.0) - sd);
-  glaze *= 1.0 - inner * (0.28 + 0.3 * max(dot(normalize(gd + 1e-4), -L.xy), 0.0));
-  float sheen = exp(-pow((suv.x + suv.y * 0.6 - 0.55 - (uMouse.x - 0.5) * 0.5) * 3.2, 2.0));
-  glaze += sheen * 0.07 * (0.4 + uHover);
-  col = mix(col, glaze, tile);
+  float rim = smoothstep(24.0, 0.0, sd) * step(0.0, sd);
+  col *= 1.0 - rim * (0.16 + 0.34 * max(dot(normalize(gd + 1e-4), -L.xy), 0.0));
+  col = mix(col, col * 0.4, 1.0 - smoothstep(-0.75, 0.75, sd));
 
   // entrance: the slab comes up out of the dark and settles
   col *= 0.35 + 0.65 * ease(uIn * 1.4);
@@ -212,7 +204,7 @@ export const glassFragment = /* glsl */ `
 ${common}
 vec2 coverUv(vec2 uv) {
   float rb = uSize.x / uSize.y;
-  float s = rb / 1.6;                       // capture is 16:10, the card is narrower
+  float s = rb / 2.41;                      // the ground photo is wider than the card
   return vec2((uv.x - 0.5) * s + 0.5, uv.y);
 }
 void main() {
@@ -303,18 +295,16 @@ void main() {
   col *= 1.0 - 0.3 * (1.0 - smoothstep(7.0, 12.0, length(bp - vec2(1.5, -2.5))));
   col = mix(col, boltCol, bolt);
 
-  // the capture is a plate fixed to the sheet
-  vec2 hbx = insetHalf();
-  float sd = sdBox(p, hbx, 5.0);
-  float shadow = 1.0 - smoothstep(-2.0, 22.0, sdBox(p - vec2(5.0, -9.0), hbx, 5.0));
+  // the site window sits in a bezel fixed to the sheet
+  vec2 hbx = insetHalf() + 5.0;
+  float sd = sdBox(p, hbx, 10.0);
+  float shadow = 1.0 - smoothstep(-2.0, 22.0, sdBox(p - vec2(5.0, -9.0), hbx, 10.0));
   col *= 1.0 - shadow * 0.42;
   float plate = 1.0 - smoothstep(-0.75, 0.75, sd);
-  vec3 img = shot(clamp(insetUv(p), 0.0, 1.0));
-  img += band * 0.16 + band2 * 0.08;
-  vec2 gd = vec2(sdBox(p + vec2(1.0, 0.0), hbx, 5.0) - sd, sdBox(p + vec2(0.0, 1.0), hbx, 5.0) - sd);
-  float bevel = smoothstep(-3.0, 0.0, sd);
-  img = mix(img, vec3(0.82, 0.85, 0.9) * (0.55 + 0.6 * dot(normalize(gd + 1e-4), vec2(-0.6, 0.75))), bevel * 0.85);
-  col = mix(col, img, plate);
+  vec2 gd = vec2(sdBox(p + vec2(1.0, 0.0), hbx, 10.0) - sd, sdBox(p + vec2(0.0, 1.0), hbx, 10.0) - sd);
+  vec3 bezel = vec3(0.82, 0.85, 0.9) * (0.55 + 0.6 * dot(normalize(gd + 1e-4), vec2(-0.6, 0.75))) + band * 0.25;
+  col = mix(col, vec3(0.07, 0.08, 0.1), plate);
+  col = mix(col, bezel, plate * smoothstep(-7.5, -6.0, sd));
 
   gl_FragColor = vec4(col, cardAlpha(p) * ease(uIn * 2.5));
 }
@@ -373,86 +363,10 @@ void main() {
   // oiled finish on the wood
   col += (1.0 - river) * exp(-pow((q.x * 0.6 + q.y - 0.3 - (uMouse.y - 0.5) * 0.4) * 3.0, 2.0)) * 0.05;
 
-  // the capture sits on top
+  // the site window rests on top: its shadow falls across the wood and the resin
   vec2 hb = insetHalf();
-  float sd = sdBox(p, hb, 8.0);
   float shadow = 1.0 - smoothstep(-4.0, 30.0, sdBox(p - vec2(6.0, -12.0), hb, 8.0));
   col *= 1.0 - shadow * 0.5;
-  float plate = 1.0 - smoothstep(-0.75, 0.75, sd);
-  col = mix(col, shot(clamp(insetUv(p), 0.0, 1.0)), plate);
-
-  gl_FragColor = vec4(col, cardAlpha(p) * ease(uIn * 4.0));
-}
-`;
-
-// ---------- Pummy Wears: cut paper ----------
-
-export const paperFragment = /* glsl */ `
-${common}
-float grain(vec2 p, float s) { return 0.95 + 0.07 * noise(p * 1.4 + s) + 0.03 * noise(vec2(p.x * 0.05 + s, p.y * 2.5)); }
-vec2 rot(vec2 p, float a) { float c = cos(a), s = sin(a); return vec2(c * p.x - s * p.y, s * p.x + c * p.y); }
-float rough(vec2 p) { return (noise(p * 0.11) - 0.5) * 2.2; }
-
-// lay one cut sheet over what is below, with its shadow
-vec3 sheet(vec3 below, float sd, float sdShadow, vec3 colour, float lift) {
-  float sh = 1.0 - smoothstep(-2.0, 10.0 + lift * 16.0, sdShadow);
-  below *= 1.0 - sh * (0.16 + 0.12 * lift);
-  float a = 1.0 - smoothstep(-0.75, 0.75, sd);
-  float edge = smoothstep(-2.2, -0.2, sd);
-  return mix(below, colour * (1.0 + edge * 0.05), a);
-}
-
-void main() {
-  vec2 p = (vUv - 0.5) * uSize;
-  float W = uSize.x, H = uSize.y;
-  vec2 m = (uMouse - 0.5) * (0.25 + 0.75 * uHover);
-  vec2 sway = vec2(sin(uTime * 0.6), cos(uTime * 0.5)) * 0.012;
-  vec2 par = (m + sway) * 34.0;
-  vec2 sdir = vec2(5.0, -8.0);
-
-  // each sheet slides in from its own side
-  float e1 = ease(uIn * 2.2), e2 = ease(uIn * 2.2 - 0.3), e3 = ease(uIn * 2.2 - 0.55), e4 = ease(uIn * 2.2 - 0.8), e5 = ease(uIn * 2.2 - 1.1);
-
-  vec3 col = vec3(0.965, 0.93, 0.86) * grain(p, 0.0);
-
-  // terracotta arch on the right
-  vec2 o1 = par * 0.35 + vec2((1.0 - e1) * W, 0.0);
-  vec2 a1 = p - o1 - vec2(W * 0.27, -H * 0.1);
-  float arch = min(sdBox(a1 - vec2(0.0, -H * 0.2), vec2(W * 0.2, H * 0.36), 0.0), length(a1 - vec2(0.0, H * 0.16)) - W * 0.2) + rough(p);
-  float archS = min(sdBox(a1 - sdir - vec2(0.0, -H * 0.2), vec2(W * 0.2, H * 0.36), 0.0), length(a1 - sdir - vec2(0.0, H * 0.16)) - W * 0.2);
-  col = sheet(col, arch, archS, vec3(0.73, 0.33, 0.22) * grain(p, 3.0), 0.2);
-
-  // teal hill, bottom left
-  vec2 o2 = par * 0.6 + vec2(0.0, -(1.0 - e2) * H);
-  vec2 a2 = p - o2 - vec2(-W * 0.3, -H * 0.72);
-  float hill = length(a2 * vec2(0.72, 1.0)) - H * 0.52 + rough(p + 40.0);
-  float hillS = length((a2 - sdir) * vec2(0.72, 1.0)) - H * 0.52;
-  col = sheet(col, hill, hillS, vec3(0.13, 0.42, 0.42) * grain(p, 6.0), 0.35);
-
-  // gold sun, top left
-  vec2 o3 = par * 0.85 + vec2(-(1.0 - e3) * W * 0.6, (1.0 - e3) * H * 0.5);
-  vec2 a3 = p - o3 - vec2(-W * 0.36, H * 0.3);
-  float sun = length(a3) - H * 0.13 + rough(p + 80.0);
-  col = sheet(col, sun, length(a3 - sdir) - H * 0.13, vec3(0.88, 0.66, 0.24) * grain(p, 9.0), 0.5);
-
-  // a leaf strip, top right
-  vec2 o4 = par * 1.05 + vec2((1.0 - e4) * W * 0.7, (1.0 - e4) * H * 0.4);
-  vec2 a4 = rot(p - o4 - vec2(W * 0.4, H * 0.36), 0.6);
-  float leaf = max(length(a4 - vec2(0.0, H * 0.1)) - H * 0.2, length(a4 + vec2(0.0, H * 0.1)) - H * 0.2) + rough(p + 120.0);
-  vec2 a4s = rot(p - o4 - sdir - vec2(W * 0.4, H * 0.36), 0.6);
-  float leafS = max(length(a4s - vec2(0.0, H * 0.1)) - H * 0.2, length(a4s + vec2(0.0, H * 0.1)) - H * 0.2);
-  col = sheet(col, leaf, leafS, vec3(0.20, 0.50, 0.45) * grain(p, 12.0), 0.6);
-
-  // the capture, pasted on top with a paper border
-  vec2 o5 = par * 1.4 + vec2(0.0, -(1.0 - e5) * H * 1.2);
-  float tilt = -0.035 + (1.0 - e5) * 0.2 + m.x * 0.03;
-  vec2 a5 = rot(p - o5, tilt);
-  vec2 hb = insetHalf();
-  float frame = sdBox(a5, hb + 9.0, 3.0) + rough(p + 160.0) * 0.5;
-  float frameS = sdBox(rot(p - o5 - sdir * 1.6, tilt), hb + 9.0, 3.0);
-  col = sheet(col, frame, frameS, vec3(0.985, 0.975, 0.95) * grain(p, 15.0), 1.0);
-  float pic = 1.0 - smoothstep(-0.75, 0.75, sdBox(a5, hb, 2.0));
-  col = mix(col, shot(clamp(insetUv(a5), 0.0, 1.0)), pic);
 
   gl_FragColor = vec4(col, cardAlpha(p) * ease(uIn * 4.0));
 }

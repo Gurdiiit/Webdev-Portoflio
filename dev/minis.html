@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mini sites, working view</title>
+<style>
+  body { margin: 0; padding: 24px; background: #1b1c20; display: grid; gap: 24px; grid-template-columns: repeat(auto-fill, minmax(640px, 1fr)); font-family: system-ui; }
+  .w { position: relative; width: 100%; aspect-ratio: 16 / 10; border-radius: 10px; }
+  .w > div { position: absolute; inset: 0; border-radius: 10px; }
+</style>
+</head>
+<body>
+<script type="module">
+  import '../src/style.css';
+  import { SITES, mountMini } from '../src/sites/index.js';
+  const only = new URLSearchParams(location.search).get('only');
+  window.__minis = {};
+  for (const id of Object.keys(SITES)) {
+    if (only && only !== id) continue;
+    const w = document.createElement('div'); w.className = 'w';
+    const d = document.createElement('div'); w.append(d); document.body.append(w);
+    window.__minis[id] = mountMini(d, id, { interactive: true });
+  }
+</script>
+</body>
+</html>

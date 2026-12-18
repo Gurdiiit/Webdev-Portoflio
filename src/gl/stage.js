@@ -1,8 +1,10 @@
-// One renderer for the whole page: the hero scene clipped to its panel, tiles in
+// One renderer for the whole page: the hero scene clipped to its panel, boards in
 // flight, then the work cards.
 import * as THREE from 'three';
 import { Hero } from './hero.js';
 import { Cards } from './cards.js';
+
+export { HERO_FONTS } from './parts.js';
 
 const maskFragment = /* glsl */ `
 precision highp float;
@@ -15,7 +17,7 @@ void main() {
   gl_FragColor = vec4(0.0, 0.0, 0.0, 1.0 - smoothstep(-0.75, 0.75, d));
 }`;
 
-export function createStage({ canvas, items }) {
+export function createStage({ canvas, items, assets }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.setClearColor(0x000000, 0);
   renderer.autoClear = false;
@@ -25,7 +27,7 @@ export function createStage({ canvas, items }) {
   renderer.shadowMap.type = THREE.VSMShadowMap;
   renderer.shadowMap.autoUpdate = false;
 
-  const hero = new Hero(renderer);
+  const hero = new Hero(renderer, assets);
   const cards = new Cards(renderer, items);
 
   // Rounds the panel's corners by wiping what was drawn outside them.
@@ -76,7 +78,7 @@ export function createStage({ canvas, items }) {
     },
     frame(dt, f, draw = true) {
       hero.update(dt, f);
-      for (let i = 0; i < f.tiles.length; i++) f.tiles[i].flip = hero.flips[i];
+      for (let i = 0; i < f.tiles.length; i++) if (f.tiles[i]) f.tiles[i].flip = hero.flips[i];
       cards.update(dt, f);
       if (!draw) return;
       renderer.clear();

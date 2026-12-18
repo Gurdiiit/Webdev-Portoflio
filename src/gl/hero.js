@@ -1,10 +1,11 @@
-// The hero scene: a pile of interface parts that you can push, which assembles
-// into a storefront as the page scrolls, then lets its product tiles go.
+// The hero scene: a pile of Gurdit's own components that you can push. Scrolling sorts
+// them by project onto five boards, the boards gather into a stack beside the statement,
+// and each board then flies to its card and turns over into it.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { World } from './physics.js';
-import { seedWorld } from './partspec.js';
-import { buildParts, updateToggle } from './parts.js';
+import { seedWorld, GROUPS, BOARD, TALL_BOARD_SCALE } from './partspec.js';
+import { buildParts, buildBoards, updateToggle } from './parts.js';
 
 const FOV = 24;
 const TAN = Math.tan((FOV * Math.PI) / 360);
@@ -17,8 +18,17 @@ const smooth = (a, b, t) => { t = clamp01((t - a) / (b - a)); return t * t * (3 
 
 const Z = new THREE.Vector3(0, 0, 1);
 
+// The stack the boards gather into after they are sorted, front board first. Beside the
+// statement it steps up, right and back inside a 12 x 9 box; on a tall screen it climbs
+// the panel inside a 9 x 16 box, leaning left and right in turn.
+const STACK = {
+  wide: { scale: 1.25, at: (i) => [-3 + i * 1.5, -2.2 + i * 1.1] },
+  tall: { scale: 1.3, at: (i) => [i % 2 ? 1.3 : -1.3, -5.6 + i * 2.8] },
+  dz: 0.9,
+};
+
 export class Hero {
-  constructor(renderer) {
+  constructor(renderer, assets = {}) {
     this.renderer = renderer;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 2, 240);
@@ -38,7 +48,7 @@ export class Hero {
     this.key.shadow.normalBias = 0.04;
     this.key.shadow.radius = 7;
     this.key.shadow.blurSamples = 14;
-    this.rim = new THREE.DirectionalLight(0x9d8cff, 1.0);
+    this.rim = new THREE.DirectionalLight(0xdfe6ff, 0.9);
     this.key.layers.enable(1);
     this.rim.layers.enable(1);
     this.scene.add(this.key, this.key.target, this.rim);
@@ -50,27 +60,38 @@ export class Hero {
     this.wall.receiveShadow = true;
     this.root.add(this.wall);
 
-    this.parts = buildParts(Math.min(8, renderer.capabilities.getMaxAnisotropy()));
+    const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+    this.boards = buildBoards(anisotropy, assets);
+    for (const board of this.boards) {
+      board.delay = board.index * 0.06;
+      board.pos = new THREE.Vector3();
+      board.quat = new THREE.Quaternion();
+      board.scale = 1; board.full = 1; board.visible = false; board.layer = 0;
+      board.obj.visible = false;
+      this.root.add(board.obj);
+    }
+    const boardOf = Object.fromEntries(this.boards.map((b) => [b.name, b]));
+
+    this.parts = buildParts(anisotropy, assets);
     this.world = new World();
     const bodies = seedWorld(this.world);
+    // parts leave the pile project by project, top row first
     const order = this.parts
-      .map((p, i) => ({ i, key: -p.spec.wide[1] + p.spec.wide[0] * 0.22 }))
+      .map((p, i) => ({ i, key: GROUPS.indexOf(p.spec.group) * 10 - p.spec.slot[1] + p.spec.slot[0] * 0.22 }))
       .sort((a, b) => a.key - b.key);
     order.forEach((o, rank) => { this.parts[o.i].delay = (rank / (order.length - 1)) * 0.42; });
-    let tile = 0;
     for (const part of this.parts) {
       part.body = bodies[part.name];
       part.seed = part.body.seed;
       part.seed2 = part.body.seed2;
+      part.board = boardOf[part.spec.group];
       part.layer = 0;
-      if (part.spec.kind === 'tile') part.tile = tile++;
       if (part.toggle) this.toggle = part;
       this.root.add(part.obj);
       part.obj.scale.setScalar(0.0001);
     }
-    this.byName = Object.fromEntries(this.parts.map((p) => [p.name, p]));
 
-    this.flips = [0, 0, 0];
+    this.flips = this.boards.map(() => 0);
     this.flying = false;
     this.started = false;
     this.time = 0;
@@ -128,7 +149,10 @@ export class Hero {
     this.root.position.set(cx, cy, 0);
     const pw = p.w * k, ph = p.h * k;
     const tall = this.tall;
+    // room for the sorted boards (a 16 x 9 box, or 9 x 16 on a tall screen) and for the stack (12 x 9)
     const S = Math.max(0.2, tall ? Math.min((pw - 0.8) / 9, (ph - 1.2) / 16) : Math.min((pw - 1.4) / 16, (ph - 1.2) / 9));
+    const SK = tall ? S : Math.max(0.2, Math.min((pw - 1.2) / 12, (ph - 1) / 9));
+    const stack = tall ? STACK.tall : STACK.wide;
 
     // pointer, in the pile's own space
     const P = this.world.pointer;
@@ -156,74 +180,94 @@ export class Hero {
     this._e.set(Math.atan2(cy, this.D) * 0.85 - this.tilt.y * 0.05, -Math.atan2(cx, this.D) * 0.85 + this.tilt.x * 0.07, 0);
     const gq = this._gq.setFromEuler(this._e);
 
-    // the cursor part clicks the Buy button every few seconds
-    const u = (time % 3.6) / 3.6;
-    const reach = smooth(0.5, 0.62, u) - smooth(0.74, 0.9, u);
-    const press = smooth(0.62, 0.66, u) - smooth(0.7, 0.78, u);
-
     const v1 = this._v1, v2 = this._v2, q1 = this._q1, q2 = this._q2, q3 = this._q3;
+    const N = inOut(clamp01(f.N || 0)), apart = smooth(0, 0.5, f.N || 0);
+    const lift = out3(clamp01(f.R * 2));
     let flying = false;
+    let back = 0;
 
+    // the boards: sorted grid, then the stack, then the flight to the cards
+    for (const board of this.boards) {
+      const i = board.index;
+      const L = tall ? board.spec.tall : board.spec.wide;
+      const pos = board.pos, quat = board.quat;
+      const rise = clamp01((f.A - board.delay) / 0.36);
+      const up = out3(rise);
+      const full = lerp(S * (tall ? TALL_BOARD_SCALE : 1), stack.scale * SK, N);
+      const depth = -i * STACK.dz * SK * apart;
+      const K = stack.at(i);
+      back = Math.min(back, depth - 0.3 * full);
+      pos.set(
+        lerp(L[0] * S, K[0] * SK, N),
+        lerp(L[1] * S, K[1] * SK, N) - (1 - up) * 1.6,
+        depth - (1 - up) * 4 + lift * 0.8,
+      );
+      pos.applyQuaternion(gq);
+      quat.copy(gq);
+      if (up < 1) { this._e.set((up - 1) * 0.9, 0, 0); quat.multiply(q3.setFromEuler(this._e)); }
+      let scale = full * (rise > 0 ? Math.max(0.0001, outBack(rise)) : 0.0001);
+      let size = full;
+      let visible = rise > 0, layer = 0, flip = 0;
+
+      const tl = f.tiles[i];
+      const t = tl ? tl.t : 0;
+      if (t > 0) {
+        const e = inOut(t);
+        const side = tl.side || 0;
+        const land = (tl.w * k) / BOARD.w;
+        const target = this._t.set((tl.x + tl.w / 2 - W / 2) * k - cx, -(tl.y + tl.h / 2 - H / 2) * k - cy, 0);
+        if (tl.late) {
+          // its card is far down the page: the board comes in from the side as the card arrives
+          pos.set(side * (W * k * 0.5 + land * BOARD.w * 0.6 + 0.5) - cx, target.y - 1.2, 2.4);
+          this._e.set(0.2, side * 1.05, side * 0.28);
+          quat.setFromEuler(this._e);
+          scale = size = land * 0.84;
+        }
+        const arc = Math.sin(Math.PI * e);
+        pos.lerp(target, e);
+        pos.z += arc * (tl.late ? 1.6 : 3.2);
+        if (!tl.late) pos.x += arc * side * 1.1;
+        scale = lerp(scale, land, e);
+        size = lerp(size, land, e);
+        flip = Math.PI * smooth(0.6, 1, t);
+        quat.slerp(q3.identity(), e);
+        this._e.set(arc * 0.45, flip, arc * side * 0.12);
+        quat.multiply(q3.setFromEuler(this._e));
+        visible = flip < Math.PI / 2;
+        layer = 1;
+        if (visible) flying = true;
+      }
+      this.flips[i] = flip;
+
+      board.scale = scale; board.full = size; board.visible = visible;
+      const obj = board.obj;
+      obj.position.copy(pos);
+      obj.quaternion.copy(quat);
+      obj.scale.setScalar(scale);
+      obj.visible = visible;
+      if (layer !== board.layer) {
+        board.layer = layer;
+        obj.traverse((o) => o.layers.set(layer));
+      }
+    }
+
+    // the parts: from the pile to their place on their project's board
     for (const part of this.parts) {
-      const b = part.body;
-      const L = tall ? part.spec.tall : part.spec.wide;
+      const b = part.body, board = part.board, slot = part.spec.slot;
+      const bs = board.full;
       v1.set(b.p[0], b.p[1], b.p[2]);
       q1.set(b.q[0], b.q[1], b.q[2], b.q[3]);
-
-      let sx = L[0], sy = L[1], sz = (L[2] || 0) + Math.sin(time * 1.1 + part.seed * 6.3) * 0.035;
-      if (part.name === 'cursor') { sx -= reach * 0.32; sy += reach * 0.2; sz -= press * 0.22; }
-      if (part.name === 'buy') sz -= press * 0.16;
-      v2.set(sx * S, sy * S, sz * S).applyQuaternion(gq);
-      q2.setFromAxisAngle(Z, L[3] || 0).premultiply(gq);
+      v2.set(slot[0] * bs, slot[1] * bs, (slot[2] + Math.sin(time * 1.1 + part.seed * 6.3) * 0.03) * bs).applyQuaternion(board.quat).add(board.pos);
+      q2.setFromAxisAngle(Z, slot[3] || 0).premultiply(board.quat);
 
       const a = inOut(clamp01((f.A - part.delay) / 0.58));
       const obj = part.obj;
       obj.position.lerpVectors(v1, v2, a);
       obj.position.z += Math.sin(Math.PI * a) * 2.2 * (0.6 + part.seed);
       obj.quaternion.slerpQuaternions(q1, q2, a);
-      let s = lerp(1, S, a) * outBack(clamp01(f.open * 1.5 - part.seed * 0.4));
-      let sZ = s;
-      let layer = 0;
-      let visible = true;
-
-      if (part.tile === undefined) {
-        let fall = clamp01(f.R * 1.4 - part.seed2 * 0.4);
-        fall *= fall;
-        if (fall > 0) {
-          obj.position.y -= fall * (ph + 7);
-          obj.position.x += (part.seed - 0.5) * fall * 3;
-          obj.position.z += fall * 1.5;
-          this._e.set(fall * 2.4 * (part.seed - 0.5), fall * 1.5 * (part.seed2 - 0.5), fall * 2.2 * (part.seed2 - 0.5));
-          obj.quaternion.multiply(q3.setFromEuler(this._e));
-        }
-      } else {
-        const tl = f.tiles[part.tile];
-        const lift = out3(clamp01(f.R * 2));
-        obj.position.z += lift * 1.1;
-        const t = tl ? tl.t : 0;
-        let flip = 0;
-        if (t > 0) {
-          const e = inOut(t);
-          this._t.set((tl.x + tl.w / 2 - W / 2) * k - cx, -(tl.y + tl.h / 2 - H / 2) * k - cy, 0);
-          obj.position.lerp(this._t, e);
-          const arc = Math.sin(Math.PI * e);
-          obj.position.z += arc * 3.2;
-          obj.position.x += arc * (1 - part.tile) * 1.1;
-          s = lerp(s, (tl.w * k) / part.spec.w, e);
-          sZ = lerp(sZ, S, e);
-          flip = Math.PI * smooth(0.6, 1, t);
-          obj.quaternion.slerp(q3.identity(), e);
-          this._e.set(arc * 0.45, flip, arc * (part.tile - 1) * 0.12);
-          obj.quaternion.multiply(q3.setFromEuler(this._e));
-          visible = flip < Math.PI / 2;
-          layer = 1;
-          if (visible) flying = true;
-        }
-        this.flips[part.tile] = flip;
-      }
-
-      obj.scale.set(s, s, sZ);
-      obj.visible = visible;
+      obj.scale.setScalar(lerp(1, bs * slot[4], a) * outBack(clamp01(f.open * 1.5 - part.seed * 0.4)));
+      obj.visible = a < 1 || board.visible;
+      const layer = a >= 1 ? board.layer : 0;
       if (layer !== part.layer) {
         part.layer = layer;
         obj.traverse((o) => o.layers.set(layer));
@@ -233,9 +277,11 @@ export class Hero {
 
     updateToggle(this.toggle.toggle, dt);
 
+    // the wall the shadows fall on stays just behind whatever is furthest back
     const A = inOut(clamp01(f.A));
-    this.wall.position.z = lerp(-3.4, -0.36 * S, A);
+    this.wall.position.z = Math.min(lerp(-3.4, -0.36 * S, A), back - 0.25);
     this.wall.quaternion.copy(gq);
+    this.wall.material.opacity = lerp(0.26, 0.17, N);
     this.key.position.set(cx - 7, cy + 10, 16);
     this.key.target.position.set(cx, cy, 0);
     this.key.target.updateMatrixWorld();
@@ -255,8 +301,14 @@ export class Hero {
       r.setScissorTest(false);
     }
     if (this.flying) {
+      // boards in flight are lit from over the middle of the screen and shade themselves
+      this.key.position.set(-7, 10, 16);
+      this.key.target.position.set(0, 0, 0);
+      this.key.target.updateMatrixWorld();
+      this.rim.position.set(9, -5, 7);
       this.camera.layers.set(1);
       r.clearDepth();
+      r.shadowMap.needsUpdate = true;
       r.render(this.scene, this.camera);
     }
   }

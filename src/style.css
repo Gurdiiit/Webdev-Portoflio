@@ -1,4 +1,4 @@
-@import './palettes.css';
+@import './glow.css';
 @font-face {
   font-family: 'Geist';
   src: url('./assets/fonts/geist-latin-wght-normal.woff2') format('woff2-variations');
@@ -45,7 +45,7 @@ a { color: inherit; text-decoration: none; }
 button { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; }
 img { display: block; max-width: 100%; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
-::selection { background: var(--accent); color: var(--accent-ink); }
+::selection { background: var(--lime); color: var(--lime-ink); }
 
 #gl {
   position: fixed;
@@ -64,7 +64,7 @@ img { display: block; max-width: 100%; }
   text-transform: uppercase;
   color: var(--soft);
 }
-.label span { color: var(--ink); margin-right: 0.6em; }
+.label span { color: var(--accent); margin-right: 0.6em; }
 
 /* ---------- pills ---------- */
 .pill {
@@ -79,12 +79,23 @@ img { display: block; max-width: 100%; }
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
-  transition: transform 0.5s var(--out), background-color 0.4s, color 0.4s;
+  transition: transform 0.5s var(--out), background-color 0.4s, color 0.4s, box-shadow 0.5s var(--out);
 }
 .pill:active { transform: scale(0.95); }
-.pill--ink { background: var(--pill); color: var(--pill-ink); }
-.pill--soft { background: var(--pill-soft); color: var(--ink); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
-.pill--light { background: var(--contact-ink); color: var(--contact); }
+/* the buttons that matter: lime, with its own halo */
+.pill--ink {
+  background: var(--pill); color: var(--pill-ink);
+  box-shadow: inset 0 0 0 1px var(--lime-ring), inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 30px -12px var(--lime-glow);
+}
+.pill--ink:hover { box-shadow: inset 0 0 0 1px var(--lime-ring), inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 14px 44px -8px var(--lime-glow), 0 0 0 5px color-mix(in srgb, var(--lime) 14%, transparent); }
+/* everything else: glass, lit from below by the glow */
+.pill--soft {
+  background: var(--pill-soft); color: var(--ink);
+  box-shadow: inset 0 0 0 1px var(--ring), inset 0 -10px 14px -9px var(--glow-b);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+}
+.pill--soft:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glow) 46%, var(--ring)), inset 0 -12px 16px -8px var(--glow-a), 0 0 34px -10px var(--glow-a); }
+.pill--big { height: 60px; padding: 0 30px; font-size: 15px; gap: 14px; }
 .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; transition: transform 0.5s var(--out); }
 .pill--ink .dot { background: var(--mark); }
 .pill:hover .dot { transform: scale(1.8); }
@@ -123,9 +134,12 @@ img { display: block; max-width: 100%; }
   width: 44px; height: 44px;
   border-radius: 50%;
   background: var(--pill-soft);
+  box-shadow: inset 0 0 0 1px var(--ring), inset 0 -10px 14px -9px var(--glow-b);
   display: grid; place-items: center;
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  transition: box-shadow 0.5s var(--out);
 }
+.theme:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glow) 46%, var(--ring)), inset 0 -12px 16px -8px var(--glow-a), 0 0 34px -10px var(--glow-a); }
 .theme span {
   width: 16px; height: 16px; border-radius: 50%;
   background: var(--ink);
@@ -140,8 +154,9 @@ img { display: block; max-width: 100%; }
   min-width: 240px;
   padding: 10px;
   border-radius: 22px;
-  background: var(--card);
-  box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.35), 0 0 0 1px var(--line);
+  background: color-mix(in srgb, var(--card) 86%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 0 0 1px var(--ring), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px -20px var(--shade), 0 0 80px -30px var(--glow-a);
   display: grid;
   transform-origin: 85% 0;
   transition: opacity 0.35s, transform 0.5s var(--out);
@@ -160,12 +175,15 @@ img { display: block; max-width: 100%; }
   height: var(--ph, 60px);
   transform: translate3d(var(--px, calc(50vw - 108px)), var(--py, calc(50vh - 30px)), 0);
   border-radius: var(--pr, 30px);
-  /* the light page opens as a disc from the middle while the parts assemble */
+  /* the stage lifts to a lighter surface, as a disc from the middle, while the parts are sorted */
   background: radial-gradient(circle at 50% 50%, var(--panel-b) calc(var(--mix, 0) * 126% - 1.5%), var(--panel-a) calc(var(--mix, 0) * 126%)), var(--panel-a);
-  box-shadow: 0 0 0 1px color-mix(in oklab, transparent, var(--panel-line) calc(var(--mix, 0) * 100%)), 0 40px 80px -50px rgba(12, 13, 18, calc(var(--mix, 0) * 0.5));
+  box-shadow: 0 0 0 1px var(--panel-line), 0 60px 150px -70px var(--glow-a), 0 0 120px -60px var(--glow2-a);
   overflow: hidden;
   contain: layout paint;
+  transition: box-shadow 1.2s var(--out);
 }
+/* while it is still the loading button, the halo is the button's own lime */
+.is-loading:not(.is-opening) .panel { box-shadow: 0 0 0 1px var(--panel-line), 0 0 46px -8px var(--lime-glow), 0 0 0 0 transparent; }
 .loader {
   position: absolute; inset: 0;
   display: grid; place-items: center;
@@ -240,6 +258,12 @@ img { display: block; max-width: 100%; }
 }
 .line { display: block; overflow: hidden; padding-bottom: 0.08em; margin-bottom: -0.08em; }
 .line > span { display: block; transform: translateY(110%); transition: transform 1s var(--out); }
+/* the second half of the sentence catches the light */
+.statement__title .line:nth-child(n + 3) > span {
+  background: linear-gradient(96deg, var(--ink) 8%, var(--accent) 92%);
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+}
 .statement .label, .statement__text, .statement .pill { opacity: 0; transform: translateY(14px); transition: opacity 0.7s, transform 0.9s var(--out); }
 .statement__text { max-width: 30em; font-size: 17px; color: var(--soft); }
 .statement.is-on { pointer-events: auto; }
@@ -259,7 +283,7 @@ img { display: block; max-width: 100%; }
 .work__aside p:last-child { color: var(--soft); font-size: 17px; }
 .grid { display: grid; grid-template-columns: 1fr 1fr; column-gap: 24px; row-gap: 9vh; align-items: start; }
 .grid > .card:nth-of-type(even) { margin-top: 18vh; }
-.grid__label { grid-column: 1 / -1; padding-top: 5vh; border-top: 1px solid var(--line); }
+.grid__label { grid-column: 1 / -1; padding-top: 5vh; border-top: 1px solid var(--line); border-image: linear-gradient(90deg, var(--glow), var(--line) 26%) 1; }
 .card__media {
   position: relative;
   display: block;
@@ -267,7 +291,11 @@ img { display: block; max-width: 100%; }
   border-radius: 24px;
   background: var(--card);
   overflow: hidden;
+  /* each sample sits on its own pool of light */
+  box-shadow: 0 0 0 1px var(--ring), 0 50px 120px -60px var(--glow-a);
+  transition: box-shadow 0.7s var(--out);
 }
+.card.is-live .card__media:hover { box-shadow: 0 0 0 1px color-mix(in srgb, var(--glow) 55%, var(--ring)), 0 50px 130px -44px var(--glow-a), 0 0 90px -30px var(--glow2-a); }
 /* shown when 3D is not available: a flat piece of each project's material */
 .card[data-material='cloth'] .card__media { background: #1a3c27 url('./sites/img/khadi-tex-neem.webp') 0 0 / 240px; }
 .card[data-material='clay'] .card__media { background: #7b1c13 url('./sites/img/tanjore-tex-terracotta.webp') 0 0 / 460px; }
@@ -282,13 +310,13 @@ img { display: block; max-width: 100%; }
   width: 80%; height: 66.667%;
   border-radius: 10px;
   z-index: 3;
-  box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 26px 50px -24px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.14), 0 26px 50px -24px rgba(0, 0, 0, 0.7);
   opacity: 0;
   translate: 0 16px;
   transition: opacity 0.6s, translate 1.1s var(--out), box-shadow 0.6s;
 }
 .card.is-live .card__window { opacity: 1; translate: none; }
-.card.is-live .card__media:hover .card__window { translate: 0 -5px; box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14), 0 40px 60px -26px rgba(0, 0, 0, 0.7); }
+.card.is-live .card__media:hover .card__window { translate: 0 -5px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.2), 0 40px 60px -26px rgba(0, 0, 0, 0.75), 0 0 90px -20px var(--glow-a); }
 /* with 3D the window is the far side of the board that lands here, and turns into view with it */
 .gl .card__window { translate: none; scale: var(--sx, 0) 1; transition: translate 0.6s var(--out), box-shadow 0.6s; }
 .card__open {
@@ -298,6 +326,7 @@ img { display: block; max-width: 100%; }
   height: 36px; padding: 0 15px;
   border-radius: 999px;
   background: var(--pill); color: var(--pill-ink);
+  box-shadow: inset 0 0 0 1px var(--lime-ring), inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 8px 26px -8px var(--lime-glow);
   font-size: 12px; font-weight: 560; letter-spacing: 0.04em; text-transform: uppercase;
   opacity: 0; transform: translateY(8px);
   transition: opacity 0.35s, transform 0.6s var(--out);
@@ -308,30 +337,48 @@ img { display: block; max-width: 100%; }
 .card__meta p { margin-top: 8px; color: var(--soft); max-width: 22em; }
 .card__meta ul { display: grid; gap: 4px; align-content: start; text-align: right; font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); white-space: nowrap; }
 .card__meta .status { color: var(--ink); }
-.card__meta .status::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--dot); margin-right: 8px; vertical-align: 1px; }
-.reference { margin-top: 12vh; padding-top: 22px; border-top: 1px solid var(--line); color: var(--soft); display: flex; gap: 24px; align-items: baseline; }
+.card__meta .status::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 10px 1px var(--glow-a); margin-right: 8px; vertical-align: 1px; }
+.reference { margin-top: 12vh; padding-top: 22px; border-top: 1px solid var(--line); border-image: linear-gradient(90deg, var(--glow), var(--line) 26%) 1; color: var(--soft); display: flex; gap: 24px; align-items: baseline; }
 .reference .label { color: var(--ink); }
 
 /* ---------- about ---------- */
 .about { padding: 14vh var(--g) 16vh; display: grid; grid-template-columns: 1fr 3fr; gap: 6vh 24px; }
 .about h2 { font-size: clamp(30px, 4.3vw, 72px); font-weight: 500; line-height: 1.04; letter-spacing: -0.035em; max-width: 19em; }
 .about__list { grid-column: 2; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
-.about__list li { padding-top: 16px; border-top: 1px solid var(--line); color: var(--soft); }
+.about__list li { padding-top: 16px; border-top: 1px solid var(--line); border-image: linear-gradient(90deg, var(--glow), var(--line) 40%) 1; color: var(--soft); }
 .about__list strong { display: block; color: var(--ink); font-weight: 560; margin-bottom: 8px; }
 
 /* ---------- contact ---------- */
 .contact { padding: 0 var(--g) var(--g); }
 .contact__panel {
+  position: relative; isolation: isolate; overflow: hidden;
   border-radius: 28px;
   background: var(--contact);
   color: var(--contact-ink);
+  box-shadow: inset 0 0 0 1px rgba(238, 240, 246, 0.1);
   padding: clamp(28px, 5vw, 72px);
   min-height: 72vh;
   display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; gap: 40px;
   transition: background-color 0.6s var(--out);
 }
+/* a horizon: light rising behind the curve of something large */
+.contact__panel::before {
+  content: '';
+  position: absolute; z-index: -1; left: 50%; top: 34%;
+  width: 150%; aspect-ratio: 2.2 / 1; translate: -50% 0;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--glow) 78%, transparent), color-mix(in srgb, var(--glow-2) 34%, transparent) 56%, transparent);
+}
+.contact__panel::after {
+  content: '';
+  position: absolute; z-index: -1; left: 50%; top: 66%;
+  width: 190%; aspect-ratio: 2 / 1; translate: -50% 0;
+  border-radius: 50%;
+  background: var(--contact);
+  box-shadow: inset 0 1.5px 0 0 color-mix(in oklab, var(--glow) 45%, white), inset 0 26px 60px -30px color-mix(in srgb, var(--glow) 70%, transparent), 0 -14px 50px -14px color-mix(in srgb, var(--glow) 60%, transparent);
+}
 .contact__panel .label { color: color-mix(in srgb, var(--contact-ink) 64%, transparent); }
-.contact__panel .label span { color: var(--contact-ink); }
+.contact__panel .label span { color: var(--accent); }
 .contact__panel h2 { font-size: clamp(44px, 8vw, 140px); font-weight: 520; line-height: 0.92; letter-spacing: -0.05em; max-width: 9em; }
 .contact__note { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: color-mix(in srgb, var(--contact-ink) 62%, transparent); }
 .foot { display: flex; justify-content: space-between; padding: 22px 4px 0; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); }

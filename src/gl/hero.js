@@ -17,6 +17,7 @@ const outBack = (t) => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
 const smooth = (a, b, t) => { t = clamp01((t - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 const Z = new THREE.Vector3(0, 0, 1);
+const WHITE = new THREE.Color(0xffffff);
 
 // The stack the boards gather into after they are sorted, front board first. Beside the
 // statement it steps up, right and back inside a 12 x 9 box; on a tall screen it climbs
@@ -48,10 +49,16 @@ export class Hero {
     this.key.shadow.normalBias = 0.04;
     this.key.shadow.radius = 7;
     this.key.shadow.blurSamples = 14;
-    this.rim = new THREE.DirectionalLight(0xdfe6ff, 0.9);
+    // two edge lights carry the page's glow onto the parts: the main colour from the
+    // lower right, its neighbour from the upper left
+    this.rim = new THREE.DirectionalLight(0xdfe6ff, 1.5);
+    this.kick = new THREE.DirectionalLight(0xdfe6ff, 0.7);
+    this.rimTo = new THREE.Color(0xdfe6ff);
+    this.kickTo = new THREE.Color(0xdfe6ff);
     this.key.layers.enable(1);
     this.rim.layers.enable(1);
-    this.scene.add(this.key, this.key.target, this.rim);
+    this.kick.layers.enable(1);
+    this.scene.add(this.key, this.key.target, this.rim, this.kick);
 
     this.root = new THREE.Group();
     this.scene.add(this.root);
@@ -119,6 +126,13 @@ export class Hero {
     if (this.started) return;
     this.started = true;
     this.world.burst(1);
+  }
+
+  // The glow colours, softened toward white so the parts keep their own colours.
+  setGlow(main, second, now = false) {
+    this.rimTo.set(main).lerp(WHITE, 0.2);
+    this.kickTo.set(second).lerp(WHITE, 0.3);
+    if (now) { this.rim.color.copy(this.rimTo); this.kick.color.copy(this.kickTo); }
   }
 
   setToggle(on) {
@@ -286,6 +300,10 @@ export class Hero {
     this.key.target.position.set(cx, cy, 0);
     this.key.target.updateMatrixWorld();
     this.rim.position.set(cx + 9, cy - 5, 7);
+    this.kick.position.set(cx - 10, cy + 6, 5);
+    const turn = 1 - Math.exp(-dt * 4);
+    this.rim.color.lerp(this.rimTo, turn);
+    this.kick.color.lerp(this.kickTo, turn);
   }
 
   render(f, mask) {
@@ -306,6 +324,7 @@ export class Hero {
       this.key.target.position.set(0, 0, 0);
       this.key.target.updateMatrixWorld();
       this.rim.position.set(9, -5, 7);
+      this.kick.position.set(-10, 6, 5);
       this.camera.layers.set(1);
       r.clearDepth();
       r.shadowMap.needsUpdate = true;

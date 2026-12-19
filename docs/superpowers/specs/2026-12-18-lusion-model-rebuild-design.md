@@ -196,3 +196,47 @@ What changed:
   palettes are on a switch for him to choose from: Blueprint (recommended), Stone, Gallery,
   Rani and Volt. Evidence: 104 reference sites measured (66 use neutrals only; light grounds
   are neutral or warm, never cool; violet and magenta accents are the rarest).
+
+## Round 3: dark, glow and lime (19 December 2026)
+
+Gurdit chose none of the five palettes and gave a direction instead: "I want that saas like
+feel with glow etc on a dark but not completely deep black background i want the accent
+colour for the glow options and i want the lime colour for important buttons".
+
+Read as: a graphite page, never pure black; soft glows in the manner of dark SaaS sites;
+several glow colours to choose from; lime on the buttons that matter.
+
+What the reference sites do (read live from their own styles, notes in the project files
+under `research/glow/`):
+
+- Dark grounds that are not black sit between about #0d1117 and #1c1d20, and each leans a
+  little toward the brand colour (Supabase toward green, Railway toward violet, GitHub
+  toward blue, Cursor warm).
+- Glow is three things: a large soft light behind the hero, a coloured halo on a few small
+  elements (Raycast: two shadows of 16px and 48px at 12 to 14% alpha), and 1px rings of
+  white at 8 to 10%.
+- The newest versions (Linear, Resend, Huly) use near-white light and keep colour for one
+  element.
+
+What changed:
+
+- **Ground.** The page is dark by default. Ground, cards and the hero stage are written in
+  oklch at lightness 0.19, 0.235 and 0.145, leaning toward the chosen glow's hue. The light
+  theme stays (the 3D theme button still works) as the same system with the lights down.
+- **Lime.** `--lime` (#d2ff3a) is the fill of the loader, "Let's talk", "Open project" and
+  "Next", each with its own lime halo. Every other button is glass with a ring and a light
+  from below in the glow colour.
+- **Glow.** One main light and one neighbour (`--glow`, `--glow-2`). They appear as: three
+  far lamps fixed to the window, a pool of light that trails the pointer, a slow-moving
+  aura inside the hero panel behind the parts with a bright seam on its top edge, a halo
+  under each work card and around each live window on hover, hairlines that start in the
+  glow colour, and a lit horizon in the contact panel. In the 3D scene the two edge lights
+  take the same two colours, softened toward white, so the parts sit in the same light
+  without losing their own colours. A click in the pile pulses the aura.
+- **The five glows**, in the order recommended: Ultraviolet (violet into blue), Cobalt (blue
+  into cyan), Moonlight (white light), Magenta (pink into violet), Aurora (teal into
+  green). The switch at the bottom left changes the page and the 3D lights together;
+  `?glow=name` opens one directly.
+- The five light palettes of round 2 are removed from the code (they remain in history at
+  commit 7c771e2).
+

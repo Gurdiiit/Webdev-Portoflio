@@ -21,7 +21,7 @@ npm run preview  # serve the production build
 ## Where things are
 
 - `index.html`: the page and all of its text.
-- `src/main.js`: loader, scroll timeline, panel geometry, pointer, day and night.
+- `src/main.js`: loader, scroll timeline, panel geometry, pointer, night and day.
 - `src/gl/`: the 3D scene. `partspec.js` lists the 22 hero parts and where each sits on its
   project's board, `parts.js` builds and paints them, `physics.js` moves the pile, `hero.js`
   runs the pile, the sort, the stack and the flight, `cards.js` and `shaders.js` draw the
@@ -29,14 +29,15 @@ npm run preview  # serve the production build
 - `src/sites/`: the five live miniatures. One file and one stylesheet per site, `kit.js`
   for the shared stage and the scripted demo, `img/` for their textures and photos.
 - `src/projects.js`, `src/pages.js`, `src/pages.css`: the project pages and their content.
-- `src/palettes.css`, `src/palette.js`: the colour study. Five palettes with a switch;
-  once one is chosen the switch and the other four go.
+- `src/glow.css`, `src/glow.js`: the look. Graphite ground, lime on the important buttons,
+  and the glow. The glow's colour is still being chosen, so five are on a switch; once one
+  is chosen the switch and the other four go.
 - `dev/minis.html`: the five miniatures on one page, for working on them.
 - `docs/source-notes/`: the values read from each client theme (colours, type, components).
 - `docs/superpowers/specs/`: the design note for this build.
 
-Add `?palette=blueprint` (or `stone`, `gallery`, `rani`, `volt`) to the address to open the
-page in one palette.
+Add `?glow=ultraviolet` (or `cobalt`, `moon`, `magenta`, `aurora`) to the address to open
+the page in one glow colour.
 
 Built with Vite, three.js, GSAP and Lenis. Page fonts are Geist and Geist Mono; the
 miniatures use the fonts of the sites they show (Fraunces, Figtree, Cormorant Garamond,

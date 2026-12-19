@@ -1,28 +1,27 @@
 <!doctype html>
-<html lang="en" data-theme="day">
+<html lang="en" data-theme="night" data-glow="ultraviolet">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Gurdit Singh, web design and build</title>
   <meta name="description" content="Gurdit Singh designs and builds online stores and websites. Selected work on Shopify and WordPress, each shown as a live miniature built from its real parts.">
-  <meta name="theme-color" content="#f1ede2">
+  <meta name="theme-color" content="#14131c">
   <script>
     (function () {
-      try {
-        var t = localStorage.getItem('gs-theme');
-        if (!t && window.matchMedia('(prefers-color-scheme: dark)').matches) t = 'night';
-        if (t === 'night') document.documentElement.setAttribute('data-theme', 'night');
-      } catch (e) {}
-      // colour study: ?palette=name in the address, else the last one worn, else the first
-      var names = ['blueprint', 'stone', 'gallery', 'rani', 'volt'], p = null;
-      try { p = new URLSearchParams(location.search).get('palette') || localStorage.getItem('gs-palette'); } catch (e) {}
-      document.documentElement.setAttribute('data-palette', names.indexOf(p) < 0 ? names[0] : p);
+      var root = document.documentElement;
+      // the page is a dark one; a visitor who switched the lights on keeps them on
+      try { if (localStorage.getItem('gs-light') === '1') root.setAttribute('data-theme', 'day'); } catch (e) {}
+      // glow study: ?glow=name in the address, else the last one worn, else the first
+      var names = ['ultraviolet', 'cobalt', 'moon', 'magenta', 'aurora'], g = null;
+      try { g = new URLSearchParams(location.search).get('glow') || localStorage.getItem('gs-glow'); } catch (e) {}
+      root.setAttribute('data-glow', names.indexOf(g) < 0 ? names[0] : g);
     })();
   </script>
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body class="is-loading">
   <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="pglow" data-pglow aria-hidden="true"></div>
 
   <header class="nav" data-nav>
     <a class="nav__mark" href="#top" aria-label="Gurdit Singh, back to top">Gurdit Singh</a>
@@ -44,6 +43,7 @@
     <section class="hero" data-hero aria-label="Introduction">
       <div class="hero__pin" data-pin>
         <div class="panel" data-panel>
+          <div class="aura" data-aura aria-hidden="true"></div>
           <div class="panel__flat" aria-hidden="true">
             <span class="flat flat--khadi">Shop Best Sellers</span>
             <span class="flat flat--tanjore">Explore the menu</span>
@@ -197,7 +197,7 @@
       <div class="contact__panel">
         <p class="label"><span>(04)</span> Contact</p>
         <h2 id="contact-title">Have a shop that deserves better parts?</h2>
-        <a class="pill pill--light" href="#contact" data-contact>Let's talk <i class="dot"></i></a>
+        <a class="pill pill--ink pill--big" href="#contact" data-contact>Let's talk <i class="dot"></i></a>
         <p class="contact__note">Contact details to be added before this goes public.</p>
       </div>
       <footer class="foot">

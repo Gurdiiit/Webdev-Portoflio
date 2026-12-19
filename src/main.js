@@ -4,7 +4,7 @@ import Lenis from 'lenis';
 import { mountMini } from './sites/index.js';
 import { img } from './sites/kit.js';
 import { createProjects } from './pages.js';
-import { createStudy } from './palette.js';
+import { createStudy } from './glow.js';
 import glassGround from './sites/img/shiva-campaign.webp';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -29,6 +29,8 @@ const els = {
   menu: $('[data-menu]'),
   menuButton: $('[data-menu-button]'),
   themeButton: $('[data-theme-toggle]'),
+  aura: $('[data-aura]'),
+  pglow: $('[data-pglow]'),
   cards: $$('.card'),
 };
 
@@ -74,15 +76,24 @@ let lenis = null;
 
 // ---------- theme ----------
 
-// the browser's own bars take the page colour of whichever palette is worn
+// The browser's own bars take the page colour. It is read from a probe that wears the
+// ground token, then turned into plain rgb, because the token is written in oklch.
+const probe = document.createElement('i');
+probe.style.cssText = 'position:fixed;width:0;height:0;visibility:hidden;background:var(--ground)';
+document.body.appendChild(probe);
+const pixel = document.createElement('canvas').getContext('2d', { willReadFrequently: true });
 function paintChrome() {
-  $('meta[name="theme-color"]').content = getComputedStyle(root).getPropertyValue('--ground').trim();
+  pixel.canvas.width = pixel.canvas.height = 1;
+  pixel.fillStyle = getComputedStyle(probe).backgroundColor;
+  pixel.fillRect(0, 0, 1, 1);
+  const [r, g, b] = pixel.getImageData(0, 0, 1, 1).data;
+  $('meta[name="theme-color"]').content = `rgb(${r}, ${g}, ${b})`;
 }
 
-function night() { return root.dataset.theme === 'night'; }
+function night() { return root.dataset.theme !== 'day'; }
 function setTheme(on) {
   root.dataset.theme = on ? 'night' : 'day';
-  try { localStorage.setItem('gs-theme', on ? 'night' : 'day'); } catch (e) { /* private mode */ }
+  try { if (on) localStorage.removeItem('gs-light'); else localStorage.setItem('gs-light', '1'); } catch (e) { /* private mode */ }
   els.themeButton.setAttribute('aria-pressed', String(on));
   paintChrome();
   if (stage) stage.hero.setToggle(on);
@@ -176,6 +187,7 @@ function tick(dt) {
   setVar(els.panel, '--ph', `${p.h.toFixed(2)}px`);
   setVar(els.panel, '--pr', `${p.r.toFixed(2)}px`);
   setVar(els.panel, '--mix', smooth(0.08, 0.36, sc).toFixed(3));
+  setVar(els.panel, '--aura', o.toFixed(3));
   p.y += pinY;
 
   const said = state.mobile ? y > pinLen + state.statementTop - H * 0.82 : s > BEAT.say;
@@ -191,6 +203,15 @@ function tick(dt) {
 
   const P = state.pointer;
   P.inside = P.active && P.x >= p.x && P.x <= p.x + p.w && P.y >= p.y && P.y <= p.y + p.h;
+  // the pool of light trails the pointer a little
+  if (P.mouse && P.active) {
+    const k = 1 - Math.exp(-dt * 7);
+    P.gx = P.gx === undefined ? P.x : P.gx + (P.x - P.gx) * k;
+    P.gy = P.gy === undefined ? P.y : P.gy + (P.y - P.gy) * k;
+    els.pglow.style.setProperty('--gx', `${P.gx.toFixed(1)}px`);
+    els.pglow.style.setProperty('--gy', `${P.gy.toFixed(1)}px`);
+  }
+  if (!!(P.mouse && P.active && state.opened) !== state.pglowOn) { state.pglowOn = !state.pglowOn; els.pglow.classList.toggle('is-on', state.pglowOn); }
 
   frame.A = clamp01(sc / BEAT.assembled);
   frame.N = N;
@@ -260,7 +281,7 @@ function openPanel() {
 
 window.addEventListener('pointermove', (e) => {
   const P = state.pointer;
-  P.x = e.clientX; P.y = e.clientY; P.active = true;
+  P.x = e.clientX; P.y = e.clientY; P.active = true; P.mouse = e.pointerType === 'mouse';
   if (stage && P.inside && e.pointerType === 'mouse') {
     document.body.style.cursor = stage.hero.overToggle(P.x, P.y) ? 'pointer' : '';
   } else if (document.body.style.cursor) document.body.style.cursor = '';
@@ -278,7 +299,12 @@ window.addEventListener('click', (e) => {
   const inside = e.clientX >= p.x && e.clientX <= p.x + p.w && e.clientY >= p.y && e.clientY <= p.y + p.h;
   if (!inside) return;
   if (stage.hero.overToggle(e.clientX, e.clientY)) setTheme(!night());
-  else if (frame.A < 0.2) stage.hero.shock(e.clientX, e.clientY);
+  else if (frame.A < 0.2) {
+    stage.hero.shock(e.clientX, e.clientY);
+    els.aura.classList.remove('is-pulse');
+    void els.aura.offsetWidth;
+    els.aura.classList.add('is-pulse');
+  }
 });
 
 // menu
@@ -322,8 +348,8 @@ const rise = new IntersectionObserver((entries) => {
 }, { rootMargin: '0px 0px -12% 0px' });
 $$('.work__head > *, .card__meta, .grid__label, .reference, .about > *, .contact__panel > *').forEach((el) => { el.dataset.rise = ''; rise.observe(el); });
 
-// colour study switch
-createStudy(paintChrome);
+// glow study switch: the page's light and the 3D scene's edge light change together
+const study = createStudy((g) => { paintChrome(); if (stage) stage.hero.setGlow(g.glow, g.glow2); });
 
 // ---------- start ----------
 
@@ -375,6 +401,7 @@ async function boot() {
     const made = createStage({ canvas: els.canvas, items, assets });
     made.setSize(state.W, state.H, pixelRatio(), state.full.w, state.full.w < state.full.h * 0.9);
     made.hero.setToggle(night());
+    made.hero.setGlow(study.current().glow, study.current().glow2, true);
     tick(0);
     await made.warm(frame);
     state.load.scene = 1;

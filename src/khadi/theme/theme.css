@@ -1,0 +1,42 @@
+/* Khadi Herbarium theme: what the Shopify port adds to the design's own styles */
+[hidden]{display:none!important}
+.skip{position:absolute;left:-9999px;top:8px;z-index:100;padding:10px 16px;border-radius:12px;background:#10231A;color:#FBF3DF;font-weight:700;text-decoration:none}
+.skip:focus{left:16px}
+/* Shopify wraps each section in a div; the header's wrapper is what sticks */
+.hdr-sec{position:sticky;top:0;z-index:40}
+.hdr-sec .hdr{position:relative;top:auto}
+/* section numbers count themselves, in page order, so adding or removing a section renumbers the rest */
+main{counter-reset:kh-sec}
+[data-sn]{counter-increment:kh-sec}
+.sn-v::before{content:counter(kh-sec,decimal-leading-zero)}
+.jh-door .pimg,.tor-ba,.reel,.hw-tile,.reel-p .ph,.rv .ph,.pick .ph,.line .ph{background-size:cover;background-position:center}
+.ph[style*="background-image"]{background-size:cover;background-position:center}
+.shopify-section{min-width:0}
+.rte img{max-width:100%;height:auto}
+.rte a{color:#A3122A}
+.kh-empty{padding:48px 0;text-align:center;color:#2B2A25}
+/* blog, account and gift card pages */
+.kh-page{padding-top:28px;padding-bottom:88px;display:flex;flex-direction:column;gap:22px}
+.kh-h1{margin:0;font-size:calc(clamp(36px,4.2vw,60px) * var(--hs));line-height:1}
+.kh-narrow{max-width:520px;margin:0 auto;width:100%}
+.kh-form{display:flex;flex-direction:column;gap:12px}
+.kh-form label{font-family:var(--lf);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:#4F483F}
+.kh-form .field{width:100%}
+.kh-form .btn{align-self:flex-start}
+.kh-err{padding:12px 16px;border-radius:14px;background:#FBE9E7;color:#A3122A}
+.kh-ok{padding:12px 16px;border-radius:14px;background:#E9F2EA;color:#10231A}
+.kh-card{background:#FFFDF8;border-radius:24px;padding:22px;box-shadow:inset 0 0 0 1px rgba(16,35,26,.12)}
+.kh-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));gap:20px}
+.kh-post{display:flex;flex-direction:column;gap:10px;text-decoration:none;color:inherit}
+.kh-post .ph{aspect-ratio:4/3;border-radius:20px;background-color:#EFE6D2}
+.kh-post strong{font-size:calc(24px * var(--hs));line-height:1.1}
+.kh-tbl{width:100%;border-collapse:collapse;font-size:15px}
+.kh-tbl th,.kh-tbl td{padding:12px 10px;text-align:left;border-bottom:1px solid rgba(16,35,26,.12);vertical-align:top}
+.kh-tbl th{font-family:var(--lf);font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:#4F483F;font-weight:500}
+.kh-scroll{overflow-x:auto}
+.kh-pg{display:flex;gap:10px;justify-content:center}
+.kh-links{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.kh-links a{color:#A3122A}
+.kh-art .rte{font-size:18px;line-height:1.75;color:#2B2A25}
+.kh-art .rte h2,.kh-art .rte h3{font-family:var(--hf);line-height:1.15;color:#10231A}
+.kh-form label .field{display:block;margin-top:6px;text-transform:none;letter-spacing:0}

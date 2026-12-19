@@ -4,8 +4,6 @@
   --bg: #0d2325; --surface: #163234; --ink: #f5f3e9; --muted: #b3c1ba; --line: #3c5350; --ctl: #819c94; --gold: #d4bb8a; --on-gold: #102b2d;
   --glass: color-mix(in srgb, #163234 86%, transparent); --rim: #d7ead94d; --hi: inset 0 1px 0 #ebffe447, inset 0 -1px 0 #06171880; --gshadow: 0 16px 40px #0314164d;
   background: var(--bg); color: var(--ink); transition: background-color 0.7s var(--e), color 0.7s var(--e); }
-.sv.is-light { --bg: #f6f5ef; --surface: #fffefa; --ink: #173d3d; --muted: #526563; --line: #d6ddd4; --ctl: #7e9188; --gold: #c5ab78; --on-gold: #173d3d;
-  --glass: linear-gradient(132deg, #fffefac9, #e6eee5b3 48%, #fffdf5c2); --rim: #ffffffdd; --hi: inset 0 1px 0 #fffffff0, inset 0 -1px 0 #8d9f8d30; --gshadow: 0 14px 34px #173d3d1a; }
 .sv-glass { background: var(--glass); -webkit-backdrop-filter: blur(14px) saturate(1.25); backdrop-filter: blur(14px) saturate(1.25); box-shadow: 0 0 0 1px var(--rim), var(--hi), var(--gshadow); transition: box-shadow 0.7s, height 0.55s var(--e), border-radius 0.55s var(--e); }
 
 .sv-island { position: absolute; left: 10px; right: 10px; top: 9px; height: 58px; padding: 0 14px; display: flex; align-items: center; gap: 14px; border-radius: 18px; z-index: 5; }
@@ -68,8 +66,7 @@
 .sv-dock button.is-press { transform: translateY(1px) scale(0.96); }
 .sv-dock b { right: 4px; top: 3px; }
 .sv-theme > span { grid-area: 1 / 1; transition: opacity 0.4s, rotate 0.7s var(--e), scale 0.7s var(--e); }
-.sv-moon, .is-light .sv-sun { opacity: 0; rotate: -90deg; scale: 0.5; }
-.is-light .sv-moon { opacity: 1; rotate: 0deg; scale: 1; }
+.sv-moon { opacity: 0; rotate: -90deg; scale: 0.5; }
 .sv-ring__t { stroke: var(--ctl); stroke-opacity: 0.72; stroke-width: 1.6; }
 .sv-ring__f { stroke: var(--gold); stroke-width: 2; stroke-dasharray: 100; stroke-dashoffset: 97; transition: stroke-dashoffset 1.15s cubic-bezier(0.65, 0, 0.2, 1); }
 .is-open .sv-ring__f { stroke-dashoffset: 22; }

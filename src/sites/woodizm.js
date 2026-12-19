@@ -86,16 +86,6 @@ export default {
       reset() { clearTimeout(timer); qty = 1; inBag = 0; paint(); c.set('is-toast', false); api.bag(false); },
       destroy() { clearTimeout(timer); },
     };
-    c.stage.addEventListener('click', (e) => {
-      const act = e.target.closest('[data-act]')?.dataset.act;
-      if (act === 'shop') api.scroll(true);
-      if (act === 'top') api.scroll(false);
-      if (act === 'add') api.add();
-      if (act === 'bag') api.bag(true);
-      if (act === 'close') api.bag(false);
-      if (act === 'more') api.qty(1);
-      if (act === 'less') api.qty(-1);
-    });
     paint();
     return api;
   },

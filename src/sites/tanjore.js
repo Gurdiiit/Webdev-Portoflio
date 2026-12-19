@@ -68,13 +68,6 @@ export default {
       chip(name) { if (!MENU[name]) return; cat = name; query = ''; paint(); },
       type(text) { query = text; paint(); },
     };
-    c.stage.addEventListener('click', (e) => {
-      const chip = e.target.closest('[data-chip]');
-      if (chip) return api.chip(chip.dataset.chip);
-      const act = e.target.closest('[data-act]')?.dataset.act;
-      if (act === 'menu') api.scroll(true);
-      if (act === 'top') api.scroll(false);
-    });
     paint();
     return api;
   },

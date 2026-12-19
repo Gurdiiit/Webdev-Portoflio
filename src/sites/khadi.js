@@ -1,8 +1,15 @@
-// Khadi India, in miniature: the parcel hero, the stitched button with its charkha,
-// the bow that unties on scroll, the needle hem, the arched product window and the tray.
+// Khadi India, in miniature. The first screen is the real thing: khadi.html is the theme's
+// own hero, the Khadi Parcel, running the theme's own script, framed here at half size. It
+// tells its whole story (the cords, the three cloths, the herbs, the seal, the needle hem)
+// and ties its bow; then this file's pointer presses its button and shows the arched
+// product window and the tray, and the story is told again.
+// If the frame cannot load, the drawn hero underneath plays the short version instead.
 import gsap from 'gsap';
 import { img, stitch } from './kit.js';
 
+// the real hero's page, and the scale it is shown at (1280 x 800 in a 640 x 400 stage)
+const PAGE = import.meta.env.DEV ? '/khadi.html' : './khadi.html';
+const REAL = 0.5;
 const LOOP = 'M-8,-3 C-44,-60 -134,-62 -137,-12 C-139,32 -58,29 -8,5 M8,-3 C46,-62 131,-56 135,-10 C138,34 56,28 8,5';
 const TAILS = 'M-3,8 C-10,28 -32,36 -30,60 C-29,72 -37,82 -40,92 M3,8 C12,34 37,48 35,76 C34,88 39,96 37,104';
 const thread = (d, cls) => [['#fbf3df', 11.3], ['#650d1c', 7.8], ['#a3122a', 5.5]]
@@ -38,6 +45,8 @@ export default {
         ${charkha}
       </div>
     </section>
+    <iframe class="kh-real" title="" tabindex="-1" aria-hidden="true"></iframe>
+    <i class="kh-proxy"></i>
     <section class="kh-best">
       <header class="kh-sec">
         <div class="kh-no">${stitch(40, 42, 10, 'sw--gold', 3)}<small>No.</small><b>01</b></div>
@@ -75,7 +84,15 @@ export default {
 </div>`,
 
   setup(c) {
-    let count = 0;
+    let count = 0, real = false;
+    // the real hero: one 1280 x 800 page, drawn at half size over the first screen
+    const frame = c.$('.kh-real'), proxy = c.$('.kh-proxy');
+    const inside = (fn, otherwise) => { try { return fn(frame.contentWindow, frame.contentDocument); } catch { return otherwise; } };
+    frame.addEventListener('load', () => {
+      real = inside((w) => !!(w.__hd && w.__hd.mode === 'play'), false);
+      c.set('has-real', real);
+    });
+    frame.src = PAGE;
     const paint = () => {
       c.$$('[data-count]').forEach((el) => { el.textContent = count; el.classList.remove('is-pop'); void el.offsetWidth; if (count) el.classList.add('is-pop'); });
       c.$('[data-total]').textContent = `Rs ${count * 185}`;
@@ -91,20 +108,35 @@ export default {
           { x: to.x - 17, y: to.y - 21, scale: 0.5, rotate: 14, duration: 0.75, ease: 'power3.inOut', onComplete: () => { gsap.set(fly, { opacity: 0 }); count++; paint(); } });
       },
       clear() { count = 0; paint(); },
+      real: () => real,
+      // where the real hero is in its story: story, tie, tied, fold, start (its opening frame)
+      phase: () => inside((w) => w.__hd.phase(), ''),
+      // the hero's own "play again": from the tied bow it folds the parcel shut, from the opening frame it tells the story
+      again() { inside((w, d) => d.querySelector('.hd-replay').click()); },
+      async until(re, seconds) {
+        for (let t = 0; t < seconds && !re.test(api.phase()); t += 0.25) await c.wait(0.25);
+      },
+      // lay the pointer's target over the real button
+      aim() {
+        const r = inside((w, d) => d.querySelector('.hd-cta').getBoundingClientRect(), null);
+        if (r) Object.assign(proxy.style, { left: `${r.left * REAL}px`, top: `${r.top * REAL}px`, width: `${r.width * REAL}px`, height: `${r.height * REAL}px` });
+      },
     };
-    c.stage.addEventListener('click', (e) => {
-      const act = e.target.closest('[data-act]')?.dataset.act;
-      if (act === 'shop') api.scroll(true);
-      if (act === 'top') api.scroll(false);
-      if (act === 'add') api.add();
-      if (act === 'clear') api.clear();
-    });
     return api;
   },
 
   async loop(c, a) {
-    await c.hover('.kh-btn', 1.5, 0.9);
-    await c.tap('.kh-btn', () => a.scroll(true), 0.2);
+    let button = '.kh-btn';
+    if (a.real()) {
+      // the story plays through and the bow is tied; then the parcel folds shut again
+      await a.until(/^(tied|start)/, 45);
+      if (/^tied/.test(a.phase())) { await c.wait(2.6); a.again(); await a.until(/^start/, 12); }
+      await c.wait(0.8);
+      a.aim();
+      button = '.kh-proxy';
+    }
+    await c.hover(button, a.real() ? 1.1 : 1.5, 0.9);
+    await c.tap(button, () => a.scroll(true), 0.2);
     await c.wait(1.7);
     await c.hover('.kh-chips li:nth-child(2)', 0.5, 0.8);
     await c.tap('.kh-add', a.add, 0.6);
@@ -116,5 +148,11 @@ export default {
     await c.wait(1.4);
     a.clear();
     await c.wait(0.5);
+    if (a.real()) {
+      // once more from the top: start the story, and ask it to stop at the opening frame when it comes round
+      a.again(); a.again();
+      await a.until(/^(story|due)/, 3);
+      await a.until(/^start/, 60);
+    }
   },
 };

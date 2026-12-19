@@ -59,3 +59,15 @@ Green cloth pill, radius 18, padding 5: haldi cart button (87x42 radius 13, bag 
 - Bow knot (`#hd-bo`): `M0,-17 C-17,-14 -17,12 0,13 C17,14 17,-13 0,-17`
 - Product arch, outer clip: `M 0 358 V 140 C 0 70 63 29 142 0 C 221 29 284 70 284 140 V 358 Z`
 - Product arch, inner clip: `M 0 330 V 128 C 0 64 58 26 130 0 C 202 26 260 64 260 128 V 330 Z`
+
+## Round 4: the mini site frames the real hero
+
+The Khadi India mini site on the home page no longer redraws the hero. It shows the theme's real hero, the Khadi Parcel, running the theme's own script, inside an `<iframe>` of 1280 x 800 scaled to half size over the mini site's first screen (`src/sites/khadi.js`, and the classes `kh-real`, `kh-proxy` and `has-real` in `src/sites/khadi.css`).
+
+The page in the frame is `khadi.html` at the repo root, a second Vite entry listed in `vite.config.js`. It is generated, not hand-written. `tools/render-khadi-hero.cjs` renders the theme's `sections/hero-d.liquid` with liquidjs, using the schema defaults and the herb blocks from `templates/index.json`. liquidjs is not a project dependency, and the tool's header says how to install it for a run. The command is `NODE_PATH=<folder with liquidjs>/node_modules node tools/render-khadi-hero.cjs <path to the unpacked theme> khadi.html`.
+
+The theme's own files are copied unchanged into `src/khadi/theme/` (`base.css`, `theme.css`, `hero-d.css`, `hero-d.js`). `src/khadi/globals.js` puts GSAP and its plugins on `window` the way the theme expects, and `src/khadi/page.css` adds the fonts and the four textures in `src/khadi/tex/`.
+
+The mini site drives the real hero through what the theme exposes: `window.__hd.phase()` tells it where the story is, and a click on the theme's own replay control (`.hd-replay`) plays it again. If the frame cannot load, the earlier drawn hero underneath is shown instead.
+
+The framed page adds roughly 370 KB, and it loads only when the Khadi card comes near the screen. The theme files are the site owner's own code, read from his theme zip.

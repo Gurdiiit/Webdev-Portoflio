@@ -87,16 +87,6 @@ export default {
       qty(d) { qty = Math.max(1, Math.min(99, qty + d)); paint(); pop(); },
       reset() { has = false; qty = 1; paint(); api.drawer(false); },
     };
-    c.stage.addEventListener('click', (e) => {
-      const act = e.target.closest('[data-act]')?.dataset.act;
-      if (act === 'shop') api.scroll(true);
-      if (act === 'top') api.scroll(false);
-      if (act === 'add') api.add();
-      if (act === 'tray') api.drawer(true);
-      if (act === 'close') api.drawer(false);
-      if (act === 'more') api.qty(1);
-      if (act === 'less') api.qty(-1);
-    });
     paint();
     return api;
   },

@@ -96,6 +96,13 @@
 .kh-traybtn b, .kh-cart b { display: grid; place-items: center; min-width: 13px; height: 13px; padding: 0 3px; border-radius: 5px; background: #a3122a; color: #fff3ec; font-size: 7.5px; font-weight: 800; }
 .kh-traybtn b { position: absolute; right: 5px; top: 7.5px; }
 .kh-trayheart { width: 26px; height: 28px; display: grid; place-items: center; color: #fbf3df; }
+/* the real hero, framed: it covers the drawn first screen, and brings its own header, tray and hem */
+.kh-real { position: absolute; left: 0; top: 0; width: 1280px; height: 800px; border: 0; transform: scale(0.5); transform-origin: 0 0; z-index: 3; background: #faf8f3; opacity: 0; visibility: hidden; transition: opacity 0.5s, visibility 0s 0.5s; pointer-events: none; }
+.has-real .kh-real { opacity: 1; visibility: visible; transition: opacity 0.5s; }
+.kh-proxy { position: absolute; z-index: 4; pointer-events: none; }
+.has-real .kh-strip, .has-real .kh-hero { visibility: hidden; }
+.kh-head, .kh-tray, .kh-hem { transition-property: transform, opacity, box-shadow; }
+.has-real:not(.is-open) :is(.kh-head, .kh-tray, .kh-hem) { opacity: 0; }
 .kh-hem { position: absolute; left: 14px; right: 14px; bottom: 6px; height: 5px; z-index: 6; pointer-events: none; }
 .kh-hem i { position: absolute; left: 0; top: 2px; height: 1.6px; width: 9%; background: repeating-linear-gradient(90deg, #a3122a 0 5px, transparent 5px 8px); transition: width 1.15s cubic-bezier(0.65, 0, 0.2, 1); }
 .kh-needle { position: absolute; left: 9%; top: 0; margin-left: 2px; transition: left 1.15s cubic-bezier(0.65, 0, 0.2, 1); filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.3)); }

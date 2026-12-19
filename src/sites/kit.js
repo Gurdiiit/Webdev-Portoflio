@@ -1,6 +1,8 @@
 // Shared runtime for the mini sites: a fixed 640 x 400 stage that scales to its
 // window (so type and vectors stay sharp at any size), and a small sequencer
 // that plays each site's demo with a pointer of its own while the window is in view.
+// A mini site is a film of the real parts, not a control: its stage is inert, so a
+// visitor's click, tap or Tab key never lands inside it.
 import gsap from 'gsap';
 
 export const STAGE = { w: 640, h: 400 };
@@ -16,24 +18,23 @@ const minis = new Set();
 let ticking = false;
 function tickAll(time, deltaMs) {
   const dt = Math.min(deltaMs / 1000, 0.1);
-  const now = performance.now();
-  for (const m of minis) m.step(dt, now);
+  for (const m of minis) m.step(dt);
 }
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export function createMini(host, site, { interactive = false } = {}) {
+export function createMini(host, site) {
   host.classList.add('mini', `m-${site.id}`);
-  host.classList.toggle('is-interactive', interactive);
   host.innerHTML = `<div class="mini__stage">${site.html}<i class="mini__cursor" aria-hidden="true"></i></div>`;
   const stage = host.firstElementChild;
+  stage.inert = true;
   const cursor = stage.lastElementChild;
   const waiters = [];
   const ctx = {
-    id: site.id, host, stage, interactive,
+    id: site.id, host, stage,
     $: (s) => stage.querySelector(s),
     $$: (s) => [...stage.querySelectorAll(s)],
-    t: 0, k: 1, alive: true, inView: false, hold: 0,
+    t: 0, k: 1, alive: true, inView: false,
     cur: { x: 320, y: 460, fx: 320, fy: 460, tx: 320, ty: 460, t0: 0, dur: 0 },
   };
 
@@ -92,10 +93,8 @@ export function createMini(host, site, { interactive = false } = {}) {
 
   const mini = {
     ctx,
-    step(dt, now) {
-      const held = now < ctx.hold;
-      host.classList.toggle('is-held', held);
-      if (!ctx.inView || held) return;
+    step(dt) {
+      if (!ctx.inView) return;
       ctx.t += dt;
       const c = ctx.cur;
       if (c.dur > 0) {
@@ -118,13 +117,6 @@ export function createMini(host, site, { interactive = false } = {}) {
   };
   minis.add(mini);
   if (!ticking) { ticking = true; gsap.ticker.add(tickAll); }
-
-  if (interactive) {
-    // a visitor's own press takes over: the demo waits, then carries on
-    const takeOver = () => { ctx.hold = performance.now() + 7000; };
-    stage.addEventListener('pointerdown', takeOver);
-    stage.addEventListener('keydown', takeOver);
-  }
 
   (async () => {
     try {

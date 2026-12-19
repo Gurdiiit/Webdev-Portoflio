@@ -9,7 +9,7 @@ import { img as siteImg } from './sites/kit.js';
 
 const shots = import.meta.glob('./pages/img/*.webp', { eager: true, query: '?url', import: 'default' });
 const shot = (id, name) => shots[`./pages/img/${id}-${name}.webp`];
-const GROUND = { khadi: '#fbf8f2', tanjore: '#f5f5f4', shiva: '#0d2325', crsr: '#f8fafb', woodizm: '#e9dfcb' };
+const GROUND = { khadi: '#fbf8f2', tanjore: '#1c2520', shiva: '#0d2325', crsr: '#121719', woodizm: '#e9dfcb' };
 const dark = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 140; };
 const two = (n) => String(n).padStart(2, '0');
 
@@ -35,7 +35,7 @@ function render(p, index) {
   </section>
   <section class="pp__stage" data-in>
     <div class="pp__slab"><div class="pp__window" data-live></div></div>
-    <p class="pp__hint label"><span>Live</span> This is a working miniature built from the site's real parts. Press its buttons.</p>
+    <p class="pp__hint label"><span>Live</span> A working miniature built from the site's real parts, playing through on its own.</p>
   </section>
   <section class="pp__story">
     <div data-in><h2 class="label"><span>(a)</span> The problem</h2><p class="pp__big">${p.problem}</p></div>
@@ -73,7 +73,7 @@ export function createProjects({ host, windowRect, onToggle }) {
     host.insertAdjacentHTML('beforeend', render(p, PROJECTS.indexOf(p)));
     host.scrollTop = 0;
     host.querySelectorAll('[data-in]').forEach((el, i) => el.style.setProperty('--d', Math.min(i, 5)));
-    mini = mountMini(host.querySelector('[data-live]'), p.id, { interactive: true });
+    mini = mountMini(host.querySelector('[data-live]'), p.id);
     document.title = `${p.name} · ${title}`;
     host.querySelector('[data-close]').focus({ preventScroll: true });
   };

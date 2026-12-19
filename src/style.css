@@ -16,8 +16,10 @@
 
 :root {
   --g: 24px;
-  --nav: 84px;
+  --nav: 76px;
   --vh: 100vh;
+  /* the middle of the window, where the line waits while the page loads */
+  --mid: 50vh; --mid: 50svh;
   --sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
@@ -28,6 +30,7 @@ html { -webkit-text-size-adjust: 100%; }
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }
 body {
+  position: relative;
   margin: 0;
   background: var(--ground);
   color: var(--ink);
@@ -47,15 +50,23 @@ img { display: block; max-width: 100%; }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 3px; }
 ::selection { background: var(--lime); color: var(--lime-ink); }
 
-#gl {
-  position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+/* The 3D layer. It is fixed to the window, except on a phone once the hero has let go:
+   there it rides in the page (see main.js), inside a sheet that covers the whole document
+   and cuts off anything that would stick out past its end. */
+.sheet {
+  position: absolute; inset: 0;
   z-index: 2;
+  overflow: hidden; overflow: clip;
   pointer-events: none;
 }
-.no-gl #gl { display: none; }
+#gl {
+  position: fixed;
+  left: 0; top: 0;
+  width: 100%;
+  height: 100vh; height: 100lvh;
+}
+#gl.is-glued { position: absolute; }
+.no-gl .sheet { display: none; }
 
 .label {
   font-family: var(--mono);
@@ -70,11 +81,11 @@ img { display: block; max-width: 100%; }
 .pill {
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  height: 44px;
-  padding: 0 20px;
+  gap: 11px;
+  height: 40px;
+  padding: 0 18px;
   border-radius: 999px;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 560;
   letter-spacing: 0.04em;
   text-transform: uppercase;
@@ -103,6 +114,9 @@ img { display: block; max-width: 100%; }
 .pill:hover .dots { transform: rotate(90deg); }
 
 /* ---------- navigation ---------- */
+/* The header is a bar of glass that arrives as the first screen docks into it. Its lower
+   edge is the line of light (see .edge), and the site's name is the first screen's big
+   name, made small. */
 .nav {
   position: fixed;
   z-index: 10;
@@ -111,49 +125,93 @@ img { display: block; max-width: 100%; }
   padding: 0 var(--g);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   gap: 16px;
-  transition: transform 0.7s var(--out);
 }
-.nav.is-away { transform: translateY(-110%); }
-.nav__mark {
-  font-size: 19px;
-  font-weight: 640;
-  letter-spacing: 0.02em;
-  text-transform: uppercase;
+.nav::before {
+  content: '';
+  position: absolute; inset: 0; z-index: -1;
+  background: color-mix(in srgb, var(--ground) 72%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.2); backdrop-filter: blur(16px) saturate(1.2);
+  opacity: var(--bar, 0);
 }
-.nav__line {
-  position: absolute;
-  left: 30.5%;
-  font-size: 14px;
-  color: var(--soft);
-  transition: opacity 0.5s;
-}
-.nav__right { display: flex; align-items: center; gap: 10px; }
-.theme {
-  width: 44px; height: 44px;
+/* light leaking up into the bar from its edge */
+.nav__glow { position: absolute; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.nav__glow > i:first-child {
+  position: absolute; left: 50%; top: 100%;
+  width: 100px; height: 100px; margin: -50px 0 0 -50px;
   border-radius: 50%;
-  background: var(--pill-soft);
-  box-shadow: inset 0 0 0 1px var(--ring), inset 0 -10px 14px -9px var(--glow-b);
-  display: grid; place-items: center;
-  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
-  transition: box-shadow 0.5s var(--out);
+  background: radial-gradient(closest-side, rgba(240, 243, 255, 1), color-mix(in srgb, var(--glow) 62%, transparent) 30%, color-mix(in srgb, var(--glow-2) 20%, transparent) 60%, transparent);
+  opacity: 0;
+  will-change: transform, opacity;
 }
-.theme:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glow) 46%, var(--ring)), inset 0 -12px 16px -8px var(--glow-a), 0 0 34px -10px var(--glow-a); }
-.theme span {
-  width: 16px; height: 16px; border-radius: 50%;
+.mark {
+  position: absolute; left: 0; top: 0;
+  transform-origin: 0 0;
+  font-size: min(11.8vw, calc(var(--vh) * 0.21));
+  font-weight: 540;
+  line-height: 0.92;
+  letter-spacing: -0.05em;
+  white-space: nowrap;
+  opacity: 0;
+}
+.mark a { display: block; }
+.nav__right { display: flex; align-items: center; gap: 10px; }
+/* The line, as a measure. Two points of light start together in the middle and travel
+   apart: across the screen while the page loads, and again, as the header's edge, for
+   how far down the page you are. In between the 3D layer bows it into the horizon. */
+.edge {
+  position: absolute; left: 0; right: 0; top: 100%;
+  height: 0;
+  pointer-events: none;
+  transform: translate3d(0, calc(var(--mid) - var(--nav)), 0);
+}
+.edge__track {
+  position: absolute; left: var(--g); right: var(--g); top: -0.5px; height: 1px;
+  background: linear-gradient(90deg, transparent, var(--line) 12%, var(--line) 88%, transparent);
+}
+/* a pair of marks for each section of the page, lit once the points have passed them */
+.edge__ticks { position: absolute; left: 0; right: 0; top: 0; height: 0; }
+.edge__tick {
+  position: absolute; left: 50%; top: -4px;
+  width: 1px; height: 8px; margin-left: -0.5px;
   background: var(--ink);
-  box-shadow: inset -5px -2px 0 0 var(--ink);
-  transition: box-shadow 0.6s var(--out), transform 0.6s var(--out), background-color 0.6s;
+  opacity: 0.22;
+  transition: opacity 0.5s, height 0.6s var(--out), top 0.6s var(--out);
 }
-[data-theme='night'] .theme span { background: transparent; box-shadow: inset -5px -3px 0 0 var(--ink); transform: rotate(-30deg); }
+.edge__tick.is-lit { opacity: 0.9; height: 12px; top: -6px; }
+.edge__bar, .edge__halo {
+  position: absolute; left: 0; right: 0;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--glow) 60%, transparent), #fff 50%, color-mix(in srgb, var(--glow-2) 60%, transparent));
+  transform: scaleX(0.024);
+  will-change: transform, opacity;
+}
+.edge__bar { top: -0.8px; height: 1.6px; }
+.edge__halo { top: -3.5px; height: 7px; filter: blur(7px); opacity: 0.6; }
+.edge__bead {
+  position: absolute; left: 50%; top: -3px;
+  width: 6px; height: 6px; margin-left: -3px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 9px 2px var(--bead, var(--glow)), 0 0 20px 7px color-mix(in srgb, var(--bead, var(--glow)) 30%, transparent);
+  will-change: transform, opacity;
+}
+.edge__bead--b { --bead: var(--glow-2); }
+.edge__label {
+  position: absolute; left: 0; right: 0; bottom: 20px;
+  text-align: center;
+  font-family: var(--mono); font-size: 13px; letter-spacing: 0.06em; text-transform: uppercase; font-variant-numeric: tabular-nums;
+  color: var(--soft);
+  transition: opacity 0.35s;
+}
+.is-opening .edge__label, .is-open .edge__label { opacity: 0; }
 .menu {
   position: absolute;
   top: calc(var(--nav) - 8px);
   right: var(--g);
-  min-width: 240px;
-  padding: 10px;
-  border-radius: 22px;
+  min-width: 216px;
+  padding: 8px;
+  border-radius: 20px;
   background: color-mix(in srgb, var(--card) 86%, transparent);
   -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
   box-shadow: inset 0 0 0 1px var(--ring), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px -20px var(--shade), 0 0 80px -30px var(--glow-a);
@@ -162,57 +220,27 @@ img { display: block; max-width: 100%; }
   transition: opacity 0.35s, transform 0.5s var(--out);
 }
 .menu[hidden] { display: grid; opacity: 0; transform: scale(0.9) translateY(-8px); pointer-events: none; visibility: hidden; transition: opacity 0.25s, transform 0.4s var(--out), visibility 0s 0.4s; }
-.menu a { padding: 12px 14px; border-radius: 14px; font-size: 22px; font-weight: 520; letter-spacing: -0.02em; transition: background-color 0.3s; }
+.menu a { padding: 10px 13px; border-radius: 13px; font-size: 19px; font-weight: 520; letter-spacing: -0.02em; transition: background-color 0.3s; }
 .menu a:hover { background: var(--pill-soft); }
 
 /* ---------- hero ---------- */
-.hero { position: relative; height: calc(var(--vh) * 3.6); }
+.hero { position: relative; height: calc(var(--vh) * 3.9); }
 .hero__pin { position: sticky; top: 0; height: var(--vh); overflow: clip; }
+/* The pile has no card around it. This box only marks where it lives, for the flat
+   stand-ins shown when 3D is not available. */
 .panel {
   position: absolute;
   left: 0; top: 0;
-  width: var(--pw, 216px);
-  height: var(--ph, 60px);
-  transform: translate3d(var(--px, calc(50vw - 108px)), var(--py, calc(50vh - 30px)), 0);
-  border-radius: var(--pr, 30px);
-  /* the stage lifts to a lighter surface, as a disc from the middle, while the parts are sorted */
-  background: radial-gradient(circle at 50% 50%, var(--panel-b) calc(var(--mix, 0) * 126% - 1.5%), var(--panel-a) calc(var(--mix, 0) * 126%)), var(--panel-a);
-  box-shadow: 0 0 0 1px var(--panel-line), 0 60px 150px -70px var(--glow-a), 0 0 120px -60px var(--glow2-a);
-  overflow: hidden;
-  contain: layout paint;
-  transition: box-shadow 1.2s var(--out);
+  width: var(--pw, 100vw);
+  height: var(--ph, 50vh);
+  transform: translate3d(var(--px, 0), var(--py, 0), 0);
+  pointer-events: none;
 }
-/* while it is still the loading button, the halo is the button's own lime */
-.is-loading:not(.is-opening) .panel { box-shadow: 0 0 0 1px var(--panel-line), 0 0 46px -8px var(--lime-glow), 0 0 0 0 transparent; }
-.loader {
-  position: absolute; inset: 0;
-  display: grid; place-items: center;
-  color: var(--load-ink);
-  transition: opacity 0.35s;
-}
-/* the fill carries its own copy of the words, so they stay readable on both colours */
-.loader__fill {
-  position: absolute; inset: 0; z-index: 1;
-  display: grid; place-items: center;
-  background: var(--load-fill); color: var(--load-fill-ink);
-  clip-path: inset(0 calc(100% - var(--load, 0) * 100%) 0 0);
-}
-.loader__fill::after { content: attr(data-label); }
-.loader__fill::after,
-.loader__label {
-  position: relative;
-  font-family: var(--mono);
-  font-size: 13px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  font-variant-numeric: tabular-nums;
-}
-.is-opening .loader { opacity: 0; pointer-events: none; }
 .panel__flat { display: none; }
 .no-gl .panel__flat {
   position: absolute; inset: 0;
   display: flex; flex-wrap: wrap; align-content: center; justify-content: center; gap: 14px;
-  padding: 10%;
+  padding: 6%;
   opacity: 0; transition: opacity 0.8s 0.4s;
 }
 .no-gl .is-open .panel__flat { opacity: 1; }
@@ -239,6 +267,17 @@ img { display: block; max-width: 100%; }
 .plus::before, .plus::after { content: ''; position: absolute; background: var(--ink); }
 .plus::before { left: 5px; top: 0; width: 1px; height: 11px; }
 .plus::after { top: 5px; left: 0; height: 1px; width: 11px; }
+
+/* the first screen's words, under the big name */
+.lede {
+  position: fixed; z-index: 3;
+  left: var(--g); top: 0;
+  display: grid; gap: 22px; justify-items: start;
+  opacity: 0; visibility: hidden;
+}
+.lede p { max-width: 31em; font-size: 17px; color: var(--soft); }
+.lede__row { display: flex; gap: 10px; }
+.lede .pill { height: 44px; padding: 0 20px; font-size: 13px; gap: 12px; }
 
 .statement {
   position: absolute;
@@ -380,6 +419,9 @@ img { display: block; max-width: 100%; }
 .contact__panel .label { color: color-mix(in srgb, var(--contact-ink) 64%, transparent); }
 .contact__panel .label span { color: var(--accent); }
 .contact__panel h2 { font-size: clamp(44px, 8vw, 140px); font-weight: 520; line-height: 0.92; letter-spacing: -0.05em; max-width: 9em; }
+.contact__who { display: grid; gap: 14px; }
+.contact__who > p:first-child { font-size: clamp(17px, 1.5vw, 22px); letter-spacing: -0.01em; color: color-mix(in srgb, var(--contact-ink) 78%, transparent); max-width: 26em; }
+.contact__who strong { color: var(--contact-ink); font-weight: 560; }
 .contact__note { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: color-mix(in srgb, var(--contact-ink) 62%, transparent); }
 .foot { display: flex; justify-content: space-between; padding: 22px 4px 0; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); }
 .foot a:hover { color: var(--ink); }
@@ -390,12 +432,13 @@ img { display: block; max-width: 100%; }
 
 /* ---------- small screens ---------- */
 @media (max-width: 759px) {
-  :root { --g: 12px; --nav: 64px; }
-  .nav__line { display: none; }
-  .nav__mark { font-size: 16px; }
-  .pill { height: 40px; padding: 0 16px; font-size: 12px; gap: 9px; }
-  .theme { width: 40px; height: 40px; }
+  :root { --g: 12px; --nav: 58px; }
+  .mark { font-size: 16.8vw; }
+  .pill { height: 36px; padding: 0 14px; font-size: 11px; gap: 8px; }
   .nav .pill--ink { display: none; }
+  .lede { gap: 16px; }
+  .lede p { font-size: 15px; max-width: 21em; }
+  .lede .pill { height: 40px; padding: 0 16px; font-size: 12px; }
   .statement {
     position: relative;
     left: auto; top: auto; bottom: auto;

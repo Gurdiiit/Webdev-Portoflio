@@ -343,18 +343,20 @@ const LOOK = {
   'cr-logo': ['#1d292f', 'gloss'], 'cr-red': ['#9d2019', 'gloss'], 'cr-add': ['#d9e4e9', 'metal'], 'cr-dock': ['#dde7ec', 'metal'],
   'wz-wood': ['#4a2817', 'gloss'], 'wz-note': ['#7ccbe0', 'paper'], 'wz-pola': ['#ece4d0', 'paper'],
 };
+// Every finish is satin: a soft, wide highlight and no mirror. What tells the materials
+// apart is how rough each one is, not how much of the room it reflects.
 const FINISH = {
   cloth: { roughness: 0.92, clearcoat: 0, env: 0.5 },
-  clay: { roughness: 0.8, clearcoat: 0.05, env: 0.55 },
-  paper: { roughness: 0.85, clearcoat: 0, env: 0.5 },
-  satin: { roughness: 0.5, clearcoat: 0.5, env: 0.8 },
-  gloss: { roughness: 0.32, clearcoat: 1, env: 0.9 },
-  metal: { roughness: 0.3, clearcoat: 0.6, env: 1, metalness: 0.35 },
-  steel: { roughness: 0.24, clearcoat: 0, env: 1.2, metalness: 1 },
-  // the boards are quieter than the parts on them, so they do not mirror the room
-  pane: { roughness: 0.42, clearcoat: 0.5, env: 0.45 },
-  sheet: { roughness: 0.36, clearcoat: 0.3, env: 0.75, metalness: 0.3 },
-  wood: { roughness: 0.6, clearcoat: 0.25, env: 0.4 },
+  clay: { roughness: 0.82, clearcoat: 0.03, env: 0.5 },
+  paper: { roughness: 0.86, clearcoat: 0, env: 0.5 },
+  satin: { roughness: 0.58, clearcoat: 0.3, env: 0.66 },
+  gloss: { roughness: 0.46, clearcoat: 0.5, env: 0.7 },
+  metal: { roughness: 0.44, clearcoat: 0.28, env: 0.8, metalness: 0.35 },
+  steel: { roughness: 0.38, clearcoat: 0, env: 0.95, metalness: 1 },
+  // the boards are quieter than the parts on them
+  pane: { roughness: 0.52, clearcoat: 0.28, env: 0.4 },
+  sheet: { roughness: 0.48, clearcoat: 0.16, env: 0.6, metalness: 0.3 },
+  wood: { roughness: 0.66, clearcoat: 0.14, env: 0.36 },
 };
 
 // At full strength the coat turns into a mirror at the silhouette, which draws a
@@ -370,7 +372,7 @@ function material(color, map, finish) {
   const m = new THREE.MeshPhysicalMaterial({
     color: map ? '#ffffff' : color, map: map || null,
     roughness: f.roughness, metalness: f.metalness || 0,
-    clearcoat: f.clearcoat, clearcoatRoughness: 0.18, envMapIntensity: f.env,
+    clearcoat: f.clearcoat, clearcoatRoughness: 0.42, envMapIntensity: f.env,
   });
   m.onBeforeCompile = softEdge;
   return m;

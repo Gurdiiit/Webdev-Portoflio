@@ -1,6 +1,7 @@
-// The hero scene: a pile of Gurdit's own components that you can push. Scrolling sorts
-// them by project onto five boards, the boards gather into a stack beside the statement,
-// and each board then flies to its card and turns over into it.
+// The hero scene: a pile of Gurdit's own components that you can push, floating in front
+// of the horizon. Scrolling sorts them by project onto five boards, the boards gather
+// into a stack beside the statement, and each board then flies to its card and turns
+// over into it. There is no card around the scene: f.panel is only the region it uses.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { World } from './physics.js';
@@ -17,7 +18,10 @@ const outBack = (t) => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
 const smooth = (a, b, t) => { t = clamp01((t - a) / (b - a)); return t * t * (3 - 2 * t); };
 
 const Z = new THREE.Vector3(0, 0, 1);
-const WHITE = new THREE.Color(0xffffff);
+// The loose parts are drawn a little under full size, so the pile has air around it, and
+// smaller again on a tall screen, where the pile shares the first screen with the name.
+// The solver keeps its own units; this is only how large its world is shown.
+const PILE = { wide: 0.86, tall: 0.74 };
 
 // The stack the boards gather into after they are sorted, front board first. Beside the
 // statement it steps up, right and back inside a 12 x 9 box; on a tall screen it climbs
@@ -33,11 +37,11 @@ export class Hero {
     this.renderer = renderer;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 2, 240);
-    this.W = 1; this.H = 1; this.k = 0.017; this.D = 36;
+    this.W = 1; this.H = 1; this.k = 0.017; this.D = 36; this.pile = PILE.wide;
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
-    this.scene.environmentIntensity = 0.8;
+    this.scene.environmentIntensity = 0.72;
     pmrem.dispose();
 
     this.key = new THREE.DirectionalLight(0xffffff, 2.3);
@@ -49,12 +53,10 @@ export class Hero {
     this.key.shadow.normalBias = 0.04;
     this.key.shadow.radius = 7;
     this.key.shadow.blurSamples = 14;
-    // two edge lights carry the page's glow onto the parts: the main colour from the
-    // lower right, its neighbour from the upper left
-    this.rim = new THREE.DirectionalLight(0xdfe6ff, 1.5);
-    this.kick = new THREE.DirectionalLight(0xdfe6ff, 0.7);
-    this.rimTo = new THREE.Color(0xdfe6ff);
-    this.kickTo = new THREE.Color(0xdfe6ff);
+    // two edge lights carry the page's moonlight onto the parts: the cool white from the
+    // lower right, the warm white from the upper left
+    this.rim = new THREE.DirectionalLight(0xd7deff, 1.35);
+    this.kick = new THREE.DirectionalLight(0xffeadb, 0.7);
     this.key.layers.enable(1);
     this.rim.layers.enable(1);
     this.kick.layers.enable(1);
@@ -111,9 +113,22 @@ export class Hero {
     this._gq = new THREE.Quaternion(); this._e = new THREE.Euler();
   }
 
-  setSize(W, H, panelWidth, tall = false) {
+  // A phone gets a smaller, cheaper shadow. Set before the first frame is drawn.
+  setQuality(small) {
+    if (this.small === small) return;
+    this.small = small;
+    const s = this.key.shadow;
+    s.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
+    s.radius = small ? 5 : 7;
+    s.blurSamples = small ? 8 : 14;
+    if (s.map) { s.map.dispose(); s.map = null; }
+    if (s.mapPass) { s.mapPass.dispose(); s.mapPass = null; }
+  }
+
+  setSize(W, H, panelWidth, tall = false, layoutH = H) {
     this.W = W; this.H = H; this.tall = tall;
-    this.k = Math.max(12.4 / H, 9.4 / Math.max(panelWidth, 1));
+    this.pile = tall ? PILE.tall : PILE.wide;
+    this.k = Math.max(12.4 / layoutH, 9.4 / Math.max(panelWidth, 1));
     this.D = (this.k * H) / (2 * TAN);
     this.camera.aspect = W / H;
     this.camera.position.set(0, 0, this.D);
@@ -128,13 +143,8 @@ export class Hero {
     this.world.burst(1);
   }
 
-  // The glow colours, softened toward white so the parts keep their own colours.
-  setGlow(main, second, now = false) {
-    this.rimTo.set(main).lerp(WHITE, 0.2);
-    this.kickTo.set(second).lerp(WHITE, 0.3);
-    if (now) { this.rim.color.copy(this.rimTo); this.kick.color.copy(this.kickTo); }
-  }
-
+  // Shiva's flip button: a press turns it over.
+  get toggled() { return this.toggle.toggle.target > 0.5; }
   setToggle(on) {
     this.toggle.toggle.target = on ? 1 : 0;
   }
@@ -151,11 +161,11 @@ export class Hero {
   shock(px, py) {
     const x = (px - this.W / 2) * this.k - this.root.position.x;
     const y = -(py - this.H / 2) * this.k - this.root.position.y;
-    this.world.shock(x, y, 1);
+    this.world.shock(x / this.pile, y / this.pile, 1);
   }
 
   update(dt, f) {
-    const { W, H, k } = this;
+    const { W, H, k, pile } = this;
     const p = f.panel;
     this.time += dt;
     const time = this.time;
@@ -172,17 +182,18 @@ export class Hero {
     const P = this.world.pointer;
     const lx = (f.pointer.x - W / 2) * k - cx, ly = -(f.pointer.y - H / 2) * k - cy;
     const on = f.pointer.inside && f.A < 0.6 && f.open >= 1;
+    const wx = lx / pile, wy = ly / pile;
     if (on && P.on && dt > 0) {
-      P.vx = THREE.MathUtils.clamp((lx - P.x) / dt, -22, 22);
-      P.vy = THREE.MathUtils.clamp((ly - P.y) / dt, -22, 22);
+      P.vx = THREE.MathUtils.clamp((wx - P.x) / dt, -22, 22);
+      P.vy = THREE.MathUtils.clamp((wy - P.y) / dt, -22, 22);
     } else { P.vx = 0; P.vy = 0; }
-    P.x = lx; P.y = ly; P.on = on;
+    P.x = wx; P.y = wy; P.on = on;
 
     this.world.pull[0] = tall ? 4.5 : 0.95;
     this.world.pull[1] = tall ? 1.1 : 3.4;
     this.world.pull[2] = 22;
-    this.world.bounds[0] = Math.max(2, pw / 2 - 2.2);
-    this.world.bounds[1] = Math.max(2, ph / 2 - 1.6);
+    this.world.bounds[0] = Math.max(2, pw / 2 / pile - 2.2);
+    this.world.bounds[1] = Math.max(2, ph / 2 / pile - 1.6);
     if (this.started && f.A < 1) this.world.advance(dt);
 
     // the storefront faces the viewer and leans a little toward the pointer
@@ -269,7 +280,7 @@ export class Hero {
     for (const part of this.parts) {
       const b = part.body, board = part.board, slot = part.spec.slot;
       const bs = board.full;
-      v1.set(b.p[0], b.p[1], b.p[2]);
+      v1.set(b.p[0] * pile, b.p[1] * pile, b.p[2] * pile);
       q1.set(b.q[0], b.q[1], b.q[2], b.q[3]);
       v2.set(slot[0] * bs, slot[1] * bs, (slot[2] + Math.sin(time * 1.1 + part.seed * 6.3) * 0.03) * bs).applyQuaternion(board.quat).add(board.pos);
       q2.setFromAxisAngle(Z, slot[3] || 0).premultiply(board.quat);
@@ -279,7 +290,7 @@ export class Hero {
       obj.position.lerpVectors(v1, v2, a);
       obj.position.z += Math.sin(Math.PI * a) * 2.2 * (0.6 + part.seed);
       obj.quaternion.slerpQuaternions(q1, q2, a);
-      obj.scale.setScalar(lerp(1, bs * slot[4], a) * outBack(clamp01(f.open * 1.5 - part.seed * 0.4)));
+      obj.scale.setScalar(lerp(pile, bs * slot[4], a) * outBack(clamp01(f.open * 1.5 - part.seed * 0.4)));
       obj.visible = a < 1 || board.visible;
       const layer = a >= 1 ? board.layer : 0;
       if (layer !== part.layer) {
@@ -291,40 +302,44 @@ export class Hero {
 
     updateToggle(this.toggle.toggle, dt);
 
-    // the wall the shadows fall on stays just behind whatever is furthest back
+    // The boards lie on a wall that only shows as their shadows. The loose pile has no
+    // wall: it floats in front of the horizon, so the wall arrives as the horizon docks.
     const A = inOut(clamp01(f.A));
+    const dock = f.dock === undefined ? 1 : f.dock;
     this.wall.position.z = Math.min(lerp(-3.4, -0.36 * S, A), back - 0.25);
     this.wall.quaternion.copy(gq);
-    this.wall.material.opacity = lerp(0.26, 0.17, N);
+    this.wall.material.opacity = lerp(0.26, 0.17, N) * smooth(0.45, 1, dock);
+    this.wall.visible = dock > 0.45;
     this.key.position.set(cx - 7, cy + 10, 16);
     this.key.target.position.set(cx, cy, 0);
     this.key.target.updateMatrixWorld();
-    this.rim.position.set(cx + 9, cy - 5, 7);
-    this.kick.position.set(cx - 10, cy + 6, 5);
-    const turn = 1 - Math.exp(-dt * 4);
-    this.rim.color.lerp(this.rimTo, turn);
-    this.kick.color.lerp(this.kickTo, turn);
+    this.swing(cx, cy, dock);
   }
 
-  render(f, mask) {
+  // The cool edge light is the moon. While the line is a horizon it comes up from under
+  // the pile; as the line rises into the header it swings round to where the boards are lit from.
+  swing(cx, cy, dock) {
+    this.rim.position.set(cx + lerp(1.5, 9, dock), cy + lerp(-11, -5, dock), lerp(1.5, 7, dock));
+    this.rim.intensity = lerp(2.1, 1.35, dock);
+    this.kick.position.set(cx + lerp(-7, -10, dock), cy + lerp(-6, 6, dock), lerp(-1, 5, dock));
+    this.kick.intensity = lerp(1.0, 0.7, dock);
+    this.key.intensity = lerp(2.0, 2.3, dock);
+  }
+
+  render(f) {
     const r = this.renderer, p = f.panel, H = this.H;
     const seen = p.y + p.h > 0 && p.y < H && f.open > 0;
     if (seen) {
-      r.setScissorTest(true);
-      r.setScissor(p.x + 1, H - p.y - p.h + 1, Math.max(0, p.w - 2), Math.max(0, p.h - 2));
       this.camera.layers.set(0);
       r.shadowMap.needsUpdate = true;
       r.render(this.scene, this.camera);
-      mask();
-      r.setScissorTest(false);
     }
     if (this.flying) {
       // boards in flight are lit from over the middle of the screen and shade themselves
       this.key.position.set(-7, 10, 16);
       this.key.target.position.set(0, 0, 0);
       this.key.target.updateMatrixWorld();
-      this.rim.position.set(9, -5, 7);
-      this.kick.position.set(-10, 6, 5);
+      this.swing(0, 0, 1);
       this.camera.layers.set(1);
       r.clearDepth();
       r.shadowMap.needsUpdate = true;

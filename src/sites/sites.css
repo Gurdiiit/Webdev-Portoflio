@@ -24,12 +24,11 @@
   --sy: 0;
   --e: cubic-bezier(0.16, 1, 0.3, 1);
 }
-.mini.is-interactive .mini__stage { pointer-events: auto; }
 .mini__stage :where(*, *::before, *::after) { box-sizing: border-box; }
 .mini__stage *::before, .mini__stage *::after { box-sizing: border-box; }
 .mini__stage :where(h1, h2, h3, h4, p, ul, dl, dd, figure) { margin: 0; padding: 0; font-weight: inherit; font-size: inherit; }
 .mini__stage :where(ul) { list-style: none; }
-.mini__stage :where(button) { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit; }
+.mini__stage :where(button) { font: inherit; color: inherit; border: 0; background: none; padding: 0; text-align: inherit; }
 .mini__stage :where(img) { display: block; }
 .mini__stage :where(svg) { display: block; overflow: visible; }
 /* the page inside the window: the demo scrolls it */
@@ -45,7 +44,6 @@
   will-change: transform;
 }
 .mini__cursor.is-down { scale: 0.84; }
-.mini.is-held .mini__cursor { opacity: 0; }
 .sw { position: absolute; left: 0; top: 0; pointer-events: none; }
 .sw rect { fill: none; stroke-width: 1.2; stroke-dasharray: 3.6 3.4; }
 @keyframes m-run { to { stroke-dashoffset: -14; } }

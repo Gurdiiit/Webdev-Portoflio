@@ -1,34 +1,22 @@
 <!doctype html>
-<html lang="en" data-theme="night" data-glow="ultraviolet">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Gurdit Singh, web design and build</title>
-  <meta name="description" content="Gurdit Singh designs and builds online stores and websites. Selected work on Shopify and WordPress, each shown as a live miniature built from its real parts.">
-  <meta name="theme-color" content="#14131c">
-  <script>
-    (function () {
-      var root = document.documentElement;
-      // the page is a dark one; a visitor who switched the lights on keeps them on
-      try { if (localStorage.getItem('gs-light') === '1') root.setAttribute('data-theme', 'day'); } catch (e) {}
-      // glow study: ?glow=name in the address, else the last one worn, else the first
-      var names = ['ultraviolet', 'cobalt', 'moon', 'magenta', 'aurora'], g = null;
-      try { g = new URLSearchParams(location.search).get('glow') || localStorage.getItem('gs-glow'); } catch (e) {}
-      root.setAttribute('data-glow', names.indexOf(g) < 0 ? names[0] : g);
-    })();
-  </script>
+  <title>Parts Dept. · Stores and sites, designed and built</title>
+  <meta name="description" content="Online stores and websites, designed and built part by part. Selected work on Shopify and WordPress, each shown as a live miniature built from its real parts.">
+  <meta name="theme-color" content="#141518">
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body class="is-loading">
-  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="sheet" aria-hidden="true"><canvas id="gl"></canvas></div>
   <div class="pglow" data-pglow aria-hidden="true"></div>
 
   <header class="nav" data-nav>
-    <a class="nav__mark" href="#top" aria-label="Gurdit Singh, back to top">Gurdit Singh</a>
-    <p class="nav__line">Stores and sites, designed and built</p>
+    <div class="nav__glow" aria-hidden="true"><i data-nav-glow></i></div>
+    <h1 class="mark" data-mark><a href="#top" aria-label="Parts Dept., back to top" data-site-name>Parts Dept.</a></h1>
     <div class="nav__right">
-      <button class="theme" type="button" data-theme-toggle aria-label="Switch between day and night" aria-pressed="false"><span></span></button>
-      <a class="pill pill--ink" href="#contact">Let's talk <i class="dot"></i></a>
+      <a class="pill pill--ink" href="#contact" data-nav-talk>Let's talk <i class="dot"></i></a>
       <button class="pill pill--soft" type="button" data-menu-button aria-expanded="false" aria-controls="menu">Menu <i class="dots"></i></button>
     </div>
     <nav class="menu" id="menu" data-menu hidden>
@@ -37,35 +25,40 @@
       <a href="#about">About</a>
       <a href="#contact">Contact</a>
     </nav>
+    <!-- One line of light: it measures the loading, becomes the horizon, then the edge of this header. -->
+    <div class="edge" data-edge>
+      <i class="edge__track" data-edge-track></i>
+      <i class="edge__halo" data-edge-halo></i>
+      <i class="edge__bar" data-edge-bar></i>
+      <i class="edge__bead edge__bead--a" data-edge-bead></i>
+      <i class="edge__bead edge__bead--b" data-edge-bead></i>
+      <p class="edge__label" data-loader role="status" aria-live="polite">Loading <span data-loader-num>000</span></p>
+    </div>
   </header>
 
   <main id="top">
     <section class="hero" data-hero aria-label="Introduction">
       <div class="hero__pin" data-pin>
-        <div class="panel" data-panel>
-          <div class="aura" data-aura aria-hidden="true"></div>
-          <div class="panel__flat" aria-hidden="true">
+        <!-- where the pile lives; only shows its flat stand-ins when 3D is not available -->
+        <div class="panel" data-panel aria-hidden="true">
+          <div class="panel__flat">
             <span class="flat flat--khadi">Shop Best Sellers</span>
             <span class="flat flat--tanjore">Explore the menu</span>
             <span class="flat flat--shiva">Explore sunglasses</span>
             <span class="flat flat--crsr">Send an enquiry</span>
             <span class="flat flat--woodizm">Explore coasters</span>
           </div>
-          <div class="loader" data-loader role="status" aria-live="polite">
-            <span class="loader__fill" data-label="Loading 000"></span>
-            <span class="loader__label"><span data-loader-word>Loading</span> <span data-loader-num>000</span></span>
-          </div>
         </div>
 
         <div class="statement" data-statement>
           <p class="label"><span>(01)</span> Approach</p>
-          <h1 class="statement__title">
+          <h2 class="statement__title">
             <span class="line"><span>Every part,</span></span>
             <span class="line"><span>considered.</span></span>
             <span class="line"><span>Then put</span></span>
             <span class="line"><span>together.</span></span>
-          </h1>
-          <p class="statement__text">I design and build online stores and websites. The parts in this panel are real ones from five of them: buttons, chips, docks and trays. The work is making each set belong to one shop.</p>
+          </h2>
+          <p class="statement__text">I design and build online stores and websites. The parts you just sorted are real ones from five of them: buttons, chips, docks and trays. The work is making each set belong to one shop.</p>
           <a class="pill pill--soft" href="#work">See the work <i class="dot"></i></a>
         </div>
 
@@ -73,6 +66,15 @@
           <i class="plus"></i>
           <span>Scroll to sort them by project</span>
           <i class="plus"></i>
+        </div>
+      </div>
+
+      <!-- the first screen's words: they sit over the 3D layer and leave as the name docks -->
+      <div class="lede" data-lede>
+        <p>Online stores and websites, designed and built part by part.</p>
+        <div class="lede__row">
+          <a class="pill pill--ink" href="#contact">Let's talk <i class="dot"></i></a>
+          <a class="pill pill--soft" href="#work">See the work <i class="dot"></i></a>
         </div>
       </div>
     </section>
@@ -198,10 +200,13 @@
         <p class="label"><span>(04)</span> Contact</p>
         <h2 id="contact-title">Have a shop that deserves better parts?</h2>
         <a class="pill pill--ink pill--big" href="#contact" data-contact>Let's talk <i class="dot"></i></a>
-        <p class="contact__note">Contact details to be added before this goes public.</p>
+        <div class="contact__who">
+          <p>You would be working with <strong>Gurdit Singh</strong>, directly, from first sketch to launch.</p>
+          <p class="contact__note">Contact details to be added before this goes public.</p>
+        </div>
       </div>
       <footer class="foot">
-        <span>© 2026 Gurdit Singh</span>
+        <span>© 2026 <span data-site-name>Parts Dept.</span></span>
         <a href="#top">Back to top</a>
       </footer>
     </section>

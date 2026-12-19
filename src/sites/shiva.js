@@ -1,6 +1,6 @@
 // Shiva Opticals, in miniature: the glass island that compacts, named variants that
-// keep the exact frame in view, the action dock with its lens-shaped progress ring,
-// and the day and night themes.
+// keep the exact frame in view, and the action dock with its lens-shaped progress ring.
+// Shown in the site's night theme only.
 import { img } from './kit.js';
 
 const ic = (d, w = 14) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
@@ -58,7 +58,7 @@ export default {
 </div>`.replace(/(\d)\.(\d)00\b/g, '$1.$2'),
 
   setup(c) {
-    let count = 0, light = false, timer = 0;
+    let count = 0, timer = 0;
     const api = {
       scroll(on) { c.set('is-open', on); c.stage.style.setProperty('--sy', on ? 338 : 0); },
       variant(id) {
@@ -75,19 +75,9 @@ export default {
         clearTimeout(timer);
         timer = setTimeout(() => { c.$('[data-add]').textContent = 'Add frame to tray'; }, 1500);
       },
-      theme(on = !light) { light = on; c.$('.sv').classList.toggle('is-light', light); },
       reset() { count = 0; c.$$('[data-count]').forEach((el) => { el.textContent = 0; }); c.set('has-items', false); api.variant('brown'); },
       destroy() { clearTimeout(timer); },
     };
-    c.stage.addEventListener('click', (e) => {
-      const v = e.target.closest('[data-variant]');
-      if (v) return api.variant(v.dataset.variant);
-      const act = e.target.closest('[data-act]')?.dataset.act;
-      if (act === 'shop') api.scroll(true);
-      if (act === 'top') api.scroll(false);
-      if (act === 'add') api.add();
-      if (act === 'theme') api.theme();
-    });
     return api;
   },
 
@@ -99,10 +89,6 @@ export default {
     await c.wait(1.3);
     await c.tap('.sv-gold--wide', a.add, 0.6);
     await c.wait(1.3);
-    await c.tap('.sv-theme', () => a.theme(true), 0.9);
-    await c.wait(2.2);
-    await c.tap('.sv-theme', () => a.theme(false), 0.1);
-    await c.wait(1.1);
     await c.tap('.sv-topb', () => a.scroll(false), 0.5);
     await c.away(0.7);
     await c.wait(1);

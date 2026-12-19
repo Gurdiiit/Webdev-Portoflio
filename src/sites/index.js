@@ -14,4 +14,4 @@ import woodizm from './woodizm.js';
 import { createMini } from './kit.js';
 
 export const SITES = { khadi, tanjore, shiva, crsr, woodizm };
-export const mountMini = (host, id, options) => createMini(host, SITES[id], options);
+export const mountMini = (host, id) => createMini(host, SITES[id]);

@@ -20,7 +20,7 @@
     if (only && only !== id) continue;
     const w = document.createElement('div'); w.className = 'w';
     const d = document.createElement('div'); w.append(d); document.body.append(w);
-    window.__minis[id] = mountMini(d, id, { interactive: true });
+    window.__minis[id] = mountMini(d, id);
   }
 </script>
 </body>

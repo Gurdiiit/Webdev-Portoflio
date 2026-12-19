@@ -240,3 +240,95 @@ What changed:
 - The five light palettes of round 2 are removed from the code (they remain in history at
   commit 7c771e2).
 
+
+## Round 4: Moonlight, a line of light and film minis (19 December 2026)
+
+Gurdit's notes of 19 December: "Come up with a name for the website / I dont want my name on
+it only in the about and contact section / I want to go with the moonlight and no dark mode /
+I want slightly smaller than original scale of menu ui/uxs in the hero motion too / I want
+the website times to be slightly less glossy satin finish like currently / Fix the motion and
+jittering of the uiux of the website on mobile / All the mini websites to be in dark mode if
+available / And not interactable / I want the khadi india mini site to have the complete
+motion as in the original / I want the top of the website to be like in the contact card also
+rendered in motion and not inside a card , then become smaller with a scroll and part of the
+header i'm not sure about this it needs to be choreographed before you design it ask me if
+any doubt".
+
+He was shown three ways to do the top on a motion sketch and picked the first: "i like A"
+(the line becomes the header), adding "for A i want the line to show scroll differently in a
+way that its still center aligned". Of four ways for the centred line to show scroll he
+picked the one that gets wider: "A but more expressive, i cant tell what its doing and the
+glow from the ui elements itseld is confusing it and the glow down from the motion to sticky
+header should be smooth".
+
+Read as (these readings are ours; he has not confirmed all of them):
+
+- "no dark mode": the dark graphite Moonlight page is the only look, and the light and dark
+  switch goes. He was asked whether he meant a light page and has not answered.
+- "website times": the 3D tiles (the parts). They get a satin finish, less glossy.
+- "more expressive": the line must read as a measure.
+- "the glow from the ui elements": the parts must not glow themselves. The line is the only
+  glowing thing.
+- "glow down ... should be smooth": the light dims in one continuous move from the horizon
+  into the header.
+
+What changed:
+
+- **Look.** Moonlight is the only glow. The glow switch, the other four glows and the light
+  theme are removed (`src/glow.js` is deleted). The aura behind the parts is removed. The
+  round 3 text above describes the switch and the light theme as they were; it is left as
+  history.
+- **Name.** The site carries a working name, "Parts Dept.", as a placeholder until he picks.
+  The candidates on his card are Parts Dept., Purza, Shopfitter and Kit of Parts; domains and
+  trademarks are not checked. His own name appears only in About and Contact.
+- **The top.** There is no card or panel around the pile. One line of light does four jobs.
+  As the loader it is a short measure in the middle of the screen. Its two points of light
+  travel apart as files arrive, with a "Loading 000" count. At open it bows into a moonlit
+  horizon under the parts (a full-screen shader, `src/gl/horizon.js`). The site name is set
+  large at the bottom left, with one line of offer ("Online stores and websites, designed and
+  built part by part.") and two buttons ("Let's talk", "See the work"). On scroll, over the
+  first 26 percent of the hero's pinned scroll, the name shrinks first and then rides up into
+  the header corner. The horizon rises, flattens and condenses to a short dash at the middle
+  of the header's bottom edge. The glass bar and the lime "Let's talk" arrive with it. Once
+  docked, the line is a centred measure of the page: the two points move apart from the
+  centre to the screen edges as the page is read, over a faint track with a pair of ticks for
+  each section that light when passed. The glow grows with progress.
+- **Handover.** The DOM line draws the loader and the docked measure. The shader draws the
+  horizon in between. They swap while they coincide. Without WebGL the DOM line does all of
+  it flat, and the hero shows flat buttons.
+- **Hero beats.** Fractions of the pinned scroll, from `BEAT` in `src/main.js`: dock 0.26,
+  sort 0.10 to 0.46, gather 0.54 to 0.78, statement 0.70, release 0.82, bridge 0.86. The pin
+  is 2.9 screens on desktop and 2.3 on phones.
+- **Parts.** Satin finish, and a slightly smaller pile (`PILE` in `src/gl/hero.js`). The
+  lights swing from under-lit at the horizon to the normal key light once docked.
+- **Phones.** The name is small before it leaves, rises ahead of the boards and thins while
+  it passes the parts. Jitter fixes: heights come from stable viewport units, so the address
+  bar hiding does not resize the hero mid-scroll; the canvas is glued after the pin on touch;
+  and the device pixel ratio is capped at 1.5.
+- **Mini sites.** They are films now, not interactive (the stage is inert). Tanjore and
+  Chothu Ram Sant Ram play in their real dark modes and Shiva Opticals at night only.
+  Khadi India and Woodizm have no dark mode and stay light. The Khadi mini frames the real
+  theme hero: `khadi.html` is rendered from his theme by `tools/render-khadi-hero.cjs` and
+  loaded in a frame only when the card is near the screen.
+- **Preview options.** A small panel at the bottom right with an accent switch for him to
+  compare: Lime #d2ff3a, Soft lime #d9f58a and Moon white #cdd6ff (`src/study.js`,
+  `?accent=`). It goes once he picks.
+
+Checked: headless Chromium with software WebGL at 1440 x 900 and 390 x 844 (loader, opening,
+dock, sort, the header measure down the page, each work card, About, Contact, two project
+pages), the page with WebGL refused, the accent switch, and the built site served locally
+with no failed requests and the Khadi frame loading inside its card. The same build was
+opened in the preview's own viewer: WebGL ran there, the first screen drew and the Khadi
+frame loaded.
+
+Weight (same script and network setting as round 3, 1 KB = 1000 bytes): 744 KB over 21
+requests before the page opens, against 742 KB over 20 in round 3. After a full scroll it is
+1758 KB over 53 requests, against 1360 KB; the difference is the Khadi page, which loads only
+when its card comes near the screen. The build folder is 3.96 MB, against 3.29 MB.
+
+Not checked: a real graphics card, real phones, Safari, Firefox, tablet portrait, and the
+opening's timing in real time (software rendering stretches it).
+
+Not built yet, waiting for his approval of the plan: rounds 5 to 8 (captions on boards,
+statement after boards, project page polish, "Standard parts" with About and contact
+details, fonts and textures trimmed, real device checks).

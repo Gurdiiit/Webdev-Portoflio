@@ -157,7 +157,9 @@ function place() {
   state.restY = M.y + M.h * 0.03;
   state.restSag = H * (mobile ? 0.04 : 0.115);
   const x = mobile ? g : Math.round(W * 0.2);
-  state.top = { x, y: navH, w: W - g - x, h: state.restY + H * (mobile ? 0.04 : 0.08) - navH };
+  // the pile dips a little below the horizon; on a short window it stops at the line, so it stays clear of the name
+  const dip = mobile ? 0.04 : 0.08 * clamp01((H - 620) / 280);
+  state.top = { x, y: navH, w: W - g - x, h: state.restY + H * dip - navH };
 
   // The marks on the line: where each section begins, as a place on the measure.
   const at = ['#work', '#about', '#contact']

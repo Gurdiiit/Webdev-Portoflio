@@ -16,9 +16,26 @@ export const stitch = (w, h, r, cls = '', inset = 4) =>
 const STOP = Symbol('stop');
 const minis = new Set();
 let ticking = false;
+// In the work grid only one film plays at a time: the one nearest the middle of the
+// window. The others hold still, so the eye has one thing to follow. A film on a project
+// page always plays, and the grid holds still while a project page is open.
+let lead = null, leadAt = 0;
 function tickAll(time, deltaMs) {
   const dt = Math.min(deltaMs / 1000, 0.1);
-  for (const m of minis) m.step(dt);
+  if (time - leadAt > 0.25) {
+    leadAt = time;
+    lead = null;
+    const project = document.documentElement.classList.contains('is-project');
+    let best = Infinity;
+    const mid = window.innerHeight / 2;
+    for (const m of minis) {
+      if (!m.ctx.grid || !m.ctx.inView || project) continue;
+      const r = m.ctx.host.getBoundingClientRect();
+      const d = Math.abs(r.top + r.height / 2 - mid);
+      if (d < best) { best = d; lead = m; }
+    }
+  }
+  for (const m of minis) if (!m.ctx.grid || m === lead) m.step(dt);
 }
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -34,7 +51,7 @@ export function createMini(host, site) {
     id: site.id, host, stage,
     $: (s) => stage.querySelector(s),
     $$: (s) => [...stage.querySelectorAll(s)],
-    t: 0, k: 1, alive: true, inView: false,
+    t: 0, k: 1, alive: true, inView: false, grid: !!host.closest('.card'),
     cur: { x: 320, y: 460, fx: 320, fy: 460, tx: 320, ty: 460, t0: 0, dur: 0 },
   };
 

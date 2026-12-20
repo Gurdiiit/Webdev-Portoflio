@@ -5,7 +5,8 @@ import { mountMini } from './sites/index.js';
 import { img } from './sites/kit.js';
 import { createProjects } from './pages.js';
 import { createStudy } from './study.js';
-import glassGround from './sites/img/shiva-campaign.webp';
+import { createBrief } from './contact.js';
+import { PROJECTS } from './projects.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -40,12 +41,23 @@ const els = {
   cards: $$('.card'),
 };
 
+// a caption under each sorted board: which project the parts belong to. They hold while
+// the boards rest between the sort and the gather, then leave with the gather.
+const caps = PROJECTS.map((p, i) => {
+  const el = document.createElement('p');
+  el.className = 'board-cap';
+  el.setAttribute('aria-hidden', 'true');
+  el.innerHTML = `<span>${String(i + 1).padStart(2, '0')}</span><b>${p.name}</b>`;
+  els.pin.append(el);
+  return el;
+});
+
 // How far through the pinned hero each thing happens (0 = top, 1 = pin ends).
 //   dock      the first screen docks: the name into the header's corner, the horizon into its edge
 //   sort      the pile is sorted by project onto five boards
 //   gather    the boards gather into a stack beside the statement
 //   release   the boards leave for their cards
-const BEAT = { dock: 0.26, sortFrom: 0.1, sortTo: 0.46, gatherFrom: 0.54, gatherTo: 0.78, say: 0.7, release: 0.82, bridge: 0.86 };
+const BEAT = { dock: 0.26, sortFrom: 0.1, sortTo: 0.46, gatherFrom: 0.57, gatherTo: 0.8, say: 0.72, release: 0.83, bridge: 0.87 };
 
 // His own textures and photos, painted onto the hero parts and boards.
 const HERO_ART = {
@@ -82,9 +94,7 @@ const state = {
 const pixelRatio = () => Math.min(window.devicePixelRatio || 1, state.mobile ? 1.5 : 2, state.dprCap);
 const items = els.cards.map((card) => {
   const media = $('.card__media', card);
-  const material = card.dataset.material;
-  // only the glass slab needs a picture behind it, to have something to bend
-  return { el: card, media, win: $('[data-mini]', card), id: card.dataset.card, material, ground: material === 'glass' ? glassGround : null, doc: { x: 0, y: 0, w: 1, h: 1 }, live: false, mini: null };
+  return { el: card, media, win: $('[data-mini]', card), id: card.dataset.card, material: card.dataset.material, doc: { x: 0, y: 0, w: 1, h: 1 }, live: false, mini: null };
 });
 const frame = { panel: { x: 0, y: 0, w: 1, h: 1 }, horizon: { on: false }, A: 0, N: 0, R: 0, dock: 0, open: 0, tiles: [], cards: [], pointer: state.pointer };
 let stage = null;
@@ -154,7 +164,7 @@ function place() {
   const gap = mobile ? 14 : 22;
   M.y = H - footH - (mobile ? 8 : 16) - els.lede.offsetHeight - gap - M.h;
   state.ledeY = M.y + M.h + gap;
-  state.restY = M.y + M.h * 0.03;
+  state.restY = M.y - M.h * (mobile ? 0.02 : 0.1);
   state.restSag = H * (mobile ? 0.04 : 0.115);
   const x = mobile ? g : Math.round(W * 0.2);
   // the pile dips a little below the horizon; on a short window it stops at the line, so it stays clear of the name
@@ -162,7 +172,7 @@ function place() {
   state.top = { x, y: navH, w: W - g - x, h: state.restY + H * dip - navH };
 
   // The marks on the line: where each section begins, as a place on the measure.
-  const at = ['#work', '#about', '#contact']
+  const at = ['#work', '#about', '#parts', '#contact']
     .map((id) => (($(id) ? $(id).getBoundingClientRect().top : 1e9) + sy - navH) / state.maxY)
     .filter((f) => f > 0.03 && f < 0.97);
   if (!els.ticks) {
@@ -405,6 +415,18 @@ function tick(dt) {
 
   if (stage) stage.frame(dt, frame, state.draw && !state.covered);
 
+  // the board captions, read from where the 3D layer drew each board
+  const capO = stage ? smooth(0.82, 1, frame.A) * (1 - smooth(0, 0.18, N)) : 0;
+  for (let i = 0; i < caps.length; i++) {
+    const m = stage && stage.hero.marks[i];
+    const on = capO > 0.01 && m && m.w > 40;
+    put(caps[i], 'opacity', on ? capO.toFixed(3) : '0');
+    if (on) {
+      put(caps[i], 'transform', `translate3d(${m.x.toFixed(1)}px, ${(m.y + 8 - pinY).toFixed(1)}px, 0) translateX(-50%) translateY(${((1 - capO) * 8).toFixed(2)}px)`);
+      put(caps[i], 'width', px(m.w));
+    }
+  }
+
   // The live window is the far side of the board: it turns into view as the board turns over.
   for (let i = 0; i < items.length; i++) {
     const it = items[i], c = frame.cards[i];
@@ -501,14 +523,34 @@ const projects = createProjects({
   onToggle: (open) => { state.covered = open; if (lenis) { if (open) lenis.stop(); else lenis.start(); } },
 });
 
+// Over a work card, "Open project" rides along with the pointer.
+const chip = document.createElement('span');
+chip.className = 'chip';
+chip.setAttribute('aria-hidden', 'true');
+chip.textContent = 'Open project';
+document.body.append(chip);
+for (const it of items) {
+  it.media.addEventListener('pointermove', (e) => {
+    if (e.pointerType !== 'mouse') return;
+    chip.style.setProperty('--cx', `${e.clientX}px`);
+    chip.style.setProperty('--cy', `${e.clientY}px`);
+    chip.classList.toggle('is-on', it.live);
+  });
+  it.media.addEventListener('pointerleave', () => chip.classList.remove('is-on'));
+}
+
 // plain text blocks rise as they enter
 const rise = new IntersectionObserver((entries) => {
   for (const en of entries) if (en.isIntersecting) { en.target.classList.add('is-in'); rise.unobserve(en.target); }
 }, { rootMargin: '0px 0px -12% 0px' });
-$$('.work__head > *, .card__meta, .grid__label, .reference, .about > *, .contact__panel > *').forEach((el) => { el.dataset.rise = ''; rise.observe(el); });
+$$('.work__head > *, .card__meta, .grid__label, .reference, .about > *, .parts__head > *, .parts__row, .contact__intro, .brief').forEach((el) => { el.dataset.rise = ''; rise.observe(el); });
+
+// one lime thing per screen: while the contact section shows its own button, the header's goes quiet
+new IntersectionObserver(([en]) => root.classList.toggle('is-at-contact', en.isIntersecting), { threshold: 0.25 }).observe($('#contact'));
 
 // accent study switch: the one colour on the page, worn live so it can be judged in place
 createStudy();
+createBrief($('[data-brief]'));
 paintChrome();
 
 // ---------- start ----------

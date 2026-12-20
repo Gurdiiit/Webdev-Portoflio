@@ -80,7 +80,8 @@ export function createStudy() {
     fold.textContent = folded ? 'Options' : 'Hide';
   }
   fold.addEventListener('click', () => setFolded(!aside.classList.contains('is-folded')));
-  setFolded(window.innerWidth < 760);
+  // folded at the start, so the first screen holds only what matters
+  setFolded(true);
 
   aside.append(top, body);
   document.body.append(aside);

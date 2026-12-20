@@ -101,6 +101,9 @@ export class Hero {
     }
 
     this.flips = this.boards.map(() => 0);
+    // where the bottom edge of each board is on screen, for the captions under them
+    this.marks = this.boards.map(() => ({ x: 0, y: 0, w: 0 }));
+    this._m = new THREE.Vector3(); this._m2 = new THREE.Vector3();
     this.flying = false;
     this.started = false;
     this.time = 0;
@@ -274,6 +277,18 @@ export class Hero {
         board.layer = layer;
         obj.traverse((o) => o.layers.set(layer));
       }
+    }
+
+    // the captions under the boards
+    this.root.updateMatrixWorld();
+    for (const board of this.boards) {
+      const m = this.marks[board.index];
+      if (!board.visible) { m.w = 0; continue; }
+      const a = this._m.set(-BOARD.w / 2, -BOARD.h / 2, 0).applyMatrix4(board.obj.matrixWorld).project(this.camera);
+      const b = this._m2.set(BOARD.w / 2, -BOARD.h / 2, 0).applyMatrix4(board.obj.matrixWorld).project(this.camera);
+      m.x = ((a.x + b.x) / 4 + 0.5) * W;
+      m.y = (0.5 - (a.y + b.y) / 4) * H;
+      m.w = Math.abs(b.x - a.x) * 0.5 * W;
     }
 
     // the parts: from the pile to their place on their project's board

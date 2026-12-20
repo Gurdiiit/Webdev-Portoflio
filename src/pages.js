@@ -4,59 +4,115 @@
 import gsap from 'gsap';
 import './pages.css';
 import { PROJECTS } from './projects.js';
+import { ANALYSIS, PROCESS, READ_ON } from './analysis.js';
 import { mountMini } from './sites/index.js';
 import { img as siteImg } from './sites/kit.js';
 
 const shots = import.meta.glob('./pages/img/*.webp', { eager: true, query: '?url', import: 'default' });
 const shot = (id, name) => shots[`./pages/img/${id}-${name}.webp`];
-const GROUND = { khadi: '#fbf8f2', tanjore: '#1c2520', shiva: '#0d2325', crsr: '#121719', woodizm: '#e9dfcb' };
+const GROUND = { khadi: '#fbf8f2', tanjore: '#f5f5f4', shiva: '#0d2325', crsr: '#121719', woodizm: '#e9dfcb' };
 const dark = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 140; };
 const two = (n) => String(n).padStart(2, '0');
+const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
+
+// the research: before, the problems, the field, the numbers, and the method
+function research(p) {
+  const r = ANALYSIS[p.id];
+  if (!r) return '';
+  return `
+  <section class="pp__research">
+    <div class="pp__rhead" data-in>
+      <p class="label"><span>(r)</span> The research</p>
+      <h2 class="pp__h">Before a line of code</h2>
+      <p class="pp__before">${r.before}</p>
+    </div>
+    <div class="pp__pains">
+      <p class="label" data-in><span>(r.1)</span> Pain points</p>
+      <ol>${r.pains.map(([t, x, k], i) => `<li data-in><span class="pp__n">${two(i + 1)}</span><h3>${t}</h3><p>${x}</p><i class="pp__tag" data-k="${k}">${k === 'source' ? 'Published figure' : 'Seen on the page'}</i></li>`).join('')}</ol>
+    </div>
+    <div class="pp__field" data-in>
+      <p class="label"><span>(r.2)</span> The field</p>
+      <div class="pp__table" role="table" aria-label="Competitor analysis">
+        <div class="pp__row pp__row--h" role="row"><span role="columnheader">Rival</span><span role="columnheader">Does well</span><span role="columnheader">Leaves room</span></div>
+        ${r.rivals.map(([n, a, b]) => `<div class="pp__row" role="row"><b role="cell">${n}</b><span role="cell">${a}</span><span role="cell">${b}</span></div>`).join('')}
+      </div>
+      <p class="pp__note">Read from each site's public pages on ${READ_ON}.</p>
+    </div>
+    <div class="pp__market">
+      ${r.market.map(([v, l, s, u]) => `<figure data-in><b>${v}</b><figcaption>${l}<a href="${u}" target="_blank" rel="noopener noreferrer">${s} · ${host(u)}</a></figcaption></figure>`).join('')}
+      <div class="pp__angles" data-in><p class="label"><span>(r.3)</span> The angle</p><ul>${r.angles.map((a) => `<li>${a}</li>`).join('')}</ul></div>
+    </div>
+  </section>`;
+}
+const method = () => `
+  <section class="pp__method">
+    <div data-in><p class="label"><span>(m)</span> How a project runs</p><h2 class="pp__h">Six steps, each with a handover</h2></div>
+    <ol>${PROCESS.map(([t, x, d], i) => `<li data-in><span class="pp__n">${two(i + 1)}</span><h3>${t}</h3><p>${x}</p><em>${d}</em></li>`).join('')}</ol>
+  </section>`;
 
 function render(p, index) {
   const next = PROJECTS[(index + 1) % PROJECTS.length];
   const [a, b, c, phone] = p.shots;
+  const letters = 'abcdefghij';
   const fig = (s, cls, w, h) => `<figure class="shot ${cls}" data-in><img src="${shot(p.id, s[0])}" alt="${p.name}: ${s[1]}" width="${w}" height="${h}" loading="lazy" decoding="async"><figcaption class="label">${s[1]}</figcaption></figure>`;
+  const sw = p.colours.slice(0, 4).map(([, h]) => `<i style="--c:${h}"></i>`).join('');
   return `
 <article class="pp" data-material="${p.material}">
   <header class="pp__bar">
     <a class="pill pill--soft" href="#work" data-close><i class="dot"></i> All work</a>
     <p class="label"><span>${two(index + 1)}</span> of ${two(PROJECTS.length)}</p>
-    <a class="pill pill--ink" href="#work-${next.id}">Next <i class="dot"></i></a>
+    <a class="pill pill--soft" href="#work-${next.id}">Next <i class="dot"></i></a>
   </header>
   <section class="pp__head">
+    <p class="label" data-in><span>(${two(index + 1)})</span> Case study · ${p.kind}</p>
     <h1 data-in>${p.name}</h1>
-    <p class="pp__line" data-in>${p.line}</p>
+    <h2 class="pp__headline" data-in>${p.headline || p.line}</h2>
     <dl class="pp__facts" data-in>
+      ${p.client ? `<div><dt>Client</dt><dd>${p.client.place}</dd></div>` : ''}
       <div><dt>Role</dt><dd>${p.role}</dd></div>
       <div><dt>Platform</dt><dd>${p.kind}</dd></div>
       <div><dt>Status</dt><dd class="status">${p.status}</dd></div>
     </dl>
   </section>
   <section class="pp__stage" data-in>
-    <div class="pp__slab"><div class="pp__window" data-live></div></div>
-    <p class="pp__hint label"><span>Live</span> A working miniature built from the site's real parts, playing through on its own.</p>
+    <div class="pp__frame">
+      <span class="pp__top"><span>${two(index + 1)}</span><span>${p.line}</span></span>
+      <div class="pp__window" data-live></div>
+      <span class="pp__foot"><span class="card__swatch" aria-hidden="true">${sw}</span><span>Live miniature, built from the real parts</span></span>
+    </div>
   </section>
+  ${p.specs ? `<section class="pp__specs">${p.specs.map(([v, l]) => `<div data-in><b>${v}</b><span>${l}</span></div>`).join('')}</section>` : ''}
+  <section class="pp__sections">
+    ${(p.sections || [{ kicker: 'The problem', title: p.line, text: p.problem }]).map((x, i) => `
+    <div class="pp__sec" data-in>
+      <p class="label"><span>(${letters[i]})</span> ${x.kicker}</p>
+      <h2>${x.title}</h2>
+      <p>${x.text}</p>
+    </div>`).join('')}
+  </section>
+  ${research(p)}
+  ${p.stack ? `<section class="pp__stack" data-in><p class="label"><span>Stack</span></p><ul>${p.stack.map((t) => `<li>${t}</li>`).join('')}</ul></section>` : ''}
   <section class="pp__story">
-    <div data-in><h2 class="label"><span>(a)</span> The problem</h2><p class="pp__big">${p.problem}</p></div>
-    <div data-in><h2 class="label"><span>(b)</span> What the work shows</h2><ol class="pp__built">${p.built.map((t) => `<li>${t}</li>`).join('')}</ol></div>
+    <div data-in><p class="label"><span>(e)</span> Inside the build</p><h2 class="pp__h">Every part, listed</h2></div>
+    <ol class="pp__built" data-in>${p.built.map((t) => `<li>${t}</li>`).join('')}</ol>
   </section>
   <section class="pp__system">
-    <div data-in><h2 class="label"><span>(c)</span> Colour</h2>
+    <div data-in><p class="label"><span>(f)</span> Colour</p>
       <ul class="pp__swatches">${p.colours.map(([n, h]) => `<li style="background:${h};color:${dark(h) ? '#fff' : '#111'}"><b>${n}</b><span>${h}</span></li>`).join('')}</ul>
       ${p.textures.length ? `<ul class="pp__tex">${p.textures.map((t) => `<li style="background-image:url(${siteImg(t)})"></li>`).join('')}</ul>` : ''}
     </div>
-    <div data-in><h2 class="label"><span>(d)</span> Type</h2>
+    <div data-in><p class="label"><span>(g)</span> Type</p>
       <ul class="pp__type">${p.type.map(([n, r, f, s]) => `<li><span style="font:${f}">${s}</span><small>${n}<br>${r}</small></li>`).join('')}</ul>
     </div>
   </section>
   <section class="pp__shots">
-    <h2 class="label" data-in><span>(e)</span> The real pages</h2>
+    <p class="label" data-in><span>(h)</span> The real pages</p>
     ${fig(a, 'shot--a', 1440, 900)}${fig(b, 'shot--b', 1440, 900)}${fig(c, 'shot--b', 1440, 900)}
     ${fig(phone, 'shot--phone', 390, 844)}
-    <div class="pp__credit" data-in><h2 class="label"><span>(f)</span> Credit and status</h2><p>${p.credit}</p></div>
+    <div class="pp__credit" data-in><p class="label"><span>(i)</span> Credit and status</p><p>${p.credit}</p></div>
   </section>
-  <a class="pp__next" href="#work-${next.id}" data-in><span class="label">Next project</span><strong>${next.name}</strong><em>${next.line}</em></a>
+  ${method()}
+  <a class="pp__next" href="#work-${next.id}" data-in><span class="label">Next project</span><strong>${next.name}</strong><em>${next.headline || next.line}</em><i class="pp__go">Open <i class="dot"></i></i></a>
 </article>`;
 }
 

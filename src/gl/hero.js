@@ -1,47 +1,53 @@
-// The hero scene: a pile of Gurdit's own components that you can push, floating in front
-// of the horizon. Scrolling sorts them by project onto five boards, the boards gather
-// into a stack beside the statement, and each board then flies to its card and turns
-// over into it. There is no card around the scene: f.panel is only the region it uses.
+// The hero scene. The page opens on one button over the horizon: the same part, turned
+// over into five shops' materials. As the line rises into the header, five boards swing
+// down out of it and their parts push up out of them. The boards gather into a stack,
+// the stack drops, and every work card then gets its board the same way: it swings down
+// from the card's top edge and turns over into the site. A sixth, blank button waits at
+// the contact form. Everything hangs, swings and turns; nothing flies across the page.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
-import { World } from './physics.js';
-import { seedWorld, GROUPS, BOARD, TALL_BOARD_SCALE } from './partspec.js';
-import { buildParts, buildBoards, updateToggle } from './parts.js';
+import { BOARD, TALL_BOARD_SCALE, FACES } from './partspec.js';
+import { buildParts, buildBoards, buildBlank, updateToggle } from './parts.js';
 
 const FOV = 24;
 const TAN = Math.tan((FOV * Math.PI) / 360);
+const EDGE_ON = 1.52; // a tile hanging from a line, seen as a line itself
 const clamp01 = (t) => Math.min(1, Math.max(0, t));
 const lerp = (a, b, t) => a + (b - a) * t;
 const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
-const out3 = (t) => 1 - Math.pow(1 - t, 3);
-const outBack = (t) => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
 const smooth = (a, b, t) => { t = clamp01((t - a) / (b - a)); return t * t * (3 - 2 * t); };
+// arrives a touch past its place and comes back, like something with weight on a hinge
+const settle = (t) => { const c = 1.15; return 1 + (c + 1) * Math.pow(t - 1, 3) + c * Math.pow(t - 1, 2); };
 
 const Z = new THREE.Vector3(0, 0, 1);
-// The loose parts are drawn a little under full size, so the pile has air around it, and
-// smaller again on a tall screen, where the pile shares the first screen with the name.
-// The solver keeps its own units; this is only how large its world is shown.
-const PILE = { wide: 0.86, tall: 0.74 };
+const TURN = 0.95; // seconds for the button to turn over
+const TURN_MID = 0.42; // the share of that at which it is edge-on
 
-// The stack the boards gather into after they are sorted, front board first. Beside the
-// statement it steps up, right and back inside a 12 x 9 box; on a tall screen it climbs
-// the panel inside a 9 x 16 box, leaning left and right in turn.
+// The stack the boards gather into, front board first. Beside the statement it steps up,
+// right and back inside a 12 x 9 box; on a tall screen it climbs the panel inside a
+// 9 x 16 box, leaning left and right in turn.
 const STACK = {
   wide: { scale: 1.25, at: (i) => [-3 + i * 1.5, -2.2 + i * 1.1] },
   tall: { scale: 1.3, at: (i) => [i % 2 ? 1.3 : -1.3, -5.6 + i * 2.8] },
   dz: 0.9,
 };
+// When each board swings out of the line, as shares of the sort: the row nearest the
+// horizon first, then upward with the line, left to right inside a row.
+const ROWS = {
+  wide: { row: [1, 1, 1, 0, 0], col: [0, 1, 2, 0, 1], step: 0.3 },
+  tall: { row: [2, 2, 1, 1, 0], col: [0, 1, 0, 1, 0], step: 0.2 },
+};
+const SWING = 0.44; // how long one board takes to swing flat
 
 export class Hero {
   constructor(renderer, assets = {}) {
     this.renderer = renderer;
     this.scene = new THREE.Scene();
     this.camera = new THREE.PerspectiveCamera(FOV, 1, 2, 240);
-    this.W = 1; this.H = 1; this.k = 0.017; this.D = 36; this.pile = PILE.wide;
+    this.W = 1; this.H = 1; this.k = 0.017; this.D = 36;
 
     const pmrem = new THREE.PMREMGenerator(renderer);
     this.scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
-    this.scene.environmentIntensity = 0.72;
     pmrem.dispose();
 
     this.key = new THREE.DirectionalLight(0xffffff, 2.3);
@@ -57,9 +63,7 @@ export class Hero {
     // lower right, the warm white from the upper left
     this.rim = new THREE.DirectionalLight(0xd7deff, 1.35);
     this.kick = new THREE.DirectionalLight(0xffeadb, 0.7);
-    this.key.layers.enable(1);
-    this.rim.layers.enable(1);
-    this.kick.layers.enable(1);
+    for (const light of [this.key, this.rim, this.kick]) { light.layers.enable(1); light.layers.enable(2); }
     this.scene.add(this.key, this.key.target, this.rim, this.kick);
 
     this.root = new THREE.Group();
@@ -69,48 +73,60 @@ export class Hero {
     this.wall.receiveShadow = true;
     this.root.add(this.wall);
 
+    this.veil = horizonMask();
+    this.scene.add(this.veil);
+
     const anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
     this.boards = buildBoards(anisotropy, assets);
     for (const board of this.boards) {
-      board.delay = board.index * 0.06;
       board.pos = new THREE.Vector3();
       board.quat = new THREE.Quaternion();
-      board.scale = 1; board.full = 1; board.visible = false; board.layer = 0;
+      board.full = 1; board.visible = false; board.layer = 0; board.flat = 0;
       board.obj.visible = false;
       this.root.add(board.obj);
     }
     const boardOf = Object.fromEntries(this.boards.map((b) => [b.name, b]));
 
     this.parts = buildParts(anisotropy, assets);
-    this.world = new World();
-    const bodies = seedWorld(this.world);
-    // parts leave the pile project by project, top row first
-    const order = this.parts
-      .map((p, i) => ({ i, key: GROUPS.indexOf(p.spec.group) * 10 - p.spec.slot[1] + p.spec.slot[0] * 0.22 }))
-      .sort((a, b) => a.key - b.key);
-    order.forEach((o, rank) => { this.parts[o.i].delay = (rank / (order.length - 1)) * 0.42; });
+    for (const board of this.boards) {
+      // parts push up out of a board from its top left to its bottom right
+      this.parts.filter((p) => p.spec.group === board.name)
+        .sort((a, b) => (a.spec.slot[0] - a.spec.slot[1] * 1.6) - (b.spec.slot[0] - b.spec.slot[1] * 1.6))
+        .forEach((p, rank) => { p.rank = rank; });
+    }
     for (const part of this.parts) {
-      part.body = bodies[part.name];
-      part.seed = part.body.seed;
-      part.seed2 = part.body.seed2;
       part.board = boardOf[part.spec.group];
       part.layer = 0;
+      part.up = 0; part.speed = 0; // how far out of its board it is
       if (part.toggle) this.toggle = part;
       this.root.add(part.obj);
-      part.obj.scale.setScalar(0.0001);
+      part.obj.visible = false;
     }
 
+    // the button the page opens on, and which of its five faces is up
+    this.faces = FACES.map((name) => this.parts.find((p) => p.name === name));
+    this.face = 0;
+    this.turn = null;
+    this.press = 0;
+    this.onFace = null;
+
+    // the sixth one
+    this.blank = buildBlank(anisotropy);
+    this.blank.obj.traverse((o) => o.layers.set(2));
+    this.blank.obj.visible = false;
+    this.blank.roll = 1;
+    this.scene.add(this.blank.obj);
+
     this.flips = this.boards.map(() => 0);
-    // where the bottom edge of each board is on screen, for the captions under them
-    this.marks = this.boards.map(() => ({ x: 0, y: 0, w: 0 }));
-    this._m = new THREE.Vector3(); this._m2 = new THREE.Vector3();
+    // where each board is on screen: the captions sit under them, and a press opens one
+    this.marks = this.boards.map(() => ({ x: 0, y: 0, w: 0, h: 0 }));
+    this.ripples = [];
+    this.away = -1; // the board that is out as a project page
     this.flying = false;
-    this.started = false;
     this.time = 0;
     this.tilt = new THREE.Vector2();
-    this.ray = new THREE.Raycaster();
-    this.ray.layers.enableAll();
 
+    this._m = new THREE.Vector3(); this._m2 = new THREE.Vector3();
     this._v1 = new THREE.Vector3(); this._v2 = new THREE.Vector3(); this._t = new THREE.Vector3();
     this._q1 = new THREE.Quaternion(); this._q2 = new THREE.Quaternion(); this._q3 = new THREE.Quaternion();
     this._gq = new THREE.Quaternion(); this._e = new THREE.Euler();
@@ -130,7 +146,6 @@ export class Hero {
 
   setSize(W, H, panelWidth, tall = false, layoutH = H) {
     this.W = W; this.H = H; this.tall = tall;
-    this.pile = tall ? PILE.tall : PILE.wide;
     this.k = Math.max(12.4 / layoutH, 9.4 / Math.max(panelWidth, 1));
     this.D = (this.k * H) / (2 * TAN);
     this.camera.aspect = W / H;
@@ -138,37 +153,41 @@ export class Hero {
     this.camera.near = Math.max(1, this.D - 30);
     this.camera.far = this.D + 40;
     this.camera.updateProjectionMatrix();
-  }
-
-  start() {
-    if (this.started) return;
-    this.started = true;
-    this.world.burst(1);
+    this.camera.updateMatrixWorld(); // it never moves again, so where the boards land on screen can be read from it
   }
 
   // Shiva's flip button: a press turns it over.
   get toggled() { return this.toggle.toggle.target > 0.5; }
-  setToggle(on) {
-    this.toggle.toggle.target = on ? 1 : 0;
+  setToggle(on) { this.toggle.toggle.target = on ? 1 : 0; }
+
+  // Turn the button over to the next shop's.
+  next() {
+    if (this.turn) return false;
+    this.turn = { t: 0, to: (this.face + 1) % this.faces.length };
+    return true;
   }
 
-  // Is this viewport point on the toggle part?
-  overToggle(px, py) {
-    this._t.set((px / this.W) * 2 - 1, -((py / this.H) * 2 - 1), 0);
-    this.camera.updateMatrixWorld();
-    this.toggle.obj.updateWorldMatrix(true, true);
-    this.ray.setFromCamera(this._t, this.camera);
-    return this.ray.intersectObject(this.toggle.obj, true).length > 0;
+  // The height of the button as it is drawn, for a given width, in the same units.
+  faceHeight(w) { const s = this.faces[0].spec; return (w * s.h) / s.w; }
+
+  // A press on the boards runs outward through their parts.
+  ripple(px, py) { this.ripples.push({ x: px, y: py, t: 0 }); }
+
+  // Which board is under this point of the screen, while they rest.
+  boardAt(px, py) {
+    return this.marks.findIndex((m) => m.w > 40 && Math.abs(px - m.x) < m.w / 2 && py < m.y && py > m.y - m.h);
   }
 
-  shock(px, py) {
-    const x = (px - this.W / 2) * this.k - this.root.position.x;
-    const y = -(py - this.H / 2) * this.k - this.root.position.y;
-    this.world.shock(x / this.pile, y / this.pile, 1);
+  // Hang a tile from a line: `hinge` is the middle of its top edge, `flat` runs from 0,
+  // edge-on, to 1, facing the way `facing` does. It goes a little past flat and settles.
+  hang(tile, hinge, scale, flat, facing) {
+    const angle = (1 - settle(clamp01(flat))) * EDGE_ON;
+    tile.quat.copy(facing).multiply(this._q3.setFromEuler(this._e.set(angle, 0, 0)));
+    tile.pos.set(0, (-BOARD.h / 2) * scale, 0).applyQuaternion(tile.quat).add(hinge);
   }
 
   update(dt, f) {
-    const { W, H, k, pile } = this;
+    const { W, H, k } = this;
     const p = f.panel;
     this.time += dt;
     const time = this.time;
@@ -176,30 +195,15 @@ export class Hero {
     this.root.position.set(cx, cy, 0);
     const pw = p.w * k, ph = p.h * k;
     const tall = this.tall;
-    // room for the sorted boards (a 16 x 9 box, or 9 x 16 on a tall screen) and for the stack (12 x 9)
+    // room for the boards (a 16 x 9 box, or 9 x 16 on a tall screen) and for the stack (12 x 9)
     const S = Math.max(0.2, tall ? Math.min((pw - 0.8) / 9, (ph - 1.2) / 16) : Math.min((pw - 1.4) / 16, (ph - 1.2) / 9));
     const SK = tall ? S : Math.max(0.2, Math.min((pw - 1.2) / 12, (ph - 1) / 9));
     const stack = tall ? STACK.tall : STACK.wide;
+    const rows = tall ? ROWS.tall : ROWS.wide;
+    const toX = (x) => (x - W / 2) * k - cx, toY = (y) => -(y - H / 2) * k - cy;
 
-    // pointer, in the pile's own space
-    const P = this.world.pointer;
-    const lx = (f.pointer.x - W / 2) * k - cx, ly = -(f.pointer.y - H / 2) * k - cy;
-    const on = f.pointer.inside && f.A < 0.6 && f.open >= 1;
-    const wx = lx / pile, wy = ly / pile;
-    if (on && P.on && dt > 0) {
-      P.vx = THREE.MathUtils.clamp((wx - P.x) / dt, -22, 22);
-      P.vy = THREE.MathUtils.clamp((wy - P.y) / dt, -22, 22);
-    } else { P.vx = 0; P.vy = 0; }
-    P.x = wx; P.y = wy; P.on = on;
-
-    this.world.pull[0] = tall ? 4.5 : 0.95;
-    this.world.pull[1] = tall ? 1.1 : 3.4;
-    this.world.pull[2] = 22;
-    this.world.bounds[0] = Math.max(2, pw / 2 / pile - 2.2);
-    this.world.bounds[1] = Math.max(2, ph / 2 / pile - 1.6);
-    if (this.started && f.A < 1) this.world.advance(dt);
-
-    // the storefront faces the viewer and leans a little toward the pointer
+    // everything faces the viewer and leans a little toward the pointer
+    const lx = toX(f.pointer.x), ly = toY(f.pointer.y);
     const tx = f.pointer.inside ? THREE.MathUtils.clamp(lx / (pw * 0.5), -1, 1) : 0;
     const ty = f.pointer.inside ? THREE.MathUtils.clamp(ly / (ph * 0.5), -1, 1) : 0;
     const ease = 1 - Math.exp(-dt * 5);
@@ -208,66 +212,69 @@ export class Hero {
     this._e.set(Math.atan2(cy, this.D) * 0.85 - this.tilt.y * 0.05, -Math.atan2(cx, this.D) * 0.85 + this.tilt.x * 0.07, 0);
     const gq = this._gq.setFromEuler(this._e);
 
-    const v1 = this._v1, v2 = this._v2, q1 = this._q1, q2 = this._q2, q3 = this._q3;
-    const N = inOut(clamp01(f.N || 0)), apart = smooth(0, 0.5, f.N || 0);
-    const lift = out3(clamp01(f.R * 2));
+    const v1 = this._v1, v2 = this._v2, q1 = this._q1, q2 = this._q2, q3 = this._q3, hinge = this._t;
+    const gathered = clamp01(f.N || 0), apart = smooth(0, 0.5, gathered);
+    const lineY = toY(f.lineY);
     let flying = false;
     let back = 0;
 
-    // the boards: sorted grid, then the stack, then the flight to the cards
+    // ----- the boards -----
     for (const board of this.boards) {
       const i = board.index;
       const L = tall ? board.spec.tall : board.spec.wide;
-      const pos = board.pos, quat = board.quat;
-      const rise = clamp01((f.A - board.delay) / 0.36);
-      const up = out3(rise);
-      const full = lerp(S * (tall ? TALL_BOARD_SCALE : 1), stack.scale * SK, N);
-      const depth = -i * STACK.dz * SK * apart;
-      const K = stack.at(i);
-      back = Math.min(back, depth - 0.3 * full);
-      pos.set(
-        lerp(L[0] * S, K[0] * SK, N),
-        lerp(L[1] * S, K[1] * SK, N) - (1 - up) * 1.6,
-        depth - (1 - up) * 4 + lift * 0.8,
-      );
-      pos.applyQuaternion(gq);
-      quat.copy(gq);
-      if (up < 1) { this._e.set((up - 1) * 0.9, 0, 0); quat.multiply(q3.setFromEuler(this._e)); }
-      let scale = full * (rise > 0 ? Math.max(0.0001, outBack(rise)) : 0.0001);
-      let size = full;
-      let visible = rise > 0, layer = 0, flip = 0;
+      const { pos, quat } = board;
+      const full = S * (tall ? TALL_BOARD_SCALE : 1);
+      board.start = rows.row[i] * rows.step + rows.col[i] * 0.05;
+      board.flat = clamp01((f.A - board.start) / SWING);
+      let visible = board.flat > 0.001, layer = 0, flip = 0, scale = full;
 
-      const tl = f.tiles[i];
-      const t = tl ? tl.t : 0;
+      // out of the line: its top edge lets go of the light and finds its place
+      const top = L[1] * S + (BOARD.h / 2) * full;
+      hinge.set(L[0] * S, lerp(lineY, top, inOut(clamp01(board.flat * 1.25))), 0).applyQuaternion(gq);
+      this.hang(board, hinge, full, board.flat, gq);
+
+      // into the stack, one after another
+      const n = inOut(clamp01(gathered * 1.28 - i * 0.07));
+      if (n > 0) {
+        const K = stack.at(i);
+        scale = lerp(full, stack.scale * SK, n);
+        v1.set(K[0] * SK, K[1] * SK, -i * STACK.dz * SK * apart).applyQuaternion(gq);
+        pos.lerp(v1, n);
+        pos.z += Math.sin(Math.PI * n) * 0.9;
+        back = Math.min(back, -i * STACK.dz * SK * apart - 0.3 * scale);
+      }
+
+      // the stack drops out of the bottom of the screen, each board toward its own card
+      const card = f.tiles[i];
+      const drop = clamp01((f.R - i * 0.1) / 0.56);
+      if (drop > 0) {
+        const e = drop * drop;
+        if (card) pos.x = lerp(pos.x, toX(card.x + card.w / 2), e * 0.7);
+        pos.y -= e * (H * k * 0.62 + BOARD.h * scale);
+        pos.z += e * 1.5;
+        quat.multiply(q3.setFromEuler(this._e.set(-0.5 * e, 0, 0)));
+        if (drop >= 1) visible = false;
+      }
+
+      // at its card: it swings down from the card's top edge, then turns over into the site
+      const t = card ? card.t : 0;
       if (t > 0) {
-        const e = inOut(t);
-        const side = tl.side || 0;
-        const land = (tl.w * k) / BOARD.w;
-        const target = this._t.set((tl.x + tl.w / 2 - W / 2) * k - cx, -(tl.y + tl.h / 2 - H / 2) * k - cy, 0);
-        if (tl.late) {
-          // its card is far down the page: the board comes in from the side as the card arrives
-          pos.set(side * (W * k * 0.5 + land * BOARD.w * 0.6 + 0.5) - cx, target.y - 1.2, 2.4);
-          this._e.set(0.2, side * 1.05, side * 0.28);
-          quat.setFromEuler(this._e);
-          scale = size = land * 0.84;
+        scale = (card.w * k) / BOARD.w;
+        hinge.set(toX(card.x + card.w / 2), toY(card.y), 0);
+        this.hang(board, hinge, scale, t / 0.58, q1.identity());
+        flip = Math.PI * smooth(0.62, 1, t);
+        if (flip > 0) {
+          quat.multiply(q3.setFromEuler(this._e.set(0, flip, 0)));
+          pos.z += Math.sin(flip) * 0.6;
         }
-        const arc = Math.sin(Math.PI * e);
-        pos.lerp(target, e);
-        pos.z += arc * (tl.late ? 1.6 : 3.2);
-        if (!tl.late) pos.x += arc * side * 1.1;
-        scale = lerp(scale, land, e);
-        size = lerp(size, land, e);
-        flip = Math.PI * smooth(0.6, 1, t);
-        quat.slerp(q3.identity(), e);
-        this._e.set(arc * 0.45, flip, arc * side * 0.12);
-        quat.multiply(q3.setFromEuler(this._e));
         visible = flip < Math.PI / 2;
         layer = 1;
         if (visible) flying = true;
       }
       this.flips[i] = flip;
 
-      board.scale = scale; board.full = size; board.visible = visible;
+      if (i === this.away) visible = false;
+      board.full = scale; board.visible = visible;
       const obj = board.obj;
       obj.position.copy(pos);
       obj.quaternion.copy(quat);
@@ -279,79 +286,182 @@ export class Hero {
       }
     }
 
-    // the captions under the boards
+    // where the boards are on screen
     this.root.updateMatrixWorld();
     for (const board of this.boards) {
       const m = this.marks[board.index];
-      if (!board.visible) { m.w = 0; continue; }
+      if (!board.visible) { if (board.index !== this.away) m.w = 0; continue; }
       const a = this._m.set(-BOARD.w / 2, -BOARD.h / 2, 0).applyMatrix4(board.obj.matrixWorld).project(this.camera);
       const b = this._m2.set(BOARD.w / 2, -BOARD.h / 2, 0).applyMatrix4(board.obj.matrixWorld).project(this.camera);
       m.x = ((a.x + b.x) / 4 + 0.5) * W;
       m.y = (0.5 - (a.y + b.y) / 4) * H;
       m.w = Math.abs(b.x - a.x) * 0.5 * W;
+      m.h = (m.w * BOARD.h) / BOARD.w;
     }
 
-    // the parts: from the pile to their place on their project's board
-    for (const part of this.parts) {
-      const b = part.body, board = part.board, slot = part.spec.slot;
-      const bs = board.full;
-      v1.set(b.p[0] * pile, b.p[1] * pile, b.p[2] * pile);
-      q1.set(b.q[0], b.q[1], b.q[2], b.q[3]);
-      v2.set(slot[0] * bs, slot[1] * bs, (slot[2] + Math.sin(time * 1.1 + part.seed * 6.3) * 0.03) * bs).applyQuaternion(board.quat).add(board.pos);
-      q2.setFromAxisAngle(Z, slot[3] || 0).premultiply(board.quat);
+    // ----- the button in the sky -----
+    if (this.turn) {
+      const before = this.turn.t;
+      this.turn.t = Math.min(1, before + dt / TURN);
+      if (before < TURN_MID && this.turn.t >= TURN_MID) { this.face = this.turn.to; if (this.onFace) this.onFace(this.face); }
+      if (this.turn.t >= 1) this.turn = null;
+    }
+    this.press *= Math.exp(-dt * 9);
+    const sky = f.sky;
+    const shown = this.faces[this.face];
+    const rise = f.rise === undefined ? 1 : f.rise;
+    // where it hangs: clear of the horizon, or still behind it
+    const skyScale = (sky.w * k) / shown.spec.w;
+    const skyH = shown.spec.h * skyScale;
+    const spin = this.turn ? turnAngle(this.turn.t) : 0;
+    v1.set(toX(sky.x), lerp(lineY - skyH * 1.1, toY(sky.y), rise) + Math.sin(time * 0.9) * 0.05 * rise, 1.2 - this.press * 0.5);
+    q1.setFromEuler(this._e.set(
+      0.1 - this.tilt.y * 0.22 + Math.sin(time * 0.6) * 0.03 - (1 - rise) * 1.15,
+      -0.3 + this.tilt.x * 0.42 + Math.sin(time * 0.43) * 0.05,
+      0.02,
+    ));
+    if (spin) q1.multiply(q3.setFromEuler(this._e.set(spin, 0, 0)));
 
-      const a = inOut(clamp01((f.A - part.delay) / 0.58));
+    // ----- the parts -----
+    for (const r of this.ripples) r.t += dt;
+    this.ripples = this.ripples.filter((r) => r.t < 1.2);
+    const playful = f.A >= 1 && gathered < 0.02;
+    const steps = Math.max(1, Math.ceil(dt / 0.012)), h = dt / steps;
+    for (const part of this.parts) {
+      const { board, spec } = part;
+      const { slot } = spec;
+      const bs = board.full;
+
+      // a part clicks up out of its board once the board is nearly flat. The scroll only
+      // says when: the click itself is a spring, so it lands the same at any scroll speed
+      const out = f.A >= Math.min(0.995, board.start + SWING * 0.74 + part.rank * 0.018);
+      let near = 0, nx = 0, ny = 0;
+      v2.set(slot[0] * bs, slot[1] * bs, 0).applyQuaternion(board.quat).add(board.pos);
+      if (playful && f.pointer.inside) {
+        nx = (lx - v2.x) / 1.5; ny = (ly - v2.y) / 1.5;
+        near = Math.exp(-(nx * nx + ny * ny));
+      }
+      const goal = out ? 1 + near * 0.7 : 0;
+      for (let s = 0; s < steps; s++) {
+        part.speed += ((goal - part.up) * 300 - part.speed * 19) * h;
+        part.up += part.speed * h;
+      }
+      if (!out && part.up < 0.002) { part.up = 0; part.speed = 0; }
+      let wave = 0;
+      for (const r of this.ripples) {
+        const d = Math.hypot(toX(r.x) - v2.x, toY(r.y) - v2.y);
+        const q = (d - r.t * 13) / 1.1;
+        wave += Math.exp(-q * q) * Math.exp(-r.t * 2.2);
+      }
+
+      v2.set(slot[0] * bs, slot[1] * bs, (lerp(-0.5, slot[2], part.up) - wave * 0.34) * bs).applyQuaternion(board.quat).add(board.pos);
+      q2.setFromAxisAngle(Z, slot[3] || 0).premultiply(board.quat);
+      if (near > 0.01) q2.multiply(q3.setFromEuler(this._e.set(-ny * near * 0.34, nx * near * 0.34, 0)));
+
       const obj = part.obj;
-      obj.position.lerpVectors(v1, v2, a);
-      obj.position.z += Math.sin(Math.PI * a) * 2.2 * (0.6 + part.seed);
-      obj.quaternion.slerpQuaternions(q1, q2, a);
-      obj.scale.setScalar(lerp(pile, bs * slot[4], a) * outBack(clamp01(f.open * 1.5 - part.seed * 0.4)));
-      obj.visible = a < 1 || board.visible;
-      const layer = a >= 1 ? board.layer : 0;
-      if (layer !== part.layer) {
-        part.layer = layer;
-        obj.traverse((o) => o.layers.set(layer));
+      let visible = board.visible && part.up > 0.02;
+      if (part === shown && f.A < 1) {
+        // the one in the sky goes to its place on its own shop's board
+        const land = board.start + SWING * 0.96;
+        const a = inOut(clamp01((f.A - Math.max(0, land - 0.46)) / 0.46));
+        obj.position.lerpVectors(v1, v2, a);
+        obj.position.z += Math.sin(Math.PI * a) * 1.6;
+        obj.quaternion.slerpQuaternions(q1, q2, a);
+        obj.scale.setScalar(lerp(skyScale, bs * slot[4], a));
+        if (a < 1) { part.up = 1; part.speed = 0; }
+        visible = rise > 0;
+      } else {
+        obj.position.copy(v2);
+        obj.quaternion.copy(q2);
+        obj.scale.setScalar(bs * slot[4]);
+      }
+      obj.visible = visible;
+      if (board.layer !== part.layer) {
+        part.layer = board.layer;
+        obj.traverse((o) => o.layers.set(board.layer));
       }
     }
     this.flying = flying;
+    this.inSky = f.A < 1 && rise > 0;
 
     updateToggle(this.toggle.toggle, dt);
 
-    // The boards lie on a wall that only shows as their shadows. The loose pile has no
-    // wall: it floats in front of the horizon, so the wall arrives as the horizon docks.
-    const A = inOut(clamp01(f.A));
+    // while the button rises, the horizon it comes from behind hides what is under it
+    this.veil.visible = rise < 1 && f.horizon.on;
+    if (this.veil.visible) {
+      const u = this.veil.material.uniforms;
+      u.uRes.value.set(W, H); u.uY.value = f.horizon.y; u.uSag.value = f.horizon.sag;
+    }
+
+    // ----- the sixth button, at the contact form -----
+    this.updateBlank(dt, f, time);
+
+    // ----- the light -----
+    // The boards lie on a wall that only shows as their shadows. The button in the sky has
+    // none, so nothing is cast until the first board is out.
+    const sorted = smooth(0, 0.3, f.A);
     const dock = f.dock === undefined ? 1 : f.dock;
-    this.wall.position.z = Math.min(lerp(-3.4, -0.36 * S, A), back - 0.25);
+    this.lit = f.lit === undefined ? 1 : f.lit;
+    this.wall.position.z = Math.min(-0.36 * S, back - 0.25);
     this.wall.quaternion.copy(gq);
-    this.wall.material.opacity = lerp(0.26, 0.17, N) * smooth(0.45, 1, dock);
-    this.wall.visible = dock > 0.45;
-    this.key.position.set(cx - 7, cy + 10, 16);
+    this.wall.material.opacity = lerp(0.26, 0.17, gathered) * sorted;
+    this.wall.visible = f.A > 0;
+    this.key.shadow.intensity = sorted;
+    this.shade = f.A > 0 || !this.key.shadow.map;
+    this.key.position.set(cx - 11, cy + 13, 15);
     this.key.target.position.set(cx, cy, 0);
     this.key.target.updateMatrixWorld();
-    this.swing(cx, cy, dock);
+    this.swing(cx, cy, dock, this.lit);
   }
 
   // The cool edge light is the moon. While the line is a horizon it comes up from under
-  // the pile; as the line rises into the header it swings round to where the boards are lit from.
-  swing(cx, cy, dock) {
+  // the button; as the line rises into the header it swings round to where the boards are
+  // lit from. `lit` is the opening: at 0 only the edge catches the light.
+  swing(cx, cy, dock, lit = 1) {
     this.rim.position.set(cx + lerp(1.5, 9, dock), cy + lerp(-11, -5, dock), lerp(1.5, 7, dock));
-    this.rim.intensity = lerp(2.1, 1.35, dock);
+    this.rim.intensity = lerp(2.1, 1.35, dock) * lerp(1.5, 1, lit);
     this.kick.position.set(cx + lerp(-7, -10, dock), cy + lerp(-6, 6, dock), lerp(-1, 5, dock));
     this.kick.intensity = lerp(1.0, 0.7, dock);
-    this.key.intensity = lerp(2.0, 2.3, dock);
+    this.key.intensity = lerp(2.0, 2.45, dock) * lit;
+    // facing the viewer square on, a board would mirror the room and go pale: less room then
+    this.scene.environmentIntensity = lerp(0.72, 0.42, dock) * lerp(0.1, 1, lit);
   }
+
+  // f.blank: { on, x, y, w, rise } in screen pixels. It comes up the way the first one did.
+  updateBlank(dt, f, time) {
+    const b = this.blank, at = f.blank, { W, H, k } = this;
+    b.obj.visible = !!(at && at.on);
+    if (!b.obj.visible) return;
+    b.roll = Math.min(1, b.roll + dt / 1.1);
+    const s = (at.w * k) / b.w, r = at.rise;
+    b.x = (at.x - W / 2) * k; b.y = -(at.y - H / 2) * k;
+    b.obj.position.set(b.x, b.y - (1 - r) * b.h * s * 1.4 + Math.sin(time * 0.9) * 0.05, 1);
+    b.obj.scale.setScalar(s);
+    const px = f.pointer.active && f.pointer.mouse ? clampOne((f.pointer.x - at.x) / (W * 0.4)) : 0;
+    const py = f.pointer.active && f.pointer.mouse ? clampOne((f.pointer.y - at.y) / (H * 0.5)) : 0;
+    b.tx = (b.tx || 0) + (px - (b.tx || 0)) * (1 - Math.exp(-dt * 5));
+    b.ty = (b.ty || 0) + (py - (b.ty || 0)) * (1 - Math.exp(-dt * 5));
+    b.obj.quaternion.setFromEuler(this._e.set(0.1 + b.ty * 0.2 - (1 - r) * 1.2, -0.26 + b.tx * 0.4 + Math.sin(time * 0.43) * 0.05, 0.02));
+    if (b.roll < 1) b.obj.quaternion.multiply(this._q3.setFromEuler(this._e.set(Math.PI * 2 * inOut(b.roll), 0, 0)));
+    b.lit = smooth(0.35, 1, r);
+  }
+
+  // Paint a name on the blank button; turn it over once.
+  nameBlank(name) { this.blank.label(name); }
+  rollBlank() { if (this.blank.roll >= 1) this.blank.roll = 0; }
 
   render(f) {
     const r = this.renderer, p = f.panel, H = this.H;
-    const seen = p.y + p.h > 0 && p.y < H && f.open > 0;
+    const seen = p.y + p.h > 0 && p.y < H && (this.inSky || f.A > 0);
     if (seen) {
       this.camera.layers.set(0);
-      r.shadowMap.needsUpdate = true;
+      r.shadowMap.needsUpdate = this.shade;
       r.render(this.scene, this.camera);
     }
     if (this.flying) {
-      // boards in flight are lit from over the middle of the screen and shade themselves
-      this.key.position.set(-7, 10, 16);
+      // boards at their cards are lit from over the middle of the screen and shade themselves
+      this.key.shadow.intensity = 1;
+      this.key.position.set(-11, 13, 15);
       this.key.target.position.set(0, 0, 0);
       this.key.target.updateMatrixWorld();
       this.swing(0, 0, 1);
@@ -360,5 +470,55 @@ export class Hero {
       r.shadowMap.needsUpdate = true;
       r.render(this.scene, this.camera);
     }
+    if (this.blank.obj.visible) {
+      const b = this.blank;
+      this.key.shadow.intensity = 0;
+      this.key.position.set(b.x - 7, b.y + 10, 16);
+      this.key.target.position.set(b.x, b.y, 0);
+      this.key.target.updateMatrixWorld();
+      this.swing(b.x, b.y, 0, b.lit);
+      this.camera.layers.set(2);
+      r.clearDepth();
+      r.render(this.scene, this.camera);
+    }
   }
+}
+
+const clampOne = (t) => Math.max(-1, Math.min(1, t));
+
+// The turn, as the angle of the face that is up: it tips away until it is edge-on, and
+// the next one comes round from the other edge, a touch past level, and settles.
+function turnAngle(t) {
+  if (t < TURN_MID) return -(Math.PI / 2) * Math.pow(t / TURN_MID, 2.2);
+  return (Math.PI / 2) * (1 - settle((t - TURN_MID) / (1 - TURN_MID)));
+}
+
+// Everything under the horizon's curve, written into the depth buffer only, so the
+// button can come up from behind it. The curve is the one in horizon.js.
+function horizonMask() {
+  const n = 48, pos = new Float32Array((n + 1) * 2 * 3), index = [];
+  for (let i = 0; i <= n; i++) {
+    pos.set([(i / n) * 2 - 1, 0, 0, (i / n) * 2 - 1, 1, 0], i * 6);
+    if (i < n) index.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  g.setIndex(index);
+  const m = new THREE.Mesh(g, new THREE.ShaderMaterial({
+    uniforms: { uRes: { value: new THREE.Vector2(1, 1) }, uY: { value: 0 }, uSag: { value: 0 } },
+    vertexShader: /* glsl */ `
+uniform vec2 uRes; uniform float uY; uniform float uSag;
+void main() {
+  float t = position.x * 0.5 / 0.7;
+  float y = position.y > 0.5 ? uRes.y : uY + 1.9 * uSag * t * t - 1.0;
+  gl_Position = vec4(position.x, 1.0 - 2.0 * y / uRes.y, -0.999, 1.0);
+}`,
+    fragmentShader: 'void main() { gl_FragColor = vec4(0.0); }',
+    // (depth is only written while the depth test is on, so the test is on and always passes)
+    colorWrite: false, depthFunc: THREE.AlwaysDepth, side: THREE.DoubleSide,
+  }));
+  m.frustumCulled = false;
+  m.renderOrder = -10;
+  m.visible = false;
+  return m;
 }

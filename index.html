@@ -9,6 +9,7 @@
   <link rel="stylesheet" href="/src/style.css">
 </head>
 <body class="is-loading">
+  <div class="lamps" aria-hidden="true"><i></i></div>
   <div class="sheet" aria-hidden="true"><canvas id="gl"></canvas></div>
   <div class="pglow" data-pglow aria-hidden="true"></div>
 
@@ -39,16 +40,16 @@
   <main id="top">
     <section class="hero" data-hero aria-label="Introduction">
       <div class="hero__pin" data-pin>
-        <!-- where the pile lives; only shows its flat stand-ins when 3D is not available -->
-        <div class="panel" data-panel aria-hidden="true">
-          <div class="panel__flat">
-            <span class="flat flat--khadi">Shop Best Sellers</span>
-            <span class="flat flat--tanjore">Explore the menu</span>
-            <span class="flat flat--shiva">Explore sunglasses</span>
-            <span class="flat flat--crsr">Send an enquiry</span>
-            <span class="flat flat--woodizm">Explore coasters</span>
-          </div>
-        </div>
+        <!-- The button the page opens on. The 3D layer draws it; this is its press area, and
+             the flat version shown when 3D is not available. -->
+        <button class="sky" type="button" data-sky aria-label="Turn the button over to the next shop's material">
+          <span class="flat flat--khadi is-up" aria-hidden="true">Shop Best Sellers</span>
+          <span class="flat flat--tanjore" aria-hidden="true">Explore the menu</span>
+          <span class="flat flat--shiva" aria-hidden="true">Explore sunglasses</span>
+          <span class="flat flat--crsr" aria-hidden="true">Send an enquiry</span>
+          <span class="flat flat--woodizm" aria-hidden="true">Explore coasters</span>
+        </button>
+        <p class="sky__cap" data-sky-cap></p>
 
         <div class="statement" data-statement>
           <p class="label"><span>(01)</span> Approach</p>
@@ -58,7 +59,7 @@
             <span class="line"><span>Then put</span></span>
             <span class="line"><span>together.</span></span>
           </h2>
-          <p class="statement__text">I design and build online stores and websites. The parts you just sorted are real ones from five of them: buttons, chips, docks and trays. The work is making each set belong to one shop.</p>
+          <p class="statement__text">I design and build online stores and websites. These are real parts from five of them. The work is making each set belong to one shop.</p>
           <a class="pill pill--soft" href="#work">See the work <i class="dot"></i></a>
         </div>
 
@@ -67,13 +68,10 @@
         </div>
       </div>
 
-      <!-- the first screen's words: they sit over the 3D layer and leave as the name docks -->
+      <!-- the first screen's words: one line and one action, along the bottom -->
       <div class="lede" data-lede>
         <p>Custom Shopify stores and WordPress sites, <span>designed, built and set in motion, start to finish.</span></p>
-        <div class="lede__row">
-          <a class="pill pill--ink" href="#contact">Let's talk <i class="dot"></i></a>
-          <a class="link" href="#work">See the work</a>
-        </div>
+        <a class="pill pill--ink pill--mid" href="#contact">Let's talk <i class="dot"></i></a>
       </div>
     </section>
 
@@ -82,7 +80,7 @@
         <h2 id="work-title">Selected work</h2>
         <div class="work__aside">
           <p class="label"><span>(02)</span> Five projects</p>
-          <p>Each window is a working miniature of the site, built from its real parts and playing its own interactions. Open one for the brief, the build and the details.</p>
+          <p>Each window is a working miniature of the site. Open one for the problem, the build and the details.</p>
         </div>
       </div>
 
@@ -180,32 +178,32 @@
 
     <section class="about" id="about" aria-labelledby="about-title">
       <p class="label"><span>(03)</span> About</p>
-      <h2 id="about-title">I'm Gurdit Singh. I design the look, write the theme and tune the motion myself, on Shopify and WordPress.</h2>
-      <ul class="about__list">
-        <li><strong>Design</strong>Identity, material and layout for each brand, so no two shops look alike.</li>
-        <li><strong>Build</strong>Custom Shopify themes and WordPress sites, with the menus, trays and carts a shop needs.</li>
-        <li><strong>Motion</strong>Loading, navigation and the small states in between, tuned by hand.</li>
-      </ul>
+      <h2 id="about-title">I'm Gurdit Singh. I design the look, write the theme and tune the motion myself.</h2>
+      <p class="label about__how">How a project runs</p>
+      <ol class="steps">
+        <li><h3>Find the pain points</h3><p>What your current website does that costs you sales. I start there.</p></li>
+        <li><h3>Understand the brand</h3><p>Its story, and the energy the new site should give off, with your brand's personality breathing through it.</p></li>
+        <li><h3>Study the competition</h3><p>How the best sites of your kind look and work, so ours is planned to beat them.</p></li>
+        <li><h3>Design the parts</h3><p>A list of custom elements drawn for you: buttons, motion, product carousels, then every other page.</p></li>
+        <li><h3>Show it early</h3><p>You approve the direction as soon as a preview is ready. Your pointers go in all the way through.</p></li>
+        <li><h3>Finish the shop</h3><p>Products uploaded, and everything on the list below in place.</p></li>
+      </ol>
     </section>
 
     <section class="parts" id="parts" aria-labelledby="parts-title">
-      <div class="parts__head">
-        <p class="label"><span>(04)</span> Standard parts</p>
-        <h2 id="parts-title">Ten parts every store I build can carry, each one taken from the projects above.</h2>
-        <p class="parts__text">Fitted to each brand's material. The tags name the builds each part comes from.</p>
-      </div>
-      <ol class="parts__list">
-        <li class="parts__row"><span class="parts__n">01</span><h3>Cart drawer</h3><p>Add a product and review it in a side drawer, without leaving the page.</p><span class="parts__seen"><i>Khadi India</i><i>Shiva Opticals</i></span></li>
-        <li class="parts__row"><span class="parts__n">02</span><h3>Floating action tray</h3><p>The few actions a shop needs most, such as WhatsApp, compare or back to top, in one small tray that stays in reach.</p><span class="parts__seen"><i>Khadi India</i><i>Tanjore</i><i>Shiva Opticals</i></span></li>
-        <li class="parts__row"><span class="parts__n">03</span><h3>Sticky purchase bar on phones</h3><p>The purchase controls stay under the thumb as the page scrolls.</p><span class="parts__seen"><i>Khadi India</i><i>Shiva Opticals</i></span></li>
-        <li class="parts__row"><span class="parts__n">04</span><h3>Named variant images</h3><p>The colour a shopper picks is the colour shown everywhere: card, page, drawer.</p><span class="parts__seen"><i>Shiva Opticals</i></span></li>
-        <li class="parts__row"><span class="parts__n">05</span><h3>Enquiry tray</h3><p>Collect many products into one request, for shops that quote rather than sell.</p><span class="parts__seen"><i>Chothu Ram Sant Ram</i></span></li>
-        <li class="parts__row"><span class="parts__n">06</span><h3>Specification filters</h3><p>Filter a dense catalogue by family, brand, size, grade and pitch.</p><span class="parts__seen"><i>Chothu Ram Sant Ram</i></span></li>
-        <li class="parts__row"><span class="parts__n">07</span><h3>Searchable menu with chips</h3><p>A café menu you can search and narrow by category in one tap.</p><span class="parts__seen"><i>Tanjore</i></span></li>
-        <li class="parts__row"><span class="parts__n">08</span><h3>Header that compacts on scroll</h3><p>Full height on arrival, then tightens out of the way while the page reads.</p><span class="parts__seen"><i>Tanjore</i><i>Shiva Opticals</i></span></li>
-        <li class="parts__row"><span class="parts__n">09</span><h3>Day and night themes</h3><p>A light and a dark look for the same shop, on a switch.</p><span class="parts__seen"><i>Shiva Opticals</i><i>Chothu Ram Sant Ram</i></span></li>
-        <li class="parts__row"><span class="parts__n">10</span><h3>Scroll-driven hero motion</h3><p>A story told by the scroll, editable from the theme editor.</p><span class="parts__seen"><i>Khadi India</i></span></li>
-      </ol>
+      <p class="label"><span>(04)</span> Standard parts</p>
+      <h2 id="parts-title">What comes with every shop.</h2>
+      <ul class="parts__list">
+        <li><h3>Product uploads</h3><p>Photos, variants and prices entered for you.</p></li>
+        <li><h3>WhatsApp button</h3><p>In a small tray that stays in reach.</p></li>
+        <li><h3>Sticky cart</h3><p>Add to cart stays under the thumb.</p></li>
+        <li><h3>Motion hero</h3><p>A first screen that moves the way your brand does.</p></li>
+        <li><h3>Mega menu</h3><p>The whole range, one step away.</p></li>
+        <li><h3>Legal pages</h3><p>Shipping, returns, privacy and terms.</p></li>
+        <li><h3>Coupons</h3><p>Discount codes, set up and ready.</p></li>
+        <li><h3>Basic SEO</h3><p>Titles, descriptions and image text.</p></li>
+      </ul>
+      <p class="parts__more">Made when a shop needs them, as in the projects above: enquiry trays, specification filters, searchable menus, named variant images, day and night themes.</p>
     </section>
 
     <section class="contact" id="contact" aria-labelledby="contact-title">
@@ -214,7 +212,7 @@
           <p class="label"><span>(05)</span> Contact</p>
           <h2 id="contact-title">Have a shop that deserves better parts?</h2>
           <div class="contact__who">
-            <p>You would be working with <strong>Gurdit Singh</strong>, directly, from the first sketch to launch. Four short steps, and the brief comes straight to me.</p>
+            <p>You work with <strong>Gurdit Singh</strong> directly, from the first sketch to launch.</p>
             <ul class="contact__direct">
               <li><span class="label">Email</span><a href="mailto:gurditsinghsachdev@gmail.com">gurditsinghsachdev@gmail.com</a></li>
               <li><span class="label">Phone and WhatsApp</span><a href="tel:+919501581452">+91 95015 81452</a></li>
@@ -222,6 +220,9 @@
           </div>
         </div>
 
+        <div class="contact__side">
+        <!-- a blank button waits here: the 3D layer draws it, and paints the visitor's brand on it -->
+        <div class="blank" data-blank aria-hidden="true"><span data-blank-name>Your shop</span></div>
         <form class="brief" data-brief novalidate aria-labelledby="brief-title">
           <p class="brief__title" id="brief-title">Start a project</p>
           <div class="brief__track" aria-hidden="true"><i class="brief__bar"></i><i class="brief__bead brief__bead--a"></i><i class="brief__bead brief__bead--b"></i></div>
@@ -294,6 +295,7 @@
             <button type="button" class="pill pill--ink brief__next" data-next>Next <i class="dot"></i></button>
           </div>
         </form>
+        </div>
       </div>
       <footer class="foot">
         <span>© 2026 <span data-site-name>Parts Dept.</span></span>

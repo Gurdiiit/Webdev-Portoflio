@@ -1,4 +1,4 @@
-// The enquiry form: four short steps that slide past one another, with the page's line
+// The enquiry form: four short steps that turn over one into the next, with the page's line
 // of light as the progress measure (two points travel apart as the brief fills). There
 // is no server: the finished brief opens in the visitor's own mail app or WhatsApp,
 // written out in full, addressed to Gurdit.
@@ -8,7 +8,7 @@ import './contact.css';
 const EMAIL = 'gurditsinghsachdev@gmail.com';
 const WHATSAPP = '919501581452';
 
-export function createBrief(form) {
+export function createBrief(form, { onBrand, onStep } = {}) {
   if (!form) return;
   const steps = [...form.querySelectorAll('.brief__step')];
   const marks = [...form.querySelectorAll('.brief__steps li')];
@@ -62,6 +62,8 @@ export function createBrief(form) {
     return out.join('\n');
   };
 
+  form.elements.brand.addEventListener('input', () => onBrand && onBrand(val('brand')));
+
   const measure = (i) => {
     // the beads travel apart as the brief fills; full width once it is ready
     const f = Math.min(1, i / (steps.length - 1));
@@ -75,10 +77,13 @@ export function createBrief(form) {
     at = i;
     measure(i);
     gsap.killTweensOf([from, to]);
-    gsap.to(from, { xPercent: -14 * dir, opacity: 0, filter: 'blur(6px)', duration: 0.45, ease: 'power2.in', onComplete: () => from.classList.remove('is-on') });
+    // the step turns over like every other tile: away over its top edge, and the next one
+    // comes round from below
+    const turn = { transformPerspective: 1100, transformOrigin: '50% 50%' };
+    gsap.to(from, { ...turn, rotationX: 78 * dir, opacity: 0, duration: 0.28, ease: 'power2.in', onComplete: () => { from.classList.remove('is-on'); gsap.set(from, { clearProps: 'all' }); } });
     to.classList.add('is-on');
-    gsap.fromTo(to, { xPercent: 16 * dir, opacity: 0, filter: 'blur(6px)' }, { xPercent: 0, opacity: 1, filter: 'blur(0px)', duration: 0.8, delay: 0.32, ease: 'expo.out', clearProps: 'filter' });
-    gsap.fromTo(to.querySelectorAll('legend, .brief__legend, .brief__hint, .field, .chip-b, .brief__send > *'), { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: 0.7, stagger: 0.035, delay: 0.38, ease: 'expo.out' });
+    gsap.fromTo(to, { ...turn, rotationX: -78 * dir, opacity: 0 }, { rotationX: 0, opacity: 1, duration: 0.7, delay: 0.26, ease: 'back.out(1.2)', clearProps: 'transform' });
+    if (onStep) onStep();
     back.hidden = i === 0;
     next.hidden = i > LAST;
     next.innerHTML = i === LAST ? 'Review and send <i class="dot"></i>' : 'Next <i class="dot"></i>';

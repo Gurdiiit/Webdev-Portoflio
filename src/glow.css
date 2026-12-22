@@ -36,16 +36,18 @@
 /* Moonlight on the page: three lamps fixed to the window that breathe slowly, a pool
    that follows the pointer, and a drifting light behind each section. The 3D parts stay
    unlit by the page, so the line is still the only bright thing in the hero. */
-body::before {
-  content: '';
-  position: fixed; inset: -10%; z-index: -1;
-  pointer-events: none;
+.lamps { position: fixed; inset: 0; z-index: -1; overflow: hidden; overflow: clip; pointer-events: none; opacity: 0; transition: opacity var(--glide); }
+.lamps i {
+  position: absolute; inset: -10%;
   background:
     radial-gradient(52vw 46vh at 10% 0%, var(--glow-b), transparent 70%),
     radial-gradient(44vw 58vh at 100% 36%, var(--glow2-b), transparent 72%),
     radial-gradient(70vw 44vh at 36% 104%, var(--glow-b), transparent 72%);
   animation: lamps 22s ease-in-out infinite alternate;
 }
+/* on the first screen the horizon is the only light: the lamps and the dot grid come up
+   once it has become the header's edge */
+.is-docked .lamps { opacity: 1; }
 @keyframes lamps {
   from { transform: translate3d(-2%, 1%, 0) scale(1); opacity: 0.85; }
   to { transform: translate3d(2%, -2%, 0) scale(1.06); opacity: 1; }
@@ -76,6 +78,7 @@ body::before {
 /* a faint dot grid that only shows near the middle of the window */
 body::after {
   content: '';
+  opacity: 0; transition: opacity var(--settle);
   position: fixed; inset: 0; z-index: -1;
   pointer-events: none;
   background-image: radial-gradient(var(--line) 0.9px, transparent 1.1px);
@@ -83,6 +86,7 @@ body::after {
   -webkit-mask-image: radial-gradient(ellipse 72% 62% at 50% 42%, #000, transparent 78%);
   mask-image: radial-gradient(ellipse 72% 62% at 50% 42%, #000, transparent 78%);
 }
+.is-docked::after { opacity: 1; }
 /* a pool of light that follows the pointer */
 .pglow {
   position: fixed; left: 0; top: 0; z-index: -1;
@@ -92,7 +96,7 @@ body::after {
   background: radial-gradient(closest-side, var(--glow-a), var(--glow-c) 45%, transparent);
   opacity: 0;
   transform: translate3d(var(--gx, 50vw), var(--gy, 50vh), 0);
-  transition: opacity 0.8s;
+  transition: opacity var(--settle);
   will-change: transform;
 }
 .pglow.is-on { opacity: 1; }
@@ -111,9 +115,9 @@ body::after {
   box-shadow: inset 0 0 0 1px var(--ring), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px -24px var(--shade);
   display: grid; gap: 10px;
   font-size: 13px; line-height: 1.4;
-  transition: transform 0.6s var(--out), opacity 0.4s;
+  transition: transform var(--settle) var(--out), opacity var(--tint);
 }
-.is-loading .study { opacity: 0; transform: translateY(12px); pointer-events: none; }
+body:not(.is-docked) .study { opacity: 0; transform: translateY(12px); pointer-events: none; }
 .study__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
 .study__top .label { color: var(--ink); }
 .study__top button { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); padding: 4px 0; }
@@ -126,7 +130,7 @@ body::after {
   font-size: 12.5px; font-weight: 560;
   background: rgba(238, 240, 246, 0.05);
   box-shadow: inset 0 0 0 1px var(--ring);
-  transition: background-color 0.3s, color 0.3s;
+  transition: background-color var(--tint), color var(--tint);
 }
 .study__row button i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
 .study__row button[aria-pressed='true'] { background: var(--ink); color: #14151a; }
@@ -134,4 +138,5 @@ body::after {
 .study.is-folded > :not(.study__top), .study.is-folded .study__top .label { display: none; }
 @media (max-width: 759px) {
   .study { right: 10px; bottom: 10px; }
+  .is-at-contact .study { opacity: 0; pointer-events: none; }
 }

@@ -2,9 +2,10 @@
 // its real shape, colours, material and lettering, painted from the values read off
 // the client themes (docs/source-notes) and the textures captured from them.
 import * as THREE from 'three';
-import { PARTS, BOARDS, BOARD } from './partspec.js';
+import { PARTS, BOARDS, BOARD, FACES } from './partspec.js';
 
 const PX = 150; // label pixels per scene unit
+const PX_FACE = 300; // the five the page opens on are seen close up
 const FONT = {
   fig: "'Figtree', system-ui, sans-serif", dm: "'DM Sans', system-ui, sans-serif", plex: "'IBM Plex Sans', system-ui, sans-serif",
   fr: "'Fraunces', Georgia, serif", mono: "'Geist Mono', ui-monospace, monospace", geo: "Georgia, 'Times New Roman', serif",
@@ -38,7 +39,12 @@ function leaf(w, h) {
   s.bezierCurveTo(X(212), Y(9), X(268), Y(22), X(299), Y(36));
   s.bezierCurveTo(X(276), Y(66), X(220), Y(79), X(151), Y(75));
   s.bezierCurveTo(X(84), Y(72), X(29), Y(61), X(1), Y(44));
-  return s;
+  // cutting the corners twice blunts the two tips, which the soft edge can't follow when sharp
+  let points = s.getSpacedPoints(56).slice(0, -1);
+  for (let k = 0; k < 2; k++) {
+    points = points.flatMap((p, i) => { const q = points[(i + 1) % points.length]; return [p.clone().lerp(q, 0.25), p.clone().lerp(q, 0.75)]; });
+  }
+  return new THREE.Shape(points);
 }
 
 // Shiva's lens-shaped reading ring (40 x 40 icon), as a ring.
@@ -127,10 +133,10 @@ function slab(shape, depth, bevel = 0.1, curve = 8, twoFaces = false) {
 
 // ---------- painting ----------
 
-function paint(w, h, draw, anisotropy) {
+function paint(w, h, draw, anisotropy, px = PX) {
   const c = document.createElement('canvas');
-  c.width = Math.round(w * PX);
-  c.height = Math.round(h * PX);
+  c.width = Math.round(w * px);
+  c.height = Math.round(h * px);
   const x = c.getContext('2d');
   draw(x, c.width, c.height);
   const t = new THREE.CanvasTexture(c);
@@ -214,14 +220,17 @@ const LABELS = {
     text(x, '01', W / 2, H * 0.58, H * 0.36, '#fbf3df', FONT.fr, 600);
   },
   'tj-leaf'(x, W, H, A) {
-    cloth(x, W, H, A.leaf, W * 0.62, '#354d2c');
-    x.save(); x.scale(W / 300, H / 80); x.lineCap = 'round';
-    x.strokeStyle = 'rgba(182,202,121,0.68)'; x.lineWidth = 1.7; x.stroke(new Path2D('M7 13C88 27 206 51 292 66'));
-    x.strokeStyle = 'rgba(182,202,121,0.34)'; x.lineWidth = 0.8;
-    x.stroke(new Path2D('M33 18 36 3m15 19L58 3m14 23L81 5m12 25 12-24m10 29 14-27m7 31 17-29m7 33 19-28m3 32 21-24m1 28 22-20m0 25 20-15M37 19 18 29m40-6L32 42m46-15L52 52m48-21L75 60m47-24-22 30m45-25-19 30m41-26-15 30m36-26-10 28m32-23-5 23m27-19v20m22-15 3 13'));
-    x.restore();
-    text(x, 'Explore the menu', W * 0.44, H * 0.52, H * 0.23, '#fafbf9', FONT.dm, 600);
-    ringArrow(x, W * 0.76, H * 0.52, H * 0.15, '#fafbf9');
+    x.fillStyle = '#354d2c'; x.fillRect(0, 0, W, H);
+    if (A.leaf) {
+      // the leaf's own rib runs from tip to tip, and its veins fall away from it
+      const size = H * 2.3, k = size / A.leaf.width;
+      const p = x.createPattern(A.leaf, 'repeat');
+      p.setTransform(new DOMMatrix().translate(W / 2, H * 0.5).rotate(90 + 3.5).scale(k).translate(-A.leaf.width * 0.494, 0));
+      x.fillStyle = p; x.fillRect(0, 0, W, H);
+      x.fillStyle = 'rgba(28,48,20,0.28)'; x.fillRect(0, 0, W, H);
+    }
+    text(x, 'Explore the menu', W * 0.44, H * 0.5, H * 0.24, '#fafbf9', FONT.dm, 600);
+    ringArrow(x, W * 0.77, H * 0.5, H * 0.15, '#fafbf9');
   },
   'tj-terra'(x, W, H, A) {
     cloth(x, W, H, A.terracotta, W * 1.1, '#7b1c13');
@@ -359,6 +368,9 @@ const FINISH = {
   wood: { roughness: 0.66, clearcoat: 0.14, env: 0.36 },
 };
 
+// How far the pale marks on a face stand out from it, for the parts seen close up.
+const RELIEF = { 'kh-btn': 5, 'tj-leaf': 3, 'wz-wood': 2 };
+
 // At full strength the coat turns into a mirror at the silhouette, which draws a
 // dark broken line around light parts. Capping it keeps the gloss and loses the line.
 function softEdge(shader) {
@@ -389,8 +401,11 @@ function mesh(geometry, mat) {
 export function buildParts(anisotropy = 4, A = {}) {
   const faced = (spec, shape, bevel, curve, twoFaces = false) => {
     const [rim, finish] = LOOK[spec.name];
-    const s = slab(shape, spec.d, spec.bevel || bevel, curve, twoFaces);
-    const lid = material(null, paint(s.w * (twoFaces ? 2 : 1), s.h, (x, W, H) => LABELS[spec.name](x, W, H, A), anisotropy), finish);
+    const close = FACES.includes(spec.name);
+    const s = slab(shape, spec.d, spec.bevel || bevel, close ? curve * 2 : curve, twoFaces);
+    const lid = material(null, paint(s.w * (twoFaces ? 2 : 1), s.h, (x, W, H) => LABELS[spec.name](x, W, H, A), anisotropy, close ? PX_FACE : PX), finish);
+    // close up, the weave, the veins, the grain and the stitches stand a little proud of the surface
+    if (close && RELIEF[spec.name]) { lid.bumpMap = lid.map; lid.bumpScale = RELIEF[spec.name]; }
     return mesh(s.geometry, [lid, material(rim, null, finish)]);
   };
 
@@ -467,6 +482,39 @@ export function buildParts(anisotropy = 4, A = {}) {
   });
 }
 
+// The sixth button, for the shop that is not built yet: plain, in the page's own
+// moonlight, with whatever name it is given painted on it.
+export function buildBlank(anisotropy = 4) {
+  const w = 4.5, h = 1.3;
+  const s = slab(roundRect(w, h, 0.42), 0.5, 0.11, 20);
+  const c = document.createElement('canvas');
+  c.width = Math.round(s.w * PX_FACE); c.height = Math.round(s.h * PX_FACE);
+  const map = new THREE.CanvasTexture(c);
+  map.colorSpace = THREE.SRGBColorSpace;
+  map.anisotropy = anisotropy;
+  const lid = material(null, map, 'satin');
+  const obj = new THREE.Group();
+  obj.add(mesh(s.geometry, [lid, material('#c9d0e6', null, 'satin')]));
+  const label = (name) => {
+    const x = c.getContext('2d'), W = c.width, H = c.height;
+    gradient(x, W, H, '#f1f3fb', '#cfd6ec', 0.5);
+    x.strokeStyle = 'rgba(17,19,27,0.16)'; x.lineWidth = H * 0.014;
+    x.beginPath(); x.roundRect(H * 0.1, H * 0.1, W - H * 0.2, H * 0.8, H * 0.24); x.stroke();
+    // long names are set smaller, and cut only when they would no longer read
+    let label = name || 'Your shop';
+    if (label.length > 34) label = `${label.slice(0, 33).trimEnd()}…`;
+    const room = W * 0.66;
+    let size = H * 0.3;
+    x.font = `600 ${size}px 'Geist', system-ui, sans-serif`;
+    size *= Math.min(1, room / x.measureText(label).width);
+    text(x, label, W * 0.44, H / 2, size, '#11131b', "'Geist', system-ui, sans-serif", 600);
+    icon(x, 'M4 12h16m-6-6 6 6-6 6', W * 0.87, H / 2, H * 0.3, '#11131b', 2);
+    map.needsUpdate = true;
+  };
+  label('');
+  return { obj, w, h, label };
+}
+
 // One board per project, painted in the material its card is made of.
 const BOARD_ART = {
   khadi(x, W, H, A) {
@@ -508,12 +556,7 @@ export function buildBoards(anisotropy = 4, A = {}) {
   return BOARDS.map((spec, index) => {
     const s = slab(roundRect(BOARD.w, BOARD.h, BOARD.r), BOARD.d, 0.08, 10);
     const finish = BOARD_FINISH[spec.name];
-    const lid = material(null, paint(BOARD.w, BOARD.h, (x, W, H) => {
-      BOARD_ART[spec.name](x, W, H, A);
-      // where the live site will sit once the board reaches its card
-      x.fillStyle = 'rgba(0,0,0,0.2)';
-      x.beginPath(); x.roundRect(W * 0.1, H * 0.1667, W * 0.8, H * 0.6667, W * 0.014); x.fill();
-    }, anisotropy), finish);
+    const lid = material(null, paint(BOARD.w, BOARD.h, (x, W, H) => BOARD_ART[spec.name](x, W, H, A), anisotropy), finish);
     const obj = new THREE.Group();
     obj.add(mesh(s.geometry, [lid, material(BOARD_RIM[spec.name], null, finish)]));
     return { spec, obj, name: spec.name, index };

@@ -6,7 +6,9 @@ import { img } from './sites/kit.js';
 import { createProjects } from './pages.js';
 import { createStudy } from './study.js';
 import { createBrief } from './contact.js';
+import { light } from './light.js';
 import { PROJECTS } from './projects.js';
+import khadiTile from './pages/img/khadi-tile.webp?url';
 
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -21,7 +23,6 @@ const els = {
   nav: $('[data-nav]'),
   hero: $('[data-hero]'),
   pin: $('[data-pin]'),
-  panel: $('[data-panel]'),
   edge: $('[data-edge]'),
   edgeBar: $('[data-edge-bar]'),
   edgeHalo: $('[data-edge-halo]'),
@@ -31,6 +32,10 @@ const els = {
   num: $('[data-loader-num]'),
   mark: $('[data-mark]'),
   lede: $('[data-lede]'),
+  sky: $('[data-sky]'),
+  skyCap: $('[data-sky-cap]'),
+  flats: $$('.flat'),
+  blank: $('[data-blank]'),
   talk: $('[data-nav-talk]'),
   navGlow: $('[data-nav-glow]'),
   statement: $('[data-statement]'),
@@ -41,8 +46,8 @@ const els = {
   cards: $$('.card'),
 };
 
-// a caption under each sorted board: which project the parts belong to. They hold while
-// the boards rest between the sort and the gather, then leave with the gather.
+// a caption under each board: which project the parts belong to. They hold while the
+// boards rest, then leave as the boards gather.
 const caps = PROJECTS.map((p, i) => {
   const el = document.createElement('p');
   el.className = 'board-cap';
@@ -52,12 +57,23 @@ const caps = PROJECTS.map((p, i) => {
   return el;
 });
 
+// What the button on the first screen is made of, and whose it is, in the order it turns.
+const FACES = [
+  ['Stitched cloth', 'Khadi India'],
+  ['Banana leaf', 'Tanjore'],
+  ['Brushed gold', 'Shiva Opticals'],
+  ['Construction red', 'Chothu Ram Sant Ram'],
+  ['Walnut and resin', 'Woodizm Studio'],
+];
+const HOLD = 3.6; // seconds each face stays up before the button turns over
+
 // How far through the pinned hero each thing happens (0 = top, 1 = pin ends).
-//   dock      the first screen docks: the name into the header's corner, the horizon into its edge
-//   sort      the pile is sorted by project onto five boards
+//   dock      the first screen docks: the horizon into the header's edge, the name after it
+//   sort      boards swing out of the line as it rises, and their parts push up out of them
+//   (rest)    the boards rest with their captions and answer the pointer
 //   gather    the boards gather into a stack beside the statement
-//   release   the boards leave for their cards
-const BEAT = { dock: 0.26, sortFrom: 0.1, sortTo: 0.46, gatherFrom: 0.57, gatherTo: 0.8, say: 0.72, release: 0.83, bridge: 0.87 };
+//   release   the stack drops toward the cards
+const BEAT = { dock: 0.3, sortFrom: 0.09, sortTo: 0.44, gatherFrom: 0.58, gatherTo: 0.8, say: 0.72, release: 0.86 };
 
 // His own textures and photos, painted onto the hero parts and boards.
 const HERO_ART = {
@@ -76,12 +92,17 @@ function loadArt() {
 
 const state = {
   W: 0, H: 0, CH: 0, mobile: false, touch: false, g: 24, navH: 76, footH: 60, pinLen: 0, maxY: 1,
-  // where the pile lives: on the first screen, once docked, and beside the statement
-  top: null, full: null, narrow: null,
-  // the first screen: the big name, the words under it, and where the horizon rests
-  mark: { big: 100, small: 20, y: 0, h: 0 }, ledeY: 0, restY: 0, restSag: 0,
-  // the opening: the line bows into the horizon (open), the parts arrive (grow), the name rises (rise)
-  open: 0, grow: 0, growing: false, rise: 0, edgeLoad: 1, pulse: 0,
+  // where the boards live: the whole stage, then beside the statement
+  full: null, narrow: null,
+  // the first screen: the button in the sky, the big name, the words under it, the horizon
+  sky: { x: 0, y: 0, w: 0, h: 0 }, mark: { big: 100, small: 20, x: 0, y: 0, em: 5 }, ledeY: 0, restY: 0, restSag: 0,
+  // the opening, in order: the line bows into the horizon (open), the button comes up from
+  // behind it (moon), the light reaches it (lit), falls over the name (name), then the
+  // words (words) and the caption (cap)
+  open: 0, moon: 0, lit: 0, name: 0, words: 0, cap: 0, edgeLoad: 1, pulse: 0,
+  face: 0, idle: 0, holdFace: false,
+  // the blank button at the contact form: where it sits in the page, and how far up it is
+  blank: { x: 0, y: 0, w: 0, h: 0, rise: 0, called: false },
   load: { fonts: 0, code: 0, scene: 0, shots: 0 }, shown: 0, ready: false, opened: false, startedAt: performance.now(),
   pointer: { x: -1e4, y: -1e4, active: false, inside: false },
   // the marks on the line, one pair for each section of the page
@@ -96,7 +117,7 @@ const items = els.cards.map((card) => {
   const media = $('.card__media', card);
   return { el: card, media, win: $('[data-mini]', card), id: card.dataset.card, material: card.dataset.material, doc: { x: 0, y: 0, w: 1, h: 1 }, live: false, mini: null };
 });
-const frame = { panel: { x: 0, y: 0, w: 1, h: 1 }, horizon: { on: false }, A: 0, N: 0, R: 0, dock: 0, open: 0, tiles: [], cards: [], pointer: state.pointer };
+const frame = { panel: { x: 0, y: 0, w: 1, h: 1 }, horizon: { on: false }, lineY: 0, sky: { x: 0, y: 0, w: 1 }, blank: { on: false }, A: 0, N: 0, R: 0, dock: 0, rise: 0, lit: 0, tiles: [], pointer: state.pointer };
 let stage = null;
 let lenis = null;
 
@@ -154,22 +175,35 @@ function place() {
     it.iw = it.win.offsetWidth; it.ih = it.win.offsetHeight;
   }
 
-  // The first screen is stacked up from the bottom: the cue, the words, the big name.
-  // The horizon rests just over the name, so the name reads against the dark under it,
-  // and the pile floats above.
-  const M = state.mark;
-  M.big = parseFloat(getComputedStyle(els.mark).fontSize) || 100;
+  // The first screen, from the top: the button alone in the sky, the horizon, the name as
+  // wide as the page, and one row of words along the bottom.
+  const M = state.mark, sky = state.sky;
+  state.restY = Math.round(H * (mobile ? 0.5 : 0.56));
+  state.restSag = H * (mobile ? 0.026 : 0.045);
+  state.ledeY = H - (mobile ? 20 : 30) - els.lede.offsetHeight;
+  const under = state.restY + H * (mobile ? 0.03 : 0.022);
+  const room = state.ledeY - under - (mobile ? 22 : 14);
   M.small = mobile ? 17 : 20;
-  M.h = els.mark.offsetHeight;
-  const gap = mobile ? 14 : 22;
-  M.y = H - footH - (mobile ? 8 : 16) - els.lede.offsetHeight - gap - M.h;
-  state.ledeY = M.y + M.h + gap;
-  state.restY = M.y - M.h * (mobile ? 0.02 : 0.1);
-  state.restSag = H * (mobile ? 0.04 : 0.115);
-  const x = mobile ? g : Math.round(W * 0.2);
-  // the pile dips a little below the horizon; on a short window it stops at the line, so it stays clear of the name
-  const dip = mobile ? 0.04 : 0.08 * clamp01((H - 620) / 280);
-  state.top = { x, y: navH, w: W - g - x, h: state.restY + H * dip - navH };
+  M.big = Math.max(M.small, Math.min((W - 2 * g) / M.em, room / 0.92));
+  M.x = g + (W - 2 * g - M.em * M.big) / 2;
+  M.y = under + (mobile ? 0 : (room - M.big * 0.92) / 2);
+  put(els.mark, 'fontSize', px(M.big));
+  const air = state.restY - navH;
+  sky.w = Math.min(mobile ? W * 0.76 : Math.min(620, Math.max(360, W * 0.37)), (air * 0.44) / 0.32);
+  sky.h = stage ? stage.hero.faceHeight(sky.w) : sky.w * 0.31;
+  sky.x = W / 2;
+  sky.y = navH + air * (mobile ? 0.5 : 0.46);
+  put(els.sky, 'transform', `translate3d(${(sky.x - sky.w / 2).toFixed(1)}px, ${(sky.y - sky.h / 2).toFixed(1)}px, 0)`);
+  put(els.sky, 'width', px(sky.w)); put(els.sky, 'height', px(sky.h));
+
+  // on a phone held sideways there is no room for the caption between button and horizon
+  state.capRoom = sky.y + sky.h / 2 + (mobile ? 22 : 34) + 30 < state.restY;
+
+  // where the blank button waits over the contact form
+  if (els.blank) {
+    const r = els.blank.getBoundingClientRect();
+    Object.assign(state.blank, { x: r.left + r.width / 2, y: r.top + sy + r.height / 2, w: r.width, h: r.height });
+  }
 
   // The marks on the line: where each section begins, as a place on the measure.
   const at = ['#work', '#about', '#parts', '#contact']
@@ -195,6 +229,16 @@ function place() {
   });
 }
 
+// The name is set as wide as the page, so its width per unit of type size is read once
+// for each typeface it is shown in.
+function fitName() {
+  const was = els.mark.style.letterSpacing;
+  els.mark.style.letterSpacing = '';
+  const size = parseFloat(getComputedStyle(els.mark).fontSize) || 100;
+  state.mark.em = Math.max(1, els.mark.offsetWidth / size);
+  els.mark.style.letterSpacing = was;
+}
+
 function measure() {
   const touch = coarse.matches;
   const W = document.documentElement.clientWidth || window.innerWidth;
@@ -203,7 +247,7 @@ function measure() {
   if (W !== state.W || H !== state.H || CH !== state.CH) {
     const mobile = W < 760;
     const g = mobile ? 12 : 24, navH = mobile ? 58 : 76, footH = mobile ? 48 : 60;
-    Object.assign(state, { W, H, CH, mobile, touch, g, navH, footH, pinLen: Math.round(H * (mobile ? 2.3 : 2.9)) });
+    Object.assign(state, { W, H, CH, mobile, touch, g, navH, footH, pinLen: Math.round(H * (root.classList.contains('no-gl') ? 1 : mobile ? 2.2 : 2.7)) });
     root.style.setProperty('--vh', `${H}px`);
     root.style.setProperty('--foot', `${footH}px`);
     els.canvas.style.height = `${CH}px`;
@@ -242,7 +286,7 @@ function put(el, prop, value) {
 const px = (n) => `${n.toFixed(2)}px`;
 
 function tick(dt) {
-  const { W, H, g, navH, pinLen, top, full, narrow, mobile } = state;
+  const { W, H, g, navH, pinLen, full, narrow, mobile } = state;
   const y = window.scrollY;
   const s = y / pinLen;
   const sc = clamp01(s);
@@ -267,7 +311,6 @@ function tick(dt) {
     if (els.num.textContent !== n) els.num.textContent = n;
     if (state.ready && state.shown >= 1) openTop();
   }
-  if (state.growing) state.grow = Math.min(1, state.grow + dt / 0.9);
   state.pulse *= Math.exp(-dt * 3.5);
 
   // the moves of the hero's scroll
@@ -275,20 +318,15 @@ function tick(dt) {
   const dockEase = dockRaw * dockRaw * (3 - 2 * dockRaw);
   const d = inOut(dockEase);
   const N = smooth(BEAT.gatherFrom, BEAT.gatherTo, sc);
-  const o = state.open, rise = state.rise;
+  const o = state.open;
   const page = clamp01(y / state.maxY);
 
-  // where the pile lives: above the horizon, then the whole stage, then beside the statement
+  // where the boards live: the whole stage, then beside the statement
   const p = frame.panel;
-  p.x = lerp(lerp(top.x, full.x, d), narrow.x, N);
-  p.y = lerp(lerp(top.y, full.y, d), narrow.y, N);
-  p.w = lerp(lerp(top.w, full.w, d), narrow.w, N);
-  p.h = lerp(lerp(top.h, full.h, d), narrow.h, N);
-  if (!stage) {
-    put(els.panel, '--px', px(p.x)); put(els.panel, '--py', px(p.y));
-    put(els.panel, '--pw', px(p.w)); put(els.panel, '--ph', px(p.h));
-  }
-  p.y += pinY;
+  p.x = lerp(full.x, narrow.x, N);
+  p.y = lerp(full.y, narrow.y, N) + pinY;
+  p.w = lerp(full.w, narrow.w, N);
+  p.h = lerp(full.h, narrow.h, N);
 
   // ----- the line -----
   // It is a measure with a point of light at each end. The two points start together in
@@ -297,6 +335,7 @@ function tick(dt) {
   const maxHalf = 0.5 - g / W;
   const half = lerp(lerp(lerp(0.012, maxHalf, state.shown), 0.62, o), lerp(0.012, maxHalf, page), d);
   const ly = lerp(lerp(H * 0.5, state.restY, o), navH, d);
+  frame.lineY = ly;
   const tip = lerp(1 - smooth(0, 0.6, o), 1, smooth(0.15, 0.85, d));
   // as the header's edge it gains light down the page, and flares a little at the very end
   const end = smooth(0.95, 1, page);
@@ -334,7 +373,7 @@ function tick(dt) {
     hz.line = lineO * (1 - landed);
     hz.halo = haloO * (1 - landed);
     // The light behind the horizon lies low along it, so it reads as the horizon's and not
-    // as a glow from the parts. Docking squeezes it flat into the glow inside the header,
+    // as a glow from the button. Docking squeezes it flat into the glow inside the header,
     // dimming all the way, so nothing steps where the two meet.
     hz.bw = lerp(W * (mobile ? 1.7 : 1.15), glowW, d);
     hz.bh = lerp(H * (mobile ? 0.34 : 0.4), 96, d);
@@ -347,34 +386,49 @@ function tick(dt) {
 
   // ----- the first screen docks into the header -----
   const M = state.mark;
-  // the name shrinks first and then rides up the edge, so it never crosses the pile
-  const shrink = smooth(0, mobile ? 0.3 : 0.62, dockRaw);
+  // the name closes up toward the left first, clear of the boards, then follows the line up
+  const shrink = smooth(0, 0.42, dockRaw);
+  const up = smooth(0.24, 0.94, dockRaw);
   const ms = lerp(1, M.small / M.big, shrink);
-  // (on a phone the pile fills the width: there the name is small before it leaves, goes up
-  // ahead of the boards, and thins out for the moment it passes the parts)
-  const up = mobile ? smooth(0.12, 0.62, dockRaw) : d;
-  const my = lerp(M.y, (navH - M.small * 0.92) / 2, up) + (1 - rise) * 40;
-  const pass = mobile ? smooth(0.2, 0.32, dockRaw) * (1 - smooth(0.44, 0.56, dockRaw)) : 0;
-  put(els.mark, 'transform', `translate3d(${g}px, ${my.toFixed(2)}px, 0) scale(${ms.toFixed(5)})`);
-  put(els.mark, 'opacity', (rise * (1 - 0.72 * pass)).toFixed(3));
+  const mx = lerp(M.x, g, shrink);
+  const my = lerp(M.y, (navH - M.small * 0.92) / 2, up);
+  put(els.mark, 'transform', `translate3d(${mx.toFixed(2)}px, ${my.toFixed(2)}px, 0) scale(${ms.toFixed(5)})`);
   put(els.mark, 'letterSpacing', `${lerp(-0.05, -0.01, shrink).toFixed(3)}em`);
-  const ledeO = rise * (1 - smooth(0, 0.4, d));
-  put(els.lede, 'transform', `translate3d(0, ${(state.ledeY - d * 60 + (1 - rise) * 40).toFixed(2)}px, 0)`);
-  put(els.lede, 'opacity', ledeO.toFixed(3));
-  put(els.lede, 'visibility', ledeO < 0.02 ? 'hidden' : 'visible');
+  // it is lit from the line above it: the light falls down over it as the page opens, and
+  // evens out once it is a small name in the header
+  put(els.mark, '--lit', state.name.toFixed(3));
+  put(els.mark, '--even', shrink.toFixed(3));
+  // a phone has no clear side for it to climb, so it goes dark on the way past the boards
+  put(els.mark, 'opacity', mobile ? (1 - smooth(0.3, 0.44, dockRaw) + smooth(0.8, 0.94, dockRaw)).toFixed(3) : '1');
+  const wordsO = state.words * (1 - smooth(0, 0.3, dockRaw));
+  put(els.lede, 'transform', `translate3d(0, ${(state.ledeY - d * 60 + (1 - state.words) * 18).toFixed(2)}px, 0)`);
+  put(els.lede, 'opacity', wordsO.toFixed(3));
+  put(els.lede, 'visibility', wordsO < 0.02 ? 'hidden' : 'visible');
+  // the button's caption and its press area belong to the first screen only
+  put(els.skyCap, 'opacity', state.capRoom ? (state.cap * (1 - smooth(0, 0.16, dockRaw))).toFixed(3) : '0');
+  put(els.skyCap, 'transform', `translate3d(${state.sky.x.toFixed(1)}px, ${(state.sky.y + state.sky.h / 2 + (mobile ? 22 : 34)).toFixed(1)}px, 0) translateX(-50%)`);
+  const skyOn = state.moon >= 1 && dockRaw < 0.08;
+  put(els.sky, 'visibility', skyOn ? 'visible' : 'hidden');
+  // left alone it turns over to the next shop's; it waits while it is pointed at
+  if (skyOn && !state.covered && !document.hidden && !state.holdFace) {
+    state.idle += dt;
+    if (state.idle > HOLD) turnOver();
+  }
   // the bar of glass arrives with the line, not before it
   put(els.nav, '--bar', smooth(0.5, 1, dockRaw).toFixed(3));
-  // the lime button moves from under the name into the header
+  // the lime button moves from beside the words into the header
   const talkO = smooth(0.5, 1, d);
   put(els.talk, 'opacity', talkO.toFixed(3));
   put(els.talk, 'visibility', talkO < 0.02 ? 'hidden' : 'visible');
+
+  document.body.classList.toggle('is-docked', dockRaw > 0.9);
 
   const said = mobile ? y > pinLen + state.statementTop - H * 0.82 : s > BEAT.say;
   els.statement.classList.toggle('is-on', state.opened && said);
   els.foot.classList.toggle('is-away', s > 0.03);
 
   const P = state.pointer;
-  // only a mouse pushes the pile: a thumb on the glass is scrolling, and a tap still sends a shock
+  // only a mouse leans on the parts: a thumb on the glass is scrolling
   P.inside = P.active && !!P.mouse && P.x >= p.x && P.x <= p.x + p.w && P.y >= p.y && P.y <= p.y + p.h;
   // the pool of light trails the pointer a little
   if (P.mouse && P.active) {
@@ -391,32 +445,32 @@ function tick(dt) {
   frame.N = N;
   frame.R = clamp01((s - BEAT.release) / (1 - BEAT.release));
   frame.dock = d;
-  frame.open = state.grow;
-  const leave = BEAT.bridge * pinLen, gone = pinLen + H;
+  frame.rise = state.moon;
+  frame.lit = state.lit;
+  frame.sky.x = state.sky.x; frame.sky.y = state.sky.y; frame.sky.w = state.sky.w;
   for (let i = 0; i < items.length; i++) {
-    const dd = items[i].doc;
-    const c = frame.cards[i] || (frame.cards[i] = {});
-    const it = items[i];
-    c.x = dd.x; c.y = dd.y - y; c.w = dd.w; c.h = dd.h; c.radius = it.radius; c.iw = it.iw; c.ih = it.ih;
-    if (stage) {
-      // A board from the hero lands on every card. The first row's fly straight from the
-      // stack; the rest wait until the hero has left and come in from the side.
-      const y1 = dd.y + dd.h / 2 - H * 0.58;
-      const from = Math.max(y1 - H * 0.95, gone);
-      c.late = y1 - from >= H * 0.5;
-      const y0 = c.late ? from : leave;
-      const mid = dd.x + dd.w / 2;
-      c.side = Math.abs(mid - W / 2) < W * 0.08 ? (i % 2 ? 1 : -1) : (mid < W / 2 ? -1 : 1);
-      c.t = clamp01((y - y0) / Math.max(1, y1 - y0));
-      frame.tiles[i] = c;
-    }
+    const it = items[i], dd = it.doc;
+    const c = frame.tiles[i] || (frame.tiles[i] = {});
+    c.x = dd.x; c.y = dd.y - y; c.w = dd.w; c.h = dd.h;
+    // every card gets its board the same way, once the hero has gone: as the card comes up
+    // the screen the board swings down from its top edge, then turns over into the site
+    const mid = dd.y + dd.h / 2;
+    const from = Math.max(pinLen, mid - H * 0.98), to = Math.max(from + 1, mid - H * 0.54);
+    c.t = clamp01((y - from) / (to - from));
     if (!it.mini && c.y < H * 2.2) it.mini = mountMini(it.win, it.id);
+  }
+  // the blank button comes up once, when the contact form is reached
+  const B = state.blank, by = B.y - y;
+  frame.blank.on = !!stage && B.w > 0 && by > -B.h && by < H + B.h;
+  if (frame.blank.on || !stage) {
+    if (!B.called && by < H * 0.86) { B.called = true; gsap.to(B, { rise: 1, duration: 1.5, ease: 'power3.out' }); }
+    Object.assign(frame.blank, { x: B.x, y: by, w: B.w, rise: B.rise });
   }
 
   if (stage) stage.frame(dt, frame, state.draw && !state.covered);
 
   // the board captions, read from where the 3D layer drew each board
-  const capO = stage ? smooth(0.82, 1, frame.A) * (1 - smooth(0, 0.18, N)) : 0;
+  const capO = stage ? smooth(0.86, 1, frame.A) * (1 - smooth(0, 0.14, N)) : 0;
   for (let i = 0; i < caps.length; i++) {
     const m = stage && stage.hero.marks[i];
     const on = capO > 0.01 && m && m.w > 40;
@@ -429,7 +483,7 @@ function tick(dt) {
 
   // The live window is the far side of the board: it turns into view as the board turns over.
   for (let i = 0; i < items.length; i++) {
-    const it = items[i], c = frame.cards[i];
+    const it = items[i], c = frame.tiles[i];
     let sx = 1, live;
     if (stage) {
       sx = c.t >= 1 ? 1 : c.flip > Math.PI / 2 ? Math.abs(Math.cos(c.flip)) : 0;
@@ -443,31 +497,53 @@ function tick(dt) {
 
 // ---------- opening ----------
 
-// The page is loaded: the measure is full. It opens into the horizon, the parts arrive
-// over it, and the name rises with its words.
+// The page is loaded: the measure is full. One thing moves at a time from here. The line
+// bows into the horizon; the button comes up from behind it, dark; the light reaches it,
+// then falls over the name; the words settle last.
 function openTop() {
   if (state.opened) return;
   state.opened = true;
   document.body.classList.add('is-opening');
-  const tl = gsap.timeline();
-  if (stage) tl.to(state, { edgeLoad: 0, duration: 0.3, ease: 'none' }, 0);
-  tl.to(state, { open: 1, duration: 1.3, ease: 'power3.inOut' }, 0)
-    .add(() => { state.growing = true; if (stage) stage.hero.start(); }, 0.2)
-    .to(state, { rise: 1, duration: 1.05, ease: 'power3.out' }, 0.5)
+  state.opening = gsap.timeline()
+    .to(state, { edgeLoad: stage ? 0 : 1, duration: 0.3, ease: 'none' }, 0)
+    .to(state, { open: 1, duration: 1.2, ease: 'power3.inOut' }, 0)
+    .to(state, { moon: 1, duration: 1.5, ease: 'power3.out' }, 0.6)
+    .to(state, { lit: 1, duration: 1.0, ease: 'sine.inOut' }, 0.95)
     .add(() => {
       document.body.classList.remove('is-loading');
       document.body.classList.add('is-open');
-    }, 1.0);
+    }, 1.2)
+    .to(state, { name: 1, duration: 1.1, ease: 'power1.inOut' }, 1.4)
+    .to(state, { words: 1, duration: 0.8, ease: 'power3.out' }, 2.05)
+    .add(() => document.body.classList.add('is-settled'), 2.2)
+    .to(state, { cap: 1, duration: 0.7, ease: 'none' }, 2.5);
 }
 
+// The button turns over into the next shop's: on its own, on a press, or from the keyboard.
+function turnOver() {
+  state.idle = 0;
+  if (stage) { if (stage.hero.next()) state.pulse = 0.6; } else showFace((state.face + 1) % FACES.length);
+}
+function showFace(i) {
+  state.face = i;
+  const [what, who] = FACES[i];
+  els.skyCap.innerHTML = `<span>${what}</span> <span>for <b>${who}</b></span>`;
+  els.flats.forEach((el, k) => el.classList.toggle('is-up', k === i));
+}
+showFace(0);
+
 // ---------- input ----------
+
+// Which board is under the pointer, while the boards rest under their captions.
+const boardUnder = (x, y) => (stage && state.opened && frame.A >= 1 && frame.N < 0.02 && !state.covered ? stage.hero.boardAt(x, y) : -1);
 
 window.addEventListener('pointermove', (e) => {
   const P = state.pointer;
   P.x = e.clientX; P.y = e.clientY; P.active = true; P.mouse = e.pointerType === 'mouse';
-  if (stage && P.inside && e.pointerType === 'mouse') {
-    document.body.style.cursor = stage.hero.overToggle(P.x, P.y) ? 'pointer' : '';
-  } else if (document.body.style.cursor) document.body.style.cursor = '';
+  if (!P.mouse) return;
+  const over = boardUnder(P.x, P.y) >= 0 && !e.target.closest('a, button, .menu, .study');
+  if (over || state.overBoard) follow(e, over);
+  if (over !== state.overBoard) { state.overBoard = over; document.body.style.cursor = over ? 'pointer' : ''; }
 }, { passive: true });
 window.addEventListener('pointerdown', (e) => { const P = state.pointer; P.x = e.clientX; P.y = e.clientY; P.active = true; }, { passive: true });
 const release = (e) => { if (e.pointerType !== 'mouse') state.pointer.active = false; };
@@ -475,18 +551,17 @@ window.addEventListener('pointerup', release, { passive: true });
 window.addEventListener('pointercancel', release, { passive: true });
 document.addEventListener('mouseleave', () => { state.pointer.active = false; });
 
+// a press on a resting board runs through its parts and opens its project
 window.addEventListener('click', (e) => {
-  if (!stage || !state.opened) return;
-  if (e.target.closest('a, button, .menu')) return;
-  const p = frame.panel;
-  const inside = e.clientX >= p.x && e.clientX <= p.x + p.w && e.clientY >= p.y && e.clientY <= p.y + p.h;
-  if (!inside) return;
-  const flip = stage.hero.overToggle(e.clientX, e.clientY);
-  if (flip) stage.hero.setToggle(!stage.hero.toggled);
-  else if (frame.A < 0.2) stage.hero.shock(e.clientX, e.clientY);
-  // the light answers a press
-  if (flip || frame.A < 0.2) state.pulse = 1;
+  if (e.target.closest('a, button, .menu, .study')) return;
+  const i = boardUnder(e.clientX, e.clientY);
+  if (i < 0) return;
+  stage.hero.ripple(e.clientX, e.clientY);
+  setTimeout(() => { location.hash = `#work-${items[i].id}`; }, 220);
 });
+els.sky.addEventListener('click', () => { if (stage) stage.hero.press = 1; turnOver(); });
+els.sky.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') state.holdFace = true; });
+els.sky.addEventListener('pointerleave', () => { state.holdFace = false; state.idle = 0; });
 
 // menu
 function setMenu(open) {
@@ -513,15 +588,50 @@ document.addEventListener('click', (e) => {
 // project pages
 const projects = createProjects({
   host: $('[data-project]'),
-  windowRect: (id) => {
-    const it = items.find((x) => x.id === id);
-    if (!it || !it.live) return null;
+  // where a project's tile is now, with a likeness of it to turn over: the resting board,
+  // or the card's window once the site is in it
+  tileOf: (id) => {
+    const i = items.findIndex((x) => x.id === id);
+    if (i < 0 || !state.opened) return null;
+    const it = items[i];
+    if (stage && frame.A >= 1 && frame.N < 0.02) {
+      const m = stage.hero.marks[i];
+      const r = { left: m.x - m.w / 2, top: m.y - m.h, width: m.w, height: m.h };
+      return { ...r, face: likeness(r), away: (on) => { stage.hero.away = on ? i : -1; stage.frame(0, frame, true); } };
+    }
+    if (!it.live) return null;
     const r = it.win.getBoundingClientRect();
-    return r.bottom > 0 && r.top < window.innerHeight ? r : null;
+    if (r.bottom < 0 || r.top > window.innerHeight || r.width < 40) return null;
+    const face = it.win.querySelector('.has-real') ? still.cloneNode() : it.win.cloneNode(true);
+    face.removeAttribute('data-mini');
+    face.querySelectorAll('iframe').forEach((f) => f.remove());
+    face.classList.add('is-likeness');
+    return { left: r.left, top: r.top, width: r.width, height: r.height, face, away: (on) => { it.win.classList.toggle('is-away', on); } };
   },
   // while a project page covers the home page, the home page rests
-  onToggle: (open) => { state.covered = open; if (lenis) { if (open) lenis.stop(); else lenis.start(); } },
+  onToggle: (open, id) => {
+    state.covered = open;
+    if (lenis) { if (open) lenis.stop(); else lenis.start(); }
+    // back on the home page the keyboard picks up at the card it left from
+    const it = !open && items.find((x) => x.id === id);
+    if (it && it.live) it.media.focus({ preventScroll: true });
+  },
 });
+
+// Khadi's window holds a page of its own, which can't be copied, so it turns over as a
+// picture of that page.
+const still = Object.assign(new Image(), { alt: '' });
+setTimeout(() => { still.src = khadiTile; }, 6000);
+
+// A picture of what the 3D layer drew inside a rectangle of the screen. The canvas only
+// holds its picture until the browser paints, so it is drawn again and copied at once.
+function likeness(r) {
+  const c = document.createElement('canvas'), k = els.canvas.width / state.W;
+  c.width = Math.round(r.width * k); c.height = Math.round(r.height * k);
+  stage.frame(0, frame, true);
+  c.getContext('2d').drawImage(els.canvas, r.left * k, r.top * k, r.width * k, r.height * k, 0, 0, c.width, c.height);
+  return c;
+}
 
 // Over a work card, "Open project" rides along with the pointer.
 const chip = document.createElement('span');
@@ -529,35 +639,45 @@ chip.className = 'chip';
 chip.setAttribute('aria-hidden', 'true');
 chip.textContent = 'Open project';
 document.body.append(chip);
+function follow(e, on) {
+  chip.style.setProperty('--cx', `${e.clientX}px`);
+  chip.style.setProperty('--cy', `${e.clientY}px`);
+  chip.classList.toggle('is-on', on);
+}
 for (const it of items) {
-  it.media.addEventListener('pointermove', (e) => {
-    if (e.pointerType !== 'mouse') return;
-    chip.style.setProperty('--cx', `${e.clientX}px`);
-    chip.style.setProperty('--cy', `${e.clientY}px`);
-    chip.classList.toggle('is-on', it.live);
-  });
+  it.media.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') follow(e, it.live); });
   it.media.addEventListener('pointerleave', () => chip.classList.remove('is-on'));
 }
 
-// plain text blocks rise as they enter
-const rise = new IntersectionObserver((entries) => {
-  for (const en of entries) if (en.isIntersecting) { en.target.classList.add('is-in'); rise.unobserve(en.target); }
-}, { rootMargin: '0px 0px -12% 0px' });
-$$('.work__head > *, .card__meta, .grid__label, .reference, .about > *, .parts__head > *, .parts__row, .contact__intro, .brief').forEach((el) => { el.dataset.rise = ''; rise.observe(el); });
+// everything below the hero is lit as it is reached
+light($$('.work__head > *, .card__meta, .grid__label, .reference, .about > :not(ol), .steps li, .parts > :not(ul), .parts__list li, .contact__intro, .brief'));
 
 // one lime thing per screen: while the contact section shows its own button, the header's goes quiet
 new IntersectionObserver(([en]) => root.classList.toggle('is-at-contact', en.isIntersecting), { threshold: 0.25 }).observe($('#contact'));
 
 // accent study switch: the one colour on the page, worn live so it can be judged in place
 createStudy();
-createBrief($('[data-brief]'));
+createBrief($('[data-brief]'), {
+  // the blank button over the form takes the visitor's name as they type it, and turns
+  // over once for every step they finish
+  onBrand: (name) => { $('[data-blank-name]').textContent = name || 'Your shop'; if (stage) stage.hero.nameBlank(name); },
+  onStep: () => { if (stage) stage.hero.rollBlank(); },
+});
 paintChrome();
 
 // ---------- start ----------
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// No 3D: the button is drawn flat, and the hero is only as long as its words need.
+function flatten() {
+  root.classList.add('no-gl');
+  state.W = 0;
+  measure();
+}
+
 async function boot() {
+  fitName();
   measure();
   window.addEventListener('resize', measure);
   window.addEventListener('orientationchange', () => setTimeout(measure, 250));
@@ -585,9 +705,11 @@ async function boot() {
   requestAnimationFrame(loop);
 
   // If 3D is not ready in time, open anyway.
-  wait(7000).then(() => { if (!state.ready) { state.load = { fonts: 1, code: 1, scene: 1, shots: 1 }; state.ready = true; if (!stage) root.classList.add('no-gl'); } });
+  wait(7000).then(() => { if (!state.ready) { state.load = { fonts: 1, code: 1, scene: 1, shots: 1 }; state.ready = true; if (!stage) flatten(); } });
 
   await Promise.race([Promise.all([document.fonts.load('560 20px Geist'), document.fonts.load('500 12px "Geist Mono"')]), wait(1800)]).catch(() => {});
+  fitName();
+  measure();
   state.load.fonts = 1;
 
   try {
@@ -605,16 +727,18 @@ async function boot() {
     made.setSize(state.W, state.CH, pixelRatio(), state.full.w, state.full.w < state.full.h * 0.9, state.H, state.mobile);
     Object.assign(sized, { W: state.W, H: state.H, CH: state.CH, dpr: pixelRatio() });
     made.hero.setToggle(true);
+    made.hero.onFace = showFace;
     tick(0);
     await made.warm(frame);
     state.load.scene = 1;
     stage = made;
     root.classList.remove('no-gl');
     root.classList.add('gl');
-    if (state.opened) { stage.hero.start(); gsap.to(state, { edgeLoad: 0, duration: 0.3, ease: 'none' }); }
+    place();
+    if (state.opened) gsap.to(state, { edgeLoad: 0, duration: 0.3, ease: 'none' });
   } catch (err) {
     console.warn('3D could not start, showing the flat version.', err);
-    root.classList.add('no-gl');
+    flatten();
     state.load = { fonts: 1, code: 1, scene: 1, shots: 1 };
   }
   state.ready = true;

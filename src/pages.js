@@ -15,7 +15,8 @@ const dark = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) 
 const two = (n) => String(n).padStart(2, '0');
 const host = (u) => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return ''; } };
 
-// the research: before, the problems, the field, the numbers, and the method
+// the market review: what was there, the problems, the field, the numbers, and the method
+const TAGS = { seen: 'Seen on a public page', source: 'Published figure', reading: 'Our reading' };
 function research(p) {
   const r = ANALYSIS[p.id];
   if (!r) return '';
@@ -23,20 +24,20 @@ function research(p) {
   <section class="pp__research">
     <div class="pp__rhead" data-in>
       <p class="label"><span>(r)</span> The research</p>
-      <h2 class="pp__h">Before a line of code</h2>
+      <h2 class="pp__h">The market around it</h2>
       <p class="pp__before">${r.before}</p>
     </div>
     <div class="pp__pains">
       <p class="label" data-in><span>(r.1)</span> Pain points</p>
-      <ol>${r.pains.map(([t, x, k], i) => `<li data-in><span class="pp__n">${two(i + 1)}</span><h3>${t}</h3><p>${x}</p><i class="pp__tag" data-k="${k}">${k === 'source' ? 'Published figure' : 'Seen on the page'}</i></li>`).join('')}</ol>
+      <ol>${r.pains.map(([t, x, k], i) => `<li data-in><span class="pp__n">${two(i + 1)}</span><h3>${t}</h3><p>${x}</p><i class="pp__tag" data-k="${k}">${TAGS[k]}</i></li>`).join('')}</ol>
     </div>
     <div class="pp__field" data-in>
       <p class="label"><span>(r.2)</span> The field</p>
       <div class="pp__table" role="table" aria-label="Competitor analysis">
-        <div class="pp__row pp__row--h" role="row"><span role="columnheader">Rival</span><span role="columnheader">Does well</span><span role="columnheader">Leaves room</span></div>
+        <div class="pp__row pp__row--h" role="row"><span role="columnheader">Also in the field</span><span role="columnheader">Does well</span><span role="columnheader">Leaves room</span></div>
         ${r.rivals.map(([n, a, b]) => `<div class="pp__row" role="row"><b role="cell">${n}</b><span role="cell">${a}</span><span role="cell">${b}</span></div>`).join('')}
       </div>
-      <p class="pp__note">Read from each site's public pages on ${READ_ON}.</p>
+      <p class="pp__note">Written after the build, from one reading of public pages and published reports on ${READ_ON}. It is not a full audit, and sites change.</p>
     </div>
     <div class="pp__market">
       ${r.market.map(([v, l, s, u]) => `<figure data-in><b>${v}</b><figcaption>${l}<a href="${u}" target="_blank" rel="noopener noreferrer">${s} · ${host(u)}</a></figcaption></figure>`).join('')}

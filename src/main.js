@@ -515,6 +515,8 @@ function tick(dt) {
 // then falls over the name; the words settle last.
 function openTop() {
   if (state.opened) return;
+  // a computer that draws two frames a second still gets through this in a few seconds
+  gsap.ticker.lagSmoothing(500, 150);
   state.opened = true;
   document.body.classList.add('is-opening');
   state.opening = gsap.timeline()

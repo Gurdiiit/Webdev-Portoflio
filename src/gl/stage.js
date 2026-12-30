@@ -39,6 +39,13 @@ export function createStage({ canvas, items, assets }) {
         jobs.push(renderer.compileAsync(hero.scene, hero.camera), renderer.compileAsync(horizon.scene, horizon.camera));
       }
       await Promise.all(jobs).catch(() => {});
+      if (__GROUP__) {
+        // all 22 parts appear at once: draw them now, unseen, so their textures and shadows
+        // are ready while the line is still loading and nothing catches when they burst open
+        hero.update(0, { ...f, grow: 1 });
+        hero.render(f);
+        renderer.clear();
+      }
     },
     frame(dt, f, draw = true) {
       hero.update(dt, f);

@@ -74,6 +74,8 @@ const HOLD = 3.6; // seconds each face stays up before the button turns over
 //   gather    the boards gather into a stack beside the statement
 //   release   the stack drops toward the cards
 const BEAT = { dock: 0.3, sortFrom: 0.09, sortTo: 0.44, gatherFrom: 0.58, gatherTo: 0.8, say: 0.72, release: 0.86 };
+// In the other opening (see gl/group.js) the parts take a little longer to sort themselves out.
+if (__GROUP__) Object.assign(BEAT, { dock: 0.27, sortFrom: 0.1, sortTo: 0.47, gatherFrom: 0.6 });
 
 // His own textures and photos, painted onto the hero parts and boards.
 const HERO_ART = {
@@ -99,7 +101,7 @@ const state = {
   // the opening, in order: the line bows into the horizon (open), the button comes up from
   // behind it (moon), the light reaches it (lit), falls over the name (name), then the
   // words (words) and the caption (cap)
-  open: 0, moon: 0, lit: 0, name: 0, words: 0, cap: 0, edgeLoad: 1, pulse: 0,
+  open: 0, moon: 0, grow: 0, lit: 0, name: 0, words: 0, cap: 0, edgeLoad: 1, pulse: 0,
   face: 0, idle: 0, holdFace: false,
   // the blank button at the contact form: where it sits in the page, and how far up it is
   blank: { x: 0, y: 0, w: 0, h: 0, rise: 0, called: false },
@@ -117,7 +119,7 @@ const items = els.cards.map((card) => {
   const media = $('.card__media', card);
   return { el: card, media, win: $('[data-mini]', card), id: card.dataset.card, material: card.dataset.material, doc: { x: 0, y: 0, w: 1, h: 1 }, live: false, mini: null };
 });
-const frame = { panel: { x: 0, y: 0, w: 1, h: 1 }, horizon: { on: false }, lineY: 0, sky: { x: 0, y: 0, w: 1 }, blank: { on: false }, A: 0, N: 0, R: 0, dock: 0, rise: 0, lit: 0, tiles: [], pointer: state.pointer };
+const frame = { panel: { x: 0, y: 0, w: 1, h: 1 }, horizon: { on: false }, lineY: 0, sky: { x: 0, y: 0, w: 1 }, blank: { on: false }, A: 0, N: 0, R: 0, dock: 0, rise: 0, grow: 0, lit: 0, tiles: [], pointer: state.pointer };
 let stage = null;
 let lenis = null;
 
@@ -196,6 +198,9 @@ function place() {
   put(els.sky, 'transform', `translate3d(${(sky.x - sky.w / 2).toFixed(1)}px, ${(sky.y - sky.h / 2).toFixed(1)}px, 0)`);
   put(els.sky, 'width', px(sky.w)); put(els.sky, 'height', px(sky.h));
 
+  // the loose group has the whole sky to itself
+  if (__GROUP__) state.top = { x: g, y: navH, w: W - 2 * g, h: air };
+
   // on a phone held sideways there is no room for the caption between button and horizon
   state.capRoom = sky.y + sky.h / 2 + (mobile ? 22 : 34) + 30 < state.restY;
 
@@ -247,7 +252,7 @@ function measure() {
   if (W !== state.W || H !== state.H || CH !== state.CH) {
     const mobile = W < 760;
     const g = mobile ? 12 : 24, navH = mobile ? 58 : 76, footH = mobile ? 48 : 60;
-    Object.assign(state, { W, H, CH, mobile, touch, g, navH, footH, pinLen: Math.round(H * (root.classList.contains('no-gl') ? 1 : mobile ? 2.2 : 2.7)) });
+    Object.assign(state, { W, H, CH, mobile, touch, g, navH, footH, pinLen: Math.round(H * (root.classList.contains('no-gl') ? 1 : (mobile ? 2.2 : 2.7) + (__GROUP__ ? 0.15 : 0))) });
     root.style.setProperty('--vh', `${H}px`);
     root.style.setProperty('--foot', `${footH}px`);
     els.canvas.style.height = `${CH}px`;
@@ -327,6 +332,11 @@ function tick(dt) {
   p.y = lerp(full.y, narrow.y, N) + pinY;
   p.w = lerp(full.w, narrow.w, N);
   p.h = lerp(full.h, narrow.h, N);
+  if (__GROUP__ && d < 1) {
+    const top = state.top;
+    p.x = lerp(top.x, full.x, d); p.y = lerp(top.y, full.y, d);
+    p.w = lerp(top.w, full.w, d); p.h = lerp(top.h, full.h, d);
+  }
 
   // ----- the line -----
   // It is a measure with a point of light at each end. The two points start together in
@@ -405,9 +415,9 @@ function tick(dt) {
   put(els.lede, 'opacity', wordsO.toFixed(3));
   put(els.lede, 'visibility', wordsO < 0.02 ? 'hidden' : 'visible');
   // the button's caption and its press area belong to the first screen only
-  put(els.skyCap, 'opacity', state.capRoom ? (state.cap * (1 - smooth(0, 0.16, dockRaw))).toFixed(3) : '0');
+  put(els.skyCap, 'opacity', state.capRoom && !(__GROUP__ && stage) ? (state.cap * (1 - smooth(0, 0.16, dockRaw))).toFixed(3) : '0');
   put(els.skyCap, 'transform', `translate3d(${state.sky.x.toFixed(1)}px, ${(state.sky.y + state.sky.h / 2 + (mobile ? 22 : 34)).toFixed(1)}px, 0) translateX(-50%)`);
-  const skyOn = state.moon >= 1 && dockRaw < 0.08;
+  const skyOn = state.moon >= 1 && dockRaw < 0.08 && !(__GROUP__ && stage);
   put(els.sky, 'visibility', skyOn ? 'visible' : 'hidden');
   // left alone it turns over to the next shop's; it waits while it is pointed at
   if (skyOn && !state.covered && !document.hidden && !state.holdFace) {
@@ -428,6 +438,8 @@ function tick(dt) {
   els.foot.classList.toggle('is-away', s > 0.03);
 
   const P = state.pointer;
+  // the page can move the boards out from under a still pointer: the label lets go with them
+  if (state.overBoard && boardUnder(P.x, P.y) < 0) { state.overBoard = false; document.body.style.cursor = ''; chip.classList.remove('is-on'); }
   // only a mouse leans on the parts: a thumb on the glass is scrolling
   P.inside = P.active && !!P.mouse && P.x >= p.x && P.x <= p.x + p.w && P.y >= p.y && P.y <= p.y + p.h;
   // the pool of light trails the pointer a little
@@ -446,6 +458,7 @@ function tick(dt) {
   frame.R = clamp01((s - BEAT.release) / (1 - BEAT.release));
   frame.dock = d;
   frame.rise = state.moon;
+  frame.grow = state.grow;
   frame.lit = state.lit;
   frame.sky.x = state.sky.x; frame.sky.y = state.sky.y; frame.sky.w = state.sky.w;
   for (let i = 0; i < items.length; i++) {
@@ -517,6 +530,12 @@ function openTop() {
     .to(state, { words: 1, duration: 0.8, ease: 'power3.out' }, 2.05)
     .add(() => document.body.classList.add('is-settled'), 2.2)
     .to(state, { cap: 1, duration: 0.7, ease: 'none' }, 2.5);
+  // the loose group bursts open over the horizon as the light behind it comes up
+  if (__GROUP__) {
+    state.opening
+      .add(() => { if (stage) stage.hero.group.start(); }, 0.6)
+      .to(state, { grow: 1, duration: 0.9, ease: 'none' }, 0.6);
+  }
 }
 
 // The button turns over into the next shop's: on its own, on a press, or from the keyboard.
@@ -537,6 +556,10 @@ showFace(0);
 // Which board is under the pointer, while the boards rest under their captions.
 const boardUnder = (x, y) => (stage && state.opened && frame.A >= 1 && frame.N < 0.02 && !state.covered ? stage.hero.boardAt(x, y) : -1);
 
+// Is this over the loose group, before it has started to sort?
+const overLoose = (e) => stage && state.opened && !state.covered && frame.A < 0.2 && !e.target.closest('a, button, .menu, .study')
+  && e.clientY > frame.panel.y && e.clientY < frame.panel.y + frame.panel.h;
+
 window.addEventListener('pointermove', (e) => {
   const P = state.pointer;
   P.x = e.clientX; P.y = e.clientY; P.active = true; P.mouse = e.pointerType === 'mouse';
@@ -544,6 +567,7 @@ window.addEventListener('pointermove', (e) => {
   const over = boardUnder(P.x, P.y) >= 0 && !e.target.closest('a, button, .menu, .study');
   if (over || state.overBoard) follow(e, over);
   if (over !== state.overBoard) { state.overBoard = over; document.body.style.cursor = over ? 'pointer' : ''; }
+  if (__GROUP__ && !over) document.body.style.cursor = overLoose(e) && stage.hero.group.onSwitch(P.x, P.y) ? 'pointer' : '';
 }, { passive: true });
 window.addEventListener('pointerdown', (e) => { const P = state.pointer; P.x = e.clientX; P.y = e.clientY; P.active = true; }, { passive: true });
 const release = (e) => { if (e.pointerType !== 'mouse') state.pointer.active = false; };
@@ -554,6 +578,11 @@ document.addEventListener('mouseleave', () => { state.pointer.active = false; })
 // a press on a resting board runs through its parts and opens its project
 window.addEventListener('click', (e) => {
   if (e.target.closest('a, button, .menu, .study')) return;
+  if (__GROUP__ && overLoose(e)) {
+    stage.hero.group.press(e.clientX, e.clientY);
+    state.pulse = 1; // the light answers
+    return;
+  }
   const i = boardUnder(e.clientX, e.clientY);
   if (i < 0) return;
   stage.hero.ripple(e.clientX, e.clientY);
@@ -736,6 +765,7 @@ async function boot() {
     root.classList.add('gl');
     place();
     if (state.opened) gsap.to(state, { edgeLoad: 0, duration: 0.3, ease: 'none' });
+    if (__GROUP__ && state.opened) made.hero.group.start();
   } catch (err) {
     console.warn('3D could not start, showing the flat version.', err);
     flatten();

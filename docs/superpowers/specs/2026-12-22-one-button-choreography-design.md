@@ -98,3 +98,34 @@ they type, and it rolls over once for each step of the form.
 
 Everything above was filmed in a headless Chromium without a graphics card, by stepping the
 clock. Real frame rate, real phones, Safari and Firefox are still to do.
+
+## Two openings, one site (30 December 2026)
+
+The owner asked to keep a version with the earlier hero, "with the group of icons setting into
+the tiles", and everything else as it is now. Both are built from the same code:
+
+| Build | Opening | Folder |
+|---|---|---|
+| `npm run build` | One button over the horizon | `dist` |
+| `npm run build:group` | The loose group of 22 parts | `dist-group` |
+
+`src/gl/group.js` and `src/gl/physics.js` are only in the second build. The branches in
+`main.js` and `gl/hero.js` are marked `__GROUP__` and are removed from the first one: its 3D
+file is byte for byte what it was. A change to the copy, the form or a project page reaches both.
+
+What the group version takes from the earlier hero: the parts burst open and gather over the
+horizon, the pointer pushes them, a press knocks them, and on scroll they leave shop by shop and
+settle onto five boards that come up in place. What it takes from today: the first screen's
+layout, the order things arrive in (line, parts, light, name, words), the redrawn parts and
+boards, and everything from the moment the parts have settled: the gather, the drop, the cards,
+the project pages, the copy and the contact form.
+
+| Share of the hero | Group version |
+|---|---|
+| 0 to 0.27 | Dock |
+| 0.10 to 0.47 | Sort, shop by shop |
+| 0.47 to 0.60 | Hold, with captions |
+| 0.60 to 0.80 | Gather |
+| 0.86 to 1.0 | The stack drops |
+
+The group shrinks when the sky is short of room, so it stays clear of the menu and the name.

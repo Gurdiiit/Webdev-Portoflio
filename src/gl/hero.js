@@ -4,10 +4,15 @@
 // the stack drops, and every work card then gets its board the same way: it swings down
 // from the card's top edge and turns over into the site. A sixth, blank button waits at
 // the contact form. Everything hangs, swings and turns; nothing flies across the page.
+//
+// The site is also built with another opening (__GROUP__, see group.js): all the parts
+// start as one loose group over the horizon and settle onto the boards. From the moment
+// they have settled the two are the same.
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { BOARD, TALL_BOARD_SCALE, FACES } from './partspec.js';
 import { buildParts, buildBoards, buildBlank, updateToggle } from './parts.js';
+import { Group, outBack } from './group.js';
 
 const FOV = 24;
 const TAN = Math.tan((FOV * Math.PI) / 360);
@@ -102,6 +107,8 @@ export class Hero {
       this.root.add(part.obj);
       part.obj.visible = false;
     }
+
+    if (__GROUP__) this.group = new Group(this);
 
     // the button the page opens on, and which of its five faces is up
     this.faces = FACES.map((name) => this.parts.find((p) => p.name === name));
@@ -218,6 +225,8 @@ export class Hero {
     let flying = false;
     let back = 0;
 
+    if (__GROUP__ && f.A < 1) this.group.update(dt, f, pw, ph, lx, ly);
+
     // ----- the boards -----
     for (const board of this.boards) {
       const i = board.index;
@@ -232,6 +241,16 @@ export class Hero {
       const top = L[1] * S + (BOARD.h / 2) * full;
       hinge.set(L[0] * S, lerp(lineY, top, inOut(clamp01(board.flat * 1.25))), 0).applyQuaternion(gq);
       this.hang(board, hinge, full, board.flat, gq);
+
+      // under the loose group a board comes up in its own place, for the parts to settle onto
+      if (__GROUP__) {
+        const rise = clamp01((f.A - i * 0.06) / 0.36), up = 1 - Math.pow(1 - rise, 3);
+        board.flat = rise;
+        visible = rise > 0;
+        scale = full * Math.max(0.0001, outBack(rise));
+        pos.set(L[0] * S, L[1] * S - (1 - up) * 1.6, -(1 - up) * 4).applyQuaternion(gq);
+        quat.copy(gq).multiply(q3.setFromEuler(this._e.set((up - 1) * 0.9, 0, 0)));
+      }
 
       // into the stack, one after another
       const n = inOut(clamp01(gathered * 1.28 - i * 0.07));
@@ -334,7 +353,7 @@ export class Hero {
 
       // a part clicks up out of its board once the board is nearly flat. The scroll only
       // says when: the click itself is a spring, so it lands the same at any scroll speed
-      const out = f.A >= Math.min(0.995, board.start + SWING * 0.74 + part.rank * 0.018);
+      const out = __GROUP__ || f.A >= Math.min(0.995, board.start + SWING * 0.74 + part.rank * 0.018);
       let near = 0, nx = 0, ny = 0;
       v2.set(slot[0] * bs, slot[1] * bs, 0).applyQuaternion(board.quat).add(board.pos);
       if (playful && f.pointer.inside) {
@@ -360,7 +379,17 @@ export class Hero {
 
       const obj = part.obj;
       let visible = board.visible && part.up > 0.02;
-      if (part === shown && f.A < 1) {
+      if (__GROUP__ && f.A < 1) {
+        // out of the group and onto its own shop's board, in an arc toward the viewer
+        const size = S * (tall ? TALL_BOARD_SCALE : 1), a = inOut(clamp01((f.A - part.delay) / 0.58));
+        this.group.at(part, v1, q1);
+        v2.set(slot[0], slot[1], slot[2]).multiplyScalar(size).applyQuaternion(board.quat).add(board.pos);
+        obj.position.lerpVectors(v1, v2, a);
+        obj.position.z += Math.sin(Math.PI * a) * 2.2 * (0.6 + part.body.seed);
+        obj.quaternion.slerpQuaternions(q1, q2, a);
+        obj.scale.setScalar(Math.max(0.0001, lerp(this.group.scale, size * slot[4], a) * outBack(clamp01(f.grow * 1.5 - part.body.seed * 0.4))));
+        visible = f.grow > 0;
+      } else if (part === shown && f.A < 1) {
         // the one in the sky goes to its place on its own shop's board
         const land = board.start + SWING * 0.96;
         const a = inOut(clamp01((f.A - Math.max(0, land - 0.46)) / 0.46));
@@ -382,12 +411,12 @@ export class Hero {
       }
     }
     this.flying = flying;
-    this.inSky = f.A < 1 && rise > 0;
+    this.inSky = f.A < 1 && (__GROUP__ ? f.grow > 0 : rise > 0);
 
     updateToggle(this.toggle.toggle, dt);
 
     // while the button rises, the horizon it comes from behind hides what is under it
-    this.veil.visible = rise < 1 && f.horizon.on;
+    this.veil.visible = !__GROUP__ && rise < 1 && f.horizon.on;
     if (this.veil.visible) {
       const u = this.veil.material.uniforms;
       u.uRes.value.set(W, H); u.uY.value = f.horizon.y; u.uSag.value = f.horizon.sag;
@@ -408,6 +437,16 @@ export class Hero {
     this.wall.visible = f.A > 0;
     this.key.shadow.intensity = sorted;
     this.shade = f.A > 0 || !this.key.shadow.map;
+    if (__GROUP__) {
+      // the loose parts shade one another from the start; their wall comes with the boards.
+      // While they only float, every second frame is often enough to redraw their shadows
+      this.key.shadow.intensity = 1;
+      this.odd = !this.odd;
+      this.shade = f.A > 0 || this.odd || !this.key.shadow.map;
+      this.wall.position.z = Math.min(lerp(-3.4, -0.36 * S, inOut(clamp01(f.A))), back - 0.25);
+      this.wall.material.opacity = lerp(0.26, 0.17, gathered) * smooth(0.45, 1, dock);
+      this.wall.visible = dock > 0.45;
+    }
     this.key.position.set(cx - 11, cy + 13, 15);
     this.key.target.position.set(cx, cy, 0);
     this.key.target.updateMatrixWorld();

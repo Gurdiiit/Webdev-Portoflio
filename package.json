@@ -5,6 +5,8 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
+    "dev:group": "vite --mode group",
+    "build:group": "vite build --mode group",
     "preview": "vite preview"
   },
   "repository": {

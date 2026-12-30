@@ -686,8 +686,9 @@ light($$('.work__head > *, .card__meta, .grid__label, .reference, .about > :not(
 // one lime thing per screen: while the contact section shows its own button, the header's goes quiet
 new IntersectionObserver(([en]) => root.classList.toggle('is-at-contact', en.isIntersecting), { threshold: 0.25 }).observe($('#contact'));
 
-// accent study switch: the one colour on the page, worn live so it can be judged in place
-createStudy();
+// accent study switch: the one colour on the page, worn live so it can be judged in place.
+// Visitors to the live site don't get it; adding ?options to the address brings it back.
+if (!__LIVE__ || new URLSearchParams(location.search).has('options')) createStudy();
 createBrief($('[data-brief]'), {
   // the blank button over the form takes the visitor's name as they type it, and turns
   // over once for every step they finish

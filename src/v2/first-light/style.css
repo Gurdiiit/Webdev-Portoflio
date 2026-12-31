@@ -85,7 +85,7 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em
 
 @media (max-width: 860px) {
   :root { --top: 60px; }
-  .open { top: clamp(82px, 13svh, 118px); } .open h1 { font-size: clamp(30px, 9.1vw, 40px); } .open__small { margin-top: 16px; } .open__talk { margin-top: 22px; }
+  .open { top: clamp(82px, 13svh, 118px); } .open h1 { font-size: clamp(26px, 8.5vw, 40px); } .end h2 { font-size: clamp(26px, 8.3vw, 56px); } /* two lines on every phone, broken where they are on a computer */ .open__small { margin-top: 16px; } .open__talk { margin-top: 22px; }
   .stops { bottom: calc(100lvh - 100svh + 34px); } .stops__line li span { display: none; } .stops__line li { width: 10px; } .stops__line { margin-top: 46px; padding-top: 10px; } .stops__line li::before { top: -10px; } .stops__line { max-width: calc(100% - 172px); } .stops__say { height: 66px; }
   .head { display: block; margin-bottom: 20px; } .head p { margin-top: 10px; } .jobs { grid-template-columns: 1fr; gap: 30px; } .job__words small { display: none; } .job__words b { font-size: 18px; }
   .solve__cols { grid-template-columns: 1fr; gap: 54px; } .solve__scene { height: 74vw; margin-bottom: 0; }

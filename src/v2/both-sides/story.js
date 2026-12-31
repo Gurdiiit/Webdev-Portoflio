@@ -22,8 +22,8 @@ const EYE = {
     title: { p: [58, 58], w: 122, yaw: -.58, pitch: -.10, fov: 48, t: 1.15 },
     photo: { p: [184, 62], w: 158, yaw: .46, pitch: .05, fov: 44, t: 1.25 },
     shade: { p: [68, 98], w: 142, yaw: -.36, pitch: .36, fov: 46, t: 1.2 },
-    buy: { p: [130, 88], w: 226, yaw: .30, pitch: -.24, fov: 46, t: 1.1 },
-    press: { p: [206, 126], w: 96, yaw: -.26, pitch: .20, fov: 44, t: 1.05 },
+    buy: { p: [142, 101], w: 262, yaw: .26, pitch: -.20, fov: 46, t: 1.1 },
+    press: { p: [204, 121], w: 100, yaw: -.26, pitch: .20, fov: 44, t: 1.05 },
     order: { p: [128, 82], w: 268, yaw: PI + .24, pitch: -.05, fov: 40, t: 1.3 },
   },
   tall: {
@@ -112,7 +112,7 @@ export class Story {
     const was = this.through; this.through = clamp(was + (behind && this.free ? 1 : -1) * dt / (behind ? (this.phone ? 2.2 : 2.5) : 1.3));
     if (was <= 0 && this.through > 0) { this.bars = 0; this.landed = this.given = false; this.back = b.dash(0, 0); w.hide(this.back); } // the far side is laid out while nobody can see it
     if (!behind && this.through > 0 && !this.home) { this.home = true; this.given = false; this.lime?.(false); w.hide(b.page[5]); } if (behind || this.through <= 0) this.home = false;
-    if (w.far !== !!this.over) { this.over = w.far; w.at.fill(-1); w.job.fill(null); w.goal.set(w.far ? this.back : b.page[5]); this.shown = 5; }
+    if (w.far !== !!this.over) { this.over = w.far; w.at.fill(-1); w.job.fill(null); w.show(w.far ? this.back : b.page[5]); this.shown = 5; } // whoever flew through has discs that were still turning: they show the right side too
     if (w.far && behind) { // the bars stand up, then the last one
       if (this.bars === 0) { this.bars = 1; w.into(this.back = b.dash(0, 1), { x: w.nx / 2, y: b.last.foot, dir: [.55, 1], speed: 130 }); }
       else if (this.bars === 1 && this.through >= 1 && this.landed) { this.bars = 2; this.rose = this.time; w.into(this.back = b.dash(b.last.tall, 1), { x: b.last.x, y: b.last.foot, speed: 96, jitter: .05 }); }
@@ -138,8 +138,8 @@ export class Story {
         at = at.map((v, i) => mix(mix(v, lead[i], s), end[i], go)); at[2] -= Math.sin(go * PI) * 14; a = (t - .30) * PI * 11; big = mix(.92, this.phone ? 3.4 : 5.2, s) * (1 - .3 * go); if (t >= 1 && !this.landed) this.landed = true;
         if (this.bars === 2) { // the last bar shoots up under it and throws it off, down into the corner
           const r = this.time - this.rose, top = L.foot + Math.min(L.tall, r * 96) + big * .5, q = span(r, L.tall / 96, L.tall / 96 + .5), to = this.corner?.(), goal = to && w.hit(to.x, to.y);
-          at = [L.x, top, -1.5]; if (q > 0 && goal) { const v = q * q; at = [mix(L.x, goal[0], q), mix(top, goal[1], v) + Math.sin(q * PI) * 16, -1.5 - Math.sin(q * PI) * 9]; big = mix(big, to.size / (w.w / Math.exp(this.cam.w.x)) / .904, q); } a += q * PI * 4;
-          if (q >= 1 && !this.given) { this.given = true; this.lime?.(true); }
+          at = [L.x, top, -1.5]; if (q > 0 && goal) { const v = q * q; at = [mix(L.x, goal[0], q), mix(top, goal[1], v) + Math.sin(q * PI) * 16, -1.5 - Math.sin(q * PI) * 9]; big = mix(big, to.size / (w.w / Math.exp(this.cam.w.x)) / .904, q); } a += q * PI * 4.3;
+          if (q >= 1 && !this.given) { this.given = true; this.lime?.(true, goal ? { ...to, fall: 900 } : undefined); if (goal) w.drop = { x: goal[0], y: goal[1], run: 0, high: .8 }; } // it lands, a ring runs out through the wall, and the disc opens out into the button
         }
       }
     }

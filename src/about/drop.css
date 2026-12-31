@@ -1,0 +1,228 @@
+/* About, version three: one drop of dawn light falls through the page and becomes what each
+   step needs. Pictures are drawn in units of --u, one hundredth of their own width, so one
+   drawing fits every screen. Layers: trays and cards 1, the drop 2, words on top of it 3. */
+@font-face { font-family: 'Onest'; src: url('../assets/fonts/onest-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
+:root {
+  --ground: #14161d; --raised: #232734; --tray: #1a1d26;
+  --ink: #f4f1f6; --soft: rgba(244, 241, 246, 0.72); --faint: rgba(244, 241, 246, 0.6); --line: rgba(244, 241, 246, 0.13);
+  --on: #21121a; /* words on the light */
+  --peach: #ffcfa0;
+  --sans: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --t-name: 17.2vw; --t-does: clamp(25px, 7vw, 40px); --t-say: clamp(38px, 11vw, 72px);
+  --stage: calc(100vw - 2 * var(--e)); --u: calc(var(--stage) / 100);
+}
+body { font-weight: 430; }
+h1, h2 { font-weight: 690; letter-spacing: -0.052em; line-height: 0.98; }
+.gel { position: absolute; z-index: 2; left: 0; top: 0; width: 100%; height: 150lvh; pointer-events: none; will-change: transform; }
+[data-letters] { position: relative; }
+.is-loose { -webkit-text-fill-color: transparent; }
+.loose { position: absolute; inset: 0; pointer-events: none; user-select: none; -webkit-user-select: none; -webkit-text-fill-color: currentColor; }
+.loose span { position: absolute; white-space: pre; transform-origin: 50% 76%; }
+.say, .tell, .ends, .lead { position: relative; z-index: 3; }
+.kind { font-size: 15px; font-weight: 560; letter-spacing: -0.01em; color: var(--peach); margin-bottom: 9px; }
+.tell .read { font-size: 16px; line-height: 1.46; }
+.say h2 { font-size: var(--t-say); }
+.more { color: rgba(244, 241, 246, 0.54); }
+p.more { font-size: 15px; line-height: 1.5; margin-top: 10px; }
+.link { color: var(--ink); text-decoration: underline; text-decoration-color: rgba(244, 241, 246, 0.34); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
+
+.fall { max-width: 1400px; margin: 0 auto; padding: var(--nav) var(--e) 0; }
+.step { display: grid; gap: 16px; margin-bottom: 68px; scroll-margin-top: calc(var(--nav) + 12px); }
+.stage { position: relative; width: var(--stage); height: calc(var(--u) * 72); user-select: none; -webkit-user-select: none; }
+.stage[role='img'] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* Trays are where the drop will settle. Lit, they are under the light. Afterwards they stay
+   filled, quietly. */
+.tray { position: absolute; z-index: 1; background: var(--tray); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.42), inset 0 -1px 0 rgba(255, 255, 255, 0.045); transition: background-color 0.3s; }
+.late > .tray { opacity: 0; }
+.is-set > .tray { opacity: 1; background: var(--raised); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
+.on { position: absolute; z-index: 3; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.12s, color 0.3s; font-size: calc(var(--u) * 4.3); font-weight: 620; letter-spacing: -0.03em; line-height: 1; color: var(--on); white-space: nowrap; pointer-events: none; }
+.on.is-on { opacity: 1; }
+.is-set > .on { color: var(--soft); }
+.is-set .good.is-on, .is-set .photo.is-on, .is-set .shop span, .is-set .phone { opacity: 0.42; }
+.no-gel .is-lit > .tray { background: linear-gradient(165deg, #ffd6a3, #ff946b 40%, #e86b9e 72%, #8c7dff); }
+
+/* The first screen: the drop lands on the name, then opens behind him. */
+.step--me { position: relative; margin-bottom: 64px; gap: 12px; }
+.step--me .stage { --stage: min(100vw - 2 * var(--e), 41svh); height: calc(var(--u) * 97); margin: 0 auto; }
+.me { position: absolute; z-index: 3; left: calc(var(--u) * 8); top: 0; width: calc(var(--u) * 84); height: calc(var(--u) * 95.5); border-radius: 0 0 calc(var(--u) * 42) calc(var(--u) * 42); overflow: hidden; pointer-events: none; }
+.me span { position: absolute; left: 50%; bottom: -1%; width: 121%; margin-left: -60.5%; transform-origin: 50% 100%; }
+.me img { width: 100%; height: auto; }
+/* before dawn he stands in the dark: his own outline, filled with the ground */
+.me i { position: absolute; inset: 0; background: var(--ground); -webkit-mask: url('img/gurdit.webp') 0 0 / 100% 100%; mask: url('img/gurdit.webp') 0 0 / 100% 100%; opacity: 0; transition: opacity 0.34s; }
+.js .me i { opacity: 0.62; }
+.js .is-lit .me i { opacity: 0; }
+.step--me h1 { font-size: var(--t-name); }
+.step--me h1 > span { display: block; }
+.step--me h1 small { display: block; font-size: var(--t-does); font-weight: 600; letter-spacing: -0.04em; line-height: 1.12; margin-top: 14px; text-wrap: balance; }
+.step--me .read { margin-top: 14px; }
+
+/* Nine words, each its own drop */
+.step--list { gap: 16px; margin-bottom: 104px; }
+.lead { font-size: 17px; font-weight: 430; letter-spacing: 0; line-height: 1.5; color: var(--soft); }
+.jump { display: flex; flex-wrap: wrap; gap: 9px; height: auto; }
+.jump a { position: relative; z-index: 3; display: inline-flex; align-items: center; height: 46px; padding: 0 17px; border-radius: 23px; font-size: 16px; font-weight: 590; letter-spacing: -0.02em; color: var(--soft); transition: color 0.25s; }
+.jump a::before { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
+.jump.is-lit a.is-on { color: var(--on); }
+
+/* Rivals: all dull, all alike */
+.rival { position: absolute; z-index: 1; display: flex; align-items: center; justify-content: center; height: calc(var(--u) * 15); border-radius: calc(var(--u) * 7.5); background: #2b303d; color: #a9aebf; font-size: calc(var(--u) * 4.5); font-weight: 600; letter-spacing: -0.03em; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07); white-space: nowrap; }
+.on--big { font-size: calc(var(--u) * 7.6); font-weight: 700; letter-spacing: -0.045em; }
+
+/* The product and what is made from it */
+.pick { position: absolute; z-index: 4; width: calc(var(--u) * 15); height: calc(var(--u) * 15); border-radius: 50%; overflow: hidden; background: #fff; touch-action: manipulation; }
+.pick::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset 0 0 0 1px rgba(20, 22, 29, 0.14); }
+.pick img, .photo img { width: 100%; height: 100%; object-fit: cover; }
+.photo { overflow: hidden; background: #fff; opacity: 0; }
+.look { position: absolute; z-index: 3; left: calc(var(--u) * 51.5); top: calc(var(--u) * 24); width: calc(var(--u) * 48.5); font-size: calc(var(--u) * 7.4); line-height: 1.02; letter-spacing: -0.04em; font-weight: 660; opacity: 0; }
+
+/* Bills */
+.bill { position: absolute; z-index: 1; left: calc(var(--u) * 17); width: calc(var(--u) * 66); height: calc(var(--u) * 14); padding: 0 calc(var(--u) * 5); border-radius: calc(var(--u) * 2.4); display: flex; align-items: center; justify-content: space-between; background: #e9e5e9; color: #2a2732; font-size: calc(var(--u) * 4.3); font-weight: 600; letter-spacing: -0.03em; box-shadow: 0 calc(var(--u) * 0.6) calc(var(--u) * 1.6) rgba(0, 0, 0, 0.35), inset 0 -1px 0 rgba(20, 22, 29, 0.2); }
+.bill i { font-style: normal; font-weight: 500; color: #6d6877; }
+.on--bar { justify-content: space-between; padding: 0 calc(var(--u) * 6); }
+.on--bar i { font-style: normal; display: flex; gap: calc(var(--u) * 5); font-weight: 520; }
+.on svg { width: calc(var(--u) * 6); height: calc(var(--u) * 6); margin-right: calc(var(--u) * 1.8); flex: none; }
+.cart { flex-direction: column; justify-content: flex-start; align-items: stretch; gap: calc(var(--u) * 2.2); padding: calc(var(--u) * 4.6) calc(var(--u) * 3.6); }
+.cart u { height: calc(var(--u) * 5.2); border-radius: calc(var(--u) * 1.6); background: rgba(33, 18, 26, 0.16); text-decoration: none; }
+.cart em { margin-top: auto; height: calc(var(--u) * 8.4); border-radius: calc(var(--u) * 4.2); display: grid; place-items: center; background: var(--on); color: #fff; font-style: normal; font-size: calc(var(--u) * 3.7); }
+
+/* Twelve shelves, one sheet of photos */
+.good { overflow: hidden; background: #fff url('img/shelf.webp') calc(var(--c) * 33.3333%) calc(var(--r) * 50%) / 400% 300%; opacity: 0; transition: none; }
+
+/* A race */
+.lane { position: absolute; left: 0; font-size: calc(var(--u) * 4); font-weight: 560; letter-spacing: -0.02em; color: var(--faint); line-height: 1; z-index: 3; }
+.slow { position: absolute; z-index: 1; left: 0; right: 0; top: calc(var(--u) * 6.6); height: calc(var(--u) * 7); border-radius: calc(var(--u) * 3.5); background: var(--tray); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.42), inset 0 -1px 0 rgba(255, 255, 255, 0.045); overflow: hidden; }
+.slow i { position: absolute; inset: 0; border-radius: inherit; background: #4a5062; transform: translateX(-94%); }
+.shop { display: block; opacity: 0; transition: none; }
+.shop > * { position: absolute; }
+.shop b { left: 7%; top: 13%; font-size: calc(var(--u) * 7.4); letter-spacing: -0.05em; font-weight: 700; max-width: 52%; overflow: hidden; text-overflow: ellipsis; line-height: 1.1; }
+.shop u { left: 7%; height: calc(var(--u) * 2.4); border-radius: 9px; background: rgba(33, 18, 26, 0.22); }
+.shop em { left: 7%; bottom: 13%; height: calc(var(--u) * 10.5); padding: 0 calc(var(--u) * 5.4); border-radius: calc(var(--u) * 5.25); display: grid; place-items: center; background: var(--on); color: #fff; font-style: normal; font-size: calc(var(--u) * 4.3); }
+.shop span { right: 5%; top: 11%; bottom: 11%; width: 34%; border-radius: calc(var(--u) * 5); overflow: hidden; background: #fff; }
+.shop img { width: 100%; height: 100%; object-fit: contain; }
+
+/* A phone with a product page */
+.phone { position: absolute; z-index: 1; left: calc(var(--u) * 25); top: 0; width: calc(var(--u) * 50); height: calc(var(--u) * 72); border-radius: calc(var(--u) * 7); background: #ece8ec; overflow: hidden; box-shadow: 0 0 0 calc(var(--u) * 1) #2b303d; }
+.phone > div { position: absolute; inset: 0 0 auto; height: calc(var(--u) * 122); }
+.phone span { position: absolute; left: calc(var(--u) * 3); right: calc(var(--u) * 3); border-radius: calc(var(--u) * 4.4); overflow: hidden; background: #fff; }
+.phone img { width: 100%; height: 100%; object-fit: contain; }
+.phone u { position: absolute; left: calc(var(--u) * 4); height: calc(var(--u) * 2.6); border-radius: 9px; background: #c9c3cc; }
+.phone b { position: absolute; left: calc(var(--u) * 4); right: calc(var(--u) * 4); height: calc(var(--u) * 11); border-radius: calc(var(--u) * 5.5); background: #d6d0d8; }
+.on--thumb { justify-content: flex-start; padding: 0 calc(var(--u) * 2); gap: calc(var(--u) * 3); }
+.on--thumb i { width: calc(var(--u) * 9.4); height: calc(var(--u) * 9.4); border-radius: calc(var(--u) * 4.4); background: #fff url('../sites/img/khadi-shampoo.webp') 50% 22% / 116%; }
+
+/* A search and what it finds */
+.on--left { justify-content: flex-start; padding: 0 calc(var(--u) * 4.4); }
+.on--left span { overflow: hidden; text-overflow: ellipsis; line-height: 1.25; }
+.type { display: inline-block; clip-path: inset(-20% 100% -20% 0); }
+.on--small { font-size: calc(var(--u) * 3.5); }
+.on--title { font-size: calc(var(--u) * 4.7); font-weight: 680; }
+
+/* Where people drop out */
+.ring { position: absolute; z-index: 3; border-radius: calc(var(--u) * 7.6); box-shadow: 0 0 0 calc(var(--u) * 0.7) var(--ink); opacity: 0; }
+
+/* The sun comes up inside this one */
+.step--open .stage { --stage: calc(100vw - 2 * var(--e)); height: min(66svh, 580px); }
+.day { position: absolute; z-index: 3; inset: 0; padding: clamp(24px, 4vw, 60px); display: flex; flex-direction: column; justify-content: space-between; transition: color 0.18s; }
+.day h2 { font-size: clamp(56px, 16.4vw, 104px); }
+.day .read { color: inherit; font-weight: 500; opacity: 0.8; }
+.is-day { color: var(--on); }
+.is-day.day .read { opacity: 1; }
+.keys { display: flex; flex-wrap: wrap; gap: 8px; margin: auto 0 18px; }
+.key { display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 17px 0 12px; border-radius: 22px; background: #fbf6f4; color: var(--on); font-size: 16px; font-weight: 640; letter-spacing: -0.025em; opacity: 0; box-shadow: 0 8px 22px -10px rgba(120, 30, 40, 0.5), inset 0 -2px 3px rgba(160, 60, 70, 0.16); }
+.key i { width: 14px; height: 14px; border-radius: 50%; background: radial-gradient(circle, #b9515a 0 38%, #f2c9bd 42%); }
+
+/* The spreadsheet, and what comes after it */
+.sheet { position: absolute; z-index: 1; inset: 0; border-radius: calc(var(--u) * 2); overflow: hidden; background: #e6e3e8; color: #6c6774; display: grid; grid-template-columns: repeat(5, 1fr); grid-auto-rows: 1fr; transform-origin: 50% 0; }
+.sheet i { font-style: normal; font-size: calc(var(--u) * 3); font-weight: 520; letter-spacing: -0.02em; padding: 0 calc(var(--u) * 1.8); display: flex; align-items: center; box-shadow: inset -1px -1px 0 rgba(33, 18, 26, 0.13); overflow: hidden; white-space: nowrap; }
+.sheet i:nth-child(-n + 5) { background: #d5d0d9; color: #3d3947; font-weight: 640; }
+.hours { position: absolute; z-index: 3; left: calc(var(--u) * 12); top: calc(var(--u) * 4.6); font-size: calc(var(--u) * 7.8); font-weight: 690; letter-spacing: -0.05em; line-height: 1; opacity: 0; }
+.tile { position: absolute; z-index: 1; width: calc(var(--u) * 49); height: calc(var(--u) * 26); border-radius: calc(var(--u) * 5); background: var(--raised); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07); opacity: 0; }
+.tile b { position: absolute; left: calc(var(--u) * 4.4); top: calc(var(--u) * 4.2); font-size: calc(var(--u) * 4.2); font-weight: 620; letter-spacing: -0.03em; line-height: 1; color: var(--ink); }
+.tile p { position: absolute; left: calc(var(--u) * 4.4); font-size: calc(var(--u) * 3.3); line-height: 1; color: var(--soft); letter-spacing: -0.015em; display: flex; align-items: center; gap: calc(var(--u) * 1.8); }
+.tile p i { width: calc(var(--u) * 3.6); height: calc(var(--u) * 3.6); border-radius: 50%; background: var(--peach); display: grid; place-items: center; transform: scale(0); }
+.tile p i svg { width: 64%; height: 64%; }
+.on--tiny { font-size: calc(var(--u) * 3.3); font-weight: 560; }
+
+/* What he works with. The drop lies behind the row that is open. */
+.kit { height: auto; }
+.kit details { position: relative; z-index: 3; color: var(--soft); transition: color 0.2s; }
+.kit details::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 22px; }
+.kit summary { display: block; padding: 12px 18px; cursor: pointer; list-style: none; -webkit-tap-highlight-color: transparent; }
+.kit summary::-webkit-details-marker { display: none; }
+.kit summary b { display: block; font-size: 21px; font-weight: 660; letter-spacing: -0.035em; line-height: 1.2; color: var(--ink); transition: color 0.2s; }
+.kit summary span { display: block; font-size: 14px; line-height: 1.45; margin-top: 3px; }
+.kit details > p { padding: 0 18px 14px; font-size: 16px; line-height: 1.5; }
+.kit .from { display: flex; flex-wrap: wrap; gap: 4px 18px; font-weight: 600; }
+.kit .from a { text-decoration: underline; text-underline-offset: 0.22em; text-decoration-thickness: 1px; padding: 6px 0; }
+.kit.is-lit .is-under, .kit.is-lit .is-under b { color: var(--on); }
+
+/* The last question */
+.step--close { margin-bottom: 0; padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+.step--close .read { margin-top: 14px; }
+.step--close .stage { height: auto; }
+.field { position: relative; z-index: 3; display: block; }
+.field input { width: 100%; height: 84px; padding: 0 28px; border-radius: 42px; font-size: 28px; font-weight: 680; letter-spacing: -0.045em; color: var(--ink); background: none; outline: none; text-overflow: ellipsis; }
+.field input::placeholder { color: inherit; opacity: 0.62; }
+.is-lit .field input { color: var(--on); caret-color: var(--on); }
+.field input:focus-visible { box-shadow: 0 0 0 3px var(--ink); }
+.ends { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 24px; }
+.links { display: flex; flex-wrap: wrap; gap: 2px 20px; font-size: 16px; color: var(--soft); }
+.links a { display: inline-block; padding: 10px 0; }
+
+/* the light has landed in it */
+.talk.is-full { font-size: 19px; height: 64px; padding: 0 32px; }
+
+/* Keys are soft: round on top, and lit from the upper left like the drop */
+.talk { height: 56px; padding: 0 26px; font-size: 17px; font-weight: 660; letter-spacing: -0.03em; background: radial-gradient(120% 90% at 26% 0%, #edffa0, transparent 60%), var(--lime); box-shadow: inset 0 -5px 9px -3px rgba(92, 128, 0, 0.42), inset 0 1px 2px rgba(255, 255, 255, 0.7), 0 14px 40px -12px color-mix(in srgb, var(--lime) 40%, transparent); }
+.quiet { height: 56px; font-size: 17px; font-weight: 620; letter-spacing: -0.03em; background: var(--raised); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -4px 8px -4px rgba(0, 0, 0, 0.4); }
+.top { font-weight: 560; letter-spacing: -0.02em; font-size: 16px; }
+
+@media (hover: hover) {
+  .link:hover, .kit .from a:hover { text-decoration-color: currentColor; }
+  .links a:hover { color: var(--ink); }
+}
+
+/* On a computer the page is a staircase: the drop falls from each picture on to the heading
+   straight below it, and hops across to the next picture. */
+@media (min-width: 861px) {
+  :root { --e: clamp(32px, 5vw, 88px); --stage: clamp(400px, 41vw, 640px); --t-name: clamp(84px, 10vw, 164px); --t-does: clamp(32px, 3.35vw, 54px); --t-say: clamp(50px, 5.5vw, 88px); }
+  .step { grid-template-columns: minmax(0, 1fr) var(--stage); grid-template-areas: 'say stage' 'tell stage'; column-gap: clamp(40px, 6vw, 110px); row-gap: 26px; margin-bottom: clamp(110px, 13vh, 170px); }
+  .step > .say { grid-area: say; align-self: end; }
+  .step > .stage { grid-area: stage; align-self: center; }
+  .step > .tell { grid-area: tell; align-self: start; max-width: 35em; }
+  .step--turn { grid-template-columns: var(--stage) minmax(0, 1fr); grid-template-areas: 'stage say' 'stage tell'; }
+  .kind { font-size: 17px; margin-bottom: 16px; }
+  .tell .read { font-size: var(--t-read); line-height: 1.5; }
+  .read .more { display: block; margin-top: 10px; font-size: 16px; }
+  p.more { font-size: 16px; }
+  .step--me { min-height: calc(100svh - var(--nav)); grid-template-areas: 'say stage'; align-items: center; margin-bottom: 24px; }
+  .step--me > .say { align-self: center; }
+  .step--me .stage { --stage: min(41vw, 640px, 78svh); margin: 0; }
+  .step--me .name { margin-right: -16vw; }
+  .step--me h1 small { margin-top: 26px; max-width: 16em; }
+  .step--me .read { margin-top: 22px; max-width: 33em; }
+  .step--list, .step--open { display: block; }
+  .step--list { margin-bottom: clamp(120px, 15vh, 190px); }
+  .step--list .lead { margin-bottom: 22px; font-size: 20px; }
+  .jump { width: auto; gap: 14px; }
+  .jump a { height: 64px; padding: 0 28px; border-radius: 32px; font-size: 22px; letter-spacing: -0.03em; }
+  .step--open .stage { width: 100%; height: min(78svh, 720px); }
+  .day h2 { font-size: clamp(90px, 12.4vw, 190px); max-width: 7em; }
+  .day .read { max-width: 26em; font-size: 21px; }
+  .key { height: 64px; border-radius: 32px; font-size: 22px; padding: 0 28px 0 18px; }
+  .step--kit { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); grid-template-areas: 'say stage'; align-items: start; }
+  .step--kit > .say { align-self: start; }
+  .step--kit > .stage { width: auto; }
+  .step--kit .tell { margin-top: 28px; max-width: 30em; }
+  .kit summary { display: grid; grid-template-columns: 11.4em minmax(0, 1fr); align-items: baseline; padding: 17px 26px; }
+  .kit summary b { font-size: 23px; }
+  .kit summary span { font-size: 15px; margin: 0; }
+  .kit details > p { padding: 0 26px 18px calc(26px + 11.4em); }
+  .kit summary { font-size: 16px; }
+  .step--close { grid-template-columns: 1fr; grid-template-areas: 'say' 'stage' 'ends'; padding-bottom: 150px; }
+  .step--close > .say { align-self: start; }
+  .step--close .say h2 { font-size: clamp(80px, 9.6vw, 150px); }
+  .step--close .stage { width: 100%; }
+  .field input { height: clamp(110px, 11vw, 160px); border-radius: 80px; font-size: clamp(48px, 5.4vw, 84px); padding: 0 clamp(40px, 4.4vw, 68px); }
+}

@@ -8,7 +8,9 @@
 //   <a href="/contact/?side=tools">Business software</a>
 //   <a href="/contact/#whatsapp">WhatsApp</a>          opens WhatsApp itself; #email and #call too
 //
-// A plain link to /contact/ without data-talk, ?need= or ?side= stays a plain link.
+// A plain link to /contact/ without data-talk, ?need= or ?side= stays a plain link, and so
+// does one with data-talk="no". A page may also answer such a click itself: the form stays
+// shut when something has called preventDefault().
 // How a page sets it up, what a look can change and what the links may carry: README.md.
 import { reach } from './person.js';
 
@@ -33,7 +35,7 @@ for (const a of document.querySelectorAll('a[href*="/contact/#"]')) {
 const there = () => document.querySelector('[data-talk-page]');
 const link = (t) => {
   const a = t.closest?.('a[href]');
-  if (!a || !/\/contact(\/|\.html|\/index\.html)?($|[?#])/.test(a.href) || there()) return null;
+  if (!a || a.dataset.talk === 'no' || !/\/contact(\/|\.html|\/index\.html)?($|[?#])/.test(a.href) || there()) return null;
   return 'talk' in a.dataset || /[?&](need|side)=/.test(a.href) ? a : null;
 };
 // Long after the first picture, and only when the browser is idle. Not for visitors who asked
@@ -44,7 +46,8 @@ if (document.readyState === 'complete') setTimeout(later, 2500); else addEventLi
 document.addEventListener('pointerover', (e) => { if (link(e.target)) prepare(); }, { passive: true });
 document.addEventListener('pointerdown', (e) => { if (link(e.target)) prepare(); }, { passive: true });
 document.addEventListener('focusin', (e) => { if (link(e.target)) prepare(); });
-document.addEventListener('click', (e) => {
+// on the window, so whatever the page itself does with a click comes first
+window.addEventListener('click', (e) => {
   const a = link(e.target);
   if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
   e.preventDefault();

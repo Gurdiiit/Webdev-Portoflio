@@ -1,8 +1,15 @@
-/* The contact form. Two layers: tk.base is how things are laid out and what each state
-   means, tk.look is one look for it (Moonlight). A design gives the form its own look by
-   setting the --tk-* values below on .tk, or by writing plain rules, which always win over
-   both layers. See README.md. */
-@layer tk.base, tk.look;
+/* The contact form. Everything it wears is in three layers: tk.base is how things are laid
+   out and what each state means, tk.look is one look for it (Moonlight), and tk.dress is
+   where a design puts its own: the --tk-* values below on .tk, and any rule it likes.
+   See README.md. */
+@layer tk.base, tk.look, tk.dress;
+
+/* The edge of the form. The page it stands in has rules of its own for buttons, headings,
+   paragraphs and links, and plain rules win over layers. This one says: inside the form,
+   only the layers count. (#_ is no element; it only makes the rule outweigh the page's.) */
+:is(#_, .tk), :is(#_, .tk) *, :is(#_, .tk)::before, :is(#_, .tk)::after, :is(#_, .tk) ::before, :is(#_, .tk) ::after { all: revert-layer; }
+:is(#_, .tk)::backdrop { all: revert-layer; }
+:is(#_, .tk) ::placeholder { all: revert-layer; }
 
 /* how far the dots a line is written with have grown (see "writing", at the end) */
 @property --tk-dot { syntax: '<number>'; inherits: false; initial-value: 1; }
@@ -52,8 +59,10 @@
 
 /* ---------- ground rules ---------- */
 @layer tk.base {
-  .tk { color: var(--tk-ink); font-family: var(--tk-font); font-size: var(--tk-t-value); line-height: 1.35; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
-  .tk *, .tk *::before, .tk *::after { box-sizing: border-box; }
+  .tk { color: var(--tk-ink); font: 400 var(--tk-t-value)/1.35 var(--tk-font); -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+  /* what text takes over from the page round it is said here once, so it is the same everywhere */
+  .tk { color-scheme: dark; cursor: auto; letter-spacing: normal; word-spacing: normal; text-align: start; text-indent: 0; text-transform: none; text-shadow: none; white-space: normal; overflow-wrap: normal; hyphens: manual; }
+  .tk, .tk *, .tk *::before, .tk *::after { box-sizing: border-box; }
   .tk [hidden] { display: none !important; }
   .tk :where(h1, h2, h3, p, ul, fieldset, legend) { margin: 0; padding: 0; border: 0; min-width: 0; list-style: none; }
   .tk :where(button, input, textarea) { font: inherit; color: inherit; letter-spacing: inherit; }
@@ -61,7 +70,7 @@
   .tk :where(a) { color: inherit; text-decoration: none; }
   .tk :focus-visible { outline: 2px solid var(--tk-focus); outline-offset: 3px; }
   .tk [data-title]:focus { outline: none; }
-  .tk [data-press] { cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .tk [data-tk-press] { cursor: pointer; user-select: none; -webkit-user-select: none; }
   .tk-label { display: block; font-size: var(--tk-t-label); line-height: 1.3; color: var(--tk-soft); letter-spacing: -0.003em; }
   .tk-title { font-size: var(--tk-t-title); font-weight: 520; line-height: 1.08; letter-spacing: -0.034em; text-wrap: balance; }
 }

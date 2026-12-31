@@ -306,7 +306,7 @@ class Sheet {
     }
     list.replaceChildren(...out.map(([id, text, to]) => {
       const li = document.createElement('li'), chip = document.createElement('button');
-      chip.type = 'button'; chip.className = 'tk-chip'; chip.dataset.goto = to; chip.dataset.chip = id; chip.dataset.press = '';
+      chip.type = 'button'; chip.className = 'tk-chip'; chip.dataset.goto = to; chip.dataset.chip = id; chip.dataset.tkPress = '';
       chip.setAttribute('aria-label', `${text}, ${words.change}`);
       const face = document.createElement('span'); face.dataset.face = ''; face.textContent = text;
       chip.append(face); li.append(chip);

@@ -1,84 +1,87 @@
 /* "First light": building blocks in a dark city, before dawn. A thing that can be pressed
    shows its roof and a strip of the wall under it, with windows, and goes down into the
-   ground. What is on is lit warm; lime is only on a chosen key and the button that sends. */
-.tk {
-  --tk-font: 'DL Text', 'Mona Sans', system-ui, sans-serif; --tk-head-font: 'DL Wide', 'Mona Sans', system-ui, sans-serif;
-  --tk-t-name: 14.5px; --tk-t-title: 26px;
-  --tk-ink: #eef0f8; --tk-soft: #9aa3bf; --tk-faint: rgba(154, 163, 191, 0.62);
-  --tk-ground: #0b0d12;
-  --tk-panel: linear-gradient(180deg, #171b26, #10131a 46%);
-  --tk-ring: rgba(170, 182, 232, 0.12);
-  --tk-veil: rgba(6, 7, 11, 0.8);
-  --tk-face: linear-gradient(180deg, #262c3c, #1e2330); --tk-top: rgba(190, 202, 255, 0.2); --tk-edge: #0a0c12; --tk-under: 0 2px 0 rgba(0, 0, 0, 0.4);
-  --tk-depth: 6px; --tk-press: 5px; --tk-latched: 3px;
-  --tk-on: linear-gradient(180deg, #ffe4d0, #ffc49b); --tk-on-ink: #2a1710; --tk-on-soft: rgba(42, 23, 16, 0.62); --tk-on-edge: #b8694a; --tk-on-top: #fff5ec;
-  --tk-well: #07090d; --tk-well-ring: rgba(170, 182, 232, 0.13);
-  --tk-light-a: #ffb27d; --tk-light-b: #7d86c9;
-  /* the site's own Let's talk button (src/talk-looks.css), so the one can become the other */
-  --tk-go: #d2ff3a; --tk-go-edge: #8ead2c; --tk-go-glow: rgba(210, 255, 58, 0.24); --tk-go-h: 49px; --tk-go-pad: 23px; --tk-go-type: 600 16.5px/1.2 'DL Wide', 'DL Text', sans-serif; --tk-go-track: -0.01em;
-  --tk-paper: linear-gradient(180deg, #fff8f1, #f4e4d7); --tk-paper-ink: #251a18; --tk-paper-soft: rgba(37, 26, 24, 0.6); --tk-paper-edge: #b98a72;
-  --tk-r-panel: 10px; --tk-r-key: 8px; --tk-r-field: 8px; --tk-r-go: 12px;
-  --windows: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 9px);
+   ground. What is on is lit warm; lime is only on the button that sends. */
+@layer tk.base, tk.look, tk.dress;
+@layer tk.dress {
+  .tk {
+    --tk-font: 'DL Text', 'Mona Sans', system-ui, sans-serif; --tk-head-font: 'DL Wide', 'Mona Sans', system-ui, sans-serif;
+    --tk-t-name: 14.5px; --tk-t-title: 26px;
+    --tk-ink: #eef0f8; --tk-soft: #9aa3bf; --tk-faint: rgba(154, 163, 191, 0.62);
+    --tk-ground: #0b0d12;
+    --tk-panel: linear-gradient(180deg, #171b26, #10131a 46%);
+    --tk-ring: rgba(170, 182, 232, 0.12);
+    --tk-veil: rgba(6, 7, 11, 0.8);
+    --tk-face: linear-gradient(180deg, #262c3c, #1e2330); --tk-top: rgba(190, 202, 255, 0.2); --tk-edge: #0a0c12; --tk-under: 0 2px 0 rgba(0, 0, 0, 0.4);
+    --tk-depth: 6px; --tk-press: 5px; --tk-latched: 3px;
+    --tk-on: linear-gradient(180deg, #ffe4d0, #ffc49b); --tk-on-ink: #2a1710; --tk-on-soft: rgba(42, 23, 16, 0.62); --tk-on-edge: #b8694a; --tk-on-top: #fff5ec;
+    --tk-well: #07090d; --tk-well-ring: rgba(170, 182, 232, 0.13);
+    --tk-light-a: #ffb27d; --tk-light-b: #7d86c9;
+    /* the site's own Let's talk button (src/talk-looks.css), so the one can become the other */
+    --tk-go: #d2ff3a; --tk-go-edge: #8ead2c; --tk-go-glow: rgba(210, 255, 58, 0.24); --tk-go-h: 49px; --tk-go-pad: 23px; --tk-go-type: 600 16.5px/1.2 'DL Wide', 'DL Text', sans-serif; --tk-go-track: -0.01em;
+    --tk-paper: linear-gradient(180deg, #fff8f1, #f4e4d7); --tk-paper-ink: #251a18; --tk-paper-soft: rgba(37, 26, 24, 0.6); --tk-paper-edge: #b98a72;
+    --tk-r-panel: 10px; --tk-r-key: 8px; --tk-r-field: 8px; --tk-r-go: 12px;
+    --windows: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 9px);
+  }
+  .tk-title, .tk-intro__title, .tk-group__name, .tk-budget__value, .tk-next h3 { font-family: var(--tk-head-font); font-weight: 560; letter-spacing: -0.026em; }
+  .tk-intro__title { font-size: clamp(41px, 5vw, 78px); line-height: 0.98; letter-spacing: -0.034em; }
+
+  /* a key: the roof, and the wall under it that moves with it and is cut off by the ground */
+  .tk-key { --tk-depth: 13px; --tk-press: 9px; --tk-latched: 5px; clip-path: inset(-20px -20px 0); }
+  .tk-key::before { display: none; }
+  .tk-key__face { box-shadow: none; background: none; }
+  .tk-key__off, .tk-key__on { background: var(--tk-face); box-shadow: inset 0 0 0 1px var(--tk-ring), inset 0 1px 0 var(--tk-top), inset 0 0 0 4px rgba(10, 12, 18, 0.28), inset 0 0 0 5px rgba(190, 202, 255, 0.07); }
+  .tk-key__face::after { content: ''; position: absolute; left: 1px; right: 1px; top: calc(100% - 3px); height: 20px; z-index: -1; border-radius: 0 0 2px 2px; color: rgba(255, 210, 166, 0.2); background: var(--windows) 9px 8px / calc(100% - 18px) 4px no-repeat, linear-gradient(180deg, #10131b, #0c0e15); box-shadow: inset 1px 0 0 rgba(170, 182, 232, 0.08), inset -1px 0 0 rgba(170, 182, 232, 0.08); transition: color 0.3s 0.08s; }
+  .tk-key[aria-pressed='true'] .tk-key__face::after { color: #ffd2a6; }
+  .tk-key__off .tk-key__art { color: #aab3e4; }
+  .tk-key__on { background: linear-gradient(180deg, #ffe4d0, #ffc49b); box-shadow: inset 0 1px 0 #fff5ec, inset 0 0 0 4px rgba(255, 190, 146, 0.5), inset 0 0 0 5px rgba(122, 62, 38, 0.2); }
+  .tk-key__on .tk-key__art { color: #6d2f1c; }
+  .tk-key .tk-tick { display: none; }
+
+  /* small things are lower blocks */
+  .tk-small, .tk-round, .tk-quick, .tk-chip { --r: 7px; border-radius: 7px; }
+  .tk-round > [data-face], .tk-quick > [data-face], .tk-small > [data-face] { border-radius: 7px; }
+  .tk-pick__thumb { border-radius: 5px; }
+  .tk-option, .tk-drop__light, .tk-drop__done { border-radius: 3px; }
+
+  /* a list is a block that opens floor by floor: each choice is a floor with its windows */
+  .tk-drop__skin { background: linear-gradient(180deg, #262c3c, #1a1e29 70%); }
+  .tk-option { padding-right: 52px; box-shadow: 0 -1px 0 rgba(6, 7, 11, 0.6), 0 -2px 0 rgba(190, 202, 255, 0.05); color: var(--tk-ink); }
+  .tk-option:first-child { box-shadow: none; }
+  .tk-option::after { content: ''; position: absolute; right: 12px; top: 50%; width: 27px; height: 6px; margin-top: -3px; color: rgba(255, 210, 166, 0.15); background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 11px); transition: color 0.12s; }
+  .tk-option.is-at::after, .tk-option[aria-selected='true']::after { color: #ffd2a6; }
+  .tk-option .tk-tick { display: none; }
+  [data-multi] .tk-option .tk-tick { display: grid; right: 14px; } [data-multi] .tk-option[aria-selected='true']::after { opacity: 0; }
+  .tk-drop__light { background: rgba(255, 178, 125, 0.1); }
+  .tk-drop__done { background: #2b3243; }
+  .tk-beads b { border-radius: 1.5px; width: 7px; height: 5px; left: 0; }
+
+  /* the budget is a row of four buildings, each taller than the one before */
+  .tk-budget__rail { margin-top: 20px; }
+  .tk-budget__stop {
+    --wall: #232a3b; --glass: rgba(255, 210, 166, 0.2); --h: calc(13px + var(--at) * 6px + var(--at) * var(--at) * 3px);
+    width: 23px; height: var(--h); margin: calc(var(--h) * -1 - 1px) 0 0 -11.5px; border-radius: 2px 2px 0 0; transition: none;
+    background: linear-gradient(var(--wall), var(--wall)) 0 0 / 100% 4px no-repeat, repeating-linear-gradient(180deg, transparent 0 3px, var(--wall) 3px 6px) 0 4px, repeating-linear-gradient(90deg, var(--wall) 0 4px, var(--glass) 4px 7px) -0.5px 0; background-color: var(--wall);
+    box-shadow: inset 0 1px 0 rgba(190, 202, 255, 0.28);
+  }
+  .tk-budget__stop.is-lit { --wall: #3a2b38; --glass: #ffd2a6; box-shadow: inset 0 1px 0 #ffc49b; }
+  .tk-budget__bead { border-radius: 5px; height: 24px; margin-top: -12px; }
+  .tk-budget:not(.has-value) .tk-budget__bead, .tk-budget.is-unsure .tk-budget__bead { filter: none; background: linear-gradient(180deg, #353d54, #283044); box-shadow: 0 3px 0 var(--tk-edge), inset 0 0 0 1px var(--tk-ring), inset 0 1px 0 var(--tk-top); }
+  .tk-budget__line { background: rgba(170, 182, 232, 0.24); }
+  .tk-budget__lit { background: linear-gradient(90deg, #ff7d5c, #ffb27d); box-shadow: none; }
+
+  /* the rim is the edge of the world, with the light under it */
+  .tk-rim { left: 10px; right: 10px; }
+  .tk-rim::before { background: linear-gradient(90deg, #7d86c9, #ff7d5c 28%, #ffe4d0 50%, #ff7d5c 72%, #7d86c9) 50% 50% / 100% 1.5px no-repeat, radial-gradient(50% 14% at 50% 50%, rgba(255, 141, 100, 0.55), transparent), radial-gradient(50% 50%, rgba(255, 125, 92, 0.3), transparent); }
+  .tk-rim b { display: none; }
+
+  /* the city */
+  .tk-plot { border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(170, 182, 232, 0.1); background: #12151f; }
+  .tk-plot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(190, 202, 255, 0.1); pointer-events: none; }
+  .tk-scene::before { display: none; }
+  .tk-scene--in::after { inset: -20px -40px -16px; z-index: -1; box-shadow: none; }
+  .tk-scene--in.tk-plot { overflow: visible; box-shadow: none; } .tk-scene--in.tk-plot canvas { border-radius: 8px; }
+
+  @media (max-height: 710px) { .tk-sheet { --tk-t-title: 23px; } .tk-sheet .tk-key { --tk-depth: 9px; --tk-press: 6px; --tk-latched: 3px; } .tk-sheet .tk-key__face::after { background-position: 9px 5px, 0 0; } }
+  @media (max-width: 400px) { .tk { --tk-t-name: 13.5px; } }
+  .tk-go:not(.is-busy) .tk-go__dot { display: none; }
 }
-.tk-title, .tk-intro__title, .tk-group__name, .tk-budget__value, .tk-next h3 { font-family: var(--tk-head-font); font-weight: 560; letter-spacing: -0.026em; }
-.tk-intro__title { font-size: clamp(41px, 5vw, 78px); line-height: 0.98; letter-spacing: -0.034em; }
-
-/* a key: the roof, and the wall under it that moves with it and is cut off by the ground */
-.tk-key { --tk-depth: 13px; --tk-press: 9px; --tk-latched: 5px; clip-path: inset(-20px -20px 0); }
-.tk-key::before { display: none; }
-.tk-key__face { box-shadow: none; background: none; }
-.tk-key__off, .tk-key__on { background: var(--tk-face); box-shadow: inset 0 0 0 1px var(--tk-ring), inset 0 1px 0 var(--tk-top), inset 0 0 0 4px rgba(10, 12, 18, 0.28), inset 0 0 0 5px rgba(190, 202, 255, 0.07); }
-.tk-key__face::after { content: ''; position: absolute; left: 1px; right: 1px; top: calc(100% - 3px); height: 20px; z-index: -1; border-radius: 0 0 2px 2px; color: rgba(255, 210, 166, 0.2); background: var(--windows) 9px 8px / calc(100% - 18px) 4px no-repeat, linear-gradient(180deg, #10131b, #0c0e15); box-shadow: inset 1px 0 0 rgba(170, 182, 232, 0.08), inset -1px 0 0 rgba(170, 182, 232, 0.08); transition: color 0.3s 0.08s; }
-.tk-key[aria-pressed='true'] .tk-key__face::after { color: #ffd2a6; }
-.tk-key__off .tk-key__art { color: #aab3e4; }
-.tk-key__on { color: var(--tk-ink); background: radial-gradient(farthest-side, transparent 58%, rgba(210, 255, 58, 0.15)), radial-gradient(120% 90% at 50% 0, rgba(210, 255, 58, 0.16), rgba(210, 255, 58, 0.05) 60%, transparent), linear-gradient(180deg, #2a3140, #222836); box-shadow: inset 0 1px 0 rgba(210, 255, 58, 0.4), inset 0 0 0 3px #1b2029, inset 0 0 0 4.7px #d2ff3a; }
-.tk-key__on .tk-key__art { color: #d2ff3a; }
-.tk-key .tk-tick { display: none; }
-
-/* small things are lower blocks */
-.tk-small, .tk-round, .tk-quick, .tk-chip { --r: 7px; border-radius: 7px; }
-.tk-round > [data-face], .tk-quick > [data-face], .tk-small > [data-face] { border-radius: 7px; }
-.tk-pick__thumb { border-radius: 5px; }
-.tk-option, .tk-drop__light, .tk-drop__done { border-radius: 3px; }
-
-/* a list is a block that opens floor by floor: each choice is a floor with its windows */
-.tk-drop__skin { background: linear-gradient(180deg, #262c3c, #1a1e29 70%); }
-.tk-option { padding-right: 52px; box-shadow: 0 -1px 0 rgba(6, 7, 11, 0.6), 0 -2px 0 rgba(190, 202, 255, 0.05); color: var(--tk-ink); }
-.tk-option:first-child { box-shadow: none; }
-.tk-option::after { content: ''; position: absolute; right: 12px; top: 50%; width: 27px; height: 6px; margin-top: -3px; color: rgba(255, 210, 166, 0.15); background: repeating-linear-gradient(90deg, currentColor 0 5px, transparent 5px 11px); transition: color 0.12s; }
-.tk-option.is-at::after, .tk-option[aria-selected='true']::after { color: #ffd2a6; }
-.tk-option .tk-tick { display: none; }
-[data-multi] .tk-option .tk-tick { display: grid; right: 14px; } [data-multi] .tk-option[aria-selected='true']::after { opacity: 0; }
-.tk-drop__light { background: rgba(255, 178, 125, 0.1); }
-.tk-drop__done { background: #2b3243; }
-.tk-beads b { border-radius: 1.5px; width: 7px; height: 5px; left: 0; }
-
-/* the budget is a row of four buildings, each taller than the one before */
-.tk-budget__rail { margin-top: 20px; }
-.tk-budget__stop {
-  --wall: #232a3b; --glass: rgba(255, 210, 166, 0.2); --h: calc(13px + var(--at) * 6px + var(--at) * var(--at) * 3px);
-  width: 23px; height: var(--h); margin: calc(var(--h) * -1 - 1px) 0 0 -11.5px; border-radius: 2px 2px 0 0; transition: none;
-  background: linear-gradient(var(--wall), var(--wall)) 0 0 / 100% 4px no-repeat, repeating-linear-gradient(180deg, transparent 0 3px, var(--wall) 3px 6px) 0 4px, repeating-linear-gradient(90deg, var(--wall) 0 4px, var(--glass) 4px 7px) -0.5px 0; background-color: var(--wall);
-  box-shadow: inset 0 1px 0 rgba(190, 202, 255, 0.28);
-}
-.tk-budget__stop.is-lit { --wall: #3a2b38; --glass: #ffd2a6; box-shadow: inset 0 1px 0 #ffc49b; }
-.tk-budget__bead { border-radius: 5px; height: 24px; margin-top: -12px; }
-.tk-budget:not(.has-value) .tk-budget__bead, .tk-budget.is-unsure .tk-budget__bead { filter: none; background: linear-gradient(180deg, #353d54, #283044); box-shadow: 0 3px 0 var(--tk-edge), inset 0 0 0 1px var(--tk-ring), inset 0 1px 0 var(--tk-top); }
-.tk-budget__line { background: rgba(170, 182, 232, 0.24); }
-.tk-budget__lit { background: linear-gradient(90deg, #ff7d5c, #ffb27d); box-shadow: none; }
-
-/* the rim is the edge of the world, with the light under it */
-.tk-rim { left: 10px; right: 10px; }
-.tk-rim::before { background: linear-gradient(90deg, #7d86c9, #ff7d5c 28%, #ffe4d0 50%, #ff7d5c 72%, #7d86c9) 50% 50% / 100% 1.5px no-repeat, radial-gradient(50% 14% at 50% 50%, rgba(255, 141, 100, 0.55), transparent), radial-gradient(50% 50%, rgba(255, 125, 92, 0.3), transparent); }
-.tk-rim b { display: none; }
-
-/* the city */
-.tk-plot { border-radius: 8px; overflow: hidden; box-shadow: inset 0 0 0 1px rgba(170, 182, 232, 0.1); background: #12151f; }
-.tk-plot::after { content: ''; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(190, 202, 255, 0.1); pointer-events: none; }
-.tk-scene::before { display: none; }
-.tk-scene--in::after { inset: -20px -40px -16px; z-index: -1; box-shadow: none; }
-.tk-scene--in.tk-plot { overflow: visible; box-shadow: none; } .tk-scene--in.tk-plot canvas { border-radius: 8px; }
-
-@media (max-height: 710px) { .tk-sheet { --tk-t-title: 23px; } .tk-sheet .tk-key { --tk-depth: 9px; --tk-press: 6px; --tk-latched: 3px; } .tk-sheet .tk-key__face::after { background-position: 9px 5px, 0 0; } }
-@media (max-width: 400px) { .tk { --tk-t-name: 13.5px; } }
-.tk-go:not(.is-busy) .tk-go__dot { display: none; }

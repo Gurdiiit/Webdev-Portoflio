@@ -1,6 +1,6 @@
 /* The window the short form opens in. On a phone it stands at the foot of the screen, where
    the thumb is; on a computer it stands in the corner the lime button lives in. */
-@layer tk.base, tk.look;
+@layer tk.base, tk.look, tk.dress;
 
 .tk-lock { overflow: hidden; }
 .tk-away { visibility: hidden !important; }

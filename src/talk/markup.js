@@ -13,7 +13,7 @@ export function kit(id = 'tk', art = drawings) {
   const key = (need, wide = false) => {
     const inner = `<span class="tk-key__art" data-art="${need}" aria-hidden="true">${art[need] || ''}</span><span class="tk-key__name">${esc(needs[need].short || needs[need].name)}</span>`;
     return `
-    <button type="button" class="tk-key${wide ? ' tk-key--wide' : ''}" data-key="${need}" data-press="0.05" aria-pressed="false">
+    <button type="button" class="tk-key${wide ? ' tk-key--wide' : ''}" data-key="${need}" data-tk-press="0.05" aria-pressed="false">
       <span class="tk-key__face" data-face>
         <span class="tk-key__off">${inner}</span>
         <span class="tk-key__on" aria-hidden="true">${inner}<i class="tk-tick"></i></span>
@@ -46,7 +46,7 @@ export function kit(id = 'tk', art = drawings) {
   // five to ten choices go in a drop-down. The list is filled when it is first opened.
   const drop = (name, label, { multi = false } = {}) => `
     <div class="tk-drop" data-drop="${name}"${multi ? ' data-multi' : ''}>
-      <div class="tk-drop__lid" data-press="0.035">
+      <div class="tk-drop__lid" data-tk-press="0.035">
         <div class="tk-drop__face" data-face>
           <span class="tk-label" id="${id}-${name}-l">${esc(label)}</span>
           <button type="button" class="tk-drop__button" role="combobox" aria-haspopup="listbox" aria-expanded="false" aria-controls="${id}-${name}-list" aria-labelledby="${id}-${name}-l" id="${id}-${name}">
@@ -69,7 +69,7 @@ export function kit(id = 'tk', art = drawings) {
     <div class="tk-budget" data-budget>
       <div class="tk-budget__top">
         <span class="tk-label" id="${id}-budget-l">${esc(budget.label)}</span>
-        <button type="button" class="tk-small" data-unsure data-press aria-pressed="false"><span data-face>${esc(budget.unsure)}</span></button>
+        <button type="button" class="tk-small" data-unsure data-tk-press aria-pressed="false"><span data-face>${esc(budget.unsure)}</span></button>
       </div>
       <output class="tk-budget__value is-empty" data-amount for="${id}-budget">${words.choose}</output>
       <div class="tk-budget__rail" data-rail>
@@ -102,7 +102,7 @@ export function kit(id = 'tk', art = drawings) {
     <div class="tk-slot tk-slot--note" data-slot="note">
       <label class="tk-label" for="${id}-note">${esc(fields.note.label)}</label>
       <textarea class="tk-slot__input" id="${id}-note" name="note" rows="2" placeholder="${esc(fields.note.hint)}" aria-describedby="${id}-note-e"></textarea>
-      <div class="tk-starters" data-starters>${fields.note.starters.map((s) => `<button type="button" class="tk-small" data-press data-starter="${esc(s)}"><span data-face>${esc(s)}</span></button>`).join('')}</div>
+      <div class="tk-starters" data-starters>${fields.note.starters.map((s) => `<button type="button" class="tk-small" data-tk-press data-starter="${esc(s)}"><span data-face>${esc(s)}</span></button>`).join('')}</div>
       <i class="tk-ray" aria-hidden="true"></i>
       <span class="tk-slot__why" id="${id}-note-e" data-why></span>
     </div>`;
@@ -118,7 +118,7 @@ export function kit(id = 'tk', art = drawings) {
   const still = () => `<p class="tk-still" id="${id}-still" data-still hidden>${esc(words.still)}</p>`;
 
   const go = (label) => `
-    <button type="submit" class="tk-go" data-go data-press="0.08"><span class="tk-go__face" data-face><span class="tk-go__roll"><span class="tk-go__say" data-say>${esc(label)}</span></span><i class="tk-go__dot" aria-hidden="true"></i></span></button>`;
+    <button type="submit" class="tk-go" data-go data-tk-press="0.08"><span class="tk-go__face" data-face><span class="tk-go__roll"><span class="tk-go__say" data-say>${esc(label)}</span></span><i class="tk-go__dot" aria-hidden="true"></i></span></button>`;
 
   const icon = {
     whatsapp: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 20.4l1.2-4.3a8.4 8.4 0 1 1 3.2 3.1z"/><path d="M9.1 8.3c-.9.5-1 1.7-.4 2.9 1 2.2 2.6 3.7 4.7 4.5 1.1.4 2.2.1 2.6-.8l-2-1.5-1.1.9c-1.2-.5-2.1-1.4-2.7-2.6l.9-1z"/></svg>',
@@ -133,10 +133,10 @@ export function kit(id = 'tk', art = drawings) {
     <div class="tk-sheet__skin" data-skin aria-hidden="true"><i class="tk-rim" data-rim><b></b><b></b></i></div>
     <form class="tk-sheet__form" data-form novalidate>
       <header class="tk-sheet__top" data-top>
-        <button type="button" class="tk-round" data-back data-press aria-label="${words.back}"><span data-face>${icon.back}</span></button>
+        <button type="button" class="tk-round" data-back data-tk-press aria-label="${words.back}"><span data-face>${icon.back}</span></button>
         <p class="tk-sheet__count" data-count aria-live="polite"></p>
-        <a class="tk-quick" data-quick data-press href="${reach.whatsapp}" target="_blank" rel="noopener" aria-label="${words.quickLabel}"><span data-face>${icon.whatsapp}${words.quick}</span></a>
-        <button type="button" class="tk-round" data-close data-press aria-label="${words.close}"><span data-face>${icon.close}</span></button>
+        <a class="tk-quick" data-quick data-tk-press href="${reach.whatsapp}" target="_blank" rel="noopener" aria-label="${words.quickLabel}"><span data-face>${icon.whatsapp}${words.quick}</span></a>
+        <button type="button" class="tk-round" data-close data-tk-press aria-label="${words.close}"><span data-face>${icon.close}</span></button>
       </header>
       <div class="tk-sheet__steps" data-steps>
         <section class="tk-step" data-step="need" aria-labelledby="${id}-need">
@@ -181,9 +181,9 @@ export function kit(id = 'tk', art = drawings) {
       <h2 class="tk-title" id="${id}-after" tabindex="-1" data-title></h2>
       <p class="tk-after__text" data-after-text></p>
       <div class="tk-after__more" data-after-more>
-        <a class="tk-small" data-again data-press target="_blank" rel="noopener"><span data-face></span></a>
-        <button type="button" class="tk-small" data-copy data-press><span data-face>${words.copy}</span></button>
-        <button type="button" class="tk-small" data-restart data-press><span data-face>${words.after.restart}</span></button>
+        <a class="tk-small" data-again data-tk-press target="_blank" rel="noopener"><span data-face></span></a>
+        <button type="button" class="tk-small" data-copy data-tk-press><span data-face>${words.copy}</span></button>
+        <button type="button" class="tk-small" data-restart data-tk-press><span data-face>${words.after.restart}</span></button>
       </div>`;
   }
 
@@ -245,9 +245,9 @@ export function kit(id = 'tk', art = drawings) {
 
   const direct = () => `
     <ul class="tk-direct" aria-label="${esc(page.direct)}">
-      <li><a class="tk-small" id="whatsapp" data-press href="${reach.whatsapp}" target="_blank" rel="noopener"><span data-face>${icon.whatsapp}WhatsApp</span></a></li>
-      <li><a class="tk-small" id="email" data-press href="${reach.email}"><span data-face>${icon.email}Email</span></a></li>
-      <li><a class="tk-small" id="call" data-press href="${reach.call}"><span data-face>${icon.call}Call</span></a></li>
+      <li><a class="tk-small" id="whatsapp" data-tk-press href="${reach.whatsapp}" target="_blank" rel="noopener"><span data-face>${icon.whatsapp}WhatsApp</span></a></li>
+      <li><a class="tk-small" id="email" data-tk-press href="${reach.email}"><span data-face>${icon.email}Email</span></a></li>
+      <li><a class="tk-small" id="call" data-tk-press href="${reach.call}"><span data-face>${icon.call}Call</span></a></li>
     </ul>`;
 
   return { key, keys, pick, drop, slider, slot, note, letter, go, sheet, full, direct, next, after, icon };

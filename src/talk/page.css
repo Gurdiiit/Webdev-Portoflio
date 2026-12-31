@@ -1,7 +1,7 @@
 /* The contact page. One column on a phone, with the scene staying in view while the
    questions that change it go by. On a computer the questions are on the left, and the
    scene, the message and the button stand still on the right. */
-@layer tk.base, tk.look;
+@layer tk.base, tk.look, tk.dress;
 
 @layer tk.base {
   /* --tk-head is the height of the site's header while it is in view, --tk-foot what the lime

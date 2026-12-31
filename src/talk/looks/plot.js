@@ -234,7 +234,8 @@ export function plot(root, brief) {
     const wide = c.measureText(show).width + pad, x = W / 2 - wide / 2, foot = py(Math.max(y, 0), 2), line = foot - S * (floors.length ? 0.7 : 1.5);
     c.strokeStyle = css(mix([120, 130, 170], [84, 62, 80], smooth(light)), 0.8); c.lineWidth = 1; c.beginPath();
     c.moveTo(x - 4, line); c.lineTo(x + wide + 4, line); for (const u of [0.1, 0.5, 0.9]) { c.moveTo(x + wide * u, line); c.lineTo(x + wide * u, foot + 1); } c.stroke();
-    const glow = text ? 1 : 0.34, col = mix([255, 238, 220], [255, 255, 255], typed);
+    // by day the sign's own lights are out, and it stands dark against the sky
+    const out = smooth(clamp((light - 0.5) / 0.18, 0, 1)), glow = text ? 1 : 0.34, col = mix(mix([255, 238, 220], [255, 255, 255], typed), [56, 30, 48], out);
     c.fillStyle = css(col, glow); c.fillText(show, x + pad, line - size * 0.14);
     if (icon) { c.save(); c.translate(x, line - size * 1.04); c.scale((size * 1.18) / 48, (size * 1.18) / 48); c.lineWidth = 3.4; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = css(col, glow); for (const d of shapes(`t-${b.trade}`, icon)) c.stroke(d.p); c.restore(); }
   }

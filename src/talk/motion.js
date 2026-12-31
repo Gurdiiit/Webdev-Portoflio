@@ -137,8 +137,8 @@ export const shape = (el) => el.offsetHeight / (el.offsetWidth || 1);
 // The face moves; the edge under it stays, which is what makes it read as a key.
 export function pressable(root, { press, release } = {}) {
   let held = null;
-  const face = (t) => t.closest?.('[data-press]');
-  const down = (el) => { held = el; el.classList.add('is-down'); const f = el.querySelector('[data-face]') || el; const by = Number(el.dataset.press) || limits.small * 0.6; move(f, { y: depth(el), ...squash(by, shape(f)) }, [0.09, 0]); press?.(el); };
+  const face = (t) => t.closest?.('[data-tk-press]');
+  const down = (el) => { held = el; el.classList.add('is-down'); const f = el.querySelector('[data-face]') || el; const by = Number(el.dataset.tkPress) || limits.small * 0.6; move(f, { y: depth(el), ...squash(by, shape(f)) }, [0.09, 0]); press?.(el); };
   const up = () => {
     if (!held) return;
     const el = held; held = null;

@@ -149,7 +149,7 @@ export function createPanel(header, { talk, items = ITEMS, come = handed(), face
   }
   // the button goes a frame later, so a slow machine does one thing at a time
   let place = '';
-  const aside = (to) => { place = to; if (talk) requestAnimationFrame(() => { if (place === to) talk.hold(to); }); };
+  const aside = (to) => { place = to; if (talk) requestAnimationFrame(() => { if (place === to) talk.hold(to, { who: 'menu' }); }); };
   return { show, sheet };
 }
 
@@ -170,7 +170,7 @@ export function createScreen(header, screen, { talk, come = handed(), face = '.f
     if (up === (up = screen.classList.contains('is-in'))) return;
     // first the ground, then what stands on it; and the other way round when it goes
     screen.style.transition = up ? 'opacity 70ms linear' : 'opacity 100ms linear 40ms';
-    if (talk) talk.hold(up ? 'corner' : '');
+    if (talk) talk.hold(up ? 'above' : '', { who: 'menu' });
     for (const w of header.querySelectorAll(word)) if (w.offsetWidth) show(w, up ? -11 : 11, 0);
     if (up) [...screen.querySelectorAll(`${button}, ${group}.is-open li, nav > *`)].forEach((el, i) => show(el, 20, 0.045 + Math.min(0.12, 0.016 * i), true));
     else run(screen.firstElementChild, [{ opacity: 1 }, { opacity: 0 }], { duration: 70 }, { opacity: '' });

@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Plates: one page of each project, held still</title>
+<!-- The First light city raises the boxes of these pages into buildings. tools/plates.mjs opens
+     this page once per project, takes its picture and reads where its boxes are. -->
+<style>
+  html, body { margin: 0; background: #fff; }
+  #host { position: relative; width: 640px; height: 400px; }
+  .mini__cursor { display: none; }
+  /* a page as it stands when nothing plays */
+  .mini__stage *, .mini__stage *::before, .mini__stage *::after { animation: none !important; transition: none !important; }
+
+  .st { position: absolute; inset: 0; font-family: 'Figtree', system-ui, sans-serif; color: #10231a; background: #faf8f3; }
+  .st > * { position: absolute; }
+  .st small { font: 500 6.5px/1 'Geist Mono', monospace; letter-spacing: 0.07em; text-transform: uppercase; }
+  .st .haldi { background: #e9a21b url('/src/sites/img/khadi-tex-haldi.webp') 0 0 / 150px; }
+  .st .neem { background: #1a3c27 url('/src/sites/img/khadi-tex-neem.webp') 0 0 / 130px; color: #fbf3df; }
+  .st .ivory { background: #fbf8f2 url('/src/sites/img/khadi-tex-ivory.webp') 0 0 / 150px; }
+  .st .bt { display: flex; align-items: center; justify-content: center; gap: 5px; border-radius: 8px; font-weight: 700; font-size: 9px; }
+  .st .bt::after { content: ''; position: absolute; inset: 3px; border-radius: 6px; border: 1px dashed #e9b949; }
+  .st .ln { height: 1px; background: #10231a24; }
+</style>
+</head>
+<body>
+<div id="host"></div>
+<script type="module">
+  import '../src/sites/sites.css';
+  import '../src/sites/khadi.css'; import '../src/sites/tanjore.css'; import '../src/sites/shiva.css';
+  import '../src/sites/crsr.css'; import '../src/sites/woodizm.css'; import '../src/sites/daybreak.css';
+  import { createMini } from '../src/sites/kit.js';
+  import tanjore from '../src/sites/tanjore.js'; import shiva from '../src/sites/shiva.js';
+  import crsr from '../src/sites/crsr.js'; import woodizm from '../src/sites/woodizm.js';
+  import daybreak from '../src/sites/daybreak.js';
+
+  const id = new URLSearchParams(location.search).get('id');
+  const host = document.getElementById('host');
+  const I = (n) => `/src/sites/img/${n}.webp`;
+  const bag = '<svg viewBox="0 0 24 24" width="10" height="10" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><path d="M5 8h14l1 13H4L5 8Z"/><path d="M8.5 9V6.5a3.5 3.5 0 0 1 7 0V9"/></svg>';
+  // Khadi India's product page: the one page where every feature that sells is in view.
+  // data-b is what a box becomes (kind), data-k is the name the hero calls it by.
+  const at = (x, y, w, h, x2 = '') => `style="left:${x}px;top:${y}px;width:${w}px;height:${h}px;${x2}"`;
+  const thumbs = [0, 1, 2, 3, 4].map((i) => `<i data-b="ico" ${at(24, 80 + i * 35, 29, 29, `border-radius:6px;border:1px solid #10231a22;background:#fff url(${I('khadi-shampoo')}) ${['50% 50%', '20% 80%', '80% 20%', '50% 90%', '40% 30%'][i]} / ${[70, 180, 210, 160, 240][i]}% no-repeat`)}></i>`).join('');
+  const store = `<div class="st">
+    <i class="haldi" data-b="strip" ${at(0, 0, 640, 13)}></i>
+    <div class="ivory" data-b="bar" ${at(0, 13, 640, 47, 'box-shadow:0 1px 0 #a3122a55')}></div>
+    <img data-b="logo" src="${I('khadi-logo')}" ${at(22, 21, 118, 30)}>
+    ${[['Hair', 176, 24], ['Skin', 214, 24], ['Bath & Body', 252, 56], ['Our Story', 322, 44], ['Best Sellers', 380, 56]].map(([t, x, w]) => `<b data-b="nav" ${at(x, 29, w, 14, 'font:600 9.5px/14px Figtree;text-align:center;white-space:nowrap')}>${t}</b>`).join('')}
+    <span data-b="field" data-k="search" ${at(452, 25, 84, 22, 'border-radius:11px;background:#fff;border:1px solid #10231a2b;font:500 8.5px/20px Figtree;padding-left:9px;color:#10231a99;box-sizing:border-box')}>herbal shampoo</span>
+    <span class="haldi bt" data-b="btn" data-k="basket" ${at(586, 24, 36, 24, 'color:#2a1703')}>${bag}1</span>
+    <i data-b="ico" ${at(549, 27, 18, 18, 'border-radius:9px;background:#fff;border:1px solid #a3122a55')}></i>
+    <small ${at(24, 67, 240, 8, 'color:#10231a99')}>Home / Shampoo / Reetha &amp; Honey</small>
+    ${thumbs}
+    <div data-b="photo" data-k="photo" ${at(62, 80, 196, 240, 'border-radius:14px;background:#fff;border:1px solid #10231a1c;box-sizing:border-box;overflow:hidden')}><img src="${I('khadi-shampoo')}" style="position:absolute;left:21px;top:22px;width:156px"></div>
+    <b data-b="tag" ${at(72, 91, 58, 14, 'border-radius:4px;background:#a3122a;color:#fff3ec;font:700 6.5px/14px Geist Mono,monospace;letter-spacing:.08em;text-align:center')}>BEST SELLER</b>
+    <i class="haldi" data-b="round" ${at(206, 92, 42, 42, 'border-radius:21px')}></i>
+    <span ${at(206, 104, 42, 18, 'font:800 6px/8.5px Figtree;text-align:center;color:#2a1703')}>SLS AND PARABEN FREE</span>
+    <small ${at(276, 82, 180, 8, 'color:#a3122a')}>Shampoo · 210 ml</small>
+    <h2 data-b="head" ${at(276, 94, 184, 48, "font:500 22px/24px Fraunces,serif;letter-spacing:-.01em")}>Reetha &amp; Honey Herbal Shampoo</h2>
+    <b data-b="price" data-k="price" ${at(276, 151, 50, 20, 'font:800 18px/20px Figtree')}>₹185</b>
+    <small data-b="tag" data-k="stock" ${at(410, 155, 48, 13, 'border-radius:7px;background:#dbe8d6;color:#1a3c27;line-height:13px;text-align:center')}>In stock</small>
+    ${[178, 182, 150].map((w, i) => `<span data-b="line" ${at(276, 180 + i * 12, w, 7, 'border-radius:3px;background:#10231a26')}></span>`).join('')}
+    <span data-b="field" ${at(276, 226, 54, 27, 'border-radius:8px;border:1px solid #10231a30;box-sizing:border-box;font:600 10px/25px Figtree;text-align:center;background:#fff')}>−&nbsp; 1 &nbsp;+</span>
+    <span class="neem bt" data-b="btn" data-k="add" ${at(337, 226, 121, 27)}>${bag}Add to cart</span>
+    ${['Key herbs|Reetha, Amla, Tulsi', 'Size|210 ml', 'Shelf life|2 years'].map((t, i) => { const [a, b] = t.split('|'); return `<i class="ln" ${at(276, 265 + i * 20, 182, 1)}></i><small ${at(276, 272 + i * 20, 70, 8, 'color:#10231a99')}>${a}</small><span data-b="line" ${at(352, 270 + i * 20, 98, 11, 'font:500 9px/11px Figtree')}>${b}</span>`; }).join('')}
+    <div class="ivory" data-b="bar" data-k="sticky" ${at(24, 340, 436, 42, 'border-radius:13px;box-shadow:0 0 0 1px #a3122a44')}></div>
+    <i data-b="ico" ${at(33, 347, 28, 28, `border-radius:7px;background:#fff url(${I('khadi-shampoo')}) center / 70% no-repeat`)}></i>
+    <b ${at(70, 349, 170, 12, 'font:600 10px/12px Figtree')}>Reetha &amp; Honey Herbal Shampoo</b><b ${at(70, 363, 60, 11, 'font:800 9.5px/11px Figtree')}>₹185</b>
+    <span class="neem bt" data-b="btn" data-k="buy" ${at(346, 347, 106, 28)}>${bag}Add to cart</span>
+    <div data-b="panel" data-k="tray" ${at(478, 72, 150, 316, 'border-radius:14px;background:#fffdf8;box-shadow:0 0 0 1px #10231a1f')}></div>
+    <div class="neem" data-b="bar" ${at(478, 72, 150, 32, 'border-radius:14px 14px 0 0')}></div><b ${at(490, 80, 100, 16, 'font:500 13px/16px Fraunces;color:#fbf3df')}>Your basket</b>
+    <i data-b="ico" ${at(488, 114, 30, 34, `border-radius:6px;border:1px solid #10231a1c;background:#fff url(${I('khadi-shampoo')}) center / 72% no-repeat`)}></i>
+    <b data-b="line" ${at(526, 116, 92, 10, 'font:600 8.5px/10px Figtree')}>Reetha &amp; Honey</b><b ${at(526, 130, 40, 10, 'font:800 8.5px/10px Figtree')}>₹185</b>
+    <span data-b="field" ${at(488, 160, 98, 22, 'border-radius:7px;border:1px solid #10231a26;box-sizing:border-box;font:500 8px/20px Figtree;padding-left:8px;color:#10231a80;background:#fff')}>Phone number</span><span data-b="btn" class="haldi" ${at(591, 160, 27, 22, 'border-radius:7px')}></span>
+    <span data-b="field" ${at(488, 188, 130, 22, 'border-radius:7px;border:1px solid #10231a26;box-sizing:border-box;font:500 8px/20px Figtree;padding-left:8px;color:#10231a80;background:#fff')}>Address</span>
+    ${['UPI', 'Card', 'Cash'].map((t, i) => `<span data-b="tag" ${at(488 + i * 45, 218, 40, 22, `border-radius:7px;border:1px solid ${i ? '#10231a26' : '#1a3c27'};background:${i ? '#fff' : '#dbe8d6'};box-sizing:border-box;font:600 8px/20px Figtree;text-align:center`)}>${t}</span>`).join('')}
+    <i class="ln" ${at(488, 306, 130, 1)}></i><b ${at(488, 314, 60, 12, 'font:700 10px/12px Figtree')}>To pay</b><b data-b="price" ${at(584, 313, 34, 13, 'font:800 11px/13px Figtree;text-align:right')}>₹185</b>
+    <span class="bt" data-b="btn" data-k="pay" ${at(488, 336, 130, 34, 'background:#a3122a;color:#fff3ec;font-size:10.5px')}>Pay ₹185</span>
+  </div>`;
+
+  const SITES = { store: { id: 'khadi', html: store, loop: () => new Promise(() => {}) }, dash: daybreak, tanjore, shiva, crsr, woodizm };
+  const m = createMini(host, SITES[id]);
+  if (id === 'dash') m.ctx.api.ready(1);
+  await document.fonts.ready;
+  await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
+  window.__plate = () => {
+    const st = m.ctx.stage, out = [];
+    const walk = (el) => { for (const c of el.children) {
+      const cs = getComputedStyle(c);
+      if (cs.display === 'none' || cs.visibility === 'hidden' || +cs.opacity < 0.05) continue;
+      const b = c.getBoundingClientRect(), t = c.tagName.toLowerCase();
+      const text = [...c.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+      const bg = cs.backgroundColor !== 'rgba(0, 0, 0, 0)', pic = cs.backgroundImage !== 'none', line = parseFloat(cs.borderTopWidth) > 0 && cs.borderTopStyle !== 'none';
+      out.push({ t, c: String(c.className.baseVal ?? c.className), b: c.dataset.b || '', k: c.dataset.k || '', x: b.left, y: b.top, w: b.width, h: b.height, r: parseFloat(cs.borderTopLeftRadius) || 0, text, bg, pic, line });
+      if (t !== 'svg') walk(c);
+    } };
+    walk(st);
+    return out;
+  };
+  window.__ready = true;
+</script>
+</body>
+</html>

@@ -1,0 +1,113 @@
+/* The tour and the first line (tour.css, morning.css) in the three looks of version 2. Put
+   data-look on the page, or on any box around them. Only variables: nothing here moves or
+   measures anything. The type is each look's own, from src/assets/fonts. */
+
+/* First light: heavy blocks that press into the ground; dawn from orange to peach */
+[data-look='first-light'] .tour {
+  --tour-ink: #eef0f8;
+  --tour-on: linear-gradient(90deg, #ff7d5c, #ffb27d); --tour-sun: #ffe3c4;
+  --tour-radius: 10px;
+  --tour-title: 560 19px/1.25 'DL Wide', var(--sans, system-ui, sans-serif);
+  --tour-text: 400 16px/1.45 'DL Text', var(--sans, system-ui, sans-serif);
+  --tour-button: linear-gradient(#ffffff, #dde2f2); --tour-button-ink: #12151d; --tour-button-radius: 8px;
+  --tour-button-edge: inset 0 1px 0 #fff, 0 5px 0 #7d86a8;
+  --tour-press: 1; --tour-press-by: 0 4px;
+  --tour-badge: #ffb27d; --tour-badge-ink: #1c0f08;
+  --tour-spring: cubic-bezier(0.34, 1.25, 0.5, 1);
+}
+[data-look='first-light'] .morning {
+  --morning-radius: 10px;
+  --morning-title: 560 19px/1.3 'DL Wide', var(--sans, system-ui, sans-serif);
+  --morning-chip: linear-gradient(#262c3b, #1d2230); --morning-chip-radius: 8px;
+  --morning-chip-edge: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 4px 0 #07090d;
+  --morning-chip-on: #ffb27d; --morning-chip-on-ink: #1c0f08;
+  --morning-button-radius: 8px; --morning-press: 1; --morning-press-by: 0 4px;
+  --morning-spring: cubic-bezier(0.34, 1.25, 0.5, 1);
+}
+
+[data-look='first-light'] .hours {
+  --hours-face: 'DL Wide', var(--sans, system-ui, sans-serif); --hours-weight: 560; --hours-track: -0.03em;
+  --hours-text: 400 16px/1.45 'DL Text', var(--sans, system-ui, sans-serif);
+  --hours-radius: 5px;
+}
+
+[data-look='first-light'] .behind {
+  --behind-label: 520 15px/1.3 'DL Text', var(--sans, system-ui, sans-serif);
+  --behind-text: 400 clamp(18px, 1.7cqw, 21px)/1.45 'DL Text', var(--sans, system-ui, sans-serif);
+  --behind-head: 560 clamp(18px, 1.6cqw, 21px)/1.25 'DL Wide', var(--sans, system-ui, sans-serif);
+  --behind-small: 400 16px/1.45 'DL Text', var(--sans, system-ui, sans-serif);
+  --behind-tile: linear-gradient(#161a25, #12151d); --behind-edge: inset 0 1px 0 rgba(255, 255, 255, 0.09); --behind-radius: 10px;
+  --behind-key: linear-gradient(#262c3b, #1d2230); --behind-key-edge: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #07090d; --behind-key-radius: 7px;
+  --behind-key-on: #ffb27d; --behind-key-on-ink: #1c0f08; --behind-press: 1.02 0.92; --behind-round: 10px; --behind-pane: 6px; --behind-bit: 6px;
+  --behind-spring: cubic-bezier(0.34, 1.25, 0.5, 1);
+}
+
+/* Both sides: circles and tight corners, light from behind, quick with a flutter at the end */
+[data-look='both-sides'] .tour {
+  --tour-ink: #f0f0f6;
+  --tour-on: linear-gradient(90deg, #ffb59a, #ff9ec4 34%, #b58cff 66%, #7aa2ff); --tour-sun: #fff;
+  --tour-radius: 4px;
+  --tour-title: 600 20px/1.25 'Geist', var(--sans, system-ui, sans-serif);
+  --tour-text: 400 16px/1.45 'Geist', var(--sans, system-ui, sans-serif);
+  --tour-button: radial-gradient(120% 170% at 30% 0, #ffffff, #cfd3e6 88%); --tour-button-ink: #12141c; --tour-button-radius: 999px;
+  --tour-button-edge: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+  --tour-press: 1.02 0.7;
+  --tour-spring: cubic-bezier(0.25, 1.75, 0.4, 1);
+}
+[data-look='both-sides'] .morning {
+  --morning-radius: 4px;
+  --morning-chip: radial-gradient(120% 160% at 30% 0, #3a3d4b, #20222b 70%);
+  --morning-chip-edge: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --morning-button-radius: 999px; --morning-press: 1.02 0.7;
+  --morning-spring: cubic-bezier(0.25, 1.75, 0.4, 1);
+}
+
+[data-look='both-sides'] .hours {
+  --hours-face: 'Geist', var(--sans, system-ui, sans-serif); --hours-weight: 620; --hours-track: -0.045em;
+  --hours-text: 400 16px/1.45 'Geist', var(--sans, system-ui, sans-serif);
+  --hours-way: turn; --hours-radius: 50%; --hours-shape: 1;
+  --hours-night: radial-gradient(90% 90% at 32% 22%, #8ea6ff, #4a63e6 44%, #2a3cae); --hours-empty: radial-gradient(90% 90% at 32% 22%, #2a2d3a, #191b24 60%);
+}
+
+[data-look='both-sides'] .behind {
+  --behind-tile: #15171d; --behind-radius: 4px; --behind-round: 50%; --behind-pane: 3px; --behind-bit: 999px;
+  --behind-key: radial-gradient(120% 160% at 30% 0, #3a3d4b, #20222b 70%); --behind-key-edge: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --behind-press: 1.02 0.7;
+  --behind-spring: cubic-bezier(0.25, 1.75, 0.4, 1);
+}
+
+/* One drop: soft and near white, big corners, the most bounce */
+[data-look='one-drop'] .tour {
+  --tour-ink: #f2f3f8;
+  --tour-on: linear-gradient(90deg, #6f8bff, #c08cff 40%, #ff9fb0 70%, #ffc48f); --tour-sun: #fff2df;
+  --tour-radius: 30px;
+  --tour-title: 640 20px/1.25 'Onest', var(--sans, system-ui, sans-serif);
+  --tour-text: 420 16px/1.45 'Onest', var(--sans, system-ui, sans-serif);
+  --tour-button: linear-gradient(#ffffff, #dfe2f1); --tour-button-ink: #14161d;
+  --tour-button-edge: inset 0 -5px 10px -4px rgba(96, 88, 170, 0.45), inset 0 2px 3px #fff;
+  --tour-press: 1.12 0.72;
+  --tour-spring: cubic-bezier(0.3, 2, 0.45, 1);
+}
+[data-look='one-drop'] .morning {
+  --morning-radius: 30px;
+  --morning-title: 640 18px/1.3 'Onest', var(--sans, system-ui, sans-serif);
+  --morning-chip: rgba(255, 255, 255, 0.1); --morning-chip-edge: inset 0 2px 3px rgba(255, 255, 255, 0.16), inset 0 -4px 8px -4px rgba(0, 0, 0, 0.5);
+  --morning-button-radius: 999px; --morning-press: 1.12 0.72;
+  --morning-spring: cubic-bezier(0.3, 2, 0.45, 1);
+}
+[data-look='one-drop'] .hours {
+  --hours-face: 'Onest', var(--sans, system-ui, sans-serif); --hours-weight: 680; --hours-track: -0.045em;
+  --hours-text: 420 16px/1.45 'Onest', var(--sans, system-ui, sans-serif);
+  --hours-way: drip; --hours-radius: 40%; --hours-shape: 1;
+  --hours-night: linear-gradient(#8ea2ff, #4d62e4); --hours-night-edge: inset 0 2px 3px rgba(255, 255, 255, 0.5), inset 0 -6px 10px -4px rgba(24, 24, 120, 0.55);
+}
+[data-look='one-drop'] .behind {
+  --behind-label: 560 15px/1.3 'Onest', var(--sans, system-ui, sans-serif);
+  --behind-text: 420 clamp(18px, 1.7cqw, 21px)/1.45 'Onest', var(--sans, system-ui, sans-serif);
+  --behind-head: 640 clamp(19px, 1.7cqw, 22px)/1.25 'Onest', var(--sans, system-ui, sans-serif);
+  --behind-small: 420 16px/1.45 'Onest', var(--sans, system-ui, sans-serif);
+  --behind-tile: #1f222c; --behind-edge: inset 0 2px 3px rgba(255, 255, 255, 0.07); --behind-radius: 30px; --behind-round: 22px; --behind-pane: 13px;
+  --behind-key: rgba(255, 255, 255, 0.1); --behind-key-edge: inset 0 2px 3px rgba(255, 255, 255, 0.16), inset 0 -4px 8px -4px rgba(0, 0, 0, 0.5);
+  --behind-press: 1.12 0.72;
+  --behind-spring: cubic-bezier(0.3, 2, 0.45, 1);
+}

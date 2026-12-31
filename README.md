@@ -53,6 +53,12 @@ address to see it.
   changing a miniature, record it again with `node tools/film-minis.mjs <name>` (needs
   ffmpeg and Chrome's headless shell, see the top of that file).
 - `src/projects.js`, `src/pages.js`, `src/pages.css`: the project pages and their content.
+- `src/spring.js`: the springs, all of them. Everything that bounces takes one by name (`tap`,
+  `pop`, `land`, `turn`, `travel`, `jelly`), in CSS as `--tap` and so on. `feel('heavy')`,
+  `feel('light')` or `feel('soft')` changes the whole site's hand at once.
+- `src/talk-button.js`: the travelling "Let's talk" button. It knows nothing about the hero or
+  the sections; the page tells it where it may sit and what it says (top of the file).
+- `src/press.js`: everything that can be pressed gives under the finger and springs back.
 - `src/glow.css`: the look. Graphite ground, moonlight glow, lime on one thing per screen.
 - `src/study.js`: a small panel for trying three accent colours, until one is chosen.
 - `dev/minis.html`: the five miniatures on one page, for working on them.

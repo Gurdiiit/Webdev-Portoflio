@@ -38,7 +38,7 @@
   --behind-small: 400 16px/1.45 'DL Text', var(--sans, system-ui, sans-serif);
   --behind-tile: linear-gradient(#161a25, #12151d); --behind-edge: inset 0 1px 0 rgba(255, 255, 255, 0.09); --behind-radius: 10px;
   --behind-key: linear-gradient(#262c3b, #1d2230); --behind-key-edge: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 3px 0 #07090d; --behind-key-radius: 7px;
-  --behind-key-on: #ffb27d; --behind-key-on-ink: #1c0f08; --behind-press: 1.02 0.92; --behind-round: 10px;
+  --behind-key-on: #ffb27d; --behind-key-on-ink: #1c0f08; --behind-press: 1.02 0.92; --behind-round: 10px; --behind-pane: 6px; --behind-bit: 6px;
   --behind-spring: cubic-bezier(0.34, 1.25, 0.5, 1);
 }
 
@@ -70,7 +70,7 @@
 }
 
 [data-look='both-sides'] .behind {
-  --behind-tile: #15171d; --behind-radius: 4px; --behind-round: 50%;
+  --behind-tile: #15171d; --behind-radius: 4px; --behind-round: 50%; --behind-pane: 3px; --behind-bit: 999px;
   --behind-key: radial-gradient(120% 160% at 30% 0, #3a3d4b, #20222b 70%); --behind-key-edge: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
   --behind-press: 1.02 0.7;
   --behind-spring: cubic-bezier(0.25, 1.75, 0.4, 1);
@@ -106,7 +106,7 @@
   --behind-text: 420 clamp(18px, 1.7cqw, 21px)/1.45 'Onest', var(--sans, system-ui, sans-serif);
   --behind-head: 640 clamp(19px, 1.7cqw, 22px)/1.25 'Onest', var(--sans, system-ui, sans-serif);
   --behind-small: 420 16px/1.45 'Onest', var(--sans, system-ui, sans-serif);
-  --behind-tile: #1f222c; --behind-edge: inset 0 2px 3px rgba(255, 255, 255, 0.07); --behind-radius: 30px; --behind-round: 22px;
+  --behind-tile: #1f222c; --behind-edge: inset 0 2px 3px rgba(255, 255, 255, 0.07); --behind-radius: 30px; --behind-round: 22px; --behind-pane: 13px;
   --behind-key: rgba(255, 255, 255, 0.1); --behind-key-edge: inset 0 2px 3px rgba(255, 255, 255, 0.16), inset 0 -4px 8px -4px rgba(0, 0, 0, 0.5);
   --behind-press: 1.12 0.72;
   --behind-spring: cubic-bezier(0.3, 2, 0.45, 1);

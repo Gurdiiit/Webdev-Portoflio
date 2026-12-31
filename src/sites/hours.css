@@ -2,7 +2,6 @@
 .hours {
   /* what a look may change */
   --hours-ink: var(--ink, #eef0f6);
-  --hours-font: 620 var(--sans, system-ui, sans-serif);
   --hours-weight: 620; --hours-face: var(--sans, system-ui, sans-serif); --hours-track: -0.035em;
   --hours-text: 400 16px/1.45 var(--sans, system-ui, sans-serif);
   --hours-way: sink;                                              /* sink, turn or drip */
@@ -19,10 +18,9 @@
 .hours__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr); gap: 5cqw; align-items: end; }
 .hours__say { padding-bottom: 0.34em; font-family: var(--hours-face); font-weight: var(--hours-weight); font-size: clamp(34px, 5.1cqw, 66px); line-height: 1.05; letter-spacing: var(--hours-track); text-wrap: balance; }
 .hours__say b { font-weight: inherit; white-space: nowrap; transition: color 0.4s; }
-.hours__from { color: #9db0ff; }
+.hours__from { display: inline-block; color: #9db0ff; transform-origin: 50% 90%; }
 .hours__to { display: inline-block; min-width: 0.62em; color: #9db0ff; font-variant-numeric: tabular-nums; transform-origin: 50% 90%; }
-:is(.hours.is-warm) .hours__to { color: #ffbd8a; }
-.hours:not(.is-on) .hours__to { color: #ffbd8a; }
+.hours:is(.is-warm, :not(.is-on)) .hours__to { color: #ffbd8a; }
 
 /* the wall is cut off at the ground, so that is where the towers come from and go to */
 .hours__wall {
@@ -33,7 +31,6 @@
 .hours__wall i { position: relative; display: block; aspect-ratio: var(--hours-shape); border-radius: var(--hours-radius); background: var(--hours-empty); }
 .hours__wall b { position: absolute; inset: 0; display: block; border-radius: inherit; background: var(--hours-night); box-shadow: var(--hours-night-edge); transform-origin: 50% 100%; opacity: 0; }
 .is-on .hours__wall b { opacity: 1; }
-.is-on.is-told .hours__wall i:nth-child(n + 6) b { opacity: 0; }
 /* the five that stay: a small sunrise, palest at the top */
 .hours__wall i:nth-child(-n + 5) b::before, .hours__wall i:nth-child(-n + 5) b::after { content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity 0.34s calc(var(--late) * 1s); }
 .hours__wall i:nth-child(-n + 5) b::before { inset: -70%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 158, 96, 0.4), rgba(255, 150, 96, 0.12) 56%, transparent); }
@@ -50,4 +47,5 @@
 @container hours (max-width: 759.9px) {
   .hours__in { grid-template-columns: minmax(0, 1fr); gap: 34px; }
   .hours__say { padding-bottom: 0; font-size: clamp(34px, 9.6cqw, 58px); }
+  .hours__wall { margin-top: -28px; padding-top: 28px; }   /* what comes from above comes from under the line, not over it */
 }

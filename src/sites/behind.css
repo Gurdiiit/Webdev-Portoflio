@@ -34,11 +34,13 @@
 .behind__tile:nth-child(-n + 2) .behind__picture { height: 290px; }
 .behind__say { padding: 6px 24px 26px; }
 .behind__say h4 { font: var(--behind-head); letter-spacing: -0.015em; }
-.behind__say p { margin-top: 6px; font: var(--behind-small); color: var(--behind-ink-2); text-wrap: pretty; }
+.behind__say { display: flex; flex-direction: column; flex: 1; }
+.behind__say p { margin-top: 6px; font: var(--behind-small); color: color-mix(in srgb, var(--behind-ink) 80%, transparent); text-wrap: pretty; }
+.behind__say .behind__by { margin-top: auto; padding-top: 12px; font: var(--behind-label); font-weight: 460; color: var(--behind-ink-2); }
 .is-plain .behind__picture { display: none; } .is-plain .behind__say { padding-top: 24px; }
 
 /* keys inside the pictures, in the look's own shape */
-.behind__key { height: 40px; padding: 0 15px; border: 0; border-radius: var(--behind-key-radius); background: var(--behind-key); box-shadow: var(--behind-key-edge); color: inherit; font: var(--behind-small); font-size: 15px; font-weight: 560; line-height: 1; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: scale 0.4s var(--behind-spring), background 0.2s, color 0.2s; }
+.behind__key { min-width: 46px; height: 40px; padding: 0 15px; border: 0; border-radius: var(--behind-key-radius); background: var(--behind-key); box-shadow: var(--behind-key-edge); color: inherit; font: var(--behind-small); font-size: 15px; font-weight: 560; line-height: 1; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: scale 0.4s var(--behind-spring), background 0.2s, color 0.2s; }
 .behind__key:active { scale: var(--behind-press); transition-duration: 0.09s; }
 .behind__key[aria-checked='true'], .behind__key[aria-selected='true'] { background: var(--behind-key-on); color: var(--behind-key-on-ink); }
 
@@ -46,7 +48,7 @@
   .behind__part, .has-tiles .behind__part { grid-column: 1 / -1; }
   .behind__in { gap: 26px 16px; }
   /* a row to swipe, with the next one showing at the edge */
-  .behind__tiles { display: flex; gap: 12px; margin: 0 calc(var(--behind-bleed) * -1); padding: 0 var(--behind-bleed) !important; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 var(--behind-bleed); scrollbar-width: none; }
+  .behind .behind__tiles { display: flex; gap: 12px; margin: 0 calc(var(--behind-bleed) * -1); padding: 0 var(--behind-bleed); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 var(--behind-bleed); scrollbar-width: none; }
   .behind__tiles::-webkit-scrollbar { display: none; }
   .behind__tile { flex: none; width: min(82%, 380px); scroll-snap-align: start; scroll-snap-stop: always; }
   .behind__tile .behind__picture, .behind__tile:nth-child(-n + 2) .behind__picture { height: 250px; }

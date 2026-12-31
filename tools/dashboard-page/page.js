@@ -4,6 +4,7 @@
 //   npx vite build --config tools/dashboard-page/vite.config.js   into dist-dashboard
 import '../../src/style.css';
 import '../../src/sites/looks.css';
+import { feel } from '../../src/spring.js';
 import words from '../../src/sites/daybreak.words.js';
 import { createTour } from '../../src/sites/tour.js';
 import { createHours } from '../../src/sites/hours.js';
@@ -13,8 +14,9 @@ import { createMorning } from '../../src/sites/morning.js';
 
 const root = document.documentElement, looks = [...document.querySelectorAll('[data-look-is]')];
 const GROUND = { 'first-light': '#0b0d12', 'both-sides': '#0d0e12', 'one-drop': '#14161d' };
+const HAND = { 'first-light': 'heavy', 'both-sides': 'light', 'one-drop': 'soft' };
 const wear = (look) => {
-  root.dataset.look = look;
+  root.dataset.look = look; feel(HAND[look]);
   document.querySelector('[name="theme-color"]').content = GROUND[look];
   looks.forEach((b) => { const on = b.dataset.lookIs === look; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
 };

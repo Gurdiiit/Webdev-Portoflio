@@ -58,6 +58,10 @@ address to see it.
   `feel('light')` or `feel('soft')` changes the whole site's hand at once.
 - `src/talk-button.js`: the travelling "Let's talk" button. It knows nothing about the hero or
   the sections; the page tells it where it may sit and what it says (top of the file).
+- `src/talk-looks.css`: that button dressed for each of the three new directions: a block that
+  goes into the ground, a disc, a drop of gel. `feel('heavy' | 'light' | 'soft')` picks one.
+- `src/panel.js`: how the wide menu and the phone's menu screen move, for all three directions.
+  The page's own script says what is open; this gets it there.
 - `src/press.js`: everything that can be pressed gives under the finger and springs back.
 - `src/glow.css`: the look. Graphite ground, moonlight glow, lime on one thing per screen.
 - `src/study.js`: a small panel for trying three accent colours, until one is chosen.

@@ -28,7 +28,7 @@ export const GROUPS = [
   { id: 'finding', name: 'Finding a product', line: 'From a few hundred products to the right one.' },
   { id: 'product', name: 'Product page', line: 'Where a customer makes up their mind.' },
   { id: 'trust', name: 'Trust', line: 'What a new customer looks for before paying a store they have never used.' },
-  { id: 'buying', name: 'Buying', line: 'From the first press to checkout.' },
+  { id: 'buying', name: 'Buying', line: 'From the first press to checkout. The offers here are made up.' },
   { id: 'asking', name: 'Asking first', line: 'For customers who want to talk before they pay.' },
   { id: 'reach', name: 'Always in reach', line: 'What stays with a customer down the whole page.' },
   { id: 'materials', name: 'Materials and drawings', line: 'What makes each store look like itself.' },
@@ -81,19 +81,19 @@ export const ELEMENTS = [
     in: ['khadi-india'],
   },
   {
-    id: 'top-line', group: 'first-look', name: 'Line above the header', lay: 'cards', tall: [150, 170], show: false,
+    id: 'top-line', group: 'first-look', name: 'Line above the header', lay: 'cards', tall: [150, 170],
     does: 'One line above everything, for free delivery, a code or a festival.',
     also: 'announcement bar, marquee, ticker, offer, free delivery',
     in: ['khadi-india', 'shiva-opticals', 'woodizm-studio'],
   },
   {
-    id: 'picture-frames', group: 'first-look', name: 'Picture frames', lay: 'cards', tall: [360, 400], show: false,
+    id: 'picture-frames', group: 'first-look', name: 'Picture frames', lay: 'cards', tall: [360, 400],
     does: 'Pictures sit in the store’s own shape: an arch, a polaroid, a stitched edge.',
     also: 'image, photo, mask, arch, polaroid',
     in: ['khadi-india', 'tanjore', 'woodizm-studio', 'shiva-opticals'],
   },
   {
-    id: 'brand-row', group: 'first-look', name: 'Row of brands', lay: 'wide', tall: [150, 150], show: false,
+    id: 'brand-row', group: 'first-look', name: 'Row of brands', lay: 'wide', tall: [150, 150],
     does: 'The names a customer came looking for, right under the first banner.',
     also: 'logos, marquee, brand strip',
     in: ['shiva-opticals'],
@@ -119,13 +119,13 @@ export const ELEMENTS = [
     in: ['khadi-india', 'shiva-opticals', 'tanjore', 'chothu-ram-sant-ram', 'woodizm-studio'],
   },
   {
-    id: 'links', group: 'menus', name: 'Breadcrumbs and links', tall: [180, 200], show: false,
+    id: 'links', group: 'menus', name: 'Breadcrumbs and links', tall: [180, 200],
     does: 'Shows a customer where they are, and the way back.',
     also: 'breadcrumb, text link, back',
     in: ['khadi-india', 'shiva-opticals', 'woodizm-studio'],
   },
   {
-    id: 'footer', group: 'menus', name: 'Footer', lay: 'wide', tall: [560, 440], show: false,
+    id: 'footer', group: 'menus', name: 'Footer', lay: 'wide', tall: [560, 440],
     does: 'Where people scroll to for the hours, the address and the policies.',
     also: 'bottom of the page, contact, opening hours',
     in: ['tanjore', 'khadi-india'],
@@ -145,7 +145,7 @@ export const ELEMENTS = [
     in: ['shiva-opticals'],
   },
   {
-    id: 'shop-by', group: 'finding', name: 'Shop by need', lay: 'cards', tall: [470, 480], show: false,
+    id: 'shop-by', group: 'finding', name: 'Shop by need', lay: 'cards', tall: [470, 480],
     does: 'For customers who know the herb or the frame shape they want, and no product names.',
     also: 'concern, ingredient, shape, category, herb',
     in: ['khadi-india', 'shiva-opticals'],
@@ -163,7 +163,7 @@ export const ELEMENTS = [
     in: ['khadi-india', 'shiva-opticals', 'woodizm-studio'],
   },
   {
-    id: 'section-heading', group: 'finding', name: 'Section headings', lay: 'cards', tall: [230, 240], show: false,
+    id: 'section-heading', group: 'finding', name: 'Section headings', lay: 'cards', tall: [230, 240],
     does: 'Says what comes next, and links to all of it.',
     also: 'title, heading, view all, ruler',
     in: ['khadi-india', 'tanjore', 'woodizm-studio'],
@@ -267,19 +267,19 @@ export const ELEMENTS = [
     in: ['chothu-ram-sant-ram'],
   },
   {
-    id: 'whatsapp', group: 'asking', name: 'WhatsApp button', lay: 'cards', tall: [300, 300], show: false,
+    id: 'whatsapp', group: 'asking', name: 'WhatsApp button', lay: 'cards', tall: [336, 310],
     does: 'Opens WhatsApp with the message already started.',
     also: 'chat, message, contact, click to chat',
     in: ['chothu-ram-sant-ram', 'tanjore'],
   },
   {
-    id: 'chat', group: 'asking', name: 'Chat for common questions', lay: 'cards', tall: [540, 540], show: false,
+    id: 'chat', group: 'asking', name: 'Chat for common questions', lay: 'cards', tall: [540, 540],
     does: 'Hours, menu and catering, answered from the café’s own list.',
     also: 'chatbot, faq, assistant, help',
     in: ['tanjore'],
   },
   {
-    id: 'form-fields', group: 'asking', name: 'Form fields', lay: 'cards', tall: [430, 430], show: false,
+    id: 'form-fields', group: 'asking', name: 'Form fields', lay: 'cards', tall: [430, 430],
     does: 'The label never disappears, and a mistake is pointed out next to the field it is in.',
     also: 'input, form, label, error, checkbox, consent',
     in: ['khadi-india', 'chothu-ram-sant-ram', 'tanjore'],
@@ -301,19 +301,19 @@ export const ELEMENTS = [
 
   /* ---------- materials and drawings ---------- */
   {
-    id: 'textures', group: 'materials', name: 'Materials', lay: 'band', tall: [150, 340], show: false,
+    id: 'textures', group: 'materials', name: 'Materials', lay: 'band', tall: [150, 340],
     does: 'Cloth, glass, clay, steel and wood. Each store is built from what it sells.',
     also: 'texture, background, surface, fabric',
     in: ['khadi-india', 'shiva-opticals', 'tanjore', 'chothu-ram-sant-ram', 'woodizm-studio'],
   },
   {
-    id: 'drawings', group: 'materials', name: 'Drawings', lay: 'cards', tall: [420, 440], show: false,
+    id: 'drawings', group: 'materials', name: 'Drawings', lay: 'cards', tall: [420, 440],
     does: 'Drawn line by line for one store. No other store has them.',
     also: 'illustration, icon, svg, kolam, herbs, line art',
     in: ['khadi-india', 'tanjore', 'shiva-opticals'],
   },
   {
-    id: 'stitches', group: 'materials', name: 'Running stitch', lay: 'wide', tall: [260, 260], show: false,
+    id: 'stitches', group: 'materials', name: 'Running stitch', lay: 'wide', tall: [260, 260],
     does: 'A line of thread runs round the buttons and cards, as if one hand had sewn the whole store.',
     also: 'border, dashed, outline, thread, needle',
     in: ['khadi-india'],

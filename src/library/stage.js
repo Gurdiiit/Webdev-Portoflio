@@ -59,9 +59,9 @@ export async function raise(stage) {
     host.className = 'lb-host';
     const c = context(act, host, root);
     const inside = typeof piece.html === 'function' ? piece.html(c) : piece.html;
-    root.innerHTML = `<div class="in"><div class="all ${piece.store?.cls ?? ''}${piece.middle ? ' middle' : ''}">${inside}</div></div>`;
+    root.innerHTML = `<div class="lb-room"><div class="all ${piece.store?.cls ?? ''}${piece.middle ? ' middle' : ''}">${inside}</div></div>`;
     dress(root, [base, ...(piece.store?.css ? [piece.store.css] : []), ...(piece.css ? [piece.css] : [])]);
-    c.box = root.querySelector('.in');
+    c.box = root.querySelector('.lb-room');
     if (piece.ground) stage.style.setProperty('--ground', piece.ground);
     stage.prepend(host);
     act.host = host;

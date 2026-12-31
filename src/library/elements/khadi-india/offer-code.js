@@ -3,16 +3,16 @@
 import { css, html } from '../../kit.js';
 import store, { ic, sw } from './_store.js';
 
-const CODE = 'KASHIPUR';
+const CODE = 'TEST10';
 export default {
   store, middle: true,
   css: css`
 .w { width: min(430px, 100cqw - 32px); } .cpn { grid-template-columns: auto minmax(0, 1fr) auto; padding: 14px 14px 14px 16px; border-radius: 18px; } .cpn-ic { width: 42px; height: 42px; } .cpn-t strong { font-size: 16px; } .cpn-t > span { font-size: 13px; } .cpn-btn { height: 44px; min-width: 84px; padding: 0 15px; font-size: 12px; }
-.code { display: inline-block; margin-top: 3px; font: 600 14px/1 var(--lf); letter-spacing: .1em; color: #a3122a; }
+.cpn .code { justify-self: start; width: auto; padding: 0; border: 0; background: none; box-shadow: none; margin-top: 4px; font: 600 14px/1 var(--lf); letter-spacing: .1em; color: #a3122a; }
 .use { position: relative; display: flex; gap: 9px; margin-top: 14px; padding: 14px; border-radius: 20px; background: #fffdf8; box-shadow: 0 0 0 1px #10231a1a; } .use .field { flex: 1; min-width: 0; font-family: var(--lf); letter-spacing: .1em; text-transform: uppercase; } .use .field::placeholder { letter-spacing: 0; text-transform: none; font-family: var(--bf); } .use .btn { padding: 0 20px; }
 .fly { position: absolute; left: 0; top: 0; z-index: 5; padding: 8px 12px; border-radius: 10px; background: #fbf0d2; box-shadow: 0 6px 16px #10231a33; font: 600 14px/1 var(--lf); letter-spacing: .1em; color: #a3122a; pointer-events: none; }
 .ok { display: flex; align-items: center; gap: 9px; min-height: 22px; margin: 12px 4px 0; color: #1f4d36; font-size: 14.5px; font-weight: 600; opacity: 0; transform: translateY(-6px); transition: opacity .3s, transform .5s cubic-bezier(.3, 1.4, .5, 1); } .is-on .ok { opacity: 1; transform: none; }`,
-  html: html`<div class="w"><div class="cpn">${sw}<span class="cpn-ic">${ic('tick', 21)}</span><span class="cpn-t"><strong>A code for this order</strong><span class="code">${CODE}</span></span><button class="cpn-btn" data-copy>Copy</button></div>
+  html: html`<div class="w"><div class="cpn">${sw}<span class="cpn-ic">${ic('tick', 21)}</span><span class="cpn-t"><strong>Your code</strong><span class="code">${CODE}</span></span><button class="cpn-btn" data-copy>Copy</button></div>
 <form class="use"><input class="field" aria-label="Discount code" placeholder="Discount code" autocomplete="off" spellcheck="false"><button class="btn btn-ivory" data-apply>${sw}Apply</button></form><p class="ok" role="status">${ic('tick', 19)}<span></span></p></div>`,
   start(c) {
     const w = c.$('.w'), box = c.$('.field'), copy = c.$('[data-copy]'), ok = c.$('.ok span');
@@ -29,7 +29,7 @@ export default {
     c.press('[data-apply]', () => {
       const typed = box.value.trim().toUpperCase();
       if (!typed) { box.focus(); return; }
-      ok.textContent = typed === CODE ? `${CODE} is on. It comes off at the checkout.` : 'That one is not a code of ours.';
+      ok.textContent = typed === CODE ? `${CODE} is on. The discount comes off at the checkout.` : 'That code doesn’t work here.';
       c.$('.ok svg').style.display = typed === CODE ? '' : 'none'; c.$('.ok').style.color = typed === CODE ? '' : '#a3122a';
       w.classList.remove('is-on'); void w.offsetWidth; w.classList.add('is-on');
     });

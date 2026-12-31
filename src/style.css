@@ -336,7 +336,7 @@ img { display: block; max-width: 100%; }
 .pill--mid { height: 48px; padding: 0 22px; gap: 12px; }
 
 /* captions under the boards */
-.board-cap { position: absolute; left: 0; top: 0; z-index: 2; display: flex; flex-wrap: wrap; justify-content: center; align-items: baseline; gap: 4px 10px; margin: 0; opacity: 0; pointer-events: none; text-align: center; will-change: transform, opacity; }
+.board-cap { position: absolute; left: 0; top: 0; z-index: 2; display: flex; justify-content: center; align-items: baseline; gap: 10px; white-space: nowrap; margin: 0; opacity: 0; pointer-events: none; text-align: center; will-change: transform, opacity; }
 .board-cap span { font: 500 var(--t-label)/1 var(--mono); letter-spacing: 0.1em; color: color-mix(in srgb, var(--glow) 85%, var(--ink)); }
 .board-cap b { font-size: var(--t-small); font-weight: 540; letter-spacing: -0.01em; color: var(--ink); }
 .statement {
@@ -532,6 +532,7 @@ img { display: block; max-width: 100%; }
   .lede p { max-width: 21em; }
   .lede .pill { height: 50px; justify-content: center; }
   .hero__foot { display: none; }
+  .board-cap { gap: 6px; }
   .statement {
     position: relative;
     left: auto; top: auto; bottom: auto;

@@ -22,7 +22,7 @@ pile of 22 parts that said it all at once.
 | 4 | Gather | All five boards move at once. | They leave one after another. |
 | 5 | Hand-off | Two boards fly across the heading "Selected work"; three more come in from the side, standing on edge over the card before. Two different moves for one job. | The stack drops out of the bottom of the screen. Every card then gets its board the same way: it swings down from the card's top edge, lies flat, turns over into the site. |
 | 6 | After the cards | The 3D never comes back; About, Parts and Contact share one fade-up. | A sixth, blank button waits over the contact form. The visitor's brand name is painted onto it as they type. |
-| 7 | Everywhere | 14 durations and three kinds of reveal. | Three gestures, three speeds (below). One reveal: light falls over a block from its top edge (`src/light.js`). |
+| 7 | Everywhere | 14 durations and three kinds of reveal. | Three gestures, three speeds (below). One reveal for every block (`src/light.js`), changed on 31 December, see the end. |
 | 8 | Phone | The page is wider than the screen once it scrolls; the menu button is cut off. | The drifting lights spilled past the edge. They now sit in a clipped layer and the page itself is clipped. |
 
 ## Three gestures, used everywhere
@@ -32,7 +32,7 @@ pile of 22 parts that said it all at once.
    the boards, the cards, the way into a project page, the blank button.
 3. **Lights on**: things are lit from above rather than faded in. The button, the name, headings.
 
-Three speeds: glide 1.2 s, settle 0.7 s, press 0.09 s in and 0.7 s back.
+The speeds are tokens at the top of `src/style.css`; the numbers changed on 31 December, see the end.
 
 ## The opening, second by second
 
@@ -129,3 +129,42 @@ the project pages, the copy and the contact form.
 | 0.86 to 1.0 | The stack drops |
 
 The group shrinks when the sky is short of room, so it stays clear of the menu and the name.
+
+## Speed and text (31 December 2026)
+
+The owner found the reveals and the work cards slow, wanted 60 frames a second, and asked for the
+text to be tidied in size and placement only. The plan was approved as a whole.
+
+**Speed**
+
+| What | Before | Now |
+|---|---|---|
+| A block arriving | A mask swept down over 1.2 s, once 10% of the way up the window | Opacity and a 10 px rise over 0.45 s, as soon as it enters; headings line by line, 0.05 s apart |
+| A work card's board | Turned into the site after the whole card was on screen | Starts with the card's top edge, shows the site at about half, faces you once the card is in |
+| Controls | 0.7 s | 0.3 s |
+| Menu links | 1.6 s | 0.9 s |
+| A step of the form | 1 s | 0.55 s |
+
+The mask was the expensive part: it was painted again on every frame, for every block. Opacity and
+transform are moved by the graphics chip alone. Don't bring a mask, a filter or an animated size
+back into anything that moves while the page scrolls. The opening keeps its own slower speed.
+
+On a computer Khadi's window is a whole page and takes up to a third of a second to put in, so
+`bringKhadi()` does it while the visitor rests on the first screen.
+
+**Text**: ten sizes, as tokens (`--t-*`); the site's name and a project's name have their own.
+Anything new takes one of these.
+
+| | Phone | Computer (1440) |
+|---|---|---|
+| Section heading | 44 | 81 |
+| A heading that is a sentence | 32 | 56 |
+| Card names, questions, summaries | 24 | 32 |
+| One of a list, menu links | 20 | 24 |
+| Reading text, form fields | 17 | 17 |
+| Hints, choices, facts, captions | 14 | 14 |
+| Buttons | 13 | 13 |
+| Capitals in the mono face | 12 | 12 |
+
+**Placement**: words start at `--e` (20 px, 24 px on a computer), boxes at `--g` (12 px, 24 px). A
+label sits 20 px above its heading, the text 28 px below it, a list 48 px below.

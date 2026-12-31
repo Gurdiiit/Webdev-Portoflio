@@ -327,7 +327,7 @@ export function slider(root, { onChange }) {
     stops.forEach((s, i) => s.classList.toggle('is-lit', known && i <= value));
     tell(known ? names[value] : value === 'unsure' ? input.dataset.unsure : words.choose, !known);
     input.value = known ? value : 0;
-    input.setAttribute('aria-valuetext', known ? names[value] : value === 'unsure' ? input.dataset.unsure : words.choose);
+    input.setAttribute('aria-valuetext', known ? names[value] : value === 'unsure' ? input.dataset.unsure : words.empty);
     if (!width) return;
     if (now) put(bead, { x: at(known ? value : 0) }, draw);
     else if (!held) move(bead, { x: at(known ? value : 0) }, 'land', { draw });

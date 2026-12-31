@@ -6,6 +6,8 @@
 @layer tk.base {
   /* --tk-head is the height of the site's header while it is in view, --tk-foot what the lime
      button takes: an open list stays between the two */
+  /* what the keyboard moves to is never left under the header or the lime button */
+  html:has(.tk-contact) { scroll-padding: 84px 0 116px; }
   .tk-contact { --tk-edge-x: 16px; --tk-head: 58px; --tk-foot: 78px; --tk-t-title: 26px; padding: 0 var(--tk-edge-x) 72px; max-width: 1480px; margin: 0 auto; }
   .tk-intro { padding: 26px 4px 18px; }
   .tk-intro__title { max-width: 9ch; font-size: clamp(46px, 5.6vw, 88px); font-weight: 520; line-height: 0.96; letter-spacing: -0.048em; }

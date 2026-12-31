@@ -19,7 +19,9 @@ const wording = (el) => (el.getAttribute('aria-label') || el.textContent).trim()
 const round = (el) => Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, el.offsetHeight / 2);
 
 let one = null;
-export const openSheet = (from, options) => (one ||= new Sheet(options.brief, options.art)).open(from, options);
+// Built ahead of time, out of sight, so that the first press opens it at once.
+export const makeSheet = ({ brief, art }) => (one ||= new Sheet(brief, art));
+export const openSheet = (from, options) => makeSheet(options).open(from, options);
 
 class Sheet {
   constructor(brief, art) {
@@ -59,16 +61,37 @@ class Sheet {
     this.watchKeyboard();
   }
 
+  // The first drawing of so many letters, pictures and edges is what costs a phone time. So the
+  // window is drawn once where nobody can see it, a piece at a time, whenever the browser is
+  // idle. After that it opens without a late picture.
+  async warm() {
+    const { el } = this, idle = () => new Promise((r) => { (window.requestIdleCallback || requestAnimationFrame)(r); });
+    if (this.isOpen || this.warming) return;
+    this.warming = [...el.querySelectorAll('[data-skin], [data-top], [data-step="need"] :is(.tk-title, .tk-group__name, .tk-group__more, [data-key]), [data-foot]')];
+    this.show('need'); this.draw(this.full());
+    el.inert = true; el.classList.add('is-warming'); el.setAttribute('open', '');
+    for (const part of this.warming) { await idle(); if (!this.warming) return; part.style.visibility = 'visible'; }
+    await idle(); requestAnimationFrame(() => requestAnimationFrame(() => this.cool()));
+  }
+  cool() {
+    if (!this.warming) return;
+    for (const part of this.warming) part.style.visibility = '';
+    this.warming = null;
+    this.el.inert = false; this.el.classList.remove('is-warming'); this.el.removeAttribute('open');
+  }
+
   /* ---------- opening and closing ---------- */
   // `button` is the site's own travelling button, if it has one: { el, rect(), hold(), moving }
   open(from, { need, side, href, button } = {}) {
     if (this.isOpen || this.closing) return;
+    this.cool();
     this.from = from || null; this.button = button || null;
     this.isOpen = true;
     const all = this.$('[data-all]');
     if (href) all.href = href;
     // what the pressed thing already said is not asked again
-    this.at = need ? 'plan' : 'need';
+    // and a window shut by mistake opens again where it was left
+    this.at = need ? 'plan' : !side && this.brief.get('need').length && ORDER.includes(this.left) ? this.left : 'need';
     this.greet = from?.dataset.greet || '';
     this.lock(true);
     this.el.showModal();
@@ -110,7 +133,7 @@ class Sheet {
   }
   async close() {
     if (!this.isOpen) return;
-    this.isOpen = false; this.closing = true;
+    this.isOpen = false; this.closing = true; this.left = this.at;
     removeEventListener('popstate', this.onPop);
     if (this.pushed) { this.pushed = false; history.back(); }
     for (const d of Object.values(this.fields.drops)) d.close(true);
@@ -201,6 +224,7 @@ class Sheet {
     this.$('[data-count]').textContent = i < 0 ? '' : words.step(i + 1, ORDER.length);
     this.el.setAttribute('aria-labelledby', this.step().getAttribute('aria-labelledby'));
     this.$('[data-all]').hidden = name !== 'need' && name !== 'plan';
+    this.$('[data-quick]').hidden = name === 'after' && this.state !== 'failed';
     this.steps.scrollTop = 0;
     this.problem.textContent = '';
   }
@@ -248,6 +272,7 @@ class Sheet {
     if (direct) { this.roll(words.sending); this.go.classList.add('is-busy'); }
     const { state, again } = await deliver(this.brief.all, this.brief.here);
     this.sending = false; this.go.classList.remove('is-busy');
+    this.state = state;
     const said = words.after[state];
     this.$('#tks-after').textContent = said.title;
     this.$('[data-after-text]').textContent = said.text;

@@ -15,9 +15,13 @@ export const limits = { small: 0.1, large: 0.05 };
 
 /* ---------- the loop ---------- */
 const busy = new Set();
-let frame = 0, last = 0;
+let frame = 0, last = 0, late = 0;
 function loop(now) {
-  const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
+  // One late picture is swallowed, so that nothing jumps. Where every picture is late the
+  // clock keeps real time instead, or everything would run in slow motion.
+  const gone = Math.max(0, now - last) / 1000;
+  late = gone > 0.05 ? late + 1 : 0;
+  const dt = Math.min(late > 2 ? 0.34 : 0.05, gone);
   last = now;
   for (const mover of busy) if (mover.step(dt)) busy.delete(mover);
   frame = busy.size ? requestAnimationFrame(loop) : 0;

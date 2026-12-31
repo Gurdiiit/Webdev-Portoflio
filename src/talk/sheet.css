@@ -13,6 +13,7 @@
     overscroll-behavior: contain;
   }
   .tk-sheet::backdrop { background: none; }
+  .tk-sheet.is-warming { visibility: hidden; opacity: 0.004; pointer-events: none; }
   .tk-veil { position: fixed; inset: -100px; opacity: 0; transition: opacity 0.28s; }
   .is-on > .tk-veil { opacity: 1; }
   .tk-sheet__skin { position: absolute; left: 0; top: 0; will-change: transform, width, height; }
@@ -48,7 +49,7 @@
 
   /* the rim */
   .tk-rim { position: absolute; left: 30px; right: 30px; top: 0; height: 0; pointer-events: none; }
-  .tk-rim::before { content: ''; position: absolute; left: 0; right: 0; top: -0.75px; height: 1.5px; transform: scaleX(var(--fill, 0)); }
+  .tk-rim::before { content: ''; position: absolute; left: 0; right: 0; top: -20px; height: 40px; transform: scaleX(var(--fill, 0)); }
   .tk-rim b { position: absolute; left: 50%; top: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; }
 
   /* typing on a phone: only what is being filled in, and the button */
@@ -75,8 +76,8 @@
 }
 @layer tk.look {
   .tk-veil { background: var(--tk-veil); }
-  .tk-sheet__skin { background: var(--tk-panel); box-shadow: inset 0 0 0 1px var(--tk-ring), var(--tk-shade); }
-  .tk-rim::before { background: linear-gradient(90deg, var(--tk-light-a), #fff 50%, var(--tk-light-b)); box-shadow: 0 0 16px 2px color-mix(in srgb, var(--tk-light-a) 50%, transparent), 0 6px 30px 4px color-mix(in srgb, var(--tk-light-a) 16%, transparent); }
+  .tk-sheet__skin { background: var(--tk-panel); box-shadow: inset 0 0 0 1px var(--tk-ring); }
+  .tk-rim::before { background: linear-gradient(90deg, var(--tk-light-a), #fff 50%, var(--tk-light-b)) 50% 50% / 100% 1.5px no-repeat, radial-gradient(50% 50%, color-mix(in srgb, var(--tk-light-a) 34%, transparent), transparent); }
   .tk-rim b { background: #fff; box-shadow: 0 0 9px 2px var(--tk-light-a); }
   .tk-rim b + b { box-shadow: 0 0 9px 2px var(--tk-light-b); }
   .tk-chip { color: var(--tk-on-ink); }

@@ -1,0 +1,27 @@
+/* Inside every stage, before the element's own styles. The stage stands in for a window:
+   "@container stage (min-width: 750px)" is what "@media (min-width: 750px)" was, 100cqw is
+   its width and 100cqh its height. */
+:host { all: initial; display: block; position: absolute; inset: 0; }
+.in {
+  position: absolute; inset: 0; overflow: hidden; overflow: clip;
+  container: stage / size; contain: layout paint style;
+  font: 400 16px/1.5 system-ui, sans-serif; color: #14161a; text-align: left;
+  -webkit-text-size-adjust: 100%; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  -webkit-tap-highlight-color: transparent;
+}
+.all { position: absolute; inset: 0; overflow: hidden; overflow: clip; }
+.middle { display: grid; place-content: center; place-items: center; }
+*, *::before, *::after { box-sizing: border-box; }
+:where(h1, h2, h3, h4, p, ul, ol, dl, dd, figure, blockquote, fieldset) { margin: 0; padding: 0; border: 0; font-size: inherit; font-weight: inherit; }
+:where(ul, ol) { list-style: none; }
+:where(button, input, select, textarea) { font: inherit; color: inherit; letter-spacing: inherit; margin: 0; }
+:where(button) { border: 0; padding: 0; background: none; cursor: pointer; text-align: inherit; }
+:where(a) { color: inherit; text-decoration: none; }
+:where(img, svg) { display: block; }
+:where(img) { max-width: 100%; }
+:where(button, a, summary, label) { touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+:where([hidden]) { display: none !important; }
+:focus-visible { outline: 2px solid var(--ring, currentColor); outline-offset: 3px; }
+/* a page inside the stage that moves as the visitor scrolls past (see travel in stage.js) */
+.page { position: absolute; left: 0; right: 0; top: 0; will-change: transform; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

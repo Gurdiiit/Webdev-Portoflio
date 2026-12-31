@@ -38,6 +38,7 @@ const store = new Map();
 export function filmIn(host, w) {
   const v = make('<video muted playsinline loop preload="none" tabindex="-1" aria-hidden="true"></video>');
   v.muted = true; v.poster = w.poster; host.append(v);
+  host.style.background = `url(${w.poster}) 50% 0 / cover`; // what shows until the first picture of the film is ready
   if (w.trim) { v.style.height = `${(100 / (1 - w.trim)).toFixed(2)}%`; v.style.top = 'auto'; v.style.bottom = '0'; }
   const o = {
     el: v,

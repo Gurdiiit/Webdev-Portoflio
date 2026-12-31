@@ -56,7 +56,7 @@ const fit = () => { const l = s.rows[6].link; field.style.top = l.style.top; fie
 field.addEventListener('focus', fit);
 field.addEventListener('input', () => { const v = field.value.trim(); brand.set(v); s.rows[6].text = ''; s.say(6, v || T.yours.word); });
 field.addEventListener('keydown', (e) => { if (e.key === 'Enter') field.blur(); });
-s.rows[6].press = () => { fit(); field.hidden = false; field.focus(); };
+s.rows[6].press = () => { fit(); field.hidden = false; field.focus({ preventScroll: true }); };
 if (brand.get()) { field.value = brand.get(); s.rows[6].text = brand.get().toUpperCase().replace(/[^A-Z0-9&\-'. ]/g, ''); }
 
 document.fonts.ready.then(() => { s.size(); s.begin(); after(1.4, () => panes[0].warm()); });

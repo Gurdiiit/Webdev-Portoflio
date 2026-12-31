@@ -20,14 +20,14 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
   const cv = make('<canvas class="words" aria-hidden="true"></canvas>'), cx = cv.getContext('2d');
   stage.prepend(cv);
   const N = rows.length, C = touch ? 9 : 13, d = drawing(draw);
-  let W = 0, S = 0, D = 1, gap = 6, phone = true, focus = -1, lock = -1, hover = -1, dawn = null, G = null, begun = false;
+  let W = 0, S = 0, D = 1, gap = 6, phone = true, focus = -1, lock = -1, hover = -1, G = null, begun = false;
   const total = d.spring(0, PULL); total.rest = 0.05;
   const R = rows.map((o, r) => {
     const link = make(`<a class="row" href="#${o.id}"><span class="sr">${o.label}</span></a>`);
     const pn = make('<div class="pn"></div>');
     if (o.win) pn.append(o.win); if (o.say) pn.append(o.say);
     stage.append(pn, link);
-    link.addEventListener('click', (e) => { e.preventDefault(); if (focus === r && o.press) return o.press(); go(r); });
+    link.addEventListener('click', (e) => { e.preventDefault(); if (focus !== r) go(r); if (me.press) me.press(); });
     if (!touch) { link.addEventListener('pointerenter', () => { hover = r; place(); }); link.addEventListener('pointerleave', () => { if (hover === r) { hover = -1; place(); } }); }
     link.addEventListener('pointerdown', (e) => { const u = e.clientX / innerWidth * (C - 1); me.cols.forEach((s, c) => s.kick(-Math.max(0, 1 - Math.abs(c - u) / 3) * (phone ? 260 : 420))); });
     const me = { ...o, r, link, pn, text: spell(o.word), cols: Array.from({ length: C }, () => { const s = d.spring(0, PULL); s.rest = 0.05; return s; }), open: d.spring(0, PUSH), pop: d.spring(1, FEEL.pop), glow: d.spring(0, FEEL.settle), give: d.spring(0, PULL), sayH: 0, held: false };
@@ -60,10 +60,10 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
       if (win) { win.style.width = `${w}px`; win.style.height = `${o.winH}px`; }
       o.push = o.winH + (win && say ? 10 : 0) + o.sayH;
     } else {
-      o.winH = win ? Math.min(room, W * 0.6 * 0.625) : 0; o.winW = win ? (o.wide || Math.round(o.winH / 0.625)) : 0;
+      o.winH = win ? Math.min(room, W * 0.655 * 0.625) : 0; o.winW = win ? (o.wide || Math.round(o.winH / 0.625)) : 0;
       if (win) { win.style.width = `${o.winW}px`; win.style.height = `${o.winH}px`; }
       const left = W - (win ? o.winW + 32 : 0);
-      if (say) { say.style.width = `${left}px`; o.sayH = say.offsetHeight; } o.push = o.sayH;
+      if (say) { say.style.width = `${left}px`; o.sayH = say.offsetHeight; } o.push = o.sayH + 12;
     }
     o.pn.style.height = `${room + 60}px`;
   }
@@ -101,6 +101,7 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
       const x = o.open.x, ww = Math.max(60, W - Math.max(o.give.x, phone || !o.winW ? 0 : x * (o.winW + 32)));
       const list = setWord(o.text, 0, ww), lw = list.reduce((s, b) => s + b.w, 0) / (list.length || 1);
       const [sv] = weight(lw, 1, { most: phone ? 26 : 56 }), cut = x * (o.push ? o.push + gap : 0), pop = o.pop.x, glow = clamp(o.glow.x);
+      let dawn = null; if (glow > 0.005) { dawn = cx.createLinearGradient(0, 0, ww, 0); DAWN.forEach((c, i) => dawn.addColorStop(i / (DAWN.length - 1), c)); }
       for (const b of list) {
         const hs = heights((b.x + b.w / 2) / W); let y = G.top; for (let i = 0; i < r; i++) y += hs[i] + gap;
         const full = Math.max(4, hs[r] - cut), h = full * pop; y += full - h;
@@ -153,10 +154,10 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
     phone = isPhone(); gap = phone ? 6 : 9; W = stage.clientWidth; S = stage.offsetHeight; D = Math.min(phone ? 2.5 : 2, devicePixelRatio || 1);
     cv.width = Math.round(W * D); cv.height = Math.round(S * D); cv.style.height = `${S}px`;
     wrap.style.height = `${Math.round(S + stepPx() * (N + 0.12))}px`;
-    dawn = cx.createLinearGradient(0, 0, W, 0); DAWN.forEach((c, i) => dawn.addColorStop(i / (DAWN.length - 1), c));
     place(true); d.ask();
   }
   onWidth(size);
+  addEventListener('resize', () => place()); // the bars of a phone's browser move the lime button
   size();
   return {
     rows: R, go, place, size, get focus() { return focus; },

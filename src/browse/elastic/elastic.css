@@ -23,13 +23,13 @@ h1, h2, h3 { font-weight: 560; letter-spacing: -.035em; line-height: 1.04; }
 .say h2 { font-size: clamp(18px, 4.75vw, 22px); line-height: 1.16; letter-spacing: -.028em; }
 .say__keys { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; }
 .say__gain { display: none; }
-.say__go { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--soft); } .say__go b { color: var(--ink); font-weight: 600; margin-right: 4px; } .gel--like { display: none; }
+.say__go { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--soft); } .say__go b { color: var(--ink); font-weight: 600; margin-right: 4px; } 
 
 /* a key is a bead of gel */
 .gel { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border-radius: 22px; overflow: hidden; background: var(--card-2); box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .15), inset 0 -8px 14px -8px rgba(0, 0, 0, .35); font-size: 15px; font-weight: 600; letter-spacing: -.012em; white-space: nowrap; color: var(--ink); isolation: isolate; }
 .gel b { position: relative; font-weight: 600; }
 .gel--main { background: var(--ink); color: #14161d; box-shadow: inset 0 -8px 14px -8px rgba(70, 80, 130, .4); height: 38px; padding: 0 17px; }
-.gel--key { padding: 0 10px; justify-content: center; }
+.gel--key { padding: 0 10px; } .say__go { white-space: nowrap; } .say__go span { overflow: hidden; line-height: 19px; } .say__go span b { display: block; } .say__go .gel { flex: none; height: 38px; padding: 0 15px; } .say__go .gel--main { margin-left: auto; }
 .gel--key::before { content: ''; position: absolute; z-index: -1; inset: 0; background: var(--dawn); opacity: 0; transition: opacity .25s; }
 .gel--key i { position: absolute; z-index: -1; inset: 0; background: rgba(20, 22, 29, .22); transform-origin: 100% 50%; opacity: 0; }
 .gel--key.is-on { color: #17131c; } .gel--key.is-on::before { opacity: 1; } .gel--key.is-on i { opacity: 1; animation: run-out var(--sec, 6s) linear forwards; } .gel--key.is-theirs i { animation: none; opacity: 0; }
@@ -37,7 +37,7 @@ h1, h2, h3 { font-weight: 560; letter-spacing: -.035em; line-height: 1.04; }
 @media (max-width: 899px) and (max-height: 610px) { .say h2 { font-size: 17px; } .gel { height: 38px; } .say { gap: 7px; } }
 @media (min-width: 900px) {
   .say { gap: 0; padding: 0; } .say h2 { font-size: clamp(24px, 2.1vw, 36px); line-height: 1.08; } .say__keys { margin: 22px 0 14px; gap: 8px; max-width: 460px; } .gel { height: 50px; border-radius: 25px; font-size: 16px; padding: 0 24px; } .gel--key { padding: 0 14px; }
-  .say__gain { display: block; font-size: 16px; line-height: 22px; min-height: 44px; color: var(--soft); max-width: 460px; } .say__go { margin-top: 18px; justify-content: flex-start; gap: 8px; } .say__go span { order: 3; margin-left: 10px; } .gel--like { display: inline-flex; }
+  .say__gain { display: block; font-size: 16px; line-height: 22px; min-height: 44px; color: var(--soft); max-width: 460px; } .say__go { margin-top: 18px; justify-content: flex-start; gap: 8px; } .say__go span { order: 3; margin-left: 8px; } .say__go span b { display: inline; } .say__go .gel { height: 48px; padding: 0 20px; } .say__go .gel--main { margin-left: 0; }
 }
 /* ---------- the last word is theirs ---------- */
 .say--yours { gap: 12px; } .say--yours ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; } .say--yours .gel { width: 100%; padding: 0 4px; font-size: 14px; height: 48px; border-radius: 24px; }

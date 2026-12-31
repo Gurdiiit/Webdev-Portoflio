@@ -1,0 +1,30 @@
+/* The few values the About page needs from a look. A direction sets its own by overriding
+   these; nothing else in the About styles names a colour of the site. */
+@font-face { font-family: 'Geist'; src: url('../assets/fonts/geist-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Geist Mono'; src: url('../assets/fonts/geist-mono-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Fraunces'; src: url('../assets/fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Figtree'; src: url('../assets/fonts/figtree-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 300 900; font-display: swap; }
+
+:root {
+  color-scheme: dark;
+  --ground: oklch(0.175 0.012 270);
+  --wall: oklch(0.235 0.012 270);
+  --wall-2: oklch(0.205 0.012 270);
+  --card: oklch(0.26 0.012 270);
+  --ink: #eef0f6;
+  --soft: rgba(238, 240, 246, 0.66);
+  --faint: rgba(238, 240, 246, 0.56);
+  --line: rgba(238, 240, 246, 0.12);
+  --glow: #cdd6ff;
+  --glow-2: #ffe1cc;
+  --lime: #d2ff3a; --lime-ink: #11140a;
+  --sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  --t-head: clamp(42px, 5.6vw, 88px);
+  --t-say: clamp(34px, 4.2vw, 64px);
+  --t-title: clamp(24px, 2.2vw, 34px);
+  --t-item: clamp(20px, 1.7vw, 26px);
+  --t-read: clamp(17px, 1.25vw, 20px); --t-small: 14px; --t-button: 13px; --t-label: 12px;
+  --e: 24px; --g: 24px; --nav: 72px;
+}
+@media (max-width: 760px) { :root { --e: 20px; --g: 12px; --nav: 58px; } }

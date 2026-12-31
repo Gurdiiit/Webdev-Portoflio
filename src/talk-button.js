@@ -12,6 +12,8 @@
 //        data-before="..."    words it only wears here, before its own
 //   <section data-talk-word="websites" data-talk-href="...">   its words while this is read
 //   <section data-talk-away>                                   it goes while this is on screen
+//   <ul data-talk-clear>    it steps aside while it would lie on one of the links or buttons in
+//        this. With a place for it right below, it comes up again in that place
 //
 //   <a class="talk" data-talk href="/contact/">Let's talk</a>   the button itself, if the page
 //        wants it there from the start. Without one it is made.
@@ -26,7 +28,8 @@
 //                     '' lets it be. 'away' wins over 'corner', and 'above' (in the corner of a
 //                     layer that covers everything) wins over both. Whoever may hold it at the
 //                     same time gives a name: talk.hold('corner', { who: 'menu' })
-//   talk.hold('', { out: { x, y, size } });   it comes back out of something that was drawn there
+//   talk.hold('', { out: { x, y, size, fall } });   it comes back out of something that was drawn
+//                     there; fall is how fast that came down, in pixels a second: it lands flat
 //   talk.hop({ word: 'dashboards', href });   something worth noticing just happened: it hops
 //                     once where it stands. The word, if any, stays until the visitor moves on
 //   talk.knock(2);    something touched it: it wobbles once, 1 to 5
@@ -138,6 +141,7 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
   let said = { before: '', after: '' }, after = afterA, other = afterB, wAfter = 0, wBefore = 0;
   let goal = null, trip = null; // where it will rest, and the move it is in
   const holds = new Map(); // who holds it, and where
+  let clears = [], corner = null; // what it must not lie on, and how the corner is laid out
   let shown = false, held = '', typing = false, pressed = false, next = null, wait = 0, told = null;
 
   // ----- what the page has for it -----
@@ -171,6 +175,7 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
       const r = s.getBoundingClientRect();
       return { top: r.top + sy, end: r.bottom + sy, word: s.dataset.talkWord || '', href: s.dataset.talkHref || '', away: 'talkAway' in s.dataset };
     });
+    clears = [...document.querySelectorAll('[data-talk-clear]')].map((g) => [...g.querySelectorAll('a, button')].map((n) => n.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ l: r.left, r: r.right, top: r.top + sy, end: r.bottom + sy })));
     if (at && at.el && !places.includes(at)) at = null;
     if (!shown) return;
     const move = where();
@@ -189,6 +194,12 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
       if (top > header() + room && top + p.h < vh - room) return p;
     }
     for (const r of reads) if (r.away && r.top - y < vh * 0.62 && r.end - y > vh * 0.2) return 'away';
+    if (corner) for (const c of clears) {
+      const R = window.innerWidth - corner.side + 8, L = R - corner.w - 16, low = vh - corner.foot + 8, on = c.filter((r) => r.r > L && r.l < R);
+      if (!on.length || on[0].top - y > low) continue;
+      const end = on[on.length - 1].end, d = places.find((p) => p.on && !p.until && p.y >= end && p.y - end < vh * 0.25);
+      if ((d ? d.y + d.h : end) - y > low - corner.h - 16) return 'away';
+    }
     return 'corner';
   }
   function reading() {
@@ -213,6 +224,7 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
     s.position = dock && !dock.pinned ? 'absolute' : 'fixed';
     s.left = dock ? `${dock.x}px` : ''; s.top = dock ? `${dock.y + (dock.h - high) / 2}px` : ''; s.right = dock ? 'auto' : ''; s.bottom = dock ? 'auto' : '';
     const r = el.getBoundingClientRect(), line = r.top + r.height / 2;
+    if (!dock) corner = { side: window.innerWidth - r.right, foot: vh - r.bottom, w: r.width, h: r.height };
     return { L: r.left, R: r.right, Y: line + (place === 'away' ? size.tall * 2.4 : 0), b, d, k, w, q: pressed ? PRESS : 0, line, mid: (r.left + r.right) / 2, y0: window.scrollY, rides: !!(dock && !dock.pinned) };
   }
 
@@ -275,15 +287,15 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
     all[0].onfinish = () => { if (trip === mine) trip = null; };
   }
 
-  // It opens out of a small drop where it belongs, or out of what the page was showing there, or
-  // comes up from under the edge in the corner.
+  // It opens out of a small drop where it belongs, or out of what the page was showing there (and
+  // lands with the speed that had), or comes up from under the edge in the corner.
   function appear(out) {
     at = where();
     if (at !== 'away') speak(at);
     goal = box(at);
-    const docked = !!at.el || !!out, c = out ? out.x : docked ? goal.mid : goal.R - size.tall / 2, k = out ? out.size / size.tall : docked ? 0.16 : goal.k, half = (size.tall * k) / 2;
+    const docked = !!at.el || !!out, c = out ? out.x : docked ? goal.mid : goal.R - size.tall / 2, k = out ? out.size / size.tall : docked ? 0.16 : goal.k, half = (size.tall * k) / 2, fall = out ? out.fall || 0 : 0;
     if (docked) for (const n of [base, dot]) run(n, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 170 });
-    go(at, { from: { ...still(goal), k, a: out && out.turn ? Math.PI / 2 : 0, L: c - half, R: c + half, n: half * 2, Y: out ? out.y : goal.Y + (docked ? 0 : size.tall * 2) }, kick: docked ? 2.4 : 0 });
+    go(at, { from: { ...still(goal), k, a: out && out.turn ? Math.PI / 2 : 0, L: c - half, R: c + half, n: half * 2, Y: out ? out.y : goal.Y + (docked ? 0 : size.tall * 2), floor: fall ? 1 : 0 }, kick: fall ? -clamp(fall / 170, 0, 5.6) : docked ? 2.4 : 0 });
   }
 
   // ----- its words -----

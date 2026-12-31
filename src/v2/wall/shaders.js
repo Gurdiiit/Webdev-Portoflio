@@ -10,8 +10,9 @@ void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); vQ = p*2. 
 export const WALL_FS = (steps) => `
 in vec2 vQ; out vec4 o;
 uniform vec3 uEye, uF, uX, uY, uSun, uGround;
-uniform vec2 uGrid;
-uniform float uPx, uT, uGlow, uKey, uRing, uBreath, uSlab, uPlain, uSharp, uSee, uSoft;
+uniform vec2 uGrid, uGone;   // uGone: the cell whose disc has left its hole
+uniform vec4 uOne;             // the disc everything starts from: its place, its halo, and how far the wall has grown round it
+uniform float uPx, uDot, uT, uGlow, uKey, uRing, uBreath, uSlab, uPlain, uSharp, uSee, uSoft;
 uniform sampler2D uState;
 uniform sampler2DArray uBoard, uPics;
 uniform vec4 uRect[6]; uniform float uRound;
@@ -51,6 +52,8 @@ vec3 light(vec3 n) {
   return c;
 }
 
+// edges get softer when discs are about as small as pixels, so far away they melt into one tone
+float soft(float px) { return uSoft*(1. + 1.7*smoothstep(.13, .42, px)); }
 // one disc, as the ray meets it. Gives how much of the pixel it covers and where.
 float meet(vec3 ro, vec3 rd, vec3 n, float rad, float t, out vec3 p, out float side, out float rr, out float th) {
   float dn = dot(rd, n); side = dn > 0. ? -1. : 1.; dn = -side*max(abs(dn), .0025);
@@ -59,14 +62,16 @@ float meet(vec3 ro, vec3 rd, vec3 n, float rad, float t, out vec3 p, out float s
   vec3 e = rd/dn - n; float d = clamp(-dot(q, e)/max(dot(e, e), 1e-7), min(0., -2.*H*side), max(0., -2.*H*side));
   p = q + e*d; float r = max(length(p), 1e-5); th = tf + d/dn;
   if (th <= 0.) return 0.;
-  float g = sqrt(1. + sq(dot(p, rd)/(r*dn))), px = uPx*th;
-  return clamp(.5 + (rad - r)/(px*g*uSoft), 0., 1.);
+  float g = sqrt(1. + sq(dot(p, rd)/(r*dn))), px = uPx*th*g;
+  return mix(clamp(.5 + (rad - r)/(px*soft(px)), 0., 1.), .642*sq(rad/R)*max(abs(n.z), .06), smoothstep(.30, .62, px));
 }
 
 // its surface: enamel where it carries a picture, bare brushed metal where it does not
 vec3 metal(vec3 rd, vec3 n, float side, vec3 p, float rr, float rad, vec4 b, float px, float fresh, vec2 k) {
   vec3 fn = n*side, out_ = normalize(p + 1e-6);
-  float edge = smoothstep(rad - .055, rad - .004, rr), wall = smoothstep(rad - px*.7, rad + px*.7, rr);
+  // the bevel and the cut edge belong to discs that are near; far away only as much of them counts as there is
+  float far = smoothstep(.025, .11, px), c0 = abs(dot(rd, n)), s0 = sqrt(max(0., 1. - c0*c0));
+  float edge = smoothstep(rad - .055, rad - .004, rr)*(1. - far), wall = mix(smoothstep(rad - px*.7, rad + px*.7, rr), .136*s0/(1.42*c0 + .136*s0), far);
   vec3 N = normalize(mix(fn, out_, clamp(edge*.62 + wall, 0., 1.)));
   float near = smoothstep(.030, .006, px);                     // close enough to see the grain
   vec3 tang = cross(fn, out_); float grain = 0.;
@@ -89,8 +94,8 @@ void main() {
   vec3 f = uF + vQ.x*uX + vQ.y*uY, rd = normalize(f), eye = uEye;
   float iz = 1./(abs(rd.z) < 1e-4 ? 1e-4 : rd.z);
   float ta = (uSlab - eye.z)*iz, tb = (-uSlab - eye.z)*iz, t0 = max(0., min(ta, tb)), t1 = max(ta, tb);
-  vec3 col = vec3(0.), flat_ = vec3(0.); float A = 0., hit = 1e9, keep = 0.;
-  vec3 low = uDrop.w > 0. ? vec3(uDrop.xy, 0.) : vec3(0.);
+  vec3 col = vec3(0.), flat_ = vec3(0.); float A = 0., hit = 1e9, keep = 0., gate = 1.;   // gate: how much of the sky behind is let through
+  if (uOne.z > 0.) { float r = length(eye.xy - rd.xy*eye.z*iz - uOne.xy)*uOne.z; gate = 1./(1. + r*r*r); }
 
   if (t1 > 0. && uSee > 0.) {
     float tp = -eye.z*iz;
@@ -100,35 +105,37 @@ void main() {
       float tout = min(min(tn.x, tn.y), t1);
       vec2 c = cell + .5, id = vec2(cell.x + uGrid.x*.5, uGrid.y*.5 - 1. - cell.y), k = rnd(cell);
       bool in_ = all(greaterThanEqual(id, vec2(0.))) && all(lessThan(id, uGrid));
-      vec4 s = in_ ? texelFetch(uState, ivec2(id), 0) : vec4(0., 0., .5, uSee > 1. ? .25 : 0.);
+      vec4 s = in_ ? texelFetch(uState, ivec2(id), 0) : vec4(0., 0., .5, uSee > 1. ? .25*clamp((uOne.w - length(c - uOne.xy))*.5, 0., 1.) : 0.);
       float size = s.a*4.;
-      if (size > .004) {
+      if (size > .004 || in_ || uSee > 1.) {
         float grow = clamp(size, 0., 1.), rad = R*size, lift = (s.b - .50196)*2.;
         float a = (floor(s.r*255. + .5)*256. + floor(s.g*255. + .5))/65536.*6.2831853;
         a += ((k.x - .5)*.085 + .075*uBreath*sin(c.x*.050 + c.y*.037 - uT*1.1) + .045*uBreath*sin(c.x*.023 - c.y*.071 + uT*.8))*(1. - uPlain);
         if (uDrop.w > 0.) { float d = length(c - uDrop.xy), w = d - uDrop.z; a += uDrop.w*1.35*sin(w*.85)*exp(-w*w*.030)*smoothstep(0., 3., d); }
         vec3 n = vec3((k.y - .5)*.05*(1. - uPlain), sin(a), cos(a)); n = normalize(n);
-        float open = 1. - abs(n.z);
+        float open = 1. - abs(n.z); bool gone = cell == uGone; if (gone) open = 1.;
         // the sheet
         float tE = ((rd.z < 0. ? T : -T) - eye.z)*iz, tX = ((rd.z < 0. ? -T : T) - eye.z)*iz;
-        float bc = 0.; vec3 bcol = vec3(0.);
+        float bc = 0., rest = -1.; vec3 bcol = vec3(0.); vec4 slit = vec4(0.);
         if (tp >= tin - 1e-4 && tp < tout + 1e-4 && tE > 0.) {
           vec2 e = eye.xy + rd.xy*tE - c, x = eye.xy + rd.xy*tX - c; float re = length(e), rx = length(x), px = uPx*tE;
-          float gg = sqrt(1. + sq(dot(e/max(re, 1e-5), rd.xy)*iz)); float hole = HOLE*mix(1., 0., uPlain);
-          float cf = clamp(.5 + (re - hole)/(px*gg*uSoft), 0., 1.), ci = clamp(.5 + (rx - hole)/(px*gg*uSoft), 0., 1.);
-          float on = smoothstep(.1, .9, grow);
-          vec3 sheet = vec3(.0105, .0115, .0165), nn = vec3(0., 0., rd.z < 0. ? 1. : -1.);
+          float gg = sqrt(1. + sq(dot(e/max(re, 1e-5), rd.xy)*iz)), wide = px*gg*soft(px*gg), hole = HOLE*mix(1., 0., uPlain);
+          float cf = clamp(.5 + (re - hole)/wide, 0., 1.), ci = clamp(.5 + (rx - hole)/wide, 0., 1.);
+          float melt = smoothstep(.30, .62, px*gg); cf = mix(cf, .27, melt); ci = mix(ci, .27, melt);
+          float on = clamp(.5 + (uOne.w - length(eye.xy + rd.xy*tp - uOne.xy))/.5, 0., 1.); vec2 m = abs(e); float mid = smoothstep(0., .016, .5 - max(m.x, m.y));
+          vec3 sheet = vec3(.0030, .0032, .0046), nn = vec3(0., 0., rd.z < 0. ? 1. : -1.);
           vec3 cs = sheet*(light(nn)*2.1 + .30) + around(reflect(rd, nn))*.020;
           // the morning spills over the rim of an open hole
           vec3 spill = dawn(vec3(rd.xy*.5, -.9))*uGlow;
-          if (rd.z < 0.) cs += spill*(open*open*.34*exp(-(re - HOLE)*13.) + uRing*.035*exp(-(re - HOLE)*26.));
-          vec3 ins = spill*(rd.z < 0. ? .30 + .9*open : .06);
+          if (rd.z < 0.) cs += spill*mid*(open*open*.40 + uRing*.05)*exp(-max(0., re - HOLE)*46.)*(1. - melt);
+          vec3 ins = spill*(rd.z < 0. ? .30*uRing + .9*open : .06);
           bc = max(cf, ci)*on; bcol = mix(ins, cs, cf/max(max(cf, ci), 1e-4));
           bcol = mix(bcol, uGround, uPlain);
+          rest = on; slit = vec4(re, wide, hole, px*gg);
         }
         // the disc
         vec3 p; float side, rr, th; vec3 lift3 = vec3(0., 0., lift);
-        float dc = size > 0. && s.a > .001 ? meet(eye - vec3(c, 0.) - lift3, rd, n, rad, 0., p, side, rr, th) : 0.;
+        float dc = !gone ? meet(eye - vec3(c, 0.) - lift3, rd, n, rad, 0., p, side, rr, th) : 0.;
         vec3 dcol = vec3(0.);
         if (dc > 0.) {
           float px = uPx*th; vec4 b = in_ ? texelFetch(uBoard, ivec3(ivec2(id), side > 0. ? 0 : 1), 0) : vec4(.024, .026, .036, 0.);
@@ -145,6 +152,11 @@ void main() {
             }
           }
         }
+        if (rest >= 0.) {   // past a closed disc comes a hair of light: only as much of it as really fits through
+          float real = clamp((min(slit.x + slit.y*.5, slit.z) - max(slit.x - slit.y*.5, rad))/slit.y, 0., 1.), seen = (1. - dc)*(1. - bc);
+          float shut = mix(uRing*mix(1., .10, smoothstep(.085, .24, slit.y/soft(slit.w)*uDot))*(seen > 1e-3 ? min(1., real/seen) : 1.), 1., max(smoothstep(.02, .30, open), 1. - smoothstep(.72, .97, grow)));
+          gate = mix(gate, shut, rest);
+        }
         if (dc > 0. && th < tp) { col += (1. - A)*dc*dcol; A += (1. - A)*dc; if (A > .5) hit = min(hit, th); }
         if (bc > 0.) { col += (1. - A)*bc*bcol; A += (1. - A)*bc; if (A > .5) hit = min(hit, tp); }
         if (dc > 0. && th >= tp) { col += (1. - A)*dc*dcol; A += (1. - A)*dc; if (A > .5) hit = min(hit, th); }
@@ -154,7 +166,7 @@ void main() {
       tin = tout;
     }
   }
-  if (A < .998) col += (1. - A)*mix(around(rd), uGround, uPlain);
+  if (A < .998) col += (1. - A)*mix(around(rd)*gate, uGround, uPlain);
 
   // the disc that left
   if (uFree.w > 0.) {

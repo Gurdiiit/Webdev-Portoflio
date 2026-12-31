@@ -15,25 +15,39 @@ h1 { margin: 0; font: 600 96px/0.9 'Cormorant Garamond', serif; letter-spacing: 
 .go { background: #e3bf86; color: #16302f; border-radius: 28px; font-weight: 700; display: grid; place-items: center; }
 </style></head><body><div id="host"></div>
 <script type="module">
-const phone = new URLSearchParams(location.search).get('id') === 'eyewear-s', I = '/src/sites/img/shiva-campaign.webp', host = document.getElementById('host');
+const id = new URLSearchParams(location.search).get('id'), phone = id === 'eyewear-s', I = '/src/sites/img/shiva-campaign.webp', host = document.getElementById('host');
 // in discs; everything is written times four
 const at = (x, y, w, h, more = '') => `style="left:${x * 4}px;top:${y * 4}px;width:${w * 4}px;height:${h * 4}px;${more}"`;
 const shades = ['#5b3a1c', '#17191c', '#7d8a92', '#6b1f2a'];
 // the photo: `k` picture pixels to one disc, with its corner at x, y
 const photo = (x, y, k, fade) => `<i ${at(0, 0, phone ? 84 : 256, phone ? 170 : 160, `background:url(${I}) ${x * 4}px ${y * 4}px / ${1254 / k * 4}px auto no-repeat;-webkit-mask-image:${fade};mask-image:${fade};-webkit-mask-composite:source-in;mask-composite:intersect`)}></i>`;
-host.innerHTML = phone ? `<div class="p" style="width:336px;height:680px">
+if (!id.startsWith('still')) host.innerHTML = phone ? `<div class="p" style="width:336px;height:680px">
   ${photo(-86, 46, 7.05, 'linear-gradient(180deg,#0000 178px,#000 232px,#000 416px,#0000 470px)')}
   <i class="logo" ${at(6, 7, 46, 9)}></i><i ${at(66, 9, 11, 1.4, 'background:#f3ead9')}></i><i ${at(66, 13, 11, 1.4, 'background:#f3ead9')}></i>
   <h1 ${at(5, 21, 78, 30, 'font-size:62px;font-weight:600;line-height:.86')}>See beyond<br>style.</h1>
   ${shades.map((c, i) => `<i class="sh" ${at(7 + i * 18, 119, 14, 14, `background:${c};box-shadow:${i ? '0 0 0 4px #ffffff30' : '0 0 0 5px #0f2a2c,0 0 0 10px #e3bf86'}`)}></i>`).join('')}
-  <div class="bar" ${at(4, 144, 76, 19)}><i style="left:16px;top:18px;width:100px;height:8px;background:#12282a55"></i><b style="left:16px;top:34px;font-size:27px;line-height:28px">₹20,330</b><b class="go" style="right:10px;top:10px;width:136px;height:56px;font-size:28px">Add</b></div>
+  <div class="bar" ${at(4, 144, 76, 19)}><i class="sh" style="left:16px;top:16px;width:44px;height:44px;background:#5b3a1c"></i><b style="left:74px;top:16px;width:72px;height:44px;border-radius:8px;background:url(${I}) -330px -48px / 560px auto"></b><b class="go" style="right:10px;top:10px;width:136px;height:56px;font-size:28px">Add</b></div>
 </div>` : `<div class="p" style="width:1024px;height:640px">
-  ${photo(-54, 14, 4.30, 'linear-gradient(90deg,#0000 340px,#000 520px),linear-gradient(180deg,#0000 30px,#000 120px,#000 440px,#0000 530px)')}
+  ${photo(-32, 12, 4.36, 'linear-gradient(90deg,#0000 330px,#000 500px),linear-gradient(180deg,#0000 0px,#000 90px,#000 420px,#0000 540px)')}
   <i class="logo" ${at(10, 9, 62, 11)}></i>${[92, 116, 140].map((x) => `<i ${at(x, 13, 17, 1.6, 'background:#f3ead9aa')}></i>`).join('')}<i ${at(232, 10, 14, 1.6, 'background:#f3ead9')}></i><i ${at(232, 15, 14, 1.6, 'background:#f3ead9')}></i>
   <h1 ${at(9, 38, 120, 50)}>See beyond<br>style.</h1>
   ${shades.map((c, i) => `<i class="sh" ${at(12 + i * 23, 98, 17, 17, `background:${c};box-shadow:${i ? '0 0 0 4px #ffffff30' : '0 0 0 6px #0f2a2c,0 0 0 11px #e3bf86'}`)}></i>`).join('')}
-  <div class="bar" ${at(8, 132, 240, 22)}><i style="left:24px;top:12px;width:72px;height:64px;border-radius:14px;background:url(${I}) -330px -48px / 560px auto"></i><b style="left:116px;top:20px;font:600 46px/48px 'Cormorant Garamond'">See beyond style.</b><b style="right:300px;top:24px;font-size:38px;line-height:40px">₹20,330</b><b class="go" style="right:12px;top:11px;width:252px;height:66px;font-size:36px">Add to cart</b></div>
+  <div class="bar" ${at(8, 132, 240, 22)}><i style="left:24px;top:12px;width:72px;height:64px;border-radius:14px;background:url(${I}) -330px -48px / 560px auto"></i><b style="left:116px;top:20px;font:600 46px/48px 'Cormorant Garamond'">See beyond style.</b><i class="sh" style="right:300px;top:24px;width:40px;height:40px;background:#5b3a1c"></i><b class="go" style="right:12px;top:11px;width:252px;height:66px;font-size:36px">Add to cart</b></div>
 </div>`;
 await document.fonts.ready; const im = new Image(); im.src = I; await im.decode();
+// The photo alone, for the wall at rest: as large as the wall itself, carried on past its own
+// edges by its reflection (nobody sees that in discs), without the words printed on its left.
+if (id.startsWith('still')) {
+  const s = id === 'still-s', [W, H, k, X, Y] = s ? [112, 212, 7.05, 18, 74] : [288, 184, 4.4, 156, 40]; // discs, photo pixels to a disc, where the left lens begins, where the photo begins
+  const c = Object.assign(document.createElement('canvas'), { width: W * 4, height: H * 4 }), g = c.getContext('2d'), z = 4 / k, from = 540, w = 1254 - from, x0 = (X - (637 - from) / k) * 4, h = 520 * z; g.imageSmoothingQuality = 'high';
+  for (let j = -2; j < 3; j++) for (const flip of [-1, 0, 1]) { g.save(); g.translate(x0, Y * 4 + j * h); if (j & 1) { g.translate(0, h); g.scale(1, -1); } if (flip < 0) g.scale(-1, 1); if (flip > 0) { g.translate(w * z * 2, 0); g.scale(-1, 1); } g.drawImage(im, from, 0, w, 520, 0, 0, w * z + .5, h + .5); g.restore(); }
+  if (!s) { // left of the glasses nothing but cloth
+    const o = Object.assign(document.createElement('canvas'), { width: 150 * 4, height: H * 4 }), q = o.getContext('2d'); q.imageSmoothingQuality = 'high'; q.drawImage(im, 0, 352, 200, 168, 0, 0, o.width, o.height);
+    q.globalCompositeOperation = 'destination-in'; const m = q.createLinearGradient(112 * 4, 0, 148 * 4, 0); m.addColorStop(0, '#000'); m.addColorStop(1, '#0000'); q.fillStyle = m; q.fillRect(0, 0, o.width, o.height); g.drawImage(o, 0, 0);
+  }
+  const shade = (y0, y1, a, b) => { const q = g.createLinearGradient(0, y0 * 4, 0, y1 * 4); q.addColorStop(0, `rgba(12,10,14,${a})`); q.addColorStop(1, `rgba(12,10,14,${b})`); g.fillStyle = q; g.fillRect(0, Math.min(y0, y1) * 4, c.width, Math.abs(y1 - y0) * 4); };
+  if (s) shade(136, 212, 0, .95); else { shade(0, 14, .86, .86); shade(14, 62, .86, 0); shade(132, 184, 0, .62); }
+  host.append(c);
+}
 window.__ready = true;
 </script></body></html>

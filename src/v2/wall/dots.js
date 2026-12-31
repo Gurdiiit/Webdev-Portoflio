@@ -15,13 +15,14 @@ const G = {
   6: '.###.|#....|#....|####.|#...#|#...#|.###.', 7: '#####|....#|...#.|..#..|..#..|.#...|.#...', 8: '.###.|#...#|#...#|.###.|#...#|#...#|.###.', 9: '.###.|#...#|#...#|.####|....#|....#|.###.',
   "'": '#|#', ',': '||||||#|#', '.': '||||||#', '?': '.###.|#...#|....#|...#.|..#..||..#..', '!': '#|#|#|#|#||#', ':': '||#||||#', '-': '|||###', '/': '...#|...#|..#.|..#.|.#..|.#..|#...', '&': '.##..|#..#.|.##..|.#..#|#.##.|#..#.|.##.#', '₹': '#####|..#..|#####|..#..|.#...|..#..|...#.', '+': '||.#.|###|.#.', ' ': '..',
 };
+const plain = (t) => t.replace(/[’‘]/g, "'");
 const glyph = Object.fromEntries(Object.entries(G).map(([k, v]) => { const rows = v.split('|'); return [k, { rows, w: Math.max(...rows.map((r) => r.length)) }]; }));
-export const wide = (text, k = 1, gap = 1) => [...text].reduce((w, c) => w + ((glyph[c] || glyph['?']).w + gap) * k, -gap * k);
+export const wide = (text, k = 1, gap = 1) => [...plain(text)].reduce((w, c) => w + ((glyph[c] || glyph['?']).w + gap) * k, -gap * k);
 
 // writes `text` with its top left dot at x, y; `put(x, y, along)` lights one disc
 export function write(text, x, y, put, k = 1, gap = 1) {
   const all = wide(text, k, gap); let at = 0;
-  for (const c of text) {
+  for (const c of plain(text)) {
     const g = glyph[c] || glyph['?'];
     g.rows.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') for (let a = 0; a < k; a++) for (let b = 0; b < k; b++) put(x + at + i * k + a, y + j * k + b, (at + i * k) / all); });
     at += (g.w + gap) * k;

@@ -90,8 +90,9 @@ void main(){
 }`;
 
 export const BLOCK_FS = `
-uniform sampler2DArray uPics; uniform sampler2DShadow uShade;
+uniform sampler2DArray uPics; uniform sampler2DShadow uShade; uniform sampler2D uClean; uniform float uGone; // the store's photo once its bottle stands beside it
 uniform vec3 uEye; uniform float uFar; uniform vec4 uBall; uniform vec4 uLook; // light on the pages at night, windows, exact picture, shadows on
+uniform vec4 uBeam; // where the sunlight falls from (the sun itself may hang lower in the sky), and how strong
 in vec3 vP; in vec3 vN; in vec2 vSpot; in vec4 vL;
 flat in vec4 vI; flat in vec4 vUV; flat in vec4 vS;
 out vec4 o;
@@ -109,7 +110,10 @@ void main(){
   vec3 pic = vec3(0.), body = vec3(0.);
   if (own) {
     pic = texture(uPics, vec3(uv, id)).rgb;
-    body = lin(textureLod(uPics, vec3(vUV.xy + vUV.zw*.5, id), 6.).rgb);
+    if (uGone > 0. && id < .5) { vec2 q = (uv*vec2(640.,400.) - vec2(62.,80.))/vec2(196.,240.); vec3 c = texture(uClean, q).rgb; if (!page && all(greaterThan(q, vec2(.0))) && all(lessThan(q, vec2(1.)))) pic = mix(pic, c, uGone); }
+    // what it is painted with: read near its two ends, where a button has no words
+    float least = log2(max(4., min(vUV.z*1600., vUV.w*1000.))), soft = clamp(least - 2.4, 0., 6.);
+    body = lin(vI.y > 1.5 ? textureLod(uPics, vec3(vUV.xy + vUV.zw*.5, id), 2.).rgb : (textureLod(uPics, vec3(vUV.xy + vUV.zw*vec2(.07,.62), id), soft).rgb + textureLod(uPics, vec3(vUV.xy + vUV.zw*vec2(.93,.62), id), soft).rgb)*.5);
     float show = clamp(lit + day, 0., 1.);
     vec3 c = lin(pic);
     base = mix(base, mix(body*.62 + .015, c, top), max(day, show*.8));
@@ -137,7 +141,7 @@ void main(){
     glow += warm*mix(.060, e.x*e.y*on*(.16 + .95*fract(r*91.)*fract(r*37.))*(1.15 - .6*q.y), fine)*rows*uLook.y*(1. - day)*(1. - min(1., lit*1.3))*.62;
   }
   // light: the sky from above, the sun with real shadows, and the one light we follow
-  float nl = max(0., dot(N, uSun)), shade = 1.;
+  float nl = max(0., dot(N, uBeam.xyz)), shade = 1.;
   if (uLook.w > .01 && nl > 0.) {
     vec3 q = vL.xyz*.5 + .5;
     if (q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.) {
@@ -149,11 +153,11 @@ void main(){
   }
   float ao = mix(.35, 1., smoothstep(-.02, .42, vP.y - max(vI.w, 0.)));
   vec3 amb = mix(mix(vec3(.10,.12,.20), vec3(.20,.19,.27), dawn), vec3(.40,.45,.60), day)*(.45 + .55*N.y);
-  vec3 sun = mix(vec3(2.6,1.30,.70)*dawn, vec3(1.62,1.40,1.08), day);
+  vec3 sun = mix(vec3(2.6,1.30,.70)*dawn, vec3(1.62,1.40,1.08), day)*uBeam.w;
   vec3 col = base*(amb*ao + sun*nl*shade);
   vec3 R = reflect(-V, N); R.y = abs(R.y) + .015; float fr = .035 + .965*pow(1. - max(0., dot(N, V)), 5.);
   col += sky(normalize(R + N*.08))*fr*mix(1.25, .45, top)*ao*(1. - .8*day);
-  col += sun*pow(max(0., dot(N, normalize(uSun + V))), 42.)*.10*shade*(1. - .75*day);
+  col += sun*pow(max(0., dot(N, normalize(uBeam.xyz + V))), 42.)*.10*shade*(1. - .75*day);
   vec3 b = uBall.xyz - vP; float bd = dot(b, b);
   col += (base*2.4 + .02)*vec3(.62,1.,.06)*max(0., dot(N, b/sqrt(bd + 1e-4))*.8 + .2)*uBall.w*.8/(.05 + bd*3.2);
   col += glow + vec3(.052,.026,.014)*exp(-max(0., vP.y)*2.6)*(1. - top)*(1. - day)*uLook.y;
@@ -167,6 +171,7 @@ void main(){
 
 export const SHADE_VS = `${PLACE}
 void main(){ vec3 p, n; vec2 a, b; float t, l; place(p, n, a, b, t, l); gl_Position = uVP*vec4(p, 1.); }`;
+export const CAST_VS = `layout(location=0) in vec3 aP; uniform mat4 uVP; uniform mat4 uModel; void main(){ gl_Position = uVP*uModel*vec4(aP, 1.); }`;
 export const SHADE_FS = `out vec4 o; void main(){ o = vec4(1.); }`;
 
 // ---- a soft dark edge where a block meets its page
@@ -187,7 +192,7 @@ void main(){ vec2 q = abs(vQ) - vB.xy + vB.z; float d = length(max(q, 0.)) + min
 export const GROUND_VS = `layout(location=0) in vec2 aQ; uniform mat4 uVP; uniform mat4 uLight; out vec3 vP; out vec4 vL;
 void main(){ vP = vec3(aQ.x*70., 0., aQ.y*70. - 40.); vL = uLight*vec4(vP + vec3(0.,.01,0.), 1.); gl_Position = uVP*vec4(vP, 1.); }`;
 export const GROUND_FS = `
-uniform sampler2DShadow uShade; uniform vec3 uEye; uniform float uFar; uniform vec4 uBall; uniform vec4 uLook; uniform vec3 uGround; uniform vec4 uWet; // wetness, how plain, avenue, street
+uniform sampler2DShadow uShade; uniform vec4 uBeam; uniform vec3 uEye; uniform float uFar; uniform vec4 uBall; uniform vec4 uLook; uniform vec3 uGround; uniform vec4 uWet; // wetness, how plain, avenue, street
 in vec3 vP; in vec4 vL; out vec4 o;
 ${SKY}
 float hash(vec2 p){ vec3 q = fract(vec3(p.xyx)*.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y)*q.z); }
@@ -198,7 +203,7 @@ void main(){
   float dawn = uAir.x, day = uAir.y, shade = 1.;
   if (uLook.w > .01) { vec3 q = vL.xyz*.5 + .5; if (q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.) { q.z -= .001; shade = mix(1., texture(uShade, q), uLook.w); } }
   vec3 col = vec3(.012,.014,.020)*(.8 + .5*n)*mix(vec3(1.), vec3(1.5,1.2,1.1), dawn);
-  col += mix(vec3(.030,.020,.015)*max(0., uSun.y)*6.*dawn, vec3(.082,.076,.070), day)*shade + vec3(.020,.024,.034)*day;
+  col += mix(vec3(.030,.020,.015)*max(0., uBeam.y)*6.*dawn, vec3(.082,.076,.070), day)*uBeam.w*shade + vec3(.020,.024,.034)*day;
   // lane marks down the middle of the avenue
   float lane = smoothstep(.014,.008, abs(vP.x))*step(.5, fract(vP.z*.8))*exp(-far*.05);
   col += vec3(.16,.17,.20)*lane*(1. - uWet.y);

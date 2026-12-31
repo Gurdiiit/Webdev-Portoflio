@@ -1,6 +1,6 @@
 import '../shared/base.css';
 import { City, PAGES } from '../city/index.js';
-import { Story, STOPS } from './story.js';
+import { Story, STOPS, LAST } from './story.js';
 import { Letters } from '../lib/letters.js';
 import { clamp, span } from '../lib/gl.js';
 import { menu, daybreakLabel } from '../shared/menu.js';
@@ -17,7 +17,7 @@ const phone = matchMedia('(max-width: 860px), (pointer: coarse) and (max-width: 
 const pics = import.meta.glob('../city/plates/*.webp', { eager: true, query: '?url', import: 'default' });
 
 const hero = $('[data-hero]'), stage = $('.stage', hero), canvas = $('[data-city]'), work = $('.work'), top = $('[data-top]');
-const WALK = phone ? 2.35 : 3.5; // how many screens the journey is long
+const WALK = phone ? 2.6 : 3.8; // how many screens the journey is long
 root.style.setProperty('--walk', `${WALK * 100}vh`);
 $$('.job').forEach((j, i) => j.style.setProperty('--i', i));
 
@@ -27,7 +27,7 @@ function measure() {
   page.w = innerWidth; page.h = stage.clientHeight; page.walk = hero.offsetHeight - page.h; page.edge = hero.offsetTop + page.walk;
   // each tile, measured from the top of its section: that is where it will be when the opening lets go
   const top0 = work.getBoundingClientRect().top;
-  if (story) { story.rects = $$('.job__pic', work).map((p) => { const b = p.getBoundingClientRect(); return [b.left, b.top - top0, b.width, b.height]; }); if (story.stop === 7) story.above(); story.wait(); }
+  if (story) { story.rects = $$('.job__pic', work).map((p) => { const b = p.getBoundingClientRect(); return [b.left, b.top - top0, b.width, b.height]; }); if (story.stop === LAST) story.above(); story.wait(); }
   talk.update();
 }
 const firstTiles = $$('.job__pic img').slice(0, phone ? 3 : 4);
@@ -37,15 +37,15 @@ const talk = createTalk(), mark = headerLogo($('.logo'), 'breaking-line', { stil
 try { city = new City(canvas, { phone, size: phone ? '-s' : '' }); } catch { root.classList.add('is-still'); }
 
 // ---------------------------------------------------------------- what the scroll has reached
-// Eight steps: rest, six stops, above. The first comes at a touch of the wheel; the last leaves
+// Nine steps: rest, six stops, morning, above. The first comes at a touch of the wheel; the last leaves
 // the camera a full screen to come down on the tiles.
-const AT = phone ? [0, .035, .19, .32, .44, .55, .67, .80] : [0, .03, .18, .31, .43, .55, .67, .80];
-function reached(y) { const p = y / page.walk; let i = 0; while (i < 7 && p >= AT[i + 1] - (story && i + 1 <= story.stop ? .018 : 0)) i++; return i; }
+const AT = phone ? [0, .03, .165, .28, .405, .505, .605, .715, .855] : [0, .025, .16, .27, .39, .495, .60, .715, .86];
+function reached(y) { const p = y / page.walk; let i = 0; while (i < LAST && p >= AT[i + 1] - (story && i + 1 <= story.stop ? .018 : 0)) i++; return i; }
 
 const says = $$('[data-stop]'), dots = $$('[data-dot]'), bead = $('[data-bead]'), line = $('.stops__line');
 let beadX = { x: 0, v: 0 };
 function say(stop) {
-  root.classList.toggle('is-walking', stop > 0); root.classList.toggle('is-above', stop === 7);
+  root.classList.toggle('is-walking', stop > 0); root.classList.toggle('is-above', stop >= LAST - 1);
   says.forEach((p, i) => { p.classList.toggle('is-on', i === stop - 1); p.classList.toggle('is-past', i < stop - 1); });
   dots.forEach((d, i) => { d.classList.toggle('is-on', i === stop - 1); d.classList.toggle('is-past', i < stop - 1); });
 }
@@ -79,7 +79,7 @@ function opening(dt) { // returns nothing; runs until the headline stands
   const most = T0.load >= 1 ? 1 : .30 + .45 * T0.load; story.rise = Math.min(most, story.rise + dt / 1.9);
   if (!T0.words && story.rise > .42) T0.words = T0.t;
   if (T0.words) { const t = clamp((T0.t - T0.words) / 1.25); letters.set(t); if (t > .72 && !awake) { awake = true; root.classList.add('is-awake'); talk.enter(); mark.arrive(); } if (t >= 1 && !mouse && letters.canvas.isConnected) { $('[data-title]').style.setProperty('--ink', 1); letters.canvas.remove(); } }
-  if (!story.start && story.rise > .8 && awake) story.start = story.time;
+  if (!story.start && story.rise > .8 && awake) { story.start = story.time; if (!FILM) setTimeout(() => city.furnish().catch(() => {}), 500); } // the products are fetched while the headline is read
 }
 
 async function begin() {
@@ -132,6 +132,6 @@ function film() {
     city.draw = real; scrollTo(0, y1); y = y1; talk.look(); document.getAnimations().forEach((a) => { try { a.finish(); } catch {} }); return [story.stop, story.settled, story.ball.moves.length];
   };
   Object.assign(window, { story, city, letters, page, measure });
-  const wait = setInterval(() => { if (T0.load >= 1 && city.ready) { clearInterval(wait); window.ready = 1; } }, 50);
+  const wait = setInterval(() => { if (T0.load >= 1 && city.ready) { clearInterval(wait); (new URLSearchParams(location.search).has('bare') ? Promise.resolve() : city.furnish()).then(() => { window.ready = 1; }); } }, 50);
 }
 begin();

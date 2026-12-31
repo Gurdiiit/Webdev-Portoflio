@@ -21,17 +21,17 @@ const EYE = {
     rest: { p: [127, 78], w: 238, yaw: .15, pitch: 0, fov: 34, t: 1.5 },
     title: { p: [58, 58], w: 122, yaw: -.58, pitch: -.10, fov: 48, t: 1.15 },
     photo: { p: [184, 62], w: 158, yaw: .46, pitch: .05, fov: 44, t: 1.25 },
-    shade: { p: [74, 98], w: 134, yaw: -.40, pitch: .36, fov: 46, t: 1.2 },
-    buy: { p: [128, 98], w: 214, yaw: .34, pitch: -.34, fov: 46, t: 1.1 },
+    shade: { p: [68, 98], w: 142, yaw: -.36, pitch: .36, fov: 46, t: 1.2 },
+    buy: { p: [130, 88], w: 226, yaw: .30, pitch: -.24, fov: 46, t: 1.1 },
     press: { p: [206, 126], w: 96, yaw: -.26, pitch: .20, fov: 44, t: 1.05 },
     order: { p: [128, 82], w: 268, yaw: PI + .24, pitch: -.05, fov: 40, t: 1.3 },
   },
   tall: {
     rest: { p: [42, 48], w: 80, yaw: .10, pitch: 0, fov: 50, t: 1.4 },
-    title: { p: [42, 50], w: 88, yaw: -.40, pitch: -.06, fov: 58, t: 1.1 },
-    photo: { p: [43, 86], w: 82, yaw: .36, pitch: .10, fov: 58, t: 1.1 },
-    shade: { p: [42, 106], w: 86, yaw: -.30, pitch: .26, fov: 58, t: 1.1 },
-    buy: { p: [42, 122], w: 88, yaw: .28, pitch: -.28, fov: 58, t: 1.0 },
+    title: { p: [42, 64], w: 86, yaw: -.40, pitch: -.06, fov: 58, t: 1.1 },
+    photo: { p: [43, 92], w: 84, yaw: .36, pitch: .10, fov: 58, t: 1.1 },
+    shade: { p: [42, 100], w: 86, yaw: -.30, pitch: .26, fov: 58, t: 1.1 },
+    buy: { p: [42, 92], w: 90, yaw: .28, pitch: -.28, fov: 58, t: 1.0 },
     press: { p: [41, 128], w: 86, yaw: -.18, pitch: .22, fov: 56, t: 1.0 },
     order: { p: [42, 90], w: 90, yaw: PI + .20, pitch: -.04, fov: 52, t: 1.2 },
   },
@@ -86,14 +86,16 @@ export class Story {
   // ---------------------------------------------------------------- the steps
   // what the wall shows to the front at each step: the page, with one part of it turned over
   turnTo(s) {
-    const { wall: w, boards: b } = this, was = this.shown, mid = (n) => { const [x, y, a, c] = b.L.steps[n].part; return b.at(x + a / 2, y + c / 2); }; this.shown = s; this.soon = [];
+    const { wall: w, boards: b } = this, was = this.came = this.shown, mid = (n) => { const [x, y, a, c] = b.L.steps[n].part; return b.at(x + a / 2, y + c / 2); }; this.shown = s; this.soon = [];
     if (s === 0) { const h = b.bare.slice(); for (let i = 0; i < w.N; i++) if (this.front(i, w.px(i), w.py(i), this.time)) for (let c = i * 4; c < i * 4 + 4; c++) h[c] = b.still[c]; const [x, y] = b.at(b.pw * .6, b.ph / 2); w.into(h, { x, y, speed: 240 }); this.shoreAt = this.time + 1.4; return; }
     if (was === 0) { // first the whole page as customers see it, then what is behind its first part
       const [x, y] = b.at(b.pw * (this.phone ? .5 : .66), b.ph * .5); w.into(b.page[0], { x, y, speed: 230, jitter: .12 }); this.soon.push([this.time + .90, () => this.turnOver(s, mid(s))]); return;
     }
     this.turnOver(s, s === 5 ? b.at(...b.L.center) : mid(Math.min(4, was)));
   }
-  turnOver(s, [x, y]) { this.wall.into(this.boards.page[s], { x, y, speed: s === 5 ? 170 : 210, jitter: .12 }); }
+  // the page scrolls and the buy bar stays: two pushes of the thumb, each one a wave from the bar up
+  scrolls(first) { const b = this.boards; if (!b.down) return; const [x, y] = b.at(b.pw / 2, b.ph - 32), go = (i) => this.wall.into(b.down[i], { x, y, dir: [.12, 1], speed: this.phone ? 215 : 250, jitter: .09 }); if (!first) return go(1); go(0); this.soon.push([this.time + .95, () => go(1)]); }
+  turnOver(s, [x, y]) { if (s === 4 && this.boards.down) return this.scrolls(this.came !== 5); this.wall.into(this.boards.page[s], { x, y, speed: s === 5 ? 170 : 210, jitter: .12 }); }
 
   step(dt, want) {
     const { wall: w, boards: b, look } = this; this.time += dt; this.since += dt;

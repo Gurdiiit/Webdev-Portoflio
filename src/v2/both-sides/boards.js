@@ -13,17 +13,17 @@ export const LAY = {
     steps: [null,
       { id: 'title', part: [0, 22, 111, 66], at: [12, 45], cut: [3, 2] },
       { id: 'photo', part: [111, 0, 145, 128], at: [120, 30], cut: [1, 2, 1], k: 2 },
-      { id: 'shade', part: [0, 82, 150, 44], at: [12, 88], cut: [4], dots: [12, 103, 15, 8] },
-      { id: 'buy', part: [0, 0, 256, 128], at: [24, 58], cut: [2, 3], k: 2 },
+      { id: 'shade', part: [0, 82, 150, 44], at: [12, 88], cut: [4], dots: [12, 104, 15, 8] },
+      { id: 'buy', part: [0, 0, 256, 128], at: [22, 44], cut: [2, 1, 2], k: 2, past: [146, 0, 104, 126], stops: [70, 164] },
       { id: 'press', part: [0, 0, 256, 128], at: [172, 96], cut: [2, 2] }],
   },
   tall: {
-    page: [84, 170], photo: [0, 46, 84, 70], key: [42, 144, 38, 19], phone: [51, 72, 26, 42], center: [61, 153],
+    page: [84, 170], bare: [0, 0, 84, 17], photo: [0, 46, 84, 70], key: [42, 144, 38, 19], phone: [51, 72, 26, 42], center: [61, 153],
     steps: [null,
       { id: 'title', part: [0, 17, 84, 32], at: [7, 22], cut: [3, 2] },
       { id: 'photo', part: [0, 46, 84, 70], at: [7, 52], cut: [2, 2] },
-      { id: 'shade', part: [0, 108, 84, 33], at: [7, 111], cut: [2, 2], dots: [7, 131, 8, 5] },
-      { id: 'buy', part: [0, 0, 84, 140], at: [7, 108], cut: [2, 3] },
+      { id: 'shade', part: [0, 106, 84, 35], at: [7, 108], cut: [2, 2], dots: [7, 131, 9, 6] },
+      { id: 'buy', part: [0, 0, 84, 140], at: [7, 112], cut: [2, 3], past: [0, 0, 84, 104], stops: [58, 128] },
       { id: 'press', part: [0, 0, 84, 140], at: [7, 108], cut: [2, 2] }],
   },
 };
@@ -35,12 +35,30 @@ export class Boards {
     [this.pw, this.ph] = this.L.page; this.ox = Math.floor((wall.nx - this.pw) / 2); this.oy = Math.floor((wall.ny - this.ph) / 2);
     this.bare = wall.board();
     this.still = wall.lay(wall.board(), still, 0, 0, wall.nx, wall.ny); // at rest: the photo alone, as large as the wall
-    const front = wall.lay(wall.board(), page, this.ox, this.oy, this.pw, this.ph), S = this.L.steps;
+    const front = wall.lay(wall.board(), page, this.ox, this.oy, this.pw, this.ph), S = this.L.steps; if (this.L.bare) this.each(this.L.bare, (o) => { front[o] = 15; front[o + 1] = 42; front[o + 2] = 44; });
+    this.label(front);
     // the page as customers see it, and the same page with one part turned over
     this.page = S.map((q) => { const b = front.slice(); if (q) { this.clear(b, q.part); this.say(b, q); } return b; });
     this.backs = wall.board(); for (const q of S.slice(1, 4)) { this.clear(this.backs, q.part); this.say(this.backs, q); } // what the pointer finds
     // the button, pressed: its face goes lime, its words stay
     const p = this.page[5]; this.each(this.L.key, (o) => { const l = p[o] + p[o + 1] + p[o + 2]; if (l > 620 || p[o + 3] < 20 || (p[o] < 40 && p[o + 1] < 70)) return; const d = l < 330; p[o] = d ? 24 : LIME[0]; p[o + 1] = d ? 34 : LIME[1]; p[o + 2] = d ? 14 : LIME[2]; });
+  }
+  // the words on the buy button, set in discs: a picture of small letters turns to mush
+  label(b) {
+    const p = this.phone, t = p ? 'Add' : 'Add to cart', [cx, cy] = this.L.center, w = wide(t), [x, y, a, c] = p ? [46, 147, 29, 13] : [186, 135, 56, 16];
+    this.each([x, y, a, c], (o) => { b[o] = 227; b[o + 1] = 191; b[o + 2] = 134; b[o + 3] = 255; }); write(t, Math.round(cx - w / 2), Math.round(cy - 4), (i, j) => this.dot(b, i, j, [22, 40, 40]));
+  }
+  // The page further down, for the step where it scrolls and the buy bar stays: more frames,
+  // a few lines, the lens close by. One long strip; each stop shows a window of it.
+  further(frames) {
+    const q = this.L.steps[4], [x, y, w, h] = q.past, z = 4, H = h + q.stops[1], c = Object.assign(document.createElement('canvas'), { width: w * z, height: H * z }), g = c.getContext('2d'), p = this.phone; g.imageSmoothingQuality = 'high';
+    g.fillStyle = '#0f2a2c'; g.fillRect(0, 0, c.width, c.height); const box = (a, b, d, e, r) => { g.beginPath(); g.roundRect(a * z, b * z, d * z, e * z, r * z); }, m = p ? 6 : 4, iw = w - m * 2;
+    const lines = (Y, ...ws) => ws.forEach((k, i) => { g.fillStyle = '#f3ead9b0'; box(m, Y + i * 5, iw * k, 2, 0); g.fill(); });
+    const card = (X, Y, a, b, img) => { g.save(); box(X, Y, a, b, 4); g.clip(); g.fillStyle = '#f3ead9'; g.fillRect(X * z, Y * z, a * z, b * z); g.globalCompositeOperation = 'multiply'; const s = (a - 4) / 600; g.drawImage(img, 20, 150, 600, 240, (X + 2) * z, (Y + b / 2 - 120 * s) * z, 600 * s * z, 240 * s * z); g.restore(); };
+    let Y = p ? 0 : 0; const ph = p ? 104 : 126; g.drawImage(this.photo, 560, 0, 520 * w / ph > 694 ? 694 : 520 * w / ph, 520, 0, 0, w * z, ph * z); Y = ph + (p ? 7 : 8);
+    lines(Y, .62, .44); Y += p ? 14 : 16; const a = (iw - 4) / 2, b = p ? 30 : 38; card(m, Y, a, b, frames[0]); card(m + a + 4, Y, a, b, frames[1]); Y += b + 4; card(m, Y, a, b, frames[2]); card(m + a + 4, Y, a, b, frames[3]); Y += b + (p ? 7 : 8); lines(Y, .8, .7, .36); Y += p ? 19 : 21;
+    g.save(); box(m, Y, iw, 70, 4); g.clip(); g.drawImage(this.photo, 630, 110, 330, 330 * 70 / iw, m * z, Y * z, iw * z, 70 * z); g.restore();
+    this.down = q.stops.map((s) => { const o = this.page[4].slice(); return this.wall.lay(o, c, x + this.ox, y + this.oy, w, h, { crop: [0, s * z, w * z, h * z] }); });
   }
   dot(board, x, y, c, enamel = 255) { const X = x + this.ox, Y = y + this.oy; if (X < 0 || Y < 0 || X >= this.wall.nx || Y >= this.wall.ny) return; const o = (Y * this.wall.nx + X) * 4; board[o] = c[0]; board[o + 1] = c[1]; board[o + 2] = c[2]; board[o + 3] = enamel; }
   each([x, y, w, h], fn) { for (let j = 0; j < h; j++) for (let i = 0; i < w; i++) fn(((y + j + this.oy) * this.wall.nx + x + i + this.ox) * 4, x + i, y + j); }
@@ -49,7 +67,7 @@ export class Boards {
     const all = BACKS[id].split(' '); let n = 0, row = 0;
     for (const c of cut) { write(all.slice(n, n + c).join(' '), x, y + row * (this.phone ? 11 : 12) * k, (a, b) => this.dot(board, a, b, INK), k); n += c; row++; }
     if (id === 'photo') this.device(board);
-    if (dots) { const [X, Y, d, gap] = dots, r = d / 2 - .5; for (let q = 0; q < 4; q++) for (let j = 0; j < d; j++) for (let i = 0; i < d; i++) { const l = Math.hypot(i - r, j - r); if (l > r + .35) continue; if (q < 3) this.dot(board, X + q * (d + gap) + i, Y + j, SHADES[q]); else if (l > r - .75 || Math.abs(i - (d - 1 - j)) < .6) this.dot(board, X + q * (d + gap) + i, Y + j, INK, 170); } }
+    if (dots) { const [X, Y, d, gap] = dots, r = d / 2 - .5; for (let q = 0; q < 4; q++) for (let j = 0; j < d; j++) for (let i = 0; i < d; i++) { const l = Math.hypot(i - r, j - r); if (l > r + .35) continue; if (q < 3) this.dot(board, X + q * (d + gap) + i, Y + j, q === 1 && l > r - .55 ? [120, 124, 136] : SHADES[q]); else if (l > r - .75 || Math.abs(i - (d - 1 - j)) < .6) this.dot(board, X + q * (d + gap) + i, Y + j, INK, 170); } }
   }
   // the same picture, on the phone it is really seen on
   device(b) {

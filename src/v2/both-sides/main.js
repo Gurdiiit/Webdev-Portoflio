@@ -10,6 +10,7 @@ import { clamp, span } from '../lib/gl.js';
 import { menu, daybreakLabel } from '../shared/menu.js';
 import page1 from '../wall/boards/eyewear.webp'; import page1s from '../wall/boards/eyewear-s.webp'; import still1 from '../wall/boards/still.webp'; import still1s from '../wall/boards/still-s.webp';
 import { SmallLogo } from '../../brand/motion/small.js'; import photoUrl from '../../sites/img/shiva-campaign.webp';
+import f1 from '../../sites/img/shiva-prada-02v.webp'; import f2 from '../../sites/img/shiva-burberry-2431.webp'; import f3 from '../../sites/img/shiva-prada-18zv.webp'; import f4 from '../../sites/img/shiva-prada-02v-grey.webp';
 
 feel('light');
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -78,7 +79,7 @@ async function begin() {
     story = new Story(wall, new Boards(wall, { page: pg, photo, still }, phone), { phone }); story.moved = say; measure();
     // while the lime disc is on its way there is no other lime thing on the screen; it ends as the button
     story.lime = (on) => talk.hold(on ? '' : 'away'); story.corner = () => ({ x: page.w - Math.max(18, Math.min(52, page.w * .034)) - 62, y: innerHeight - 47, size: 50 });
-    wall.load(['store', 'shiva', 'tanjore'].map((id) => pics[`../city/plates/${id}${phone ? '-s' : ''}.webp`]), phone ? [960, 600] : [1600, 1000]).then(() => { T0.load = 1; tileImgs.forEach((i) => { i.loading = 'eager'; }); });
+    wall.load(['store', 'shiva', 'tanjore'].map((id) => pics[`../city/plates/${id}${phone ? '-s' : ''}.webp`]), phone ? [960, 600] : [1600, 1000]).then(() => { T0.load = 1; tileImgs.forEach((i) => { i.loading = 'eager'; }); return Promise.all([f1, f2, f3, f4].map(image)); }).then((frames) => { story.boards.further(frames); if (FILM) window.ready2 = 1; });
   } else { letters.set(1); root.classList.add('is-awake'); awake = true; talk.enter(); }
 
   let width = innerWidth;
@@ -113,6 +114,6 @@ function film() {
     wall.draw = real; scrollTo(0, y1); y = y1; talk.look(); document.getAnimations().forEach((a) => { try { a.finish(); } catch {} }); return [STOPS[story.stop], story.settled, +story.through.toFixed(2)];
   };
   Object.assign(window, { story, wall, letters, page, measure, talk });
-  const wait = setInterval(() => { if (T0.load >= 1 && wall.ready) { clearInterval(wait); window.ready = 1; } }, 50);
+  const wait = setInterval(() => { if (T0.load >= 1 && wall.ready && window.ready2) { clearInterval(wait); window.ready = 1; } }, 50);
 }
 begin();

@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Boards: a product page drawn for a wall of discs</title>
+<!-- One css pixel times four is one disc. tools/boards.mjs takes the picture and shrinks it. -->
+<style>
+@font-face { font-family: 'Cormorant Garamond'; src: url('/src/assets/fonts/cormorant-garamond-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 300 700; }
+@font-face { font-family: 'IBM Plex Sans'; src: url('/src/assets/fonts/ibm-plex-sans-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 700; }
+html, body { margin: 0; background: #0c2325; }
+.p { position: relative; overflow: hidden; background: #0f2a2c; color: #f3ead9; font-family: 'IBM Plex Sans', sans-serif; }
+.p > *, .bar > * { position: absolute; }
+.p i { display: block; }
+.logo { background: #f3ead9; -webkit-mask: url('/src/sites/img/shiva-logo.webp') 0 50% / contain no-repeat; mask: url('/src/sites/img/shiva-logo.webp') 0 50% / contain no-repeat; }
+h1 { margin: 0; font: 600 96px/0.9 'Cormorant Garamond', serif; letter-spacing: -0.02em; }
+.sh { border-radius: 50%; }
+.bar { background: #f3ead9; color: #12282a; border-radius: 40px; }
+.go { background: #e3bf86; color: #16302f; border-radius: 28px; font-weight: 700; display: grid; place-items: center; }
+</style></head><body><div id="host"></div>
+<script type="module">
+const phone = new URLSearchParams(location.search).get('id') === 'eyewear-s', I = '/src/sites/img/shiva-campaign.webp', host = document.getElementById('host');
+// in discs; everything is written times four
+const at = (x, y, w, h, more = '') => `style="left:${x * 4}px;top:${y * 4}px;width:${w * 4}px;height:${h * 4}px;${more}"`;
+const shades = ['#5b3a1c', '#17191c', '#7d8a92', '#6b1f2a'];
+// the photo: `k` picture pixels to one disc, with its corner at x, y
+const photo = (x, y, k, fade) => `<i ${at(0, 0, phone ? 84 : 256, phone ? 170 : 160, `background:url(${I}) ${x * 4}px ${y * 4}px / ${1254 / k * 4}px auto no-repeat;-webkit-mask-image:${fade};mask-image:${fade};-webkit-mask-composite:source-in;mask-composite:intersect`)}></i>`;
+host.innerHTML = phone ? `<div class="p" style="width:336px;height:680px">
+  ${photo(-86, 46, 7.05, 'linear-gradient(180deg,#0000 178px,#000 232px,#000 416px,#0000 470px)')}
+  <i class="logo" ${at(6, 7, 46, 9)}></i><i ${at(66, 9, 11, 1.4, 'background:#f3ead9')}></i><i ${at(66, 13, 11, 1.4, 'background:#f3ead9')}></i>
+  <h1 ${at(5, 21, 78, 30, 'font-size:62px;font-weight:600;line-height:.86')}>See beyond<br>style.</h1>
+  ${shades.map((c, i) => `<i class="sh" ${at(7 + i * 18, 119, 14, 14, `background:${c};box-shadow:${i ? '0 0 0 4px #ffffff30' : '0 0 0 5px #0f2a2c,0 0 0 10px #e3bf86'}`)}></i>`).join('')}
+  <div class="bar" ${at(4, 144, 76, 19)}><i style="left:16px;top:18px;width:100px;height:8px;background:#12282a55"></i><b style="left:16px;top:34px;font-size:27px;line-height:28px">₹20,330</b><b class="go" style="right:10px;top:10px;width:136px;height:56px;font-size:28px">Add</b></div>
+</div>` : `<div class="p" style="width:1024px;height:640px">
+  ${photo(-54, 14, 4.30, 'linear-gradient(90deg,#0000 340px,#000 520px),linear-gradient(180deg,#0000 30px,#000 120px,#000 440px,#0000 530px)')}
+  <i class="logo" ${at(10, 9, 62, 11)}></i>${[92, 116, 140].map((x) => `<i ${at(x, 13, 17, 1.6, 'background:#f3ead9aa')}></i>`).join('')}<i ${at(232, 10, 14, 1.6, 'background:#f3ead9')}></i><i ${at(232, 15, 14, 1.6, 'background:#f3ead9')}></i>
+  <h1 ${at(9, 38, 120, 50)}>See beyond<br>style.</h1>
+  ${shades.map((c, i) => `<i class="sh" ${at(12 + i * 23, 98, 17, 17, `background:${c};box-shadow:${i ? '0 0 0 4px #ffffff30' : '0 0 0 6px #0f2a2c,0 0 0 11px #e3bf86'}`)}></i>`).join('')}
+  <div class="bar" ${at(8, 132, 240, 22)}><i style="left:24px;top:12px;width:72px;height:64px;border-radius:14px;background:url(${I}) -330px -48px / 560px auto"></i><b style="left:116px;top:20px;font:600 46px/48px 'Cormorant Garamond'">See beyond style.</b><b style="right:300px;top:24px;font-size:38px;line-height:40px">₹20,330</b><b class="go" style="right:12px;top:11px;width:252px;height:66px;font-size:36px">Add to cart</b></div>
+</div>`;
+await document.fonts.ready; const im = new Image(); im.src = I; await im.decode();
+window.__ready = true;
+</script></body></html>

@@ -1,5 +1,5 @@
 // The words of version 2, in one place. All three directions use them. They come from the
-// content plan (home.md, draft 6); change the order freely, not the wording.
+// content plan (home.md, draft 7); change the order freely, not the wording.
 export const NAME = 'Daybreak Labs';
 export const LINKS = { linkedin: 'https://www.linkedin.com/in/gurdit-s-444726118', github: 'https://github.com/Gurdiiit' };
 
@@ -11,11 +11,11 @@ export const GROUPS = [
 
 export const SOLUTIONS = {
   store: { name: 'Shopify stores', short: 'Open with your products already in', get: 'Opens with your products, photos, prices and policies already in.', pain: "You're fixing the store at midnight instead of running the business.", talk: "Let's talk stores", wish: 'New orders', under: 'Shopify store' },
-  landing: { name: 'Landing pages', short: 'One offer, for an ad or a launch', get: 'One offer and one button, for an ad, a launch or an event.', pain: 'The ads get clicks and the phone stays quiet.', talk: "Let's talk landing pages", wish: 'New sign-ups', under: 'Landing page' },
-  website: { name: 'Agency and company websites', short: 'For studios, restaurants and manufacturers', get: 'Says what you do in one screen, then gets people to call.', pain: 'The website looks old and nobody in the office can change it.', talk: "Let's talk websites", wish: 'A new client calling', under: 'Agency or company website' },
+  landing: { name: 'Landing pages', short: 'One offer, for an ad or a launch', get: 'The page says what the ad said, and asks for one thing.', pain: 'The ads get clicks and the phone stays quiet.', talk: "Let's talk landing pages", wish: 'New sign-ups', under: 'Landing page' },
+  website: { name: 'Agency and company websites', short: 'For studios, restaurants and manufacturers', get: 'Says what you do in one screen, and anyone in the office can change it.', pain: 'The website looks old and nobody in the office can change it.', talk: "Let's talk websites", wish: 'A new client calling', under: 'Agency or company website' },
   dashboard: { name: 'Dashboards and task trackers', short: 'Sales, stock and open tasks on one screen', get: 'Sales, stock and open tasks on one screen, fed by your own files.', pain: 'Every report starts with five files.', talk: "Let's talk dashboards", wish: "Yesterday's numbers", under: 'Dashboard' },
   systems: { name: 'CRM, ERP and HRMS', short: 'Customers, orders, stock and staff together', get: 'Customers, orders, stock, leave and pay in one system, set up around your team.', pain: 'Nobody remembers who promised the customer what.', talk: "Let's talk systems", wish: 'Everything in one place', under: 'CRM, ERP or HRMS' },
-  automation: { name: 'Automation and AI', short: 'Reports, reminders and data entry, done', get: 'Reports, reminders and data entry run by themselves. A person approves what AI writes.', pain: 'Someone types the same order into three places.', talk: "Let's talk automation", wish: 'The busywork done', under: 'Automation and AI' },
+  automation: { name: 'Automation and AI', short: 'Reports, reminders and data entry, done', get: 'An order is typed once and the rest fills itself in. AI writes the draft, a person approves it.', pain: 'Someone types the same order into three places.', talk: "Let's talk automation", wish: 'The busywork done', under: 'Automation and AI' },
   seo: { name: 'SEO', short: 'Get found for what you sell', get: 'Titles, pages and product data written for what your customers type into Google.', pain: 'People search for what you sell and land on someone else.', talk: "Let's talk SEO" },
   speed: { name: 'Speed and checkout', short: 'A shorter wait and a shorter way to pay', get: 'We find what slows the store down, take it out and shorten the checkout.', pain: "You've been told nothing can be done about the speed.", talk: "Let's talk speed" },
   conversion: { name: 'Conversion tracking', short: 'See where visitors leave', get: 'Every step to the checkout is counted, so the page that loses the most people gets fixed first.', pain: "You get visitors, but they don't buy.", talk: "Let's talk tracking", wish: 'More visitors buying', under: 'SEO, speed, tracking' },
@@ -23,12 +23,12 @@ export const SOLUTIONS = {
 
 // `plate` is its picture in src/v2/city/plates
 export const PROJECTS = [
-  { id: 'khadi', plate: 'store', kind: 'Herbal and beauty store', client: 'Khadi India', line: 'The menu starts with your hair or your skin, and the buy bar stays in reach.' },
-  { id: 'daybreak', plate: 'dash', kind: 'Sales dashboard', client: 'Daybreak Dashboard', line: 'Every sales channel on one screen, with the reason a number moved.' },
-  { id: 'shiva', plate: 'shiva', kind: 'Eyewear store', client: 'Shiva Opticals', line: 'Browse by shape, compare frames, and the colour you picked is the colour in the cart.' },
-  { id: 'tanjore', plate: 'tanjore', kind: 'Restaurant website', client: 'Tanjore', line: 'Search the whole menu, ask when the kitchen closes, or send a catering enquiry.' },
-  { id: 'crsr', plate: 'crsr', kind: 'Industrial catalogue', client: 'Chothu Ram Sant Ram', line: 'Find a tool by its specification, then send one enquiry for all of them.' },
-  { id: 'woodizm', plate: 'woodizm', kind: 'Home and decor store', client: 'Woodizm Studio', line: 'Filter the pieces, fill the bag and see the total as you go.' },
+  { id: 'khadi', plate: 'store', kind: 'Herbal and beauty store', client: 'Khadi India', line: 'A shopper on a phone never has to scroll back up to buy.' },
+  { id: 'daybreak', plate: 'dash', kind: 'Sales dashboard', client: 'Daybreak Dashboard', line: 'Weekly reports went from 60 hours to 5.', big: true },
+  { id: 'shiva', plate: 'shiva', kind: 'Eyewear store', client: 'Shiva Opticals', line: 'Out of 520 frames, the exact one they picked is the one in the cart.' },
+  { id: 'tanjore', plate: 'tanjore', kind: 'Restaurant website', client: 'Tanjore', line: 'The menu answers a search, and the chat answers the rest.' },
+  { id: 'crsr', plate: 'crsr', kind: 'Industrial catalogue', client: 'Chothu Ram Sant Ram', line: 'A buyer with half a product code finds the tool and sends one enquiry for the lot.' },
+  { id: 'woodizm', plate: 'woodizm', kind: 'Home and decor store', client: 'Woodizm Studio', line: "The old store's 27 products came across with their photos and prices." },
 ];
 
 export const OPENING = {

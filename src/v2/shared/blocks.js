@@ -38,13 +38,13 @@ export function header({ mark, name = NAME }) {
 export const work = () => `<section class="work" id="work" aria-labelledby="work-h">
   <header class="head"><h2 id="work-h">Work</h2><p>Five websites and a sales dashboard. Open any of them and look around.</p></header>
   <ul class="jobs">${PROJECTS.map((p, i) => `
-    <li class="job" data-job="${p.id}"><a href="/work/${p.id}/"><span class="job__pic"><span class="face"><picture><source media="(max-width: 860px)" srcset="/src/v2/city/plates/${p.plate}-s.webp"><img ${pic(p)} alt="${p.kind} for ${p.client}" loading="lazy" decoding="async"></picture></span></span>
+    <li class="job${p.big ? ' job--says' : ''}" data-job="${p.id}"><a href="/work/${p.id}/"><span class="job__pic"><span class="face"><picture><source media="(max-width: 860px)" srcset="/src/v2/city/plates/${p.plate}-s.webp"><img ${pic(p)} alt="${p.kind} for ${p.client}" loading="lazy" decoding="async"></picture></span></span>
       <span class="job__words"><b>${p.kind}</b><i>${p.client}</i><small>${p.line}</small></span></a></li>`).join('')}
   </ul>
 </section>`;
 
 export const solutions = ({ scene = () => '' } = {}) => `<section class="solve" id="solutions" aria-labelledby="solve-h">
-  <header class="head"><h2 id="solve-h">Solutions</h2><p>Nine things you can ask us for.</p></header>
+  <header class="head"><h2 id="solve-h">Solutions</h2><p>Nine things you can ask us for. Good looks come with all of them.</p></header>
   <div class="solve__scene" data-scene></div>
   <div class="solve__cols">${GROUPS.map((g, i) => `
     <section class="solve__col" data-group="${g.id}">${scene(g, i)}<h3>${g.name}</h3><p class="solve__line">${g.line}</p><ul>${g.items.map((id) => `

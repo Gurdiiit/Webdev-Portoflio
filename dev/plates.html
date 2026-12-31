@@ -80,9 +80,9 @@
   </div>`;
 
   const SITES = { store: { id: 'khadi', html: store, loop: () => new Promise(() => {}) }, dash: daybreak, tanjore, shiva, crsr, woodizm };
-  const m = createMini(host, SITES[id]);
+  const m = createMini(host, { ...SITES[id], loop: () => new Promise(() => {}) }); // nothing plays: a page at rest
   if (id === 'dash') {
-    m.ctx.api.ready(1);
+    m.ctx.api.ready(1); m.ctx.api.told(true);
     m.ctx.$$('.db-cols li > i, .db-cols li > u').forEach((el) => { el.dataset.b = 'col'; });
     m.ctx.$('.db-cols li:last-child > u').dataset.k = 'bar';
   }

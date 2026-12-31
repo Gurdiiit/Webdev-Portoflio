@@ -21,18 +21,18 @@ class Bounce {
 
 const [SX, SZ] = HOME[0], [DX, DZ] = HOME[1];
 const on = (x, y, X = SX, Z = SZ) => [X + x / 100 - PAGE_W / 2, Z + y / 100 - PAGE_H / 2]; // px on a page to a place in the city
-const WAIT = [0, 5.0]; // where the light waits for the first scroll
+const WAIT = [0, 1.0]; // where the light waits for the first scroll
 
 // what the camera looks at, from where, and how much of the city has to fit: [wide, tall]
 const CAMERA = {
-  rest: { at: [0, 1.86, 1.5], yaw: 0, pitch: .115, far: 8, fov: 40, sy: -.31, tall: { at: [0, 1.7, .6], far: 8.6, fov: 48, sy: -.30 }, t: 1.5 },
+  rest: { at: [0, 1.86, 1.5], yaw: 0, pitch: .10, far: 8, fov: 40, sy: -.45, tall: { at: [0, 1.7, .6], far: 8.6, fov: 48, sy: -.30 }, t: 1.5 },
   chase: { yaw: -.05, pitch: .20, far: 3.4, fov: 58, sy: .05, t: .85 },
   search: { at: [...ins(on(470, 60), .3)], yaw: .34, pitch: .56, fit: [5.4, 3.0], fov: 38, t: 1.15 },
   load: { at: [...ins(on(330, 200), .1)], yaw: .16, pitch: .80, fit: [7.3, 4.9], fov: 34, t: 1.3 },
   photo: { at: [...ins(on(196, 196), .55)], yaw: .44, pitch: .50, fit: [4.6, 3.2], fov: 36, t: 1.2 },
   buy: { at: [...ins(on(330, 330), .25)], yaw: .10, pitch: .60, fit: [4.7, 2.7], fov: 36, t: 1.0 },
   pay: { at: [...ins(on(540, 300), .3)], yaw: -.26, pitch: .58, fit: [3.5, 2.9], fov: 36, t: 1.0 },
-  bar: { at: [DX + 1.0, .92, DZ + 1.15], yaw: -.02, pitch: .10, far: 2.75, fov: 56, sy: -.10, tall: { at: [DX + .9, .86, DZ + 1.15], far: 3.3, fov: 62, sy: .0 }, t: 1.35 },
+  bar: { at: [DX + .55, .78, DZ + 1.05], yaw: .10, pitch: .17, far: 3.5, fov: 50, sx: .10, sy: -.06, tall: { at: [DX + .9, .80, DZ + 1.15], far: 4.0, fov: 58, sx: 0, sy: .12 }, t: 1.35 },
 };
 function ins([x, z], y) { return [x, y, z]; }
 
@@ -56,6 +56,7 @@ export class Story {
     this.load = PAGES.map(() => 0);
     this.sky = { dawn: new Ease(.12, 2.4), day: new Ease(0, 1.5), high: new Ease(-.03, 2.6), turn: new Ease(0, 1.6) };
     this.up = { grid: new Ease(0, .95), tall: new Ease(1, .75), plain: new Ease(1, .85), page: new Ease(0, .8), exact: new Ease(0, .55), cars: new Ease(1, .7) };
+    this.duck = PAGES.map(() => new Bounce(1, .55, .25));
     this.rise = 0;                        // the city coming up behind the loader
     this.ball = { at: [WAIT[0], .07, WAIT[1] - 60], squash: new Bounce(1, .32, .55), moves: [], on: 0, v: [0, 0, 0] };
     this.tiles = null; this.lean = [new Ease(0, .7), new Ease(0, .7)]; this.start = 0;
@@ -73,6 +74,9 @@ export class Story {
     const s = this.frame(c), k = this.cam;
     for (const [n, v] of Object.entries({ x: s.at[0], y: s.at[1], z: s.at[2], yaw: s.yaw, pitch: s.pitch, far: s.far, fov: s.fov, sx: s.sx, sy: s.sy })) { k[n].t = c.t || 1; if (now) k[n].set(v); else k[n].goal = v; }
   }
+
+  // The light waits on the avenue where the screen has room for it, right above "See the work".
+  wait() { const c = this.city, keep = c.cam; c.cam = { ...this.frame(CAMERA.rest) }; c.setCamera(); const p = c.under(c.canvas.clientWidth / 2, c.canvas.clientHeight * (this.phone ? .80 : .835), .07); if (p) WAIT[1] = p[2]; c.cam = keep; }
 
   // ---- the light: a list of moves it still has to make
   roof(page, key) { const r = this.city.roofs[`${page}/${key}`]; return [r.x, .06 + (r.foot - .06) * .46 + r.tall * .46, r.z]; }
@@ -94,7 +98,7 @@ export class Story {
     this.ball.squash.x = .45; this.ball.squash.v = 0;
     this.keys[k].push.v -= 7 * big; this.keys[k].lit.goal = 1.25;
     this.city.push(x, z, .9, -1.9 * big); this.city.shine(x, z, 1.1, 1);
-    if (s.id === 'bar') { this.keys[k].push.kind(.62, .42); this.keys[k].push.goal = this.phone ? .85 : .95; }
+    if (s.id === 'bar') { this.keys[k].push.kind(.62, .42); this.keys[k].push.goal = 1.35; }
     this.said?.(i);
   }
 
@@ -149,6 +153,8 @@ export class Story {
       k.lit.step(dt); k.push.step(dt); city.keys[i][2] = k.push.x; city.keys[i][3] = k.lit.x;
     });
 
+    this.duck.forEach((d, i) => { d.goal = id === 'bar' && i >= 2 ? .12 : 1; city.duck[i] = Math.max(.05, d.step(dt)); });
+
     // night, sunrise, morning
     const sunUp = want >= 6 && !(want === 6 && b.moves.length);
     sky.dawn.goal = id === 'above' ? 1 : sunUp ? 1 : .12; sky.day.goal = id === 'above' ? 1 : 0; sky.high.goal = id === 'above' ? .95 : sunUp ? .17 : -.03; sky.turn.goal = id === 'above' ? .62 : 0;
@@ -162,7 +168,7 @@ export class Story {
     const g = clamp(up.grid.x), T = this.tiles; city.pages.forEach((p, i) => {
       const [x, z] = HOME[i], t = T?.[i]; p[0] = t ? mix(x, t[0], g) : x; p[1] = t ? mix(z, t[1], g) : z; p[2] = t ? mix(1, t[2], g) : 1; p[3] = this.load[i];
     });
-    Object.assign(city.look, { rise: this.rise, dawn: sky.dawn.x, day: sky.day.x, tall: clamp(up.tall.x), plain: clamp(up.plain.x), page: clamp(up.page.x), exact: clamp(up.exact.x), windows: 1 - clamp(up.page.x), wet: 1 - clamp(sky.day.x * 2), cars: clamp(up.cars.x), haze: .030, clear: a ? 14 : mix(6, 7.5, clamp(want)), time: city.look.time + dt });
+    Object.assign(city.look, { rise: this.rise, dawn: sky.dawn.x, day: sky.day.x, tall: clamp(up.tall.x), plain: clamp(up.plain.x), page: clamp(up.page.x), exact: clamp(up.exact.x), windows: (1 - clamp(up.page.x)) * (1 - .72 * clamp(sky.dawn.x - .12)), wet: 1 - clamp(sky.day.x * 2), cars: clamp(up.cars.x), haze: .030, clear: a ? 14 : mix(6, 7.5, clamp(want)), time: city.look.time + dt });
     this.settled = a && w > 1.2 && up.exact.x > .996 && up.tall.x < .004 && up.grid.x > .9985 && Math.abs(cam.pitch.x - Math.PI / 2) < .002 && Math.abs(cam.pitch.v) < .01;
     city.step(dt);
   }

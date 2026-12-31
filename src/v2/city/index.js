@@ -47,7 +47,7 @@ function pageBlocks(id, k, rnd, story) {
     let tall = lo + (hi - lo) * rnd() ** 1.3;
     if (!story) tall *= RISE[kind] || 1;
     if (w * h > 30000) tall *= .55;
-    if (kind === 'col') tall = h / 44;                         // a bar as high as it is long
+    if (kind === 'col') tall = name ? .22 : h / 44;            // a bar as high as it is long; the last one has still to come
     tall = Math.min(tall, .22 + (Math.min(w, h) / 100) * 3.6); // no needles
     if (id === 'dash' && kind !== 'col' && kind !== 'panel') tall *= kind === 'photo' ? .5 : .3; // nothing stands before its bars
     stood.push([x, y, w, h, foot + tall]);
@@ -55,7 +55,7 @@ function pageBlocks(id, k, rnd, story) {
     const turn = story ? .06 + .94 * clamp(Math.hypot((x + w / 2 - 494) / 640, (y + h / 2 - 36) / 330) / 1.12) : .1 + .5 * (x / 640) + .4 * (y / 400);
     const key = name ? KEYS.indexOf(name) + 1 : 0;
     out.push([[(x + w / 2) * U - PAGE_W / 2, (y + h / 2) * U - PAGE_H / 2, w * U / 2 - .004, h * U / 2 - .004],
-      [Math.max(.02, r * U), foot, tall, rnd()], [x / 640, y / 400, w / 640, h / 400], [k, 1, turn, key]]);
+      [Math.max(.02, r * U), foot, tall, rnd()], [x / 640, y / 400, w / 640, h / 400], [k, kind === 'col' && name ? 2 : 1, turn, key]]);
   }
   return out;
 }
@@ -99,6 +99,7 @@ export class City {
     // everything the page may set
     this.pages = HOME.map(([x, z]) => [x, z, 1, 0]);      // x, z, size, how far loaded
     this.keys = KEYS.map(() => [0, 0, 0, 0]);             // pressed (z), lit (w)
+    this.duck = HOME.map(() => 1);                         // blocks in front of the camera get out of its way
     this.look = { rise: 0, tall: 1, plain: 1, dawn: 0, day: 0, haze: .030, clear: 6, night: 1, windows: 1, exact: 0, wet: 1, page: 0, time: 0, cars: 1, ground: [11 / 255, 13 / 255, 18 / 255] };
     this.sun = [0, .02, -1];
     this.cam = { at: [0, 1, 0], yaw: 0, pitch: 0, far: 10, fov: 38, sx: 0, sy: 0 };
@@ -269,7 +270,7 @@ export class City {
     const air = [l.dawn, l.day, l.haze, l.time], see = [l.night, l.windows, l.exact, shadows];
     const where = {
       uPage: { many: '4', list: new Float32Array([...this.pages.flat(), 0, 0, 1, 0]) }, uKey: { many: '4', list: new Float32Array(this.keys.flat()) },
-      uField: this.fieldTex, uGrid: [-this.half, -this.half, 1 / CELL, CELLS], uNorth: NORTH, uSettle: .46,
+      uField: this.fieldTex, uGrid: [-this.half, -this.half, 1 / CELL, CELLS], uNorth: NORTH, uSettle: .46, uDuck: { many: '1', list: new Float32Array([...this.duck, 1]) },
     };
     const rise = (mirror) => [l.rise, l.tall, l.plain, mirror];
     const boxes = (all = true) => {

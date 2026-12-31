@@ -12,11 +12,12 @@ vec3 sky(vec3 d){
   vec3 c = mix(vec3(.0085,.0102,.0170), vec3(.0024,.0030,.0050), smoothstep(0., .50, h));
   c += vec3(.026,.035,.090)*exp(-h*6.2)*(.30 + .70*n2);                       // blue before the light
   c += vec3(.125,.062,.140)*exp(-h*9.)*(.08 + .92*near)*(.50 + .85*dawn);    // rose above the roofs
-  c += vec3(.95,.300,.165)*exp(-h*17.)*near*near*(.42 + .95*dawn);             // the band of light
+  c += vec3(.95,.300,.165)*exp(-h*mix(17., 9., dawn))*mix(near*near, near, dawn)*(.42 + .95*dawn);  // the band of light
+  c += vec3(.62,.23,.20)*exp(-h*3.2)*(.25 + .75*n2)*dawn*dawn*.42;             // and the whole sky answers it
   c += vec3(1.5,.74,.36)*exp(-h*46.)*pow(az, 40.)*(.75 + .9*dawn);             // where it will come up
   float r = max(0., dot(normalize(vec3(d.x,h,d.z)), uSun));
-  c += vec3(1.,.62,.36)*(pow(r, 24.)*.10 + pow(r, 220.)*.42)*dawn;
-  c += vec3(1.,.90,.74)*smoothstep(.99955,.99972,r)*5.*dawn;
+  c += vec3(1.,.62,.36)*(pow(r, 9.)*.16 + pow(r, 60.)*.30 + pow(r, 420.)*.8)*dawn;
+  c += vec3(1.,.90,.74)*smoothstep(.99890,.99925,r)*5.*dawn;
   vec3 light = mix(vec3(.60,.63,.74), vec3(.20,.27,.46), smoothstep(0., .8, h));
   return mix(c, light, day);
 }
@@ -47,6 +48,7 @@ uniform highp sampler2D uField;    // push and light, one cell each
 uniform vec4 uGrid;                // first cell x, z, cells per unit, cells
 uniform float uNorth;              // the far end of the city
 uniform float uSettle;             // a block's height once its page has loaded
+uniform float uDuck[7];            // how far a page's blocks stand up, 1 as they are
 float land(float t){ return t <= 0. ? 0. : 1. - exp(-t*5.2)*(cos(t*8.6) + .6*sin(t*8.6)); }
 vec4 field(vec2 c){
   vec2 q = clamp((c - uGrid.xy)*uGrid.z, vec2(0.), vec2(uGrid.w - 2.)); ivec2 k = ivec2(q); vec2 f = q - vec2(k);
@@ -61,7 +63,7 @@ void place(out vec3 p, out vec3 n, out vec2 spot, out vec2 size, out float top, 
   vec4 f = field(c);
   float turn = pg.w*1.35 - i3.z, on = smoothstep(0., .16, turn);
   float hop = turn > 0. && turn < .5 ? sin(min(turn/.5, 1.)*3.14159)*(1. - turn*1.4)*.42 : 0.;
-  float down = mix(1., uSettle, land(max(0., turn)*2.4)), h = i1.z*down*(1. + hop);
+  float down = mix(1., uSettle, land(max(0., turn)*2.4))*uDuck[k], h = i1.z*down*(1. + hop);
   float key = 0., keyLit = 0.;
   if (i3.w > .5) { vec4 q = uKey[int(i3.w - .5)]; key = q.z; keyLit = q.w; }
   h = max(h + key, h*.18) + (page ? 0. : max(f.x, -h*.72));
@@ -114,7 +116,7 @@ void main(){
     glow = c*top*(lit*.95 + (page ? .055 : .035)*uLook.x)*(1. - day);
     // the front of a block wears its own picture near the top, like a sign over a door
     float down = vS.z - vP.y, sh = clamp(vS.y*2., .10, .62);
-    if (!page && N.z > .7 && down < sh) {
+    if (!page && vI.y < 1.5 && N.z > .7 && down < sh) {
       vec3 s = texture(uPics, vec3(vUV.x + (vSpot.x/vS.x*.5 + .5)*vUV.z, vUV.y + down/(vS.y*2.)*vUV.w, id)).rgb;
       float l = dot(s, vec3(.3,.6,.1)), tint = smoothstep(.10,.34, max(s.r, max(s.g, s.b)) - min(s.r, min(s.g, s.b)));
       if (dot(body, vec3(.33)) > .30) s = mix(vec3(1.,.93,.84)*pow(max(0., 1. - l*1.12), 1.4), s, tint); // a light page reads as light letters at night
@@ -122,6 +124,7 @@ void main(){
       glow += lin(s)*edge*(.50*uLook.x + lit)*(1. - day)*smoothstep(.62, .22, V.y)*(1. - .7*lit);
     }
     glow += body*(1. - top)*lit*(.10 + .26*exp(-(vP.y - vI.w)*2.2))*(1. - day);
+    if (vI.y > 1.5) glow = mix(glow, body*(.75 + .5*top), clamp(lit, 0., 1.)*(1. - day));
   }
   // windows
   if (!page && top < .5 && uLook.y > .01) {
@@ -172,7 +175,7 @@ out vec2 vQ; flat out vec4 vB;
 void main(){
   int k = int(i3.x + .5); vec4 pg = uPage[k]; vec2 c = i0.xy*pg.z + pg.xy, size = i0.zw*pg.z; float m = .16*pg.z;
   float up = land(uRise.x*2.6 - clamp((c.y - uNorth)/60., 0., 1.)*1.05 - i1.w*.22);
-  float down = mix(1., uSettle, land(max(0., pg.w*1.35 - i3.z)*2.4)), foot = i1.y > .061 ? .06 + (i1.y - .06)*down*up*uRise.y : i1.y;
+  float down = mix(1., uSettle, land(max(0., pg.w*1.35 - i3.z)*2.4))*uDuck[k], foot = i1.y > .061 ? .06 + (i1.y - .06)*down*up*uRise.y : i1.y;
   vQ = aQuad*(size + m); vB = vec4(size, min(i1.x*pg.z, min(size.x, size.y)), clamp(i1.z*2.2, .3, 1.)*uRise.y*up);
   gl_Position = uVP*vec4(c.x + vQ.x, foot + .004 + i3.z*.001, c.y + vQ.y, 1.);
 }`;

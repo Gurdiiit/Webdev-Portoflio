@@ -22,10 +22,11 @@ function measure() {
   page.w = innerWidth; page.h = stage.clientHeight; page.walk = hero.offsetHeight - page.h; page.edge = hero.offsetTop + page.walk;
   // each tile, measured from the top of its section: that is where it will be when the opening lets go
   const top0 = work.getBoundingClientRect().top;
-  if (story) { story.rects = $$('.job__pic', work).map((p) => { const b = p.getBoundingClientRect(); return [b.left, b.top - top0, b.width, b.height]; }); if (story.stop === 7) story.above(); }
+  if (story) { story.rects = $$('.job__pic', work).map((p) => { const b = p.getBoundingClientRect(); return [b.left, b.top - top0, b.width, b.height]; }); if (story.stop === 7) story.above(); story.wait(); }
   homeBox = $('[data-home]').getBoundingClientRect(); homeBox = { x: homeBox.left, y: homeBox.top + (scrollY - Math.max(0, Math.min(scrollY, page.walk))) }; // inside the stage
   dockTop = $('[data-dock]').getBoundingClientRect().top + scrollY;
 }
+const firstTiles = $$('.job__pic img').slice(0, phone ? 3 : 4);
 let story = null, city = null, letters = null, homeBox = { x: 0, y: 0 }, dockTop = 1e9;
 
 try { city = new City(canvas, { phone, size: phone ? '-s' : '' }); } catch { root.classList.add('is-still'); }
@@ -48,8 +49,8 @@ function say(stop) {
 const float = $('[data-float]');
 const btn = { x: 0, y: 0, vx: 0, vy: 0, s: 1, vs: 0, first: true, size: 148 };
 function button(dt, y) {
-  const corner = y > page.h * .10, dock = y + page.h > dockTop + 90;
-  const inStage = homeBox.y - Math.max(0, y - page.walk) - Math.min(y, page.walk) * .9;
+  const corner = story ? story.stop > 0 : y > page.h * .3, dock = y + page.h > dockTop + 90;
+  const inStage = homeBox.y;
   const goal = corner ? [page.w - btn.size - Math.max(18, page.w * .032), page.vh - 54 - (phone ? 18 : 34)] : [homeBox.x, inStage];
   if (btn.first) { btn.x = goal[0]; btn.y = goal[1]; btn.first = false; }
   const w = (2 * Math.PI) / .62, c = 2 * .74 * w;
@@ -68,11 +69,11 @@ function frame(dt, y) {
     if (walking || !story.settled) {
       story.step(dt, reached(y));
       if (pointer && story.stop === 0 && mouse) { const p = city.back && city.under(pointer[0], pointer[1], .35); if (p && Math.abs(p[0]) < 9 && Math.abs(p[2]) < 9) { city.shine(p[0], p[2], 1.3, .85); city.push(p[0], p[2], .8, -dt * 9); } }
-      if (story.settled !== landed) land(story.settled);
+      const there = story.settled && firstTiles.every((i) => i.complete && i.naturalWidth); // never let go before the real pictures are in
+      if (there !== landed) land(there);
       if (!landed) { city.draw(); if (!shown) { shown = true; canvas.classList.add('is-on'); } }
       const to = dots[clamp(story.stop, 1, 6) - 1]?.offsetLeft || 0, g = story.stop >= 6 && !phone ? line.clientWidth - 10 : to; beadX.v += ((g - beadX.x) * 120 - beadX.v * 16) * Math.min(dt, .03); beadX.x += beadX.v * Math.min(dt, .03); bead.style.transform = `translate3d(${beadX.x.toFixed(1)}px,0,0) scale(${(1 + Math.min(.7, Math.abs(beadX.v) / 900)).toFixed(3)},${(1 / (1 + Math.min(.7, Math.abs(beadX.v) / 900))).toFixed(3)})`;
     }
-    const up = Math.min(y, page.walk) * .9; if (up < page.h) $('[data-open-words]').style.transform = `translate3d(0,${-up.toFixed(1)}px,0)`;
   }
   if (letters && awake) letters.step(dt);
   button(dt, y);
@@ -100,7 +101,7 @@ async function begin() {
   page.vh = innerHeight; measure();
   daybreakLabel($('[data-now]'));
   menu(top, { onOpen: (m) => top.classList.toggle('has-menu', !!m) });
-  if (city) city.load((id) => pics[`../city/plates/${id}${phone ? '-s' : ''}.webp`], (n) => { T0.load = n; }).catch(() => { T0.load = 1; });
+  if (city) city.load((id) => pics[`../city/plates/${id}${phone ? '-s' : ''}.webp`], (n) => { T0.load = n; if (n >= 1) firstTiles.forEach((i) => { i.loading = 'eager'; }); }).catch(() => { T0.load = 1; });
   else { letters.set(1); root.classList.add('is-awake'); awake = true; }
 
   let width = innerWidth;
@@ -134,6 +135,7 @@ async function begin() {
 // film([[seconds, scroll in screens], ...]) plays from one mark to the next.
 function film() {
   let t = 0, y = 0; pointer = null;
+  document.head.append(Object.assign(document.createElement('style'), { textContent: '*,*::before,*::after{transition-duration:1ms!important;transition-delay:0s!important;animation-duration:1ms!important;animation-delay:0s!important}' }));
   window.film = (to, screens, hand) => {
     const y0 = y, t0 = t, y1 = screens * page.h; if (hand) { pointer = hand; story.lean[0].goal = hand[0] / innerWidth * 2 - 1; story.lean[1].goal = hand[1] / innerHeight * 2 - 1; letters.point(...hand); }
     const real = city.draw.bind(city); let left = Math.round((to - t0) * 60); city.draw = () => { city.setCamera(); };

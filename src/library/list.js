@@ -171,31 +171,31 @@ export const ELEMENTS = [
 
   /* ---------- product page ---------- */
   {
-    id: 'product-pictures', group: 'product', name: 'Product pictures', lay: 'cards', tall: [470, 500], show: false,
+    id: 'product-pictures', group: 'product', name: 'Product pictures', lay: 'cards', tall: [470, 500],
     does: 'Every picture of the product, a swipe apart.',
     also: 'gallery, images, thumbnails, zoom',
     in: ['khadi-india', 'shiva-opticals'],
   },
   {
-    id: 'colour-picker', group: 'product', name: 'Colour picker', lay: 'wide', tall: [560, 500], show: false,
+    id: 'colour-picker', group: 'product', name: 'Colour picker', lay: 'wide', tall: [560, 500],
     does: 'Pick a colour and the picture changes to the one that will arrive.',
     also: 'variant, swatch, option, size',
     in: ['shiva-opticals'],
   },
   {
-    id: 'fold-away', group: 'product', name: 'Fold-away details', lay: 'cards', tall: [400, 400], show: false,
+    id: 'fold-away', group: 'product', name: 'Fold-away details', lay: 'cards', tall: [400, 400],
     does: 'Long answers stay folded until they are wanted, so the buy button stays close.',
     also: 'accordion, faq, details, expand',
     in: ['khadi-india', 'shiva-opticals'],
   },
   {
-    id: 'facts', group: 'product', name: 'Facts at a glance', lay: 'cards', tall: [300, 310], show: false,
+    id: 'facts', group: 'product', name: 'Facts at a glance', lay: 'cards', tall: [300, 310],
     does: 'What people ask at the counter, answered in one small table.',
     also: 'specifications, table, details, measurements',
     in: ['khadi-india', 'shiva-opticals', 'chothu-ram-sant-ram'],
   },
   {
-    id: 'ingredients', group: 'product', name: 'What’s inside', lay: 'wide', tall: [520, 480], show: false,
+    id: 'ingredients', group: 'product', name: 'What’s inside', lay: 'wide', tall: [520, 480],
     does: 'Every herb by name, next to a drawing of it, for customers who read the label first.',
     also: 'ingredients, herbs, composition',
     in: ['khadi-india'],
@@ -203,19 +203,19 @@ export const ELEMENTS = [
 
   /* ---------- trust ---------- */
   {
-    id: 'ratings', group: 'trust', name: 'Star ratings', tall: [280, 300], show: false,
+    id: 'ratings', group: 'trust', name: 'Star ratings', tall: [280, 300],
     does: 'What other customers thought, right where a new one is deciding.',
     also: 'reviews, stars, score, feedback',
     in: ['khadi-india'],
   },
   {
-    id: 'badges', group: 'trust', name: 'Tags and seals', tall: [250, 260], show: false,
+    id: 'badges', group: 'trust', name: 'Tags and seals', tall: [250, 260],
     does: 'Says best seller, paraben free or sold out on the picture, where it gets read.',
     also: 'badge, label, sticker, sale, sold out',
     in: ['khadi-india', 'shiva-opticals', 'woodizm-studio'],
   },
   {
-    id: 'origin', group: 'trust', name: 'Who is behind it', tall: [260, 260], show: false,
+    id: 'origin', group: 'trust', name: 'Who is behind it', tall: [260, 260],
     does: 'Where the store is and how long it has been there, for someone ordering the first time.',
     also: 'about, address, made in, since, heritage',
     in: ['khadi-india', 'shiva-opticals', 'chothu-ram-sant-ram'],
@@ -235,25 +235,25 @@ export const ELEMENTS = [
     in: ['khadi-india', 'shiva-opticals', 'woodizm-studio'],
   },
   {
-    id: 'added-note', group: 'buying', name: 'Added to cart note', lay: 'cards', tall: [280, 280], show: false,
+    id: 'added-note', group: 'buying', name: 'Added to cart note', lay: 'cards', tall: [280, 280],
     does: 'Says it went in, then gets out of the way.',
     also: 'toast, notification, confirmation, snackbar',
     in: ['woodizm-studio', 'shiva-opticals'],
   },
   {
-    id: 'free-delivery', group: 'buying', name: 'Free delivery bar', lay: 'cards', tall: [280, 280], show: false,
+    id: 'free-delivery', group: 'buying', name: 'Free delivery bar', lay: 'cards', tall: [280, 280],
     does: 'Shows how much more makes delivery free.',
     also: 'shipping, progress, threshold, upsell',
     in: ['khadi-india'],
   },
   {
-    id: 'offer-code', group: 'buying', name: 'Offer code', lay: 'cards', tall: [280, 280], show: false,
+    id: 'offer-code', group: 'buying', name: 'Offer code', lay: 'cards', tall: [280, 280],
     does: 'One press copies the code and the next one puts it in.',
     also: 'coupon, discount, promo, voucher',
     in: ['khadi-india'],
   },
   {
-    id: 'kits', group: 'buying', name: 'Kits', lay: 'cards', tall: [440, 440], show: false,
+    id: 'kits', group: 'buying', name: 'Kits', lay: 'cards', tall: [440, 440],
     does: 'A set tied together and bought with one press.',
     also: 'bundle, combo, gift set',
     in: ['khadi-india'],

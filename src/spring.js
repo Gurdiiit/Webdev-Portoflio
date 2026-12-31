@@ -28,7 +28,8 @@ const read = (kind) => (typeof kind === 'string' ? SPRINGS[kind] : kind);
 //   feel('light')   thin metal: quick, with a flutter when it turns over
 //   feel('soft')    gel: rounder, further past, and it squashes twice as much
 //   feel({ time: 1.1, bounce: 0.8, give: 1.2, turn: [0.5, 0.3] })
-// Call it once, before anything is made with a spring. `give` is how much things squash.
+// Call it once, before anything is made with a spring. `give` is how much things squash. The
+// page's root wears the name as data-hand="heavy".
 const FEELS = {
   heavy: { time: 1.25, bounce: 0.5, give: 0.7 },
   light: { time: 0.84, bounce: 1, give: 1, turn: [0.39, 0.35] },
@@ -38,6 +39,7 @@ export const hand = { time: 1, bounce: 1, give: 1 };
 export function feel(how) {
   const { time = 1, bounce = 1, give = 1, ...own } = typeof how === 'string' ? FEELS[how] : how;
   Object.assign(hand, { time, bounce, give });
+  if (typeof how === 'string') document.documentElement.dataset.hand = how; // for styles that go with it
   for (const [k, [s, b]] of Object.entries(PLAIN)) {
     SPRINGS[k] = own[k] || [s * time, Math.min(0.66, b * bounce)];
     if (k !== 'jelly') document.documentElement.style.setProperty(`--${k}`, curve(k));

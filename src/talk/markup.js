@@ -1,7 +1,8 @@
 // The form as HTML, written once and used twice: the build writes it into the contact page,
 // so the page is whole before any script has run, and the short form writes it into its
 // window when it is first opened. Only structure and names here; the look is in talk.css.
-import { needs, sides, today, trade, matters, when, budget, reply, hours, fields, words, page, person } from './options.js';
+import { needs, sides, today, trade, matters, when, budget, reply, hours, fields, words, page } from './options.js';
+import { person, reach } from './person.js';
 import { art as drawings } from './art.js';
 
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
@@ -127,8 +128,6 @@ export function kit(id = 'tk', art = drawings) {
     back: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5"/></svg>',
   };
 
-  const hello = `https://wa.me/${person.whatsapp}?text=${encodeURIComponent(`Hi ${person.name},`)}`;
-
   /* ---------- the short form: three questions in a window ---------- */
   const sheet = () => `
     <div class="tk-sheet__skin" data-skin aria-hidden="true"><i class="tk-rim" data-rim><b></b><b></b></i></div>
@@ -136,7 +135,7 @@ export function kit(id = 'tk', art = drawings) {
       <header class="tk-sheet__top" data-top>
         <button type="button" class="tk-round" data-back data-press aria-label="${words.back}"><span data-face>${icon.back}</span></button>
         <p class="tk-sheet__count" data-count aria-live="polite"></p>
-        <a class="tk-quick" data-quick data-press href="${hello}" target="_blank" rel="noopener" aria-label="${words.quickLabel}"><span data-face>${icon.whatsapp}${words.quick}</span></a>
+        <a class="tk-quick" data-quick data-press href="${reach.whatsapp}" target="_blank" rel="noopener" aria-label="${words.quickLabel}"><span data-face>${icon.whatsapp}${words.quick}</span></a>
         <button type="button" class="tk-round" data-close data-press aria-label="${words.close}"><span data-face>${icon.close}</span></button>
       </header>
       <div class="tk-sheet__steps" data-steps>
@@ -234,8 +233,8 @@ export function kit(id = 'tk', art = drawings) {
       <h2 class="tk-group__name" id="${id}-next">${esc(page.next.title)}</h2>
       <ol>${page.next.steps.map((s) => `<li><h3>${esc(s.name)}</h3><p>${esc(s.text)}</p></li>`).join('')}</ol>
       <ul class="tk-found">
-        <li><span class="tk-label">Email</span><a href="mailto:${person.email}">${person.email}</a></li>
-        <li><span class="tk-label">Phone and WhatsApp</span><a href="tel:${person.phone}">${person.phoneShown}</a></li>
+        <li><span class="tk-label">Email</span><a href="${reach.email}">${person.email}</a></li>
+        <li><span class="tk-label">Phone and WhatsApp</span><a href="${reach.call}">${person.phoneShown}</a></li>
         <li><span class="tk-label">Elsewhere</span><a href="${person.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="${person.github}" target="_blank" rel="noopener">GitHub</a></li>
       </ul>
     </section>
@@ -246,9 +245,9 @@ export function kit(id = 'tk', art = drawings) {
 
   const direct = () => `
     <ul class="tk-direct" aria-label="${esc(page.direct)}">
-      <li><a class="tk-small" data-press href="${hello}" target="_blank" rel="noopener"><span data-face>${icon.whatsapp}WhatsApp</span></a></li>
-      <li><a class="tk-small" data-press href="mailto:${person.email}"><span data-face>${icon.email}Email</span></a></li>
-      <li><a class="tk-small" data-press href="tel:${person.phone}"><span data-face>${icon.call}Call</span></a></li>
+      <li><a class="tk-small" id="whatsapp" data-press href="${reach.whatsapp}" target="_blank" rel="noopener"><span data-face>${icon.whatsapp}WhatsApp</span></a></li>
+      <li><a class="tk-small" id="email" data-press href="${reach.email}"><span data-face>${icon.email}Email</span></a></li>
+      <li><a class="tk-small" id="call" data-press href="${reach.call}"><span data-face>${icon.call}Call</span></a></li>
     </ul>`;
 
   return { key, keys, pick, drop, slider, slot, note, letter, go, sheet, full, direct, next, after, icon };

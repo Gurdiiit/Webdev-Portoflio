@@ -6,15 +6,7 @@
 //   say    how the same answer reads inside the message, which is written for them
 //   note   a second, quieter line under a choice
 
-export const person = {
-  name: 'Gurdit',
-  email: 'gurditsinghsachdev@gmail.com',
-  whatsapp: '919501581452',
-  phone: '+919501581452',
-  phoneShown: '+91 95015 81452',
-  linkedin: 'https://www.linkedin.com/in/gurdit-s-444726118',
-  github: 'https://github.com/Gurdiiit',
-};
+export { person } from './person.js';
 
 const products = {
   label: 'How many products?',

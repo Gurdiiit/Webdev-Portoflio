@@ -6,9 +6,12 @@
 //   <a data-talk href="/contact/">Let's talk</a>
 //   <a href="/contact/?need=store&from=khadi-india">Let's talk about a store like this</a>
 //   <a href="/contact/?side=tools">Business software</a>
+//   <a href="/contact/#whatsapp">WhatsApp</a>          opens WhatsApp itself; #email and #call too
 //
 // A plain link to /contact/ without data-talk, ?need= or ?side= stays a plain link.
 // How a page sets it up, what a look can change and what the links may carry: README.md.
+import { reach } from './person.js';
+
 const options = {};
 
 // setup({ look: () => import('./talk/looks/first-light.js'), button: createTalk(…) })
@@ -18,6 +21,13 @@ let code = null;
 // Fetches it now. A page may call this itself when its opening has finished.
 export const prepare = () => (code ||= Promise.all([import('./form.js'), options.look?.()]).then(([form, look]) => form.ready({ ...options, look: look?.default })));
 export async function openTalk(from, search = '') { (await prepare()).open(from, search); }
+
+// "WhatsApp" in a footer goes straight there. Without a script it leads to the same three
+// links at the top of the contact page.
+for (const a of document.querySelectorAll('a[href*="/contact/#"]')) {
+  const to = reach[a.hash.slice(1)];
+  if (to) { a.href = to; if (a.hash !== '#call' && to.startsWith('http')) { a.target = '_blank'; a.rel = 'noopener'; } }
+}
 
 // The contact page has the whole form in view already.
 const there = () => document.querySelector('[data-talk-page]');

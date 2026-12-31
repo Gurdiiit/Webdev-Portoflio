@@ -14,7 +14,7 @@ export const DETAIL = {
       'We read five rival stores first. All of them sold on discounts and claims, so this one opens with the maker’s story.',
       { title: 'Nine problems first', line: 'We went through the marketplace as a customer and wrote down nine problems, each with what to do instead.', by: 'Site audit: search titles, load time, phone layout' },
       { title: 'Four openings, one kept', line: 'All four were built and tried in the browser. The one that stayed unties like a parcel.', by: 'GSAP ScrollTrigger, DrawSVG, about 720 inline SVGs' },
-      { title: 'Fewer apps to pay for', line: 'The menu, cart, buy bar, wishlist and pincode check are part of the theme. Only reviews and shipping need an app.', by: 'Custom Liquid sections, JSON templates' },
+      { title: 'Fewer apps to pay for', line: 'The menu, cart, buy bar and wishlist are part of the theme. Only reviews and shipping need an app.', by: 'Custom Liquid sections, JSON templates' },
       { title: 'Small changes don’t need us', line: 'Photos, words and offers change in Shopify’s own editor.', by: 'Section settings and blocks' },
       { title: 'A spare copy, always', line: 'Changes go on a copy of the theme first, and the version before is kept.', by: 'Working theme, rollback theme' }],
     did: ['Competitor analysis', 'Site audit', 'Store design', 'Shopify theme', 'Products, photos and prices', 'Policy, FAQ and story pages'],

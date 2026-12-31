@@ -40,7 +40,7 @@ export const WORK = [
       { id: 'bar', name: 'Sticky buy bar', gain: 'The price and Add to cart follow the thumb down the page.' },
       { id: 'cart', name: 'Cart with coupons', gain: 'It opens on the same page, so nobody loses their place.' },
       { id: 'quick', name: 'Quick add', gain: 'One press takes it off the shelf and into the cart.' }],
-    also: ['Mega menu by herb', 'Search', 'Wishlist', 'Pincode check', 'Policy pages'],
+    also: ['Mega menu by herb', 'Search', 'Wishlist', 'Kits', 'Policy pages'],
     tint: '#e9a21b', deep: '#1a3c27', wide: khadiD, tall: khadiP, ...film('khadi'), need: 'store', needKind: 'new' },
   { id: 'daybreak-dashboard', key: 'daybreak', at: '0%', trade: 'Sales dashboard', word: 'Sales', client: 'Daybreak Dashboard', kind: 'Software',
     line: 'Weekly reports went from 60 hours to 5.',

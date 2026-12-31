@@ -57,7 +57,7 @@
         <p class="sky__cap" data-sky-cap></p>
 
         <div class="statement" data-statement>
-          <p class="label"><span>(01)</span> Approach</p>
+          <p class="label"><span data-n></span> Approach</p>
           <h2 class="statement__title">
             <span class="line"><span>Every part,</span></span>
             <span class="line"><span>considered.</span></span>
@@ -80,9 +80,10 @@
       </div>
     </section>
 
-    <section class="work" id="work" aria-labelledby="work-title">
-      <div class="work__head">
-        <p class="label"><span>(02)</span> Five projects</p>
+    <section class="work" id="work" aria-labelledby="work-title" data-tiles>
+      <!-- on a phone main.js moves this heading up into the hero's screen, over the resting boards -->
+      <div class="work__head" data-tiles-head>
+        <p class="label"><span data-n></span> Five projects</p>
         <h2 id="work-title">Selected work</h2>
         <p>Each window is a working miniature of the site. Open one for the problem, the build and the details.</p>
       </div>
@@ -156,7 +157,7 @@
           </div>
         </article>
 
-        <p class="grid__label label"><span>(02b)</span> Design exploration</p>
+        <p class="grid__label label"><span data-n="b"></span> Design exploration</p>
 
         <article class="card" data-card="woodizm" data-material="resin">
           <a class="card__media" href="#work-woodizm" aria-label="Open the Woodizm Studio project">
@@ -180,7 +181,7 @@
     </section>
 
     <section class="about" id="about" aria-labelledby="about-title">
-      <p class="label"><span>(03)</span> About</p>
+      <p class="label"><span data-n></span> About</p>
       <h2 id="about-title">I'm Gurdit Singh. I design the look, write the theme and tune the motion myself.</h2>
       <p class="label about__how">How a project runs</p>
       <ol class="steps">
@@ -194,7 +195,7 @@
     </section>
 
     <section class="parts" id="parts" aria-labelledby="parts-title">
-      <p class="label"><span>(04)</span> Standard parts</p>
+      <p class="label"><span data-n></span> Standard parts</p>
       <h2 id="parts-title">What comes with every shop.</h2>
       <ul class="parts__list">
         <li><h3>Product uploads</h3><p>Photos, variants and prices entered for you.</p></li>
@@ -212,7 +213,7 @@
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="contact__panel">
         <div class="contact__intro">
-          <p class="label"><span>(05)</span> Contact</p>
+          <p class="label"><span data-n></span> Contact</p>
           <h2 id="contact-title">Have a shop that deserves better parts?</h2>
           <div class="contact__who">
             <p>You work with <strong>Gurdit Singh</strong> directly, from the first sketch to launch.</p>

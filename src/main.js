@@ -39,6 +39,8 @@ const els = {
   talk: $('[data-nav-talk]'),
   navGlow: $('[data-nav-glow]'),
   statement: $('[data-statement]'),
+  tiles: $('[data-tiles]'),
+  head: $('[data-tiles-head]'),
   foot: $('[data-foot]'),
   menu: $('[data-menu]'),
   menuButton: $('[data-menu-button]'),
@@ -77,6 +79,14 @@ const BEAT = { dock: 0.3, sortFrom: 0.09, sortTo: 0.44, gatherFrom: 0.58, gather
 // In the other opening (see gl/group.js) the parts take a little longer to sort themselves out.
 if (__GROUP__) Object.assign(BEAT, { dock: 0.27, sortFrom: 0.1, sortTo: 0.47, gatherFrom: 0.6 });
 
+// A phone has one column, so nothing can wait beside the boards: they go straight on to the
+// work, whose heading comes up over them while they rest and whose first tile is right under
+// it. Counted in screens of scroll; the hero is pinned for exactly as long as this needs, so
+// there is never a screen with nothing on it.
+//   head      the heading of the work comes up
+//   fly       the boards leave for their tiles (gl/hero.js has the flight)
+const PHONE = { dock: 0.6, sortFrom: 0.2, sortTo: 0.96, head: 0.62, fly: 1.1, pin: 1.26 };
+
 // His own textures and photos, painted onto the hero parts and boards.
 const HERO_ART = {
   neem: 'khadi-tex-neem', haldi: 'khadi-tex-haldi', ivory: 'khadi-tex-ivory',
@@ -93,7 +103,10 @@ function loadArt() {
 }
 
 const state = {
-  W: 0, H: 0, CH: 0, mobile: false, touch: false, g: 24, navH: 76, footH: 60, pinLen: 0, maxY: 1,
+  W: 0, H: 0, CH: 0, mobile: false, shared: false, touch: false, g: 24, navH: 76, footH: 60, pinLen: 0, maxY: 1,
+  beat: BEAT,
+  // phones: the boards have been sent to their tiles
+  handed: false, capO: 0,
   // where the boards live: the whole stage, then beside the statement
   full: null, narrow: null,
   // the first screen: the button in the sky, the big name, the words under it, the horizon
@@ -160,15 +173,23 @@ function sizeStage() {
   const dpr = pixelRatio();
   if (sized.W === state.W && sized.H === state.H && sized.CH === state.CH && sized.dpr === dpr) return;
   Object.assign(sized, { W: state.W, H: state.H, CH: state.CH, dpr });
-  stage.setSize(state.W, state.CH, dpr, state.full.w, state.full.w < state.full.h * 0.9, state.H, state.mobile);
+  stage.setSize(state.W, state.CH, dpr, state.full.w, isTall(), state.H, state.mobile);
 }
+// whether the boards stand in a tall group, two and two and one, or lie in a wide one
+const isTall = () => (state.mobile ? state.W < state.H : state.full.w < state.full.h * 0.9);
 
 // Where each card sits in the document, and how the first screen is laid out. Cheap, and
 // safe to run whenever the page reflows.
 function place() {
   const sy = window.scrollY;
-  const { W, H, g, e, navH, footH, mobile } = state;
-  state.statementTop = mobile ? els.statement.getBoundingClientRect().top + sy - (H + state.pinLen) : 0;
+  const { W, H, g, e, navH, mobile } = state;
+  // On a phone the work starts under its own heading, inside the screen the boards rest on.
+  if (state.shared) {
+    const top = Math.round(els.head.offsetTop + els.head.offsetHeight + 26);
+    root.style.setProperty('--tiles', `${top}px`);
+    // the room for the boards, less a line under them for the last caption
+    state.full = state.narrow = { x: g, y: top, w: W - 2 * g, h: H - top - 34 };
+  }
   state.maxY = Math.max(1, document.documentElement.scrollHeight - (state.touch ? state.CH : H));
   for (const it of items) {
     const r = it.media.getBoundingClientRect();
@@ -212,7 +233,7 @@ function place() {
 
   // The marks on the line: where each section begins, as a place on the measure.
   const at = ['#work', '#about', '#parts', '#contact']
-    .map((id) => (($(id) ? $(id).getBoundingClientRect().top : 1e9) + sy - navH) / state.maxY)
+    .map((id) => (id === '#work' && state.shared ? state.pinLen : ($(id) ? $(id).getBoundingClientRect().top : 1e9) + sy - navH) / state.maxY)
     .filter((f) => f > 0.03 && f < 0.97);
   if (!els.ticks) {
     els.ticks = document.createElement('i');
@@ -255,10 +276,22 @@ function measure() {
   const CH = Math.round((touch && rulers && rulers.large.offsetHeight) || H);
   if (W !== state.W || H !== state.H || CH !== state.CH) {
     const mobile = W < 760;
-    // boxes keep g from the side of the screen, words e (--g and --e in style.css)
-    const g = mobile ? 12 : 24, e = mobile ? 20 : 24, navH = mobile ? 58 : 76, footH = mobile ? 48 : 60;
-    Object.assign(state, { W, H, CH, mobile, touch, g, e, navH, footH, pinLen: Math.round(H * (root.classList.contains('no-gl') ? 1 : (mobile ? 2.2 : 2.7) + (__GROUP__ ? 0.15 : 0))) });
+    // how far everything keeps from the side of the screen (--g and --e in style.css)
+    const g = mobile ? Math.round(Math.min(20, Math.max(16, W * 0.0465))) : 24, e = g, navH = mobile ? 58 : 76, footH = mobile ? 0 : 60;
+    // how long the hero is pinned, in screens. Without its 3D layer it only has to dock.
+    const flat = root.classList.contains('no-gl');
+    const pin = mobile ? (flat ? PHONE.dock : PHONE.pin) : (flat ? 1 : 2.7 + (__GROUP__ ? 0.15 : 0));
+    const beat = mobile ? Object.fromEntries(Object.entries(PHONE).map(([k, v]) => [k, v / pin])) : BEAT;
+    if (mobile && flat) Object.assign(beat, { head: 0.42, fly: 0.5 });
+    // Held sideways there is no room for the heading and the boards on one screen: the
+    // heading stays with its section, and the boards ride up with the hero and drop on the way.
+    const shared = mobile && H > W;
+    if (mobile && !shared) beat.fly = 1.28;
+    Object.assign(state, { W, H, CH, mobile, shared, touch, g, e, navH, footH, beat, pinLen: Math.round(H * pin) });
     root.classList.toggle('is-touch', touch);
+    root.classList.toggle('is-phone', shared);
+    root.classList.toggle('is-short', shared && H < 640);
+    if (!mobile) { state.handed = false; root.classList.remove('is-handed'); }
     root.style.setProperty('--vh', `${H}px`);
     root.style.setProperty('--foot', `${footH}px`);
     els.canvas.style.height = `${CH}px`;
@@ -268,9 +301,9 @@ function measure() {
     state.full = full;
     const left = Math.round(W * 0.47);
     state.narrow = mobile ? { ...full } : { x: left, y: navH, w: W - g - left, h: full.h };
-    // on a phone the statement follows the hero as its own block instead of sharing the pin
-    if (mobile && els.statement.parentNode !== els.hero.parentNode) els.hero.after(els.statement);
-    if (!mobile && els.statement.parentNode !== els.pin) els.pin.insertBefore(els.statement, els.foot);
+    // on a phone the heading of the work shares the hero's screen with the resting boards
+    if (shared && els.head.parentNode !== els.pin) els.pin.append(els.head);
+    if (!shared && els.head.parentNode === els.pin) els.tiles.prepend(els.head);
     if (!mobile) {
       // beside the statement the stack keeps to a box of browser proportions
       const h = Math.min(full.h, Math.round(state.narrow.w * 0.76));
@@ -297,7 +330,7 @@ function put(el, prop, value) {
 const px = (n) => `${n.toFixed(2)}px`;
 
 function tick(dt) {
-  const { W, H, g, navH, pinLen, full, narrow, mobile } = state;
+  const { W, H, g, navH, pinLen, full, narrow, mobile, beat } = state;
   const y = window.scrollY;
   const s = y / pinLen;
   const sc = clamp01(s);
@@ -325,10 +358,10 @@ function tick(dt) {
   state.pulse *= Math.exp(-dt * 3.5);
 
   // the moves of the hero's scroll
-  const dockRaw = clamp01(sc / BEAT.dock);
+  const dockRaw = clamp01(sc / beat.dock);
   const dockEase = dockRaw * dockRaw * (3 - 2 * dockRaw);
   const d = inOut(dockEase);
-  const N = smooth(BEAT.gatherFrom, BEAT.gatherTo, sc);
+  const N = mobile ? 0 : smooth(beat.gatherFrom, beat.gatherTo, sc);
   const o = state.open;
   const page = clamp01(y / state.maxY);
 
@@ -439,8 +472,14 @@ function tick(dt) {
 
   document.body.classList.toggle('is-docked', dockRaw > 0.9);
 
-  const said = mobile ? y > pinLen + state.statementTop - H * 0.82 : s > BEAT.say;
-  els.statement.classList.toggle('is-on', state.opened && said);
+  els.statement.classList.toggle('is-on', state.opened && !mobile && s > beat.say);
+  if (mobile) {
+    els.head.classList.toggle('is-on', state.opened && s > beat.head);
+    // The boards leave at one place in the scroll and come back if the page is taken back past
+    // it. The scroll only says when: the flight keeps its own time, so it is never half done.
+    const sent = state.opened && s > beat.fly - (state.handed ? 0.04 : 0);
+    if (sent !== state.handed) { state.handed = sent; root.classList.toggle('is-handed', sent); }
+  }
   els.foot.classList.toggle('is-away', s > 0.03);
 
   const P = state.pointer;
@@ -459,9 +498,10 @@ function tick(dt) {
   // it waits until the first screen has docked: up there the line is the only thing that glows
   if (!!(P.mouse && P.active && state.opened && d >= 1) !== state.pglowOn) { state.pglowOn = !state.pglowOn; els.pglow.classList.toggle('is-on', state.pglowOn); }
 
-  frame.A = clamp01((sc - BEAT.sortFrom) / (BEAT.sortTo - BEAT.sortFrom));
+  frame.A = clamp01((sc - beat.sortFrom) / (beat.sortTo - beat.sortFrom));
   frame.N = N;
-  frame.R = clamp01((s - BEAT.release) / (1 - BEAT.release));
+  frame.R = mobile ? 0 : clamp01((s - beat.release) / (1 - beat.release));
+  frame.phone = mobile; frame.shared = state.shared; frame.handed = state.handed;
   frame.dock = d;
   frame.rise = state.moon;
   frame.grow = state.grow;
@@ -475,7 +515,14 @@ function tick(dt) {
     // the card comes on to the screen: the board swings down from that edge, then turns over
     // into the site, and is there once the whole card is (or its middle, on a low screen).
     const from = Math.max(pinLen, dd.y - H), to = Math.max(from + 1, Math.min(dd.y + dd.h, dd.y + (dd.h + H) / 2) - H);
-    c.t = clamp01((y - from) / (to - from));
+    if (!mobile) c.t = clamp01((y - from) / (to - from));
+    else {
+      // a phone's boards keep their own time (gl/hero.js): this says when each one is called.
+      // The first is right under the heading and goes there straight from the group.
+      const showing = (H - c.y) / c.h;
+      c.called = state.handed && showing > (c.called ? 0 : 0.14);
+      c.gone = c.y > state.CH || c.y + c.h < 0;
+    }
     // A site is only there while its card is near. Kept for good, the five of them add up
     // to more memory than an iPhone gives one page, and Safari closes a page that takes more.
     const gone = Math.max(c.y - H, -c.y - c.h) / H; // screens between the card and the window
@@ -498,10 +545,13 @@ function tick(dt) {
   }
 
   // the board captions, read from where the 3D layer drew each board
-  const capO = stage ? smooth(0.86, 1, frame.A) * (1 - smooth(0, 0.14, N)) : 0;
+  const rested = stage ? smooth(0.86, 1, frame.A) * (1 - smooth(0, 0.14, N)) : 0;
+  const capO = state.capO = mobile ? state.capO + ((state.handed || !stage || !stage.hero.home ? 0 : rested) - state.capO) * (1 - Math.exp(-dt * 24)) : rested;
   for (let i = 0; i < caps.length; i++) {
     const m = stage && stage.hero.marks[i];
-    const on = capO > 0.01 && m && m.w > 40;
+    // on a phone two names side by side need boards about this wide, or they run into each
+    // other, and into the row below when it is held sideways
+    const on = capO > 0.01 && m && m.w > (state.shared ? 111 : mobile ? 170 : 40);
     put(caps[i], 'opacity', on ? capO.toFixed(3) : '0');
     if (on) {
       put(caps[i], 'transform', `translate3d(${m.x.toFixed(1)}px, ${(m.y + 8 - pinY).toFixed(1)}px, 0) translateX(-50%) translateY(${((1 - capO) * 8).toFixed(2)}px)`);
@@ -514,9 +564,9 @@ function tick(dt) {
     const it = items[i], c = frame.tiles[i];
     let sx = 1, live;
     if (stage) {
-      sx = c.t >= 1 ? 1 : c.flip > Math.PI / 2 ? Math.abs(Math.cos(c.flip)) : 0;
+      sx = c.t >= 1 ? 1 : c.flip > Math.PI / 2 ? Math.abs(Math.cos(c.flip)) + Math.max(0, c.past || 0) : 0;
       live = sx > 0.02;
-    } else live = it.live || c.y < H * 0.8;
+    } else live = it.live || (c.y < H * 0.8 && (!mobile || state.handed));
     if (live !== it.live) { it.live = live; it.el.classList.toggle('is-live', live); }
     const v = sx.toFixed(3);
     if (it.sx !== v) { it.sx = v; it.win.style.setProperty('--sx', v); }
@@ -592,7 +642,8 @@ showFace(0);
 // ---------- input ----------
 
 // Which board is under the pointer, while the boards rest under their captions.
-const boardUnder = (x, y) => (stage && state.opened && frame.A >= 1 && frame.N < 0.02 && !state.covered ? stage.hero.boardAt(x, y) : -1);
+const resting = () => stage && state.opened && frame.A >= 1 && frame.N < 0.02 && !state.handed;
+const boardUnder = (x, y) => (resting() && !state.covered ? stage.hero.boardAt(x, y) : -1);
 
 // Is this over the loose group, before it has started to sort?
 const overLoose = (e) => stage && state.opened && !state.covered && frame.A < 0.2 && !e.target.closest('a, button, .menu, .study')
@@ -661,7 +712,7 @@ const projects = createProjects({
     const i = items.findIndex((x) => x.id === id);
     if (i < 0 || !state.opened) return null;
     const it = items[i];
-    if (stage && frame.A >= 1 && frame.N < 0.02) {
+    if (resting()) {
       const m = stage.hero.marks[i];
       const r = { left: m.x - m.w / 2, top: m.y - m.h, width: m.w, height: m.h };
       return { ...r, face: likeness(r), away: (on) => { stage.hero.away = on ? i : -1; stage.frame(0, frame, true); } };
@@ -825,7 +876,7 @@ async function boot() {
     state.load.shots = 1;
     await wait(0);
     const made = createStage({ canvas: els.canvas, items, assets });
-    made.setSize(state.W, state.CH, pixelRatio(), state.full.w, state.full.w < state.full.h * 0.9, state.H, state.mobile);
+    made.setSize(state.W, state.CH, pixelRatio(), state.full.w, isTall(), state.H, state.mobile);
     Object.assign(sized, { W: state.W, H: state.H, CH: state.CH, dpr: pixelRatio() });
     made.hero.setToggle(true);
     made.hero.onFace = showFace;

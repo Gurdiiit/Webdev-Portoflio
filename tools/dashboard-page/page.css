@@ -53,13 +53,12 @@ h2 { margin: 0; font: var(--weight) clamp(32px, 4.6vw, 62px)/1.05 var(--head); l
 .end { margin-top: clamp(90px, 11vw, 160px); display: flex; flex-wrap: wrap; align-items: center; gap: 28px 48px; }
 .end p { margin: 0; font: var(--weight) clamp(32px, 4.6vw, 62px)/1.05 var(--head); letter-spacing: var(--track); }
 
-/* the one main button, in each look's shape */
+/* the one main button: src/talk-looks.css gives it the shape of each version */
 html[data-look] {
-  --lime: #d2ff3a; --lime-ink: #141a04; --lime-glow: rgba(210, 255, 58, 0.26); --focus: #fff;
-  --talk-h: 56px; --talk-pad: 24px; --talk-gap: 6px; --talk-r: min(var(--round), 28px); --talk-side: max(20px, env(safe-area-inset-right)); --talk-foot: calc(20px + env(safe-area-inset-bottom, 0px));
+  --lime: #d2ff3a; --lime-ink: #141a04; --lime-glow: rgba(210, 255, 58, 0.26); --focus: #fff; --wide: var(--head);
+  --talk-side: max(20px, env(safe-area-inset-right)); --talk-foot: calc(20px + env(safe-area-inset-bottom, 0px));
 }
-.talk .talk__at { font: 640 18px/1 var(--body); letter-spacing: -0.01em; text-transform: none; }
-[data-talk-dock] { box-sizing: border-box; display: inline-grid; place-items: center; min-width: 210px; height: 66px; padding: 0 34px; border-radius: min(var(--round), 33px); background: #d2ff3a; color: #141a04; font: 640 20px/1 var(--body); text-decoration: none; }
+[data-talk-dock] { box-sizing: border-box; display: inline-grid; place-items: center; min-width: 196px; height: calc(var(--talk-h) * 1.18); padding: 0 34px; border-radius: min(var(--round), 33px); background: #d2ff3a; color: #141a04; font: 640 20px/1 var(--body); text-decoration: none; }
 .hint { position: fixed; z-index: 9; margin: 0; box-sizing: border-box; width: 250px; padding: 12px 16px; border-radius: min(var(--round), 16px); background: #fff; color: #14161d; font: 500 15px/1.35 var(--body); opacity: 0; translate: 0 12px; scale: 0.94; transform-origin: 100% 100%; pointer-events: none; transition: opacity 0.15s, translate 0.45s var(--bounce), scale 0.45s var(--bounce); }
 .hint.is-told { opacity: 1; translate: none; scale: 1; }
 

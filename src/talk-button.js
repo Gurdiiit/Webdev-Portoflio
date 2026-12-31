@@ -13,14 +13,19 @@
 //   <section data-talk-word="websites" data-talk-href="...">   its words while this is read
 //   <section data-talk-away>                                   it goes while this is on screen
 //
+//   <a class="talk" data-talk href="/contact/">Let's talk</a>   the button itself, if the page
+//        wants it there from the start. Without one it is made.
+//
 //   const talk = createTalk({ href: '/contact/' });
 //   talk.enter();     it comes up, once the page has opened. talk.enter({ x, y, size }): out of
-//                     something round the page was showing there (a light, a disc, a drop)
+//                     something round the page was showing there (a light, a disc, a drop);
+//                     with turn: true it begins edge-on, as a disc half way over
 //   talk.update();    the page was laid out anew
 //   talk.hold('away');  something else needs the screen (a menu, a form). 'corner' keeps it in
 //                     the corner whatever is under it (a layer over the page). '' lets it be
 //   talk.hop({ word: 'dashboards', href });   something worth noticing just happened: it hops
 //                     once where it stands. The word, if any, stays until the visitor moves on
+//   talk.knock(2);    something touched it: it wobbles once, 1 to 5
 //   talk.rect();      where it is drawn this moment, for whatever grows out of it
 //
 // How it moves. The two ends of the pill are pulled by springs of their own: the end in
@@ -30,7 +35,9 @@
 // chip as plain transforms, so it stays smooth while the page scrolls and draws; and since
 // every moment of it is known, it can be turned round half way with the speed it had.
 //
-// How springy it is comes from the site's hand (feel() in spring.js).
+// How springy it is comes from the site's hand (feel() in spring.js), how it looks from the
+// variables in talk-button.css. With --talk-lift it is a block: a face standing on a side. A
+// block doesn't squash; whatever would have flattened it pushes its face down instead.
 import { curve, force, halt, hand, run } from './spring.js';
 import './talk-button.css';
 
@@ -40,16 +47,17 @@ const clamp = (t, a, b) => Math.min(b, Math.max(a, t));
 
 // One move: from `s` (where it is and how fast it goes) to `g`. Its ends L and R and its middle
 // Y are in pixels; b and d are its words and its dot, measured from its middle; n is how long
-// it would be if nothing pulled at it; k is its size against its size in the corner; q is its
-// squash, and every v is the speed of the one after it. Returns every sixtieth of a second.
-const PARTS = ['L', 'R', 'Y', 'n', 'b', 'd', 'k', 'q'];
+// it would be if nothing pulled at it; k is its size against its size in the corner, and w the
+// size of its words in it; q is its squash, a how far it is turned away (a disc edge-on is a
+// quarter turn), and every v is the speed of the one after it. Returns every sixtieth of a second.
+const PARTS = ['L', 'R', 'Y', 'n', 'b', 'd', 'k', 'w', 'q', 'a'];
 function fly(s, g, tall, { kick = 0, hop = 0 } = {}) {
   const now = { ...s }, frames = [], wide = g.R - g.L;
   const ahead = g.L + g.R - s.L - s.R, far = Math.abs(ahead) / 2, drop = g.Y - s.Y;
   const own = (seconds, bounce) => force([seconds * hand.time, bounce * hand.bounce]);
   const front = own(0.34 + Math.min(0.18, far / 5000), 0.22), behind = own(0.44 + Math.min(0.2, far / 4000), 0.34);
   const L = ahead > 0 ? behind : front, R = ahead > 0 ? front : behind;
-  const Y = Math.abs(drop) > 60 ? own(0.46, 0.26) : force('pop'), N = own(0.4, 0), T = own(0.38, 0.28), TAP = force('tap'), Q = g.q ? TAP : force('jelly');
+  const Y = Math.abs(drop) > 60 ? own(0.46, 0.26) : force('pop'), N = own(0.4, 0), T = own(0.38, 0.28), TAP = force('tap'), Q = g.q ? TAP : force('jelly'), A = force('turn');
   const pull = (c, [stiff, soft], to) => { now[`v${c}`] += ((to - now[c]) * stiff - now[`v${c}`] * soft) * SLICE; now[c] += now[`v${c}`] * SLICE; };
 
   // Down is a fall: a little longer from higher up, but never long. Along the ground is a hop,
@@ -65,7 +73,9 @@ function fly(s, g, tall, { kick = 0, hop = 0 } = {}) {
 
   for (let i = 0; i < 1.6 / SLICE; i++) {
     if (i % KEEP === 0) frames.push({ ...now });
-    pull('L', L, g.L); pull('R', R, g.R); pull('n', N, wide); pull('b', T, g.b); pull('d', T, g.d); pull('k', T, g.k);
+    if (now.a || now.va) pull('a', A, 0);
+    if (now.a > 0.6) continue; // a disc shows its face before it opens
+    pull('L', L, g.L); pull('R', R, g.R); pull('n', N, wide); pull('b', T, g.b); pull('d', T, g.d); pull('k', T, g.k); pull('w', T, g.w);
     if (squat > 0) { squat -= 1; now.floor = 1; pull('q', TAP, -0.17); continue; }
     if (squat === 0) { const time = 0.34 * hand.time; squat = -1; air = true; down = (8 * hop) / time ** 2; now.vY = -(down * time) / 2; now.vq += 3.4; now.floor = 0; }
     if (!air) pull('Y', Y, g.Y);
@@ -75,7 +85,7 @@ function fly(s, g, tall, { kick = 0, hop = 0 } = {}) {
     }
     pull('q', Q, g.q);
     if (!air && Math.abs(g.L - now.L) + Math.abs(g.R - now.R) + Math.abs(g.Y - now.Y) + Math.abs(g.b - now.b) + Math.abs(wide - now.n) * 0.3 < 0.4
-      && Math.abs(now.vL) + Math.abs(now.vR) + Math.abs(now.vY) < 14 && Math.abs(now.q - g.q) * tall < 0.25 && Math.abs(now.vq) < 0.25) break;
+      && Math.abs(now.vL) + Math.abs(now.vR) + Math.abs(now.vY) < 14 && Math.abs(now.q - g.q) * tall < 0.25 && Math.abs(now.vq) < 0.25 && Math.abs(now.a) < 0.05) break;
   }
   frames.push({ ...still(g), floor: now.floor });
   return frames;
@@ -84,7 +94,7 @@ function fly(s, g, tall, { kick = 0, hop = 0 } = {}) {
 // The browser draws straight lines between the moments it is given, so only those are kept that
 // a line would miss by a third of a pixel: a trip is about 20 of them instead of 60.
 function sparse(frames, tall) {
-  const size = { L: 1, R: 1, Y: 1, n: 0.4, b: 1, d: 1, k: tall, q: tall }, keep = [0];
+  const size = { L: 1, R: 1, Y: 1, n: 0.4, b: 1, d: 1, k: tall, w: tall, q: tall, a: tall }, keep = [0];
   for (let i = 0; i < frames.length - 1;) {
     let j = i + 1;
     for (let to = i + 2; to < frames.length; to++) {
@@ -98,18 +108,22 @@ function sparse(frames, tall) {
   }
   return keep;
 }
-const still = (g) => ({ L: g.L, R: g.R, Y: g.Y, n: g.R - g.L, b: g.b, d: g.d, k: g.k, q: g.q, floor: 0, vL: 0, vR: 0, vY: 0, vn: 0, vb: 0, vd: 0, vk: 0, vq: 0 });
+const still = (g) => ({ L: g.L, R: g.R, Y: g.Y, n: g.R - g.L, b: g.b, d: g.d, k: g.k, w: g.w, q: g.q, a: 0, floor: 0, vL: 0, vR: 0, vY: 0, vn: 0, vb: 0, vd: 0, vk: 0, vw: 0, vq: 0, va: 0 });
 
-export function createTalk({ words = "Let's talk", href = '#contact', docks = '[data-talk-dock]', sections = '[data-talk-word], [data-talk-away]', header = () => 0, root = document.body } = {}) {
-  const el = document.createElement('a');
-  el.className = 'talk';
+export function createTalk({ words = "Let's talk", href, docks = '[data-talk-dock]', sections = '[data-talk-word], [data-talk-away]', header = () => 0, root = document.body } = {}) {
+  const el = document.querySelector('a[data-talk]') || document.createElement('a');
+  href = href || el.getAttribute('href') || '#contact';
+  el.classList.add('talk', 'is-made');
   el.href = href;
   el.setAttribute('data-talk', '');
   el.setAttribute('aria-label', words);
+  root.append(el);
+  const lift = parseFloat(getComputedStyle(el).getPropertyValue('--talk-lift')) || 0;
   const at4 = '<b class="talk__at"><span></span></b>';
-  el.innerHTML = `<span class="talk__body" aria-hidden="true"><i class="talk__glow"></i><i class="talk__end talk__end--l"></i><i class="talk__mid"></i><i class="talk__end talk__end--r"></i><span class="talk__words">${at4.repeat(4)}<i class="talk__dot"><i></i></i></span></span>`;
+  const pill = '<i class="talk__end talk__end--l"></i><i class="talk__mid"></i><i class="talk__end talk__end--r"></i>';
+  el.innerHTML = `<span class="talk__body" aria-hidden="true"><i class="talk__glow"></i>${lift ? `<span class="talk__side">${pill}</span>` : ''}<span class="talk__face">${pill}<span class="talk__words">${at4.repeat(4)}<i class="talk__dot"><i></i></i></span></span></span>`;
   const $ = (q) => el.querySelector(q);
-  const body = $('.talk__body'), glow = $('.talk__glow'), left = $('.talk__end--l'), mid = $('.talk__mid'), right = $('.talk__end--r'), text = $('.talk__words'), dot = $('.talk__dot');
+  const body = $('.talk__body'), face = $('.talk__face'), text = $('.talk__words'), dot = $('.talk__dot');
   const [before, afterA, afterB, base] = el.querySelectorAll('.talk__at');
   base.classList.add('talk__at--own');
   base.firstChild.textContent = words;
@@ -180,46 +194,49 @@ export function createTalk({ words = "Let's talk", href = '#contact', docks = '[
 
   // ----- how it is laid out at rest -----
   // The words and the dot sit in the middle of the pill. In the corner the pill is as long as
-  // they need; a dock gives it its own length and height.
+  // they need; a dock gives it its own length and height, and if that is too narrow for the
+  // words they are set a little smaller.
   function shape(dock) {
     const { pad, gap, base: b, tall } = size, k = dock ? clamp(dock.h / tall, 0.7, 1.6) : 1;
-    const lead = wBefore ? wBefore + gap : 0, tail = wAfter ? gap + wAfter : 0, all = lead + b + tail + gap * 1.7 + size.dot;
-    return { k, wide: Math.round(dock ? dock.w : all + pad * 2), high: Math.round(tall * k), b: Math.round(-all / 2 + lead), d: Math.round(all / 2 - size.dot) };
+    const lead = wBefore ? wBefore + gap : 0, tail = wAfter ? gap + wAfter : 0, all = lead + b + tail + (size.dot && gap * 1.7 + size.dot);
+    return { k, w: dock ? Math.min(1, (dock.w / k - pad * 1.3) / all) : 1, wide: Math.round(dock ? dock.w : all + pad * 2), high: Math.round(tall * k), b: Math.round(-all / 2 + lead), d: Math.round(all / 2 - size.dot) };
   }
   // Give the link the box it will rest in, so it can be pressed and focused there at once.
   function box(place) {
-    const s = el.style, dock = place.el ? place : null, { k, wide, high, b, d } = shape(dock);
+    const s = el.style, dock = place.el ? place : null, { k, w, wide, high, b, d } = shape(dock);
     s.width = `${wide}px`; s.height = `${high}px`;
     s.position = dock && !dock.pinned ? 'absolute' : 'fixed';
     s.left = dock ? `${dock.x}px` : ''; s.top = dock ? `${dock.y + (dock.h - high) / 2}px` : ''; s.right = dock ? 'auto' : ''; s.bottom = dock ? 'auto' : '';
     const r = el.getBoundingClientRect(), line = r.top + r.height / 2;
-    return { L: r.left, R: r.right, Y: line + (place === 'away' ? size.tall * 2.4 : 0), b, d, k, q: pressed ? PRESS : 0, line, mid: (r.left + r.right) / 2, y0: window.scrollY, rides: !!(dock && !dock.pinned) };
+    return { L: r.left, R: r.right, Y: line + (place === 'away' ? size.tall * 2.4 : 0), b, d, k, w, q: pressed ? PRESS : 0, line, mid: (r.left + r.right) / 2, y0: window.scrollY, rides: !!(dock && !dock.pinned) };
   }
 
   // ----- drawing it -----
   function draw(f, g) {
     // pulled long it is thinner, squeezed short it is thicker, its words give a little with
     // it, and it keeps its feet on the ground
-    const long = (f.R - f.L) / Math.max(1, f.n), give = Math.sqrt(hand.give), s = (1 + f.q * give) * clamp(long ** (-0.42 * give), 1 - 0.24 * give, 1 + 0.16 * give);
-    const w = Math.max(size.tall, (f.R - f.L) / f.k - f.q * size.tall * 0.9), half = size.tall / 2;
+    const long = (f.R - f.L) / Math.max(1, f.n), give = Math.sqrt(hand.give), s = lift ? 1 : (1 + f.q * give) * clamp(long ** (-0.42 * give), 1 - 0.24 * give, 1 + 0.16 * give);
+    const w = Math.max(size.tall, (f.R - f.L) / f.k - (lift ? 0 : f.q * size.tall * 0.9)), half = size.tall / 2;
     const x = (f.L + f.R) / 2 - g.mid, y = f.Y - g.line - (f.floor ? (s - 1) * half * f.k : 0);
     const to = (n) => `translate3d(${n.toFixed(2)}px, 0, 0)`;
     return {
-      body: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${f.k.toFixed(4)}, ${(f.k * s).toFixed(4)})`,
+      body: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${(f.k * Math.cos(f.a)).toFixed(4)}, ${(f.k * s).toFixed(4)})`,
+      face: `translate3d(0, ${(-clamp(lift * (1 + f.q * 6.6), Math.min(lift, 1), lift * 1.7)).toFixed(2)}px, 0)`,
       left: to(-w / 2), right: to(w / 2 - half),
       mid: `scaleX(${((w - size.tall + 2) / 100).toFixed(4)})`,
       glow: `scaleX(${(w / 100).toFixed(4)})`,
-      text: `scaleX(${clamp(long ** 0.62, 0.8, 1.22).toFixed(4)})`,
+      text: `scale(${(f.w * clamp(long ** 0.62, 0.8, 1.22)).toFixed(4)}, ${f.w.toFixed(4)})`,
       base: to(f.b), before: to(f.b - size.gap - wBefore), after: to(f.b + size.base + size.gap), dot: to(f.d),
     };
   }
-  const pieces = { body, left, right, mid, glow, text, base, before, dot };
+  const pieces = [[body, 'body'], [text, 'text'], [base, 'base'], [before, 'before'], [dot, 'dot'], [afterA, 'after'], [afterB, 'after'], [$('.talk__glow'), 'glow']];
+  for (const [q, k] of [['.talk__end--l', 'left'], ['.talk__mid', 'mid'], ['.talk__end--r', 'right']]) for (const n of el.querySelectorAll(q)) pieces.push([n, k]);
+  if (lift) pieces.push([face, 'face']);
   function put() {
     if (!at) return;
     goal = box(at);
     const t = draw(still(goal), goal);
-    for (const k in pieces) pieces[k].style.transform = t[k];
-    afterA.style.transform = afterB.style.transform = t.after;
+    for (const [node, k] of pieces) node.style.transform = t[k];
   }
 
   // Where it is this moment, and how fast every part of it is going.
@@ -248,8 +265,7 @@ export function createTalk({ words = "Let's talk", href = '#contact', docks = '[
       if (k !== 'body' && steps.every((t) => t[k] === last[k])) { halt(node, 'transform'); node.style.transform = last[k]; return; }
       all.push(run(node, steps.map((t) => ({ transform: t[k], offset: t.at })), { duration: end * FRAME }, { transform: last[k] }));
     };
-    for (const k in pieces) move(pieces[k], k);
-    move(afterA, 'after'); move(afterB, 'after');
+    for (const [node, k] of pieces) move(node, k);
     const mine = trip = { frames, main: all[0], all };
     all[0].onfinish = () => { if (trip === mine) trip = null; };
   }
@@ -314,7 +330,6 @@ export function createTalk({ words = "Let's talk", href = '#contact', docks = '[
   window.addEventListener('scroll', look, { passive: true });
   window.addEventListener('resize', () => { vh = window.innerHeight; });
 
-  root.append(el);
   update();
   if (document.fonts) document.fonts.ready.then(update);
 
@@ -331,7 +346,7 @@ export function createTalk({ words = "Let's talk", href = '#contact', docks = '[
       const docked = !!at.el || !!out, c = out ? out.x : docked ? goal.mid : goal.R - size.tall / 2, k = out ? out.size / size.tall : docked ? 0.16 : goal.k, half = (size.tall * k) / 2;
       el.classList.add('is-in');
       if (docked) for (const n of [base, dot]) run(n, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 170 });
-      go(at, { from: { ...still(goal), k, L: c - half, R: c + half, n: half * 2, Y: out ? out.y : goal.Y + (docked ? 0 : size.tall * 2) }, kick: docked ? 2.4 : 0 });
+      go(at, { from: { ...still(goal), k, a: out && out.turn ? Math.PI / 2 : 0, L: c - half, R: c + half, n: half * 2, Y: out ? out.y : goal.Y + (docked ? 0 : size.tall * 2) }, kick: docked ? 2.4 : 0 });
     },
     hop({ word, href: to = '' } = {}) {
       if (!shown || at === 'away' || pressed) return;
@@ -339,8 +354,9 @@ export function createTalk({ words = "Let's talk", href = '#contact', docks = '[
       speak(at);
       go(at, { hop: 20 });
     },
+    knock(v = 2) { if (shown && at !== 'away' && !pressed) go(at, { kick: v }); },
     hold(place) { held = place === true ? 'away' : place || ''; look(); },
-    rect() { const f = now(), high = size.tall * f.k; return { left: f.L, top: f.Y - high / 2, width: f.R - f.L, height: high }; },
+    rect() { const f = now(), high = size.tall * f.k, up = lift * f.k; return { left: f.L, top: f.Y - high / 2 - up, width: f.R - f.L, height: high + up }; },
     get place() { return at && at.el ? 'dock' : at; },
     get moving() { return !!trip; },
     get trip() { return trip; },

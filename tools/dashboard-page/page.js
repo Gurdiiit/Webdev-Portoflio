@@ -6,6 +6,7 @@ import '../../src/style.css';
 import '../../src/sites/looks.css';
 import { feel } from '../../src/spring.js';
 import { createTalk } from '../../src/talk-button.js';
+import '../../src/talk-looks.css';
 import words from '../../src/sites/daybreak.words.js';
 import { createTour } from '../../src/sites/tour.js';
 import { createHours } from '../../src/sites/hours.js';
@@ -34,16 +35,23 @@ createHours(document.querySelector('#hours'), words.result);
 createBehind(document.querySelector('#behind'), words.behind, { pictures });
 createMorning(document.querySelector('#morning'), words.mornings);
 
-// the one main button of the site (src/talk-button.js). It hops when something has been done and
-// says what it was, steps aside on a phone while the demo is in the visitor's hands, and lies
-// down beside the last line. Here it only says where it would lead.
-const talk = createTalk({ href: '/contact/?need=dashboard' }), hint = document.querySelector('#hint');
-const small = matchMedia('(max-width: 760px)');
+// the one main button of the site (src/talk-button.js), dressed for each version by
+// src/talk-looks.css. It hops when something has been done and says what it was, steps aside on a
+// phone while the demo is in the visitor's hands, and lies down beside the last line. Here it
+// only says where it would lead. A page of the site makes it once; this one makes it anew when
+// it changes into another version, because a block and a disc are built differently.
+const small = matchMedia('(max-width: 760px)'), hint = document.querySelector('#hint');
+let talk;
+const button = (after) => {
+  if (talk) { talk.hold('away'); talk.el.remove(); }
+  const mine = talk = createTalk({ href: '/contact/?need=dashboard' });
+  setTimeout(() => { if (mine === talk) mine.enter(); }, after);
+};
+button(900);
+document.addEventListener('looks-changed', () => button(240));
 document.addEventListener('tour-hand', ({ detail: mine }) => talk.hold(mine && small.matches ? 'away' : ''));
 document.addEventListener('tour-done', () => { talk.hold(''); setTimeout(() => talk.hop({ word: 'dashboards' }), 1100); });
 document.addEventListener('morning-done', () => setTimeout(() => talk.hop({ word: 'about yours' }), 900));
-document.addEventListener('looks-changed', () => setTimeout(talk.update, 60));
-setTimeout(() => talk.enter(), 900);
 let quiet = 0;
 document.addEventListener('click', (e) => {
   if (!e.target.closest('[data-talk], [data-talk-dock]')) return;

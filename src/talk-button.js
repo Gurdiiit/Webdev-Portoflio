@@ -1,0 +1,348 @@
+// "Let's talk": the one lime button of the page, a single thing from the first screen to the
+// last. It sits wherever the page keeps a place for it (a "dock"), lets go of that place when
+// the visitor moves on, and crosses to the bottom right corner, where it waits under the
+// thumb. Its words change with what is on screen. It knows nothing about the hero or the
+// sections, so any page can use it:
+//
+//   <a data-talk-dock href="...">Let's talk</a>   a place for it. Written as an ordinary button,
+//        so the page works without this script. It hides itself and keeps its room.
+//        data-until="0.06"    leaves once this many screens have been scrolled (the first one)
+//        data-pinned          the place is held still while the page scrolls (inside a pin);
+//                             a place inside anything fixed to the window is found out by itself
+//        data-before="..."    words it only wears here, before its own
+//   <section data-talk-word="websites" data-talk-href="...">   its words while this is read
+//   <section data-talk-away>                                   it goes while this is on screen
+//
+//   const talk = createTalk({ href: '/contact/' });
+//   talk.enter();     it comes up, once the page has opened. talk.enter({ x, y, size }): out of
+//                     something round the page was showing there (a light, a disc, a drop)
+//   talk.update();    the page was laid out anew
+//   talk.hold('away');  something else needs the screen (a menu, a form). 'corner' keeps it in
+//                     the corner whatever is under it (a layer over the page). '' lets it be
+//   talk.hop({ word: 'dashboards', href });   something worth noticing just happened: it hops
+//                     once where it stands. The word, if any, stays until the visitor moves on
+//   talk.rect();      where it is drawn this moment, for whatever grows out of it
+//
+// How it moves. The two ends of the pill are pulled by springs of their own: the end in
+// front goes first and the other is dragged after it, so it stretches on the way and is
+// squeezed where it stops. Downward it falls, and lands with a squash; along the ground it
+// takes a low hop. The whole move is worked out before it starts and handed to the graphics
+// chip as plain transforms, so it stays smooth while the page scrolls and draws; and since
+// every moment of it is known, it can be turned round half way with the speed it had.
+//
+// How springy it is comes from the site's hand (feel() in spring.js).
+import { curve, force, halt, hand, run } from './spring.js';
+import './talk-button.css';
+
+const SLICE = 1 / 240, KEEP = 4, FRAME = 1000 / 60; // worked out 240 times a second, 60 of them kept
+const PRESS = -0.12; // how flat a thumb makes it
+const clamp = (t, a, b) => Math.min(b, Math.max(a, t));
+
+// One move: from `s` (where it is and how fast it goes) to `g`. Its ends L and R and its middle
+// Y are in pixels; b and d are its words and its dot, measured from its middle; n is how long
+// it would be if nothing pulled at it; k is its size against its size in the corner; q is its
+// squash, and every v is the speed of the one after it. Returns every sixtieth of a second.
+const PARTS = ['L', 'R', 'Y', 'n', 'b', 'd', 'k', 'q'];
+function fly(s, g, tall, { kick = 0, hop = 0 } = {}) {
+  const now = { ...s }, frames = [], wide = g.R - g.L;
+  const ahead = g.L + g.R - s.L - s.R, far = Math.abs(ahead) / 2, drop = g.Y - s.Y;
+  const own = (seconds, bounce) => force([seconds * hand.time, bounce * hand.bounce]);
+  const front = own(0.34 + Math.min(0.18, far / 5000), 0.22), behind = own(0.44 + Math.min(0.2, far / 4000), 0.34);
+  const L = ahead > 0 ? behind : front, R = ahead > 0 ? front : behind;
+  const Y = Math.abs(drop) > 60 ? own(0.46, 0.26) : force('pop'), N = own(0.4, 0), T = own(0.38, 0.28), TAP = force('tap'), Q = g.q ? TAP : force('jelly');
+  const pull = (c, [stiff, soft], to) => { now[`v${c}`] += ((to - now[c]) * stiff - now[`v${c}`] * soft) * SLICE; now[c] += now[`v${c}`] * SLICE; };
+
+  // Down is a fall: a little longer from higher up, but never long. Along the ground is a hop,
+  // as high as the way is long, and it comes down as it arrives.
+  let air = false, down = 0;
+  if (drop > 14) { air = true; down = (2 * drop) / ((0.17 + Math.min(0.17, drop / 2600)) * hand.time) ** 2; }
+  else if (far > 260 && drop > -60 && Math.abs(s.vY) < 60) {
+    const high = Math.min(44, far * 0.045), time = (0.36 + Math.min(0.1, far / 9000)) * hand.time;
+    air = true; down = (8 * high) / time ** 2; now.vY = -(down * time) / 2; now.vq += 1.6;
+  } else if (drop < -60) now.vq -= 2.6; // it crouches before it jumps
+  now.vq += kick;
+  let squat = hop ? Math.round((0.11 * hand.time) / SLICE) : -1; // so many slices spent low, then up
+
+  for (let i = 0; i < 1.6 / SLICE; i++) {
+    if (i % KEEP === 0) frames.push({ ...now });
+    pull('L', L, g.L); pull('R', R, g.R); pull('n', N, wide); pull('b', T, g.b); pull('d', T, g.d); pull('k', T, g.k);
+    if (squat > 0) { squat -= 1; now.floor = 1; pull('q', TAP, -0.17); continue; }
+    if (squat === 0) { const time = 0.34 * hand.time; squat = -1; air = true; down = (8 * hop) / time ** 2; now.vY = -(down * time) / 2; now.vq += 3.4; now.floor = 0; }
+    if (!air) pull('Y', Y, g.Y);
+    else {
+      now.vY += down * SLICE; now.Y += now.vY * SLICE;
+      if (now.Y >= g.Y && now.vY > 0) { air = false; now.vq -= clamp(now.vY / 170, 0, 5.6); now.Y = g.Y; now.vY = 0; now.floor = 1; }
+    }
+    pull('q', Q, g.q);
+    if (!air && Math.abs(g.L - now.L) + Math.abs(g.R - now.R) + Math.abs(g.Y - now.Y) + Math.abs(g.b - now.b) + Math.abs(wide - now.n) * 0.3 < 0.4
+      && Math.abs(now.vL) + Math.abs(now.vR) + Math.abs(now.vY) < 14 && Math.abs(now.q - g.q) * tall < 0.25 && Math.abs(now.vq) < 0.25) break;
+  }
+  frames.push({ ...still(g), floor: now.floor });
+  return frames;
+}
+
+// The browser draws straight lines between the moments it is given, so only those are kept that
+// a line would miss by a third of a pixel: a trip is about 20 of them instead of 60.
+function sparse(frames, tall) {
+  const size = { L: 1, R: 1, Y: 1, n: 0.4, b: 1, d: 1, k: tall, q: tall }, keep = [0];
+  for (let i = 0; i < frames.length - 1;) {
+    let j = i + 1;
+    for (let to = i + 2; to < frames.length; to++) {
+      const a = frames[i], z = frames[to];
+      let ok = a.floor === z.floor;
+      for (let m = i + 1; ok && m < to; m++) ok = PARTS.every((c) => Math.abs(a[c] + ((z[c] - a[c]) * (m - i)) / (to - i) - frames[m][c]) * size[c] < 0.33);
+      if (!ok) break;
+      j = to;
+    }
+    keep.push(i = j);
+  }
+  return keep;
+}
+const still = (g) => ({ L: g.L, R: g.R, Y: g.Y, n: g.R - g.L, b: g.b, d: g.d, k: g.k, q: g.q, floor: 0, vL: 0, vR: 0, vY: 0, vn: 0, vb: 0, vd: 0, vk: 0, vq: 0 });
+
+export function createTalk({ words = "Let's talk", href = '#contact', docks = '[data-talk-dock]', sections = '[data-talk-word], [data-talk-away]', header = () => 0, root = document.body } = {}) {
+  const el = document.createElement('a');
+  el.className = 'talk';
+  el.href = href;
+  el.setAttribute('data-talk', '');
+  el.setAttribute('aria-label', words);
+  const at4 = '<b class="talk__at"><span></span></b>';
+  el.innerHTML = `<span class="talk__body" aria-hidden="true"><i class="talk__glow"></i><i class="talk__end talk__end--l"></i><i class="talk__mid"></i><i class="talk__end talk__end--r"></i><span class="talk__words">${at4.repeat(4)}<i class="talk__dot"><i></i></i></span></span>`;
+  const $ = (q) => el.querySelector(q);
+  const body = $('.talk__body'), glow = $('.talk__glow'), left = $('.talk__end--l'), mid = $('.talk__mid'), right = $('.talk__end--r'), text = $('.talk__words'), dot = $('.talk__dot');
+  const [before, afterA, afterB, base] = el.querySelectorAll('.talk__at');
+  base.classList.add('talk__at--own');
+  base.firstChild.textContent = words;
+  const size = { tall: 0, pad: 0, gap: 0, dot: 0, base: 0 };
+
+  let places = [], reads = [], vh = window.innerHeight;
+  let at = null;       // the place it is at, or on its way to: a dock, 'corner' or 'away'
+  let said = { before: '', after: '' }, after = afterA, other = afterB, wAfter = 0, wBefore = 0;
+  let goal = null, trip = null; // where it will rest, and the move it is in
+  let shown = false, held = '', typing = false, pressed = false, next = null, wait = 0, told = null;
+
+  // ----- what the page has for it -----
+  // Where a dock was laid out, whatever is moving it just now: in the window if something it
+  // is in is fixed or pinned there, or else in the page.
+  function spot(d) {
+    let x = 0, y = 0, n = d;
+    while (n) {
+      x += n.offsetLeft; y += n.offsetTop;
+      const css = getComputedStyle(n);
+      if (css.position === 'fixed') return { x, y, pinned: true };
+      if (css.position === 'sticky' && 'pinned' in d.dataset) {
+        const r = n.getBoundingClientRect();
+        return { x: x - n.offsetLeft + r.left, y: y - n.offsetTop + (parseFloat(css.top) || 0), pinned: true };
+      }
+      n = n.offsetParent;
+    }
+    return { x, y, pinned: false };
+  }
+  function update() {
+    vh = window.innerHeight;
+    const css = getComputedStyle(el), sy = window.scrollY;
+    size.tall = parseFloat(css.height); size.pad = parseFloat(css.getPropertyValue('--talk-pad')); size.gap = parseFloat(css.getPropertyValue('--talk-gap'));
+    size.dot = dot.offsetWidth; size.base = base.offsetWidth; wAfter = said.after ? after.offsetWidth : 0; wBefore = said.before ? before.offsetWidth : 0;
+    places = [...document.querySelectorAll(docks)].map((d) => {
+      d.classList.add('is-kept');
+      const p = places.find((o) => o.el === d) || { el: d };
+      return Object.assign(p, spot(d), { w: d.offsetWidth, h: d.offsetHeight, until: +d.dataset.until || 0, before: d.dataset.before || '', on: d.offsetWidth > 0 });
+    });
+    reads = [...document.querySelectorAll(sections)].map((s) => {
+      const r = s.getBoundingClientRect();
+      return { top: r.top + sy, end: r.bottom + sy, word: s.dataset.talkWord || '', href: s.dataset.talkHref || '', away: 'talkAway' in s.dataset };
+    });
+    if (at && at.el && !places.includes(at)) at = null;
+    if (!shown) return;
+    const move = where();
+    if (move !== at) go(move); else if (!trip) put();
+  }
+
+  // Where it belongs just now.
+  function where() {
+    const y = window.scrollY;
+    if (typing) return 'away';
+    if (held) return held;
+    for (const p of places) {
+      if (!p.on) continue;
+      if (p.until) { if (y < p.until * vh * (at === p ? 1 : 0.5)) return p; continue; }
+      const top = p.pinned ? p.y : p.y - y, room = at === p ? 4 : 18;
+      if (top > header() + room && top + p.h < vh - room) return p;
+    }
+    for (const r of reads) if (r.away && r.top - y < vh * 0.62 && r.end - y > vh * 0.2) return 'away';
+    return 'corner';
+  }
+  function reading() {
+    const line = window.scrollY + vh * 0.55, r = reads.find((r) => !r.away && r.top <= line && r.end > line) || null;
+    if (told && (told.over !== r || Math.abs(window.scrollY - told.y) > vh * 0.6)) told = null; // a word it was told stays with the place it was told at
+    return told || r;
+  }
+
+  // ----- how it is laid out at rest -----
+  // The words and the dot sit in the middle of the pill. In the corner the pill is as long as
+  // they need; a dock gives it its own length and height.
+  function shape(dock) {
+    const { pad, gap, base: b, tall } = size, k = dock ? clamp(dock.h / tall, 0.7, 1.6) : 1;
+    const lead = wBefore ? wBefore + gap : 0, tail = wAfter ? gap + wAfter : 0, all = lead + b + tail + gap * 1.7 + size.dot;
+    return { k, wide: Math.round(dock ? dock.w : all + pad * 2), high: Math.round(tall * k), b: Math.round(-all / 2 + lead), d: Math.round(all / 2 - size.dot) };
+  }
+  // Give the link the box it will rest in, so it can be pressed and focused there at once.
+  function box(place) {
+    const s = el.style, dock = place.el ? place : null, { k, wide, high, b, d } = shape(dock);
+    s.width = `${wide}px`; s.height = `${high}px`;
+    s.position = dock && !dock.pinned ? 'absolute' : 'fixed';
+    s.left = dock ? `${dock.x}px` : ''; s.top = dock ? `${dock.y + (dock.h - high) / 2}px` : ''; s.right = dock ? 'auto' : ''; s.bottom = dock ? 'auto' : '';
+    const r = el.getBoundingClientRect(), line = r.top + r.height / 2;
+    return { L: r.left, R: r.right, Y: line + (place === 'away' ? size.tall * 2.4 : 0), b, d, k, q: pressed ? PRESS : 0, line, mid: (r.left + r.right) / 2, y0: window.scrollY, rides: !!(dock && !dock.pinned) };
+  }
+
+  // ----- drawing it -----
+  function draw(f, g) {
+    // pulled long it is thinner, squeezed short it is thicker, its words give a little with
+    // it, and it keeps its feet on the ground
+    const long = (f.R - f.L) / Math.max(1, f.n), give = Math.sqrt(hand.give), s = (1 + f.q * give) * clamp(long ** (-0.42 * give), 1 - 0.24 * give, 1 + 0.16 * give);
+    const w = Math.max(size.tall, (f.R - f.L) / f.k - f.q * size.tall * 0.9), half = size.tall / 2;
+    const x = (f.L + f.R) / 2 - g.mid, y = f.Y - g.line - (f.floor ? (s - 1) * half * f.k : 0);
+    const to = (n) => `translate3d(${n.toFixed(2)}px, 0, 0)`;
+    return {
+      body: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${f.k.toFixed(4)}, ${(f.k * s).toFixed(4)})`,
+      left: to(-w / 2), right: to(w / 2 - half),
+      mid: `scaleX(${((w - size.tall + 2) / 100).toFixed(4)})`,
+      glow: `scaleX(${(w / 100).toFixed(4)})`,
+      text: `scaleX(${clamp(long ** 0.62, 0.8, 1.22).toFixed(4)})`,
+      base: to(f.b), before: to(f.b - size.gap - wBefore), after: to(f.b + size.base + size.gap), dot: to(f.d),
+    };
+  }
+  const pieces = { body, left, right, mid, glow, text, base, before, dot };
+  function put() {
+    if (!at) return;
+    goal = box(at);
+    const t = draw(still(goal), goal);
+    for (const k in pieces) pieces[k].style.transform = t[k];
+    afterA.style.transform = afterB.style.transform = t.after;
+  }
+
+  // Where it is this moment, and how fast every part of it is going.
+  function now() {
+    const slid = goal.rides ? goal.y0 - window.scrollY : 0;
+    if (!trip) return { ...still(goal), Y: goal.Y + slid };
+    // (a browser may put the start of a move a moment ahead, so its time can be just under 0)
+    const { frames } = trip, t = clamp((trip.main.currentTime || 0) / FRAME, 0, frames.length - 1), i = Math.floor(t), a = frames[i], z = frames[Math.min(frames.length - 1, i + 1)], f = { floor: 0 };
+    for (const c of PARTS) { f[c] = a[c] + (z[c] - a[c]) * (t - i); f[`v${c}`] = a[`v${c}`] + (z[`v${c}`] - a[`v${c}`]) * (t - i); }
+    f.Y += slid;
+    return f;
+  }
+
+  // Go to a place, or settle anew where it is.
+  function go(place, how = {}) {
+    const from = how.from || now(), to = box(place);
+    at = place;
+    el.classList.toggle('is-away', place === 'away');
+    el.classList.toggle('is-docked', !!place.el);
+    const frames = fly(from, to, size.tall, how);
+    goal = to;
+    const end = frames.length - 1, steps = sparse(frames, size.tall).map((i) => ({ at: i / end, ...draw(frames[i], to) })), last = steps[steps.length - 1];
+    const all = [];
+    const move = (node, k) => {
+      // most trips leave the words where they are in the pill: those need no animation
+      if (k !== 'body' && steps.every((t) => t[k] === last[k])) { halt(node, 'transform'); node.style.transform = last[k]; return; }
+      all.push(run(node, steps.map((t) => ({ transform: t[k], offset: t.at })), { duration: end * FRAME }, { transform: last[k] }));
+    };
+    for (const k in pieces) move(pieces[k], k);
+    move(afterA, 'after'); move(afterB, 'after');
+    const mine = trip = { frames, main: all[0], all };
+    all[0].onfinish = () => { if (trip === mine) trip = null; };
+  }
+
+  // ----- its words -----
+  const seen = (node, on, late = 0) => {
+    run(node, on ? [{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'translateY(0)' }] : [{ opacity: 1, transform: 'translateY(0)' }, { opacity: 0, transform: 'translateY(-9px)' }],
+      on ? { duration: 280, delay: late, easing: curve('pop').split(/ (.*)/)[1] } : { duration: 90, easing: 'ease-in' }, { opacity: on ? '1' : '0', transform: '' });
+  };
+  function say(say) {
+    if (say.after === said.after && say.before === said.before) return false;
+    if (say.after !== said.after) {
+      if (said.after) seen(after.firstChild, false);
+      if (say.after) { [after, other] = [other, after]; after.firstChild.textContent = say.after; seen(after.firstChild, true, 110); }
+      wAfter = say.after ? after.offsetWidth : 0;
+    }
+    if (say.before !== said.before) {
+      if (say.before) before.firstChild.textContent = say.before;
+      seen(before.firstChild, !!say.before, 150);
+      wBefore = say.before ? before.offsetWidth : 0;
+    }
+    said = say;
+    el.setAttribute('aria-label', [say.before, words, say.after].filter(Boolean).join(' '));
+    return true;
+  }
+  function speak(place) {
+    const dock = place.el ? place : null, r = dock ? null : reading();
+    clearTimeout(wait); next = null;
+    el.href = (r && r.href) || href;
+    return say({ before: dock ? dock.before : '', after: r ? r.word : '' });
+  }
+  // In the corner its words wait until the visitor has settled on something: flicking past
+  // five sections is not five changes of mind.
+  function listen() {
+    if (at !== 'corner') return;
+    const r = reading(), word = r ? r.word : '';
+    if (word === said.after) { clearTimeout(wait); next = null; return; }
+    if (word === next) return;
+    clearTimeout(wait);
+    next = word;
+    wait = setTimeout(() => { next = null; if (at === 'corner' && speak(at)) go(at, { kick: 1.1 }); }, 240);
+  }
+
+  // ----- keeping up with the page -----
+  function look() {
+    if (!shown) return;
+    const place = where();
+    if (place === at) { listen(); return; }
+    if (place !== 'away') speak(place);
+    go(place);
+  }
+
+  el.addEventListener('pointerdown', (e) => { if (e.button) return; pressed = true; go(at); });
+  const release = () => { if (!pressed) return; pressed = false; go(at, { kick: 3.4 }); };
+  window.addEventListener('pointerup', release); window.addEventListener('pointercancel', release);
+  // pointed at with a mouse it gives a little jump, as something soft does when it is touched
+  el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && shown && !trip && !pressed) go(at, { kick: 1.7 }); });
+  // a phone's keyboard would push it up over the form that is being filled in
+  const types = (t) => t && t.matches && t.matches('input:not([type=button], [type=submit], [type=checkbox], [type=radio], [type=range]), textarea, [contenteditable=true]');
+  document.addEventListener('focusin', (e) => { if (types(e.target)) { typing = true; look(); } });
+  document.addEventListener('focusout', () => { if (typing) { typing = false; setTimeout(look, 120); } });
+  window.addEventListener('scroll', look, { passive: true });
+  window.addEventListener('resize', () => { vh = window.innerHeight; });
+
+  root.append(el);
+  update();
+  if (document.fonts) document.fonts.ready.then(update);
+
+  return {
+    el, update, look,
+    // It opens out of a small drop where it belongs, or comes up from under the edge in the corner.
+    enter(out) {
+      if (shown) return;
+      update();
+      shown = true;
+      at = where();
+      if (at !== 'away') speak(at);
+      goal = box(at);
+      const docked = !!at.el || !!out, c = out ? out.x : docked ? goal.mid : goal.R - size.tall / 2, k = out ? out.size / size.tall : docked ? 0.16 : goal.k, half = (size.tall * k) / 2;
+      el.classList.add('is-in');
+      if (docked) for (const n of [base, dot]) run(n, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 170 });
+      go(at, { from: { ...still(goal), k, L: c - half, R: c + half, n: half * 2, Y: out ? out.y : goal.Y + (docked ? 0 : size.tall * 2) }, kick: docked ? 2.4 : 0 });
+    },
+    hop({ word, href: to = '' } = {}) {
+      if (!shown || at === 'away' || pressed) return;
+      if (word !== undefined) { told = null; told = { over: reading(), y: window.scrollY, word, href: to }; }
+      speak(at);
+      go(at, { hop: 20 });
+    },
+    hold(place) { held = place === true ? 'away' : place || ''; look(); },
+    rect() { const f = now(), high = size.tall * f.k; return { left: f.L, top: f.Y - high / 2, width: f.R - f.L, height: high }; },
+    get place() { return at && at.el ? 'dock' : at; },
+    get moving() { return !!trip; },
+    get trip() { return trip; },
+  };
+}

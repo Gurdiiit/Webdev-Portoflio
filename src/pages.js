@@ -9,6 +9,7 @@ import './pages.css';
 import { PROJECTS, READ_ON } from './projects.js';
 import { light } from './light.js';
 import { mountMini } from './sites/index.js';
+import { ease, hand } from './spring.js';
 import { img as siteImg } from './sites/kit.js';
 
 const shots = import.meta.glob(['./pages/img/*-desktop-{product,catalogue}.webp', './pages/img/*-phone-home.webp'], { eager: true, query: '?url', import: 'default' });
@@ -115,10 +116,11 @@ export function createProjects({ host, tileOf, onToggle }) {
     if (from) {
       lay(from);
       from.away(true);
-      tl.fromTo(tile, { x: 0, y: 0, scale: 1 }, { ...cover(from), duration: 1.05, ease: 'power3.inOut' }, 0)
-        .fromTo(tile, { rotationX: 0 }, { rotationX: 180, duration: 1.05, ease: 'power2.inOut' }, 0)
-        .add(() => { host.hidden = false; host.style.opacity = ''; fill(p); })
-        .add(() => { gsap.set(tile, { display: 'none' }); face.replaceChildren(); if (from) { from.away(false); from = null; } }, '+=0.05');
+      tl.fromTo(tile, { x: 0, y: 0, scale: 1 }, { ...cover(from), ...ease('travel') }, 0)
+        .fromTo(tile, { rotationX: 0 }, { rotationX: 180, ...ease('turn') }, 0.05)
+        // it covers the window well before the springs are still, and the page starts there
+        .add(() => { host.hidden = false; host.style.opacity = ''; fill(p); }, 0.36 * hand.time)
+        .add(() => { tl.kill(); rest(); }, 0.36 * hand.time + 0.05);
     } else {
       // from another project, or straight from a link: the light goes down and comes up again
       host.hidden = false;
@@ -143,8 +145,8 @@ export function createProjects({ host, tileOf, onToggle }) {
       t.away(true);
       shut();
       tl = gsap.timeline({ onComplete: rest })
-        .fromTo(tile, cover(t), { x: 0, y: 0, scale: 1, duration: 0.95, ease: 'power3.inOut' }, 0)
-        .fromTo(tile, { rotationX: 180 }, { rotationX: 0, duration: 0.95, ease: 'power2.inOut' }, 0);
+        .fromTo(tile, cover(t), { x: 0, y: 0, scale: 1, ...ease('travel') }, 0)
+        .fromTo(tile, { rotationX: 180 }, { rotationX: 0, ...ease('turn') }, 0.03);
     } else tl = gsap.timeline().to(host, { opacity: 0, duration: 0.3, ease: 'power2.in', onComplete: shut });
     onToggle(false, id);
   }

@@ -30,12 +30,14 @@ const SHAPE = (id) => (id.endsWith('-tall') ? { W: 400, H: 500, DPR: 2.5 } : { W
 const LIMIT = 100 * FPS; // a round is never longer than this
 // how hard each is pressed: Khadi's cloth fills the whole frame, and its grain hides it well;
 // the dashboard is mostly flat colour
-const PRESS = { khadi: 30, daybreak: 25, 'daybreak-tall': 27 };
+const PRESS = { khadi: 30, daybreak: 27, 'daybreak-tall': 30 };
+// The dashboard's sky is one long slow blend, where pressing shows first, so it is pressed slowly.
+const CARE = (id) => (id.startsWith('daybreak') ? ['-preset', 'veryslow', '-refs', '4', '-aq-mode', '3', '-deblock', '1:1'] : ['-preset', 'slow']);
 
 // what every phone's own video chip can play, and the first frame as a picture to wait behind
 const run = (list, input) => new Promise((res, rej) => { const p = spawn('ffmpeg', ['-y', '-loglevel', 'error', ...input, ...list], { stdio: ['ignore', 'inherit', 'inherit'] }); p.on('close', (c) => (c ? rej(new Error('ffmpeg')) : res())); });
 async function pack(id, raw, first, cues) {
-  await run(['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(PRESS[id] || 22), '-profile:v', 'high', '-g', '120', ...(cues.length ? ['-force_key_frames', cues.join()] : []),
+  await run(['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', ...CARE(id), '-crf', String(PRESS[id] || 22), '-profile:v', 'high', '-g', '120', ...(cues.length ? ['-force_key_frames', cues.join()] : []),
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', join(out, `${id}.mp4`)], ['-i', raw]);
   await run(['-c:v', 'libwebp', '-quality', '82', join(out, `${id}.webp`)], ['-i', first]);
 }

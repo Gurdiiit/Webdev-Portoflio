@@ -1,0 +1,81 @@
+/* The dashboard's first line for the visitor's own trade (morning.js). The sky, the sun and
+   the type are the dashboard's; the head above them takes the page's own look. */
+.morning {
+  /* what a look may change */
+  --morning-ink: var(--ink, #eef0f6);
+  --morning-radius: 26px;
+  --morning-shadow: 0 50px 90px -40px rgba(0, 0, 0, 0.85);
+  --morning-title: 560 17px/1.3 var(--sans, system-ui, sans-serif);
+  --morning-chip: rgba(255, 255, 255, 0.07);
+  --morning-chip-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.14);
+  --morning-chip-radius: 999px;
+  --morning-chip-on: #fff; --morning-chip-on-ink: #0d1323;
+  --morning-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --morning-press: 1.08 0.8; --morning-press-by: 0 0;
+  --morning-button-radius: 17px;
+  container: morning / inline-size;
+  color: var(--morning-ink);
+}
+.morning :where(button) { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.morning p { margin: 0; }
+.morning__head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; margin-bottom: 20px; font: var(--morning-title); }
+.morning__trades { display: flex; flex-wrap: wrap; gap: 8px; }
+.morning__trades button { height: 44px; padding: 0 18px; border-radius: var(--morning-chip-radius); background: var(--morning-chip); box-shadow: var(--morning-chip-edge); font-size: 15px; font-weight: 550; line-height: 1; white-space: nowrap; transition: scale 0.4s var(--morning-spring), background 0.2s, color 0.2s; }
+.morning__trades button:hover { background: color-mix(in srgb, var(--morning-ink) 15%, transparent); }
+.morning__trades button[aria-checked='true'] { background: var(--morning-chip-on); color: var(--morning-chip-on-ink); }
+.morning__trades button:active { scale: 1.06 0.84; transition-duration: 0.09s; }
+
+.morning__sky {
+  position: relative; isolation: isolate; overflow: hidden; overflow: clip;
+  height: clamp(330px, 36cqw, 470px); padding: clamp(26px, 3.6cqw, 48px);
+  display: flex; flex-direction: column; justify-content: flex-end;
+  border-radius: var(--morning-radius); box-shadow: var(--morning-shadow); color: #fff;
+  background:
+    radial-gradient(60% 90% at 100% 100%, #ff9a4a 0, rgba(255, 140, 74, 0.72) 26%, rgba(226, 96, 154, 0.42) 58%, transparent),
+    radial-gradient(56% 60% at 56% 118%, rgba(226, 96, 154, 0.85), transparent),
+    radial-gradient(46% 60% at 0 0, rgba(106, 79, 224, 0.62), transparent),
+    linear-gradient(163deg, #0b1158 0, #1a35c4 46%, #5b43cf 82%, #a8437f 108%);
+  /* how far up the sun is: the goal is the dashed line near the top */
+  --high: 78px; --low: calc(100cqh - 92px);
+  container-type: size;
+}
+.morning__warm { position: absolute; z-index: -1; inset: 0; background: radial-gradient(74% 110% at 94% 82%, #ffb867 0, rgba(255, 152, 84, 0.7) 30%, rgba(240, 110, 140, 0.36) 62%, transparent); opacity: calc(var(--part, 0) * 1.5 - 0.72); transition: opacity 0.9s; }
+.morning__goal, .morning__sun, .morning__part { position: absolute; right: clamp(20px, 6cqw, 90px); width: 150px; }
+.morning__goal { top: 62px; border-top: 1.5px dashed rgba(255, 255, 255, 0.62); }
+.morning__goal span { position: absolute; left: -20px; right: -20px; bottom: 9px; text-align: center; font: 450 15px/1 var(--sans, system-ui, sans-serif); color: rgba(255, 255, 255, 0.92); white-space: nowrap; }
+.morning__sun, .morning__part { top: 0; translate: 0 calc(var(--high) + (1 - var(--part, 0)) * (100cqh - 210px)); transition: translate 0.8s cubic-bezier(0.3, 1.3, 0.5, 1); }
+.morning__sun { z-index: -1; height: 0; }
+.morning__sun i { position: absolute; left: 50%; top: -80px; width: 210px; height: 210px; margin-left: -105px; border-radius: 50%; background: radial-gradient(circle, #fff 0 17.5%, #fff6e4 21%, rgba(255, 224, 184, 0.86) 27%, rgba(255, 190, 178, 0.46) 37%, rgba(236, 158, 226, 0.2) 49%, rgba(214, 150, 236, 0.07) 60%, transparent 70%); }
+.morning__sun i.is-landing { animation: morning-land 0.95s; }
+@keyframes morning-land { 0% { scale: 0.84 1.2; } 30% { scale: 0.9 1.13; } 52% { scale: 1.13 0.87; } 70% { scale: 0.96 1.05; } 86% { scale: 1.02 0.98; } 100% { scale: 1; } }
+.morning__part { padding-top: 66px; text-align: center; font: 450 15px/1.2 var(--sans, system-ui, sans-serif); color: rgba(255, 255, 255, 0.94); }
+.morning__part b { display: block; font-size: 27px; font-weight: 640; letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+.morning__say { position: relative; display: grid; justify-items: start; max-width: calc(100% - 210px); font: 650 clamp(33px, 6.1cqw, 78px)/1.04 'Bricolage Daybreak', var(--sans, system-ui, sans-serif); letter-spacing: -0.022em; }
+.morning__say p { grid-row: calc(var(--line) + 1); grid-column: 1; text-wrap: balance; transform-origin: 0 100%; animation: morning-in 0.62s calc(var(--line) * 0.07s + 0.06s) both; }
+.morning__say p.is-leaving { animation: morning-out 0.18s ease-in both; }
+@keyframes morning-in { 0% { opacity: 0; translate: 0 0.7em; scale: 1.01 0.5; } 22% { opacity: 1; } 46% { opacity: 1; translate: 0 -0.05em; scale: 0.995 1.08; } 70% { translate: 0 0.02em; scale: 1.002 0.975; } 100% { opacity: 1; translate: none; scale: 1; } }
+@keyframes morning-out { to { opacity: 0; translate: 0 -0.45em; scale: 1 0.7; } }
+/* what needs you is underlined in amber; once it is dealt with, in lime */
+.morning__say p + p span { background: linear-gradient(var(--under, #ffb042), var(--under, #ffb042)) 0 88% / 100% 0.2em no-repeat; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.is-done .morning__say { --under: #c8f23c; }
+
+.morning__act { position: relative; flex: none; align-self: flex-start; margin-top: clamp(20px, 2.4cqw, 32px) !important; height: 54px; padding: 0 24px !important; border-radius: var(--morning-button-radius); background: #fff !important; color: #070b2a !important; font: 600 19px/1 var(--sans, system-ui, sans-serif) !important; letter-spacing: -0.015em; white-space: nowrap; transition: scale 0.45s var(--morning-spring), translate 0.45s var(--morning-spring), background 0.2s; }
+.morning__act:hover { scale: 1.04; }
+.morning__act:active { scale: var(--morning-press); translate: var(--morning-press-by); transition-duration: 0.09s; }
+.morning__act span { display: block; transition: opacity 0.14s, translate 0.4s var(--morning-spring); }
+.morning__act span + span { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; translate: 0 60%; }
+.morning__act svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.is-done .morning__act { background: #c8f23c !important; color: #1a2700 !important; cursor: default; }
+.is-done .morning__act span { opacity: 0; translate: 0 -60%; }
+.is-done .morning__act span + span { opacity: 1; translate: none; }
+
+@container morning (max-width: 599.9px) {
+  .morning__sky { height: 440px; padding: 24px; --high: 74px; }
+  .morning__goal, .morning__sun, .morning__part { right: 14px; width: 116px; }
+  .morning__goal { top: 54px; }
+  .morning__sun, .morning__part { translate: 0 calc(var(--high) + (1 - var(--part, 0)) * 130px); }
+  .morning__sun i { width: 160px; height: 160px; margin-left: -80px; top: -62px; }
+  .morning__part { padding-top: 48px; font-size: 14px; } .morning__part b { font-size: 22px; }
+  .morning__say { max-width: 100%; font-size: clamp(33px, 10.4cqw, 44px); }
+}

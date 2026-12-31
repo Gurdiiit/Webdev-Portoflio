@@ -19,6 +19,8 @@
   --tour-button: rgba(255, 255, 255, 0.07);
   --tour-button-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
   --tour-button-radius: 999px;
+  --tour-button-ink: var(--tour-ink);
+  --tour-press: 1.05 0.86; --tour-press-by: 0 0;                        /* how its button gives: squeezed, or pushed in */
   --tour-badge: #fff; --tour-badge-ink: #0d1323;
   /* one swing past the end and back; a curve, so a phone can run it by itself */
   --tour-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
@@ -80,18 +82,39 @@
 .is-yours .is-did .tour__track b { opacity: 1; scale: 1; transition: opacity 0.2s, scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
 
 .tour__foot { display: flex; align-items: center; gap: 14px 20px; min-height: 48px; }
-.tour__take { flex: none; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 20px 0 16px; border-radius: var(--tour-button-radius); background: var(--tour-button); box-shadow: var(--tour-button-edge); font: var(--tour-text); font-weight: 560; line-height: 1; white-space: nowrap; transition: scale 0.4s var(--tour-spring), background 0.25s; }
-.tour__take:hover { background: color-mix(in srgb, var(--tour-ink) 14%, transparent); }
-.tour__take:active { scale: 1.05 0.86; transition-duration: 0.09s; }
+.tour__take { flex: none; display: inline-flex; align-items: center; gap: 10px; height: 48px; color: var(--tour-button-ink); padding: 0 20px 0 16px; border-radius: var(--tour-button-radius); background: var(--tour-button); box-shadow: var(--tour-button-edge); font: var(--tour-text); font-weight: 560; line-height: 1; white-space: nowrap; transition: scale 0.4s var(--tour-spring), translate 0.4s var(--tour-spring); }
+.tour__take:hover { scale: 1.03; }
+.tour__take:active { scale: var(--tour-press); translate: var(--tour-press-by); transition-duration: 0.09s; }
 .tour__take svg { width: 17px; height: 17px; fill: currentColor; stroke-width: 1.6; transition: rotate 0.5s var(--tour-spring); }
 .is-yours .tour__take svg { rotate: 135deg; }
 .tour__end { font: var(--tour-text); font-weight: 520; text-wrap: balance; }
+.tour__note { font: var(--tour-text); font-size: 14px; color: var(--tour-ink-2); }
+/* the last line takes the small one's place, so nothing moves */
+.tour__end:empty, .is-done .tour__note { display: none; }
+
+/* ---------- the way in: up from below and stretched, over its place, down on it and squeezed ---------- */
+.is-low :is(.tour__stand, .tour__words) { opacity: 0; }
+.is-rising .tour__window { animation: tour-rise 0.95s both; }
+.is-rising .tour__light { animation: tour-dawn 1.5s 0.2s ease-out both; }
+.is-rising :is(.tour__steps li, .tour__foot, .tour__bar) { animation: tour-follow 0.6s 0.52s both; }
+.is-rising .tour__steps li:nth-child(2) { animation-delay: 0.59s; } .is-rising .tour__steps li:nth-child(3) { animation-delay: 0.66s; }
+.is-rising .tour__steps li:nth-child(4) { animation-delay: 0.73s; } .is-rising .tour__foot { animation-delay: 0.8s; }
+@keyframes tour-rise {
+  0% { opacity: 0; translate: 0 150px; scale: 0.95 1.05; animation-timing-function: cubic-bezier(0.12, 0.7, 0.3, 1); }
+  14% { opacity: 1; }
+  46% { translate: 0 -14px; scale: 0.994 1.016; animation-timing-function: ease-in-out; }
+  66% { translate: 0 4px; scale: 1.009 0.982; animation-timing-function: ease-in-out; }
+  84% { translate: 0 -1px; scale: 0.998 1.004; animation-timing-function: ease-in-out; }
+  100% { opacity: 1; translate: none; scale: 1; }
+}
+@keyframes tour-dawn { from { opacity: 0; translate: 0 16%; } to { opacity: var(--tour-light); translate: none; } }
+@keyframes tour-follow { 0% { opacity: 0; translate: 0 26px; } 45% { opacity: 1; translate: 0 -3px; } 72% { translate: 0 1px; } 100% { opacity: 1; translate: none; } }
 
 /* phones: a line in four pieces, pressed to jump, and under it the words of the scene that is on */
 .tour__bar { display: none; }
 @container tour (max-width: 599.9px) {
   .tour__in { gap: 14px; }
-  .tour__words { gap: 0; grid-template-areas: 'bar' 'text' 'foot'; }
+  .tour__words { gap: 0; grid-template-areas: 'bar' 'text' 'foot' 'note'; }
   .tour__bar { grid-area: bar; display: grid; grid-auto-flow: column; gap: 6px; margin: 0 2px; }
   .tour__bar button { height: 30px; display: grid; align-items: center; }
   .tour__bar i { position: relative; height: 4px; border-radius: 2px; background: var(--tour-line); overflow: hidden; }
@@ -101,10 +124,12 @@
   .tour__steps { grid-area: text; grid-template-columns: 1fr; gap: 0; }
   .tour__steps li { grid-area: 1 / 1; visibility: hidden; opacity: 0; translate: 0 12px; transition: opacity 0.14s, visibility 0s 0.14s, translate 0s 0.14s; }
   .tour__steps li.is-on { visibility: visible; opacity: 1; translate: none; transition: opacity 0.2s 0.06s, visibility 0s, translate 0.45s var(--tour-spring); }
+  .is-rising .tour__steps li:not(.is-on) { animation: none; }
   .tour__step { padding-top: 6px; }
   .tour__track { display: none; }
   .tour__foot { display: contents; }
   .tour__take { grid-area: foot; justify-content: center; height: 50px; margin-top: 18px; }
+  .tour__foot .tour__note { display: block; grid-area: note; margin-top: 12px; text-align: center; }
   .tour__end { grid-area: text; padding-top: 6px; font: var(--tour-title); }
   .is-done .tour__steps { visibility: hidden; }
   .is-done .tour__steps li.is-on { visibility: hidden; opacity: 0; }
@@ -115,4 +140,5 @@
   .tour__in { grid-template-columns: minmax(0, 1fr) clamp(290px, 29cqw, 400px); gap: var(--tour-gap); align-items: center; }
   .tour__steps { grid-template-columns: 1fr; gap: clamp(16px, 1.9cqw, 26px); }
   .tour__foot { flex-wrap: wrap; min-height: 74px; align-items: flex-start; }
+  .tour__foot p { flex-basis: 100%; }
 }

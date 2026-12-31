@@ -87,7 +87,7 @@ export class Program {
       if (loc === null) continue;
       if (typeof v === 'number') gl.uniform1f(loc, v);
       else if (v.unit !== undefined) gl.uniform1i(loc, v.unit);
-      else if (v.many) gl[`uniform${v.many}fv`](loc, v.list);
+      else if (v.many) gl[`uniform${v.many}fv`](loc, v.list); // an array of numbers or of fours
       else if (v.length === 16) gl.uniformMatrix4fv(loc, false, v);
       else gl[`uniform${v.length}fv`](loc, v);
     }

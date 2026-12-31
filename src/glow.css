@@ -127,7 +127,7 @@ body::after {
 :root[data-accent='moon'] { --lime: #cdd6ff; --lime-ink: #0b0c11; }
 .study {
   position: fixed; z-index: 40;
-  right: 16px; bottom: 16px;
+  left: 16px; bottom: 16px;
   width: 348px; max-width: calc(100vw - 20px);
   padding: 10px 12px 12px;
   border-radius: 18px;
@@ -158,6 +158,6 @@ body:not(.is-docked) .study { opacity: 0; transform: translateY(12px); pointer-e
 .study.is-folded { width: auto; padding: 6px 14px; }
 .study.is-folded > :not(.study__top), .study.is-folded .study__top .label { display: none; }
 @media (max-width: 759px) {
-  .study { right: 10px; bottom: 10px; }
+  .study { left: 10px; bottom: 10px; }
   .is-at-contact .study { opacity: 0; pointer-events: none; }
 }

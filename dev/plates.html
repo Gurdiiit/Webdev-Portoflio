@@ -8,7 +8,7 @@
 <style>
   html, body { margin: 0; background: #fff; }
   #host { position: relative; width: 640px; height: 400px; }
-  .mini__cursor { display: none; }
+  .mini__cursor, .wz-review { display: none; } /* the pointer, and a strip that says what stage a design is at */
   /* a page as it stands when nothing plays */
   .mini__stage *, .mini__stage *::before, .mini__stage *::after { animation: none !important; transition: none !important; }
 
@@ -80,8 +80,12 @@
   </div>`;
 
   const SITES = { store: { id: 'khadi', html: store, loop: () => new Promise(() => {}) }, dash: daybreak, tanjore, shiva, crsr, woodizm };
-  const m = createMini(host, SITES[id]);
-  if (id === 'dash') m.ctx.api.ready(1);
+  const m = createMini(host, { ...SITES[id], loop: () => new Promise(() => {}) }); // nothing plays: a page at rest
+  if (id === 'dash') {
+    m.ctx.api.ready(1); m.ctx.api.told(true);
+    m.ctx.$$('.db-cols li > i, .db-cols li > u').forEach((el) => { el.dataset.b = 'col'; });
+    m.ctx.$('.db-cols li:last-child > u').dataset.k = 'bar';
+  }
   await document.fonts.ready;
   await Promise.all([...document.images].map((i) => i.decode().catch(() => {})));
   window.__plate = () => {

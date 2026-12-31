@@ -1,0 +1,15 @@
+<!doctype html><meta charset="utf-8"><title>Wall bench</title><style>html,body{margin:0;background:#0d0e12;overflow:hidden}canvas{display:block;width:100vw;height:100vh}</style><canvas id="c"></canvas>
+<script type="module">
+import { Wall } from '../src/v2/wall/index.js';
+import { write } from '../src/v2/wall/dots.js';
+const w = window.wall = new Wall(document.getElementById('c'), {});
+const im = new Image(); im.src = '/src/sites/img/shiva-campaign.webp'; await im.decode();
+const A = w.board(), B = w.board();
+w.lay(A, im, 144 - 60, 92 - 50, 120, 100, { crop: [600, 0, 624, 520] });
+const put = (x, y) => { const o = (y * w.nx + x) * 4; if (x < 0 || y < 0 || x >= w.nx || y >= w.ny) return; B[o] = 250; B[o + 1] = 240; B[o + 2] = 226; B[o + 3] = 255; };
+write('Titled the way', 100, 60, put); write('people search', 100, 72, put); write('Every tap', 84, 92, put, 2); write('is counted', 84, 114, put, 2);
+w.paint(0, A); w.paint(1, B);
+// shot({cam, look, run:[[t, fn]]...})
+window.shot = (s) => { Object.assign(w.cam, s.cam || {}); Object.assign(w.look, s.look || {}); Object.assign(w.free, s.free || {}); Object.assign(w.drop, s.drop || {}); if (s.sun) w.sun = s.sun; if (s.wave) w.wave(s.wave); if (s.touch) w.touch(...s.touch); if (s.grow) w.grow(...s.grow); for (let i = 0; i < Math.round((s.dt || .02) * 60); i++) w.step(1 / 60); w.draw(); return w.gl.getError(); };
+window.ready = 1;
+</script>

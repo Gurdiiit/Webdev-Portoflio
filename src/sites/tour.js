@@ -5,6 +5,9 @@
 //   const tour = createTour(host, words)      // words: see daybreak.words.js
 //   tour.show(2)  tour.hand(true)  tour.destroy()
 //
+// It comes up like the day the first time it is seen: the window rises and lands, its light
+// grows behind it, the words follow. { rise: false } leaves the way in to the page.
+//
 // The host is told `tour-done`, with the seconds it took, once everything has been done: the
 // moment to bring up "Let's talk". Everything a look may change is a variable in tour.css.
 import gsap from 'gsap';
@@ -16,7 +19,7 @@ const PHONE = 600; // narrower than this the site takes its phone shape, with on
 const TICK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>';
 const HAND = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3.5 19 12l-6.2 1.3L9.6 19z"/></svg>';
 
-export function createTour(host, words) {
+export function createTour(host, words, { rise = true } = {}) {
   const { site, steps } = words, last = steps.length;
   host.classList.add('tour');
   host.innerHTML = `<div class="tour__in">
@@ -28,7 +31,7 @@ export function createTour(host, words) {
     <div class="tour__words">
       <div class="tour__bar">${steps.map((s, i) => `<button type="button" data-step="${i}" aria-label="${s.title}"><i><b></b></i></button>`).join('')}</div>
       <ol class="tour__steps">${steps.map((s, i) => `<li><button type="button" class="tour__step" data-step="${i}"><i class="tour__track"><b></b><u></u></i><span class="tour__title">${s.title}<em>${TICK}</em></span><span class="tour__line"><span>${s.line}</span><span>${s.yours}</span></span></button></li>`).join('')}</ol>
-      <div class="tour__foot"><button type="button" class="tour__take">${HAND}<span></span></button><p class="tour__end" role="status"></p></div>
+      <div class="tour__foot"><button type="button" class="tour__take">${HAND}<span></span></button><p class="tour__end" role="status"></p>${words.note ? `<p class="tour__note">${words.note}</p>` : ''}</div>
     </div>
   </div>`;
   const $ = (s) => host.querySelector(s), stand = $('.tour__stand'), win = $('.tour__window'), take = $('.tour__take'), badge = $('.tour__badge');
@@ -143,10 +146,18 @@ export function createTour(host, words) {
     if (yours && take.matches(':focus-visible')) setTimeout(() => win.querySelector('.db-play')?.focus({ preventScroll: true }), 700);
   });
   hear(win, 'click', (e) => { if (!yours) { inside = false; hand(true); e.stopPropagation(); } });
+  // someone who goes through it with the Tab key always has the whole window in sight
+  hear(win, 'focusin', (e) => { if (yours && e.target.matches(':focus-visible')) win.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); });
   hear(win, 'pointermove', point); hear(win, 'pointerleave', () => { inside = false; });
   hear(host, 'mini-scene', (e) => { if (!yours) turnTo(e.detail); });
   hear(host, 'mini-did', did);
-  const watch = new IntersectionObserver(([en]) => { seen = en.isIntersecting; });
+  if (rise) host.classList.add('is-low');
+  const watch = new IntersectionObserver(([en]) => {
+    seen = en.isIntersecting;
+    if (en.intersectionRatio < 0.18 || !host.classList.contains('is-low')) return;
+    host.classList.replace('is-low', 'is-rising');
+    setTimeout(() => host.classList.remove('is-rising'), 1900);
+  }, { threshold: [0, 0.18] });
   watch.observe(host);
   const size = new ResizeObserver(fit); size.observe(host);
   const tick = (time, ms) => { run(); follow(Math.min(ms / 1000, 0.05)); };

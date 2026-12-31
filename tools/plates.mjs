@@ -34,7 +34,7 @@ await Promise.all(IDS.map(async (id) => {
   await page.waitForFunction('window.__ready', null, { timeout: 30000 });
   await page.waitForTimeout(700);
   const all = await page.evaluate(() => window.__plate());
-  const own = all.some((b) => b.b);
+  const own = id === 'store';
   const kept = [];
   for (const b of all) {
     if (own && !b.b) continue;

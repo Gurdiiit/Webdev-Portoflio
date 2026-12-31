@@ -106,14 +106,44 @@ export function halt(el, k) {
 }
 
 // A spring run by the browser itself, off the page's own thread, so it stays smooth while
-// the page scrolls and draws. `draw` turns its value into styles:
-//   play(card, 'land', (x) => ({ transform: `translateY(${(1 - x) * 60}px)` }))
+// the page scrolls and draws. `draw` turns its value (and the seconds gone by, for what must
+// not bounce) into styles:
+//   play(card, 'land', (x, t) => ({ transform: `translateY(${(1 - x) * 60}px)`, opacity: Math.min(1, t / 0.12) }))
 // It hands over the spring as a list of moments, not as a CSS linear() curve: iPhones take
 // an animation with one of those off the graphics chip.
 export function play(el, kind, draw, { from = 0, to = 1, v = 0, delay = 0 } = {}) {
   const time = lasts(kind), n = Math.ceil(time * 60), frames = [];
-  for (let i = 0; i <= n; i++) frames.push(draw(i < n ? at(kind, (i / n) * time, from, to, v) : to));
+  for (let i = 0; i <= n; i++) { const t = (i / n) * time; frames.push(draw(i < n ? at(kind, t, from, to, v) : to, t)); }
   return run(el, frames, { duration: time * 1000, delay: delay * 1000 });
+}
+
+// Making room: `change` alters the page at once, and each of `things` that has moved because of
+// it slides there from where it was, with the speed it still had if it was already sliding.
+//   slide(rows, () => row.classList.toggle('is-open'))
+// If something else makes the change, take the places first and call what this returns after:
+//   const go = slide(rows); ... go('land');
+const slid = new WeakMap(); // thing -> its last slide
+export function slide(things, change, kind = 'land') {
+  const from = [...things].map((el) => {
+    const r = el.getBoundingClientRect(), s = slid.get(el), t = s ? (performance.now() - s.since) / 1000 : 9;
+    const speed = (d, v) => (s && t < lasts(s.kind) ? (at(s.kind, t + 0.001, d, 0, v) - at(s.kind, t, d, 0, v)) * 1000 : 0);
+    const was = { el, left: r.left, top: r.top, vx: s ? speed(s.x, s.vx) : 0, vy: s ? speed(s.y, s.vy) : 0 };
+    halt(el, 'transform');
+    return was;
+  });
+  const go = (how = kind) => {
+    const time = lasts(how), n = Math.ceil(time * 60);
+    // read every place first, then write: one layout for all of them
+    const moves = from.map((f) => { const r = f.el.getBoundingClientRect(); return { ...f, x: f.left - r.left, y: f.top - r.top }; });
+    for (const { el, x, y, vx, vy } of moves) {
+      if (Math.abs(x) + Math.abs(y) + (Math.abs(vx) + Math.abs(vy)) / 100 < 0.5) { slid.delete(el); continue; }
+      const frames = Array.from({ length: n + 1 }, (_, i) => { const t = (i / n) * time; return { transform: i < n ? `translate(${at(how, t, x, 0, vx).toFixed(2)}px, ${at(how, t, y, 0, vy).toFixed(2)}px)` : 'translate(0px, 0px)' }; });
+      slid.set(el, { kind: how, x, y, vx, vy, since: performance.now() });
+      run(el, frames, { duration: time * 1000 });
+    }
+  };
+  if (!change) return go;
+  change(); go();
 }
 
 // The same for GSAP: gsap.to(tile, { y: 0, ...ease('land') })

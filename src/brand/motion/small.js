@@ -42,7 +42,7 @@ const KINDS = {
     box: [0, -128, 947.98, 156],
     build(g, ink) {
       const tell = softName(g, { ink, quick: 1.1 });
-      return { lasts: tell.lasts, draw(t, poke) { tell(t + 0.14, [42, -170], poke); } };
+      return { lasts: tell.lasts, draw(t, poke) { tell(t, [42, -150], poke); } };
     },
   },
 };
@@ -56,7 +56,8 @@ export class SmallLogo {
     this.parts = kind.build(g, ink); this.t = this.parts.lasts; this.poke = 0; this.lasts = this.parts.lasts;
     if (play) this.play(); else this.draw();
   }
-  draw() { this.parts.draw(this.t, this.poke); }
+  // nothing shows before the first moment
+  draw() { const off = this.t > 0 ? '' : 'hidden'; if (this.svg.style.visibility !== off) this.svg.style.visibility = off; this.parts.draw(this.t, this.poke); }
   at(t) { this.stop(); this.t = t; this.poke = 0; this.draw(); return this; }
   play() { this.t = 0; this.poke = 0; this.run(); }
   touch() { if (this.t >= this.lasts && (!this.poke || this.poke > 0.5)) { this.poke = 0.001; this.run(); } }

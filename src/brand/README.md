@@ -17,3 +17,25 @@ Drawn 1 January 2027. One skeleton for all three: a D in a box 12 wide and 16 hi
 ## Size
 The middle of every `logo.svg` is the middle of its capitals, so `align-items: center` lines it up with the menu words. For capitals 13 px high (a phone header): `breaking-line` 151 x 21.8 px, `smooth-over-dots` 142 x 20.3 px, `two-soft-shapes` 123 x 20.3 px.
 Clear space: the width of the D's stem side, a quarter of the mark's height, on every side.
+
+## Motion (`motion/`)
+Everything is worked out from the clock, so any moment can be shown, dragged through or slowed down. Only transform, opacity and drawing change; nothing on the page moves around it.
+
+Header logo, arrives in about a second and answers a tap:
+
+```js
+import { SmallLogo } from './brand/motion/small.js';
+const logo = new SmallLogo(link, 'breaking-line');   // link is an empty <a aria-label="Daybreak Labs">
+link.onpointerenter = () => logo.touch();
+```
+Set the height of its `svg` in CSS: 21.84 px for `breaking-line`, 20.28 px for the other two (capitals 13 px high).
+
+Large opening, about three seconds, then it follows the finger:
+
+```js
+import { Stage } from './brand/motion/stage.js';
+import { scene, name, T } from './brand/motion/smooth-over-dots.js';
+const stage = new Stage(canvas, scene), word = name(svg, stage);   // the svg lies over the canvas, same size
+stage.onframe = (t, look) => word(t, look);                         // T.name is when the name starts
+```
+It plays once half of it is on screen and rests when it leaves. `stage.play()`, `stage.at(seconds)`, `stage.rate = 0.2`, `stage.end()` when the page changes. Without WebGL2 the canvas gets the class `none`: put `mark-colour.svg` behind it.

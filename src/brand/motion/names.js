@@ -78,7 +78,7 @@ export function softName(g, { ink = [238, 240, 246], quick = 1 } = {}) {
     const u = clamp(n / L), split = span(b, 0.02, 0.2), hit = wobble(b, 0.34, 0.6), done = b > 1.1, hop = (d) => (poke > d ? wobble(poke - d, 0.46, 0.62) : 0);
     show(small, on); show(ball, on && split <= 0); show(pill, split > 0); show(bowl, split > 0);
     if (split <= 0) {
-      const s = b < 0 ? 0.26 * Math.abs(2 * u - 0.7) : 0.3 * Math.exp(-b * 60) - 0.5 * hit, size = r * mix(0.25, 1, out(clamp(u / 0.45)));
+      const s = b < 0 ? 0.26 * Math.abs(2 * u - 0.7) : 0.3 * Math.exp(-b * 60) - 0.5 * hit, size = r * mix(quick > 1 ? 0 : 0.25, 1, out(clamp(u / 0.45)));
       const x = mix(from[0], 42, u), y = mix(from[1] - 60, -r * (1 + s), u) - 4 * 70 * u * (1 - u);
       ball.setAttribute('cx', x.toFixed(2)); ball.setAttribute('cy', y.toFixed(2)); ball.setAttribute('rx', (size / (1 + s)).toFixed(2)); ball.setAttribute('ry', (size * (1 + s)).toFixed(2));
       ball.setAttribute('fill', tint([250, 198, 205], ink, u * u));

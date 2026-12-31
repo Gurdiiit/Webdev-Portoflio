@@ -25,8 +25,6 @@ export const DASH = {
   hop: ['dashboards', 'about yours'], // what the lime button says once the demo, or a morning, has been tried
 };
 
-// How tall a first screen is by itself, where it is shorter than the window: it is drawn larger to fill it.
-export const TALL = { 'woodizm-studio': 686 };
 
 export const PIECES = {
   'khadi-india': {
@@ -70,7 +68,9 @@ export const MORE = {
   tanjore: [
     { key: 'mega-menu', phone: 'phone-menu', name: 'Mega menu', line: 'Food, cafés, catering and franchise in one panel.' },
     { key: 'header', name: 'Header that makes room', line: 'It gets smaller on the way down, so the food keeps the screen.' },
-    { key: 'tabs', zoom: 1.5, name: 'Dishes by group', line: 'One press goes from the dosas to breakfast.' }],
+    { key: 'tabs', zoom: 1.5, name: 'Dishes by group', line: 'One press goes from the dosas to breakfast.' },
+    { key: 'whatsapp', zoom: 1.5, name: 'A message, started', line: 'Pick what it is about, and WhatsApp opens with the first line written.' },
+    { key: 'form-fields', zoom: 1.4, name: 'Catering form', line: 'A mistake is pointed out next to the field it is in, before anything is sent.' }],
   'chothu-ram-sant-ram': [
     { key: 'mega-menu', phone: 'phone-menu', name: 'Menu by family and brand', line: 'Drills, inserts and taps, one press from any page.' },
     { key: 'product-card', zoom: 1.12, name: 'Specs on the card', line: 'Material, size, pack and grade can be read before opening anything.' },
@@ -83,7 +83,7 @@ export const MORE = {
 export const REST = {
   'khadi-india': ['search', 'wishlist', 'policy pages'],
   'shiva-opticals': ['home testing requests'],
-  tanjore: ['an 80 dish menu, loaded', 'catering and franchise forms'],
+  tanjore: ['an 80 dish menu, loaded', 'a franchise form'],
   'chothu-ram-sant-ram': ['compare', 'form consent and policies'],
   'woodizm-studio': ['two looks to choose from', 'search', 'a gifting page'],
 };

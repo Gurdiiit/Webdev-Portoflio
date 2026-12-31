@@ -52,14 +52,14 @@ function draw(a, how) {
     </section></article>`;
 
   // ---------- the street, and the step inside ----------
-  const step = $('.step', page), pin = $('.step__pin', page), cam = $('.step__cam', page), say = $('.step__say', page), main = $('.step__front', page), hint = $('.step__hint', page), go = $('.step__go', page), spill = $('.step__spill', page);
+  const step = $('.step', page), pin = $('.step__pin', page), cam = $('.step__cam', page), say = $('.step__say', page), main = $('.step__front', page), inner = $('.inside', page), go = $('.step__go', page), spill = $('.step__spill', page);
   const site = stand($('.front__in', main), w, a.first).now(), door = shutter(main, { word: w.client, onLight: (x) => { spill.style.setProperty('--open', x.toFixed(3)); } });
   const sides = $$('.step__next', page).map((el, i) => { const p = i ? a.next : a.prev, s = shutter(el, { word: p.client }); if (!touch) { el.addEventListener('pointerenter', () => s.leak(0.05)); el.addEventListener('pointerleave', () => s.leak(0)); } el.addEventListener('click', (e) => { e.preventDefault(); leave(p); }); return s; });
   let W = 0, H = 0, full = 0, s0 = 1, fx = 0, fy = 0, long = 1, sign = 84;
   const d = drawing(() => {
     const p = Math.max(back.x, clamp(scrollY / long)), z = s0 ** (1 - p);
     cam.style.transform = `translate3d(${(fx * (1 - z)).toFixed(2)}px,${(fy * (1 - z)).toFixed(2)}px,0) scale(${z.toFixed(5)})`;
-    say.style.transform = `translate3d(0,${(-Math.min(scrollY, H)).toFixed(1)}px,0)`; say.style.opacity = (1 - back.x).toFixed(3);
+    say.style.transform = `translate3d(0,${(-Math.min(scrollY, H)).toFixed(1)}px,0)`; say.style.opacity = clamp((1 - back.x - 0.72) / 0.28).toFixed(3); // the words wait until the shop has stepped back
     door.hang(p * sign);
     const inside = clamp((p - 0.72) / 0.28);
     pin.style.setProperty('--in', inside.toFixed(3));
@@ -67,8 +67,8 @@ function draw(a, how) {
   });
   const back = d.spring(how === 'shut' ? 1 : 0, { response: 1.05, damp: 0.94 });
   const fit = () => {
-    W = pin.clientWidth; H = pin.clientHeight; full = H - STRIP(); long = Math.max(1, step.offsetHeight - H);
-    pin.style.setProperty('--full', `${full}px`);
+    W = pin.clientWidth; H = pin.clientHeight; full = Math.min(H - STRIP(), isPhone() && a.first.ratio ? W * a.first.ratio : 1e4); long = Math.max(1, step.offsetHeight - H);
+    pin.style.setProperty('--full', `${full}px`); inner.style.marginTop = `${full + STRIP() - H}px`; // a site that is shorter than the screen lets what follows move up
     const top = say.offsetTop + say.offsetHeight + (isPhone() ? 16 : 22), room = H - top - (isPhone() ? 74 : 92);
     s0 = Math.min(isPhone() ? 0.74 : 0.68, room / full); const y0 = top + (room - full * s0) * 0.3;
     fx = W / 2; fy = y0 / (1 - s0);
@@ -117,7 +117,7 @@ function draw(a, how) {
   function leave(p) {
     const cover = make(`<div class="cover" style="--tint:${p.tint}"><div class="front"></div></div>`); document.body.append(cover);
     const c = shutter(cover.firstElementChild, { word: p.client }); c.fit(isPhone() ? { max: 44, pad: 18, hold: 62 } : { max: 88, pad: 30, hold: 112 }); c.x.set(1.2);
-    c.close(); after(0.4, () => { P.go(p.id, 'shut'); after(0.04, () => cover.remove()); });
+    c.close(); after(0.4, () => { P.go(p.id, 'shut'); dawn.set(0); after(0.04, () => cover.remove()); });
   }
 
   off.push(onWidth(() => { fit(); fitIn(); fitWay(); talk.update(); }));

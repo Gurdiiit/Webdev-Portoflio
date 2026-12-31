@@ -65,5 +65,5 @@ export function sky({ low = 0.3 } = {}) {
   const look = () => { const end = document.documentElement.scrollHeight - innerHeight; day = ramp(scrollY, 200, Math.max(900, end)) * 0.62; d.ask(); };
   addEventListener('scroll', look, { passive: true });
   let w0 = 0; const re = () => { if (innerWidth !== w0) { w0 = innerWidth; size(); } }; addEventListener('resize', re); re(); look();
-  return { el, /** 0 night, 1 the sun is up */ rise: (v) => up.go(v) };
+  return { el, /** 0 night, 1 the sun is up */ rise: (v) => up.go(v), /** the same at once, while nobody can see it */ set(v) { up.set(v); d.ask(); } };
 }

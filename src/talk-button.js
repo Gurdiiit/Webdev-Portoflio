@@ -164,7 +164,7 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
   function update() {
     vh = window.innerHeight;
     const css = getComputedStyle(el), sy = window.scrollY;
-    size.tall = parseFloat(css.height); size.pad = parseFloat(css.getPropertyValue('--talk-pad')); size.gap = parseFloat(css.getPropertyValue('--talk-gap'));
+    size.tall = parseFloat(getComputedStyle(body).height); size.pad = parseFloat(css.getPropertyValue('--talk-pad')); size.gap = parseFloat(css.getPropertyValue('--talk-gap'));
     size.dot = dot.offsetWidth; size.base = base.offsetWidth; wAfter = said.after ? after.offsetWidth : 0; wBefore = said.before ? before.offsetWidth : 0;
     places = [...document.querySelectorAll(docks)].map((d) => {
       d.classList.add('is-kept');

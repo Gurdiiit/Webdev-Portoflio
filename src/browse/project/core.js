@@ -5,7 +5,7 @@ import { DETAIL } from '../detail.js';
 import { make, isPhone } from '../kit.js';
 import { after } from '../springs.js';
 import { tell } from '../shell.js';
-import { PIECES, MORE, REST, HEAD, PAGE, DASH, TALL } from './words.js';
+import { PIECES, MORE, REST, HEAD, PAGE, DASH } from './words.js';
 
 const DAY = 'daybreak-dashboard', N = WORK.length;
 
@@ -15,10 +15,10 @@ export function about(id) {
   return {
     id, w, i, dash: id === DAY, line: id === DAY ? DASH.line : w.line, hint: id === DAY ? DASH.hint : PAGE.hint,
     prev: WORK[(i + N - 1) % N], next: WORK[(i + 1) % N],
-    first: id === DAY ? { mini: 'daybreak' } : { key: 'first-banner', tall: TALL[id] },
+    first: id === DAY ? { mini: 'daybreak', ratio: 1.25 } : { key: 'first-banner' }, // ratio: the shape of its phone film
     pieces: id === DAY ? [] : w.built.map((b) => ({ ...b, scene: b.id, ...PIECES[id]?.[b.id] })),
     more: MORE[id] || [], rest: REST[id] || [],
-    talk: talkTo({ need: w.need, kind: w.needKind, from: id }), word: SOLUTIONS.find((s) => s.id === w.need).talk,
+    talk: talkTo({ need: w.need, kind: w.needKind, from: id }), word: isPhone() ? '' : SOLUTIONS.find((s) => s.id === w.need).talk, // on a phone the button stays small
   };
 }
 
@@ -59,23 +59,24 @@ export function behind(host, a, look) {
 export function dashboard(host, a, look, talk) {
   let off = [], dead = false;
   const box = make(`<div class="dash" data-look="${look}">
-    <section class="dash__hours"></section><section class="dash__tour"></section>
+    <section class="dash__hours"></section><section class="dash__tour" data-talk-clear></section>
     <section class="dash__saves"><h2>${DASH.saves}</h2><ul>${DASH.list.map(([t, l]) => `<li><h3>${t}</h3><p>${l}</p></li>`).join('')}</ul></section>
-    <section class="dash__behind"></section><section class="dash__morning"></section></div>`);
+    <section class="dash__behind"></section><section class="dash__morning" data-talk-clear></section></div>`);
   host.append(box);
   const $ = (s) => box.querySelector(s);
   (async () => {
     const [{ default: words }, { createHours }, { createTour }, { createMorning }] = await Promise.all([import('../../sites/daybreak.words.js'), import('../../sites/hours.js'), import('../../sites/tour.js'), import('../../sites/morning.js'), import('../../sites/looks.css'), import('./dash.css')]);
     if (dead) return;
     off = [createHours($('.dash__hours'), words.result), createTour($('.dash__tour'), words), createMorning($('.dash__morning'), words.mornings)];
+    after(0.3, () => !dead && talk.update());
   })();
   off.push({ destroy: behind($('.dash__behind'), a, look) });
   // the lime button makes room while the demo is in the visitor's hands, and hops when they have finished
   const on = (type, f) => box.addEventListener(type, f);
-  on('tour-hand', ({ detail }) => talk.hold(detail && isPhone() ? 'away' : ''));
-  on('tour-done', () => { talk.hold(''); after(1.1, () => talk.hop({ word: DASH.hop[0] })); });
+  on('tour-hand', ({ detail }) => talk.hold(detail && isPhone() ? 'away' : '', { who: 'demo' }));
+  on('tour-done', () => { talk.hold('', { who: 'demo' }); after(1.1, () => talk.hop({ word: DASH.hop[0] })); });
   on('morning-done', () => after(0.9, () => talk.hop({ word: DASH.hop[1] })));
-  return () => { dead = true; off.forEach((o) => o.destroy()); };
+  return () => { dead = true; talk.hold('', { who: 'demo' }); off.forEach((o) => o.destroy()); };
 }
 
 /** “And search, wishlist and policy pages.” */
@@ -86,9 +87,9 @@ export function aside(els, talk, high = 92) {
   const under = new Set(); let io = null;
   const go = () => {
     io?.disconnect(); under.clear();
-    io = new IntersectionObserver((es) => { for (const e of es) under[e.isIntersecting ? 'add' : 'delete'](e.target); talk.hold(under.size ? 'away' : ''); }, { rootMargin: `${high - innerHeight}px 0px 0px 0px` });
+    io = new IntersectionObserver((es) => { for (const e of es) under[e.isIntersecting ? 'add' : 'delete'](e.target); talk.hold(under.size ? 'away' : '', { who: 'piece' }); }, { rootMargin: `${high - innerHeight}px 0px 0px 0px` });
     els.forEach((el) => io.observe(el));
   };
   go(); addEventListener('resize', go);
-  return () => { removeEventListener('resize', go); io.disconnect(); talk.hold(''); };
+  return () => { removeEventListener('resize', go); io.disconnect(); talk.hold('', { who: 'piece' }); };
 }

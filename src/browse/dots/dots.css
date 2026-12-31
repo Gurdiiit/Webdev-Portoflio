@@ -1,0 +1,50 @@
+/* Both sides: a wall of steel discs, plates that tip under the thumb, and dawn behind it all. */
+@font-face { font-family: 'Doto'; src: url('../../assets/fonts/doto-latin-full-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
+:root {
+  --ground: #0d0e12; --card: #15171d; --card-2: #1d2029; --ink: #eef0f8; --soft: #a0a6ba; --line: rgba(160, 166, 186, .16);
+  --dot: 'Doto', 'Geist Mono', monospace; --r-talk: 4px;
+}
+html { background: var(--ground); }
+body { background: radial-gradient(70% 460px at 0 0, rgba(255, 170, 130, .13), transparent), radial-gradient(60% 420px at 42% 0, rgba(255, 140, 178, .07), transparent), radial-gradient(70% 520px at 100% 0, rgba(120, 146, 255, .14), transparent), var(--ground); }
+h1, h2 { font-weight: 560; letter-spacing: -.04em; line-height: 1.02; }
+.con { padding: 2px var(--g) 16px; display: grid; gap: 10px; }
+.con h1 { font-size: clamp(22px, 6.35vw, 32px); padding: 2px calc(var(--e) - var(--g)) 4px; white-space: nowrap; }
+
+/* ---------- the wall ---------- */
+.scr { position: relative; overflow: hidden; border-radius: 4px; background: #07080b; aspect-ratio: 16 / 10; box-shadow: 0 0 0 1px rgba(160, 166, 186, .12), 0 22px 60px -24px rgba(189, 140, 255, .32); isolation: isolate; cursor: pointer; }
+.scr__in, .scr__site { position: absolute; inset: 0; } .scr__site { overflow: hidden; visibility: hidden; } .scr__site.is-on { visibility: visible; }
+.scr__site > video { position: absolute; left: 0; top: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; }
+.wall { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+.scr__field { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; opacity: 0; font-size: 20px; cursor: text; } .scr__field[hidden] { display: none; }
+
+/* ---------- a key is a steel plate with a disc in it ---------- */
+.plate { position: relative; display: block; border-radius: 4px; background: #08090c; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.plate > span { position: relative; display: flex; align-items: center; justify-content: center; gap: 9px; height: 100%; min-height: 44px; padding: 0 14px; border-radius: 4px; background: linear-gradient(#232732, #191c24); box-shadow: inset 0 1px 0 rgba(214, 222, 255, .16), inset 0 0 0 1px rgba(160, 166, 186, .10), inset 0 -1px 0 rgba(0, 0, 0, .5); font-size: 15px; font-weight: 580; letter-spacing: -.012em; white-space: nowrap; overflow: hidden; transform-origin: 50% 100%; }
+.plate b { font-weight: 580; } .plate[hidden] { display: none; }
+.disc { flex: none; width: 13px; height: 13px; border-radius: 50%; background: conic-gradient(from 20deg, #6d748c, #aab1c8 18%, #5d647b 36%, #979eb6 55%, #555b71 74%, #8f96ae 88%, #6d748c); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .16); }
+.disc.is-lit { background: radial-gradient(circle at 50% 60%, #fff6ea, #ffc08a 46%, #ff8ca0); box-shadow: 0 0 12px rgba(255, 170, 130, .75); }
+.plate em { font: 800 13px/1 var(--dot); color: var(--soft); letter-spacing: 0; }
+
+.info { display: grid; grid-template-columns: 1fr auto; gap: 12px; align-items: center; padding: 2px 0 2px calc(var(--e) - var(--g)); min-height: 62px; } .info b { font-size: 16px; font-weight: 600; } .info p { font-size: 15px; line-height: 19px; color: var(--soft); min-height: 38px; } .like { display: none; }
+.sides { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.side > span { justify-content: flex-start; padding: 0 12px; } .side em { display: none; } .side b { overflow: hidden; text-overflow: ellipsis; }
+.side.is-on > span { background: linear-gradient(color-mix(in oklab, var(--tint) 26%, #232732), color-mix(in oklab, var(--tint) 16%, #191c24)); }
+.side u { position: absolute; left: 0; right: 0; bottom: 0; height: 2px; background: var(--tint); transform: scaleX(0); transform-origin: 0 0; } .side.is-on u { animation: fill-up var(--sec, 6s) linear forwards; } .side.is-theirs u { animation: none; transform: none; }
+@keyframes fill-up { to { transform: none; } }
+.sides.is-nine { grid-template: 44px 44px / auto; grid-auto-flow: column; grid-auto-columns: 30%; overflow-x: auto; scrollbar-width: none; margin: 0 calc(-1 * var(--g)); padding: 0 var(--g); } .chip > span { min-height: 44px; padding: 0 4px; font-size: 14px; }
+.pad { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-auto-rows: clamp(46px, calc((100svh - 592px) / 3), 66px); gap: 6px; margin-top: 4px; }
+.dial > span { justify-content: flex-start; font-size: 16px; padding: 0 11px; gap: 8px; } .dial em { margin-left: auto; }
+.dial[aria-pressed='true'] > span { background: linear-gradient(color-mix(in oklab, var(--tint) 30%, #232732), color-mix(in oklab, var(--tint) 18%, #191c24)); }
+.pad__talk { grid-column: span 2; position: relative; border-radius: 4px; background: #08090c; box-shadow: inset 0 0 0 1px rgba(160, 166, 186, .08); }
+.talk--key { position: absolute; inset: 0; width: auto; height: auto; right: 0; bottom: 0; box-shadow: none; display: grid; place-items: center; font-size: 17px; } .talk--key .talk__in { padding: 0; width: 100%; justify-content: center; }
+
+@media (min-width: 900px) {
+  .con { grid-template-columns: minmax(0, 1.72fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: 24px; row-gap: 0; padding-bottom: 24px; }
+  .con h1 { grid-column: 1 / -1; font-size: clamp(40px, 4.4vw, 70px); padding: 4px 0 22px; }
+  .scr { grid-row: 2 / 4; border-radius: 6px; width: 100%; max-height: calc(100svh - 300px); }
+  .info { grid-row: 4; grid-template-columns: 1fr auto auto; gap: 10px; min-height: 0; padding: 18px 0 0; } .info__say { max-width: 46ch; } .info b { font-size: 18px; } .info p { font-size: 18px; line-height: 24px; min-height: 48px; } .info .plate > span { height: 52px; padding: 0 22px; font-size: 17px; } .like { display: block; } .like[hidden] { display: none; }
+  .sides { grid-column: 2; grid-row: 2; grid-template-columns: 1fr; gap: 6px; align-content: start; } .side > span { min-height: 50px; padding: 0 16px; font-size: 17px; gap: 13px; } .side em { display: block; margin-left: auto; font-size: 14px; } .sides .disc { width: 16px; height: 16px; }
+  .sides.is-nine { grid-template: none / repeat(3, 1fr); grid-auto-flow: row; grid-auto-columns: auto; overflow: visible; margin: 0; padding: 0; } .chip > span { min-height: 68px; font-size: 17px; }
+  .pad { grid-column: 2; grid-row: 3 / 5; align-self: end; grid-auto-rows: clamp(64px, calc((100svh - 560px) / 3), 112px); gap: 8px; margin-top: 18px; } .dial > span { flex-direction: column; align-items: flex-start; justify-content: space-between; font-size: 20px; padding: 14px 16px 13px; } .dial .disc { width: 20px; height: 20px; } .dial em { position: absolute; right: 14px; top: 14px; font-size: 17px; } .talk--key { font-size: 21px; }
+}
+.after { padding: 40px var(--e) 60px; display: flex; flex-wrap: wrap; gap: 14px 18px; align-items: center; font-size: var(--t-item); } .after p { color: var(--soft); } .after .plate > span { height: 50px; padding: 0 20px; font-size: 17px; }

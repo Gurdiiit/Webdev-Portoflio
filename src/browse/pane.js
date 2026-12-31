@@ -41,7 +41,7 @@ export function pane(host, w, { change = (i, swap) => swap(), onTurn = () => {},
   return {
     list, film,
     warm: () => warm(w.key),
-    get now() { return now; }, get theirs() { return theirs; },
+    get now() { return now; }, get shown() { return shown; }, get theirs() { return theirs; },
     /** the visitor picked one: stay on it */
     pick(i) { theirs = true; if (i === now) { onTurn(i, took(i), true); return; } go(i); },
     /** on screen: carry on. Off screen: hold still. */

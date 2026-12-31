@@ -489,10 +489,13 @@ export class Hero {
   nameBlank(name) { this.blank.label(name); }
   rollBlank() { if (this.blank.roll >= 1) this.blank.roll = 0; }
 
+  // whether the parts and boards of the hero are on the screen, and whether anything is
+  inHero(f) { return f.panel.y + f.panel.h > 0 && f.panel.y < this.H && (this.inSky || f.A > 0); }
+  shows(f) { return this.inHero(f) || !!this.flying || this.blank.obj.visible; }
+
   render(f) {
-    const r = this.renderer, p = f.panel, H = this.H;
-    const seen = p.y + p.h > 0 && p.y < H && (this.inSky || f.A > 0);
-    if (seen) {
+    const r = this.renderer;
+    if (this.inHero(f)) {
       this.camera.layers.set(0);
       r.shadowMap.needsUpdate = this.shade;
       r.render(this.scene, this.camera);

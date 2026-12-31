@@ -110,7 +110,7 @@ const state = {
   // the marks on the line, one pair for each section of the page
   ticks: [],
   glued: false,
-  draw: true,
+  draw: true, drawn: true,
   dprCap: 2, slow: 0,
 };
 // Canvas pixels per CSS pixel: capped, and lowered again if frames run slow.
@@ -257,6 +257,7 @@ function measure() {
     const mobile = W < 760;
     const g = mobile ? 12 : 24, navH = mobile ? 58 : 76, footH = mobile ? 48 : 60;
     Object.assign(state, { W, H, CH, mobile, touch, g, navH, footH, pinLen: Math.round(H * (root.classList.contains('no-gl') ? 1 : (mobile ? 2.2 : 2.7) + (__GROUP__ ? 0.15 : 0))) });
+    root.classList.toggle('is-touch', touch);
     root.style.setProperty('--vh', `${H}px`);
     root.style.setProperty('--foot', `${footH}px`);
     els.canvas.style.height = `${CH}px`;
@@ -474,7 +475,11 @@ function tick(dt) {
     const mid = dd.y + dd.h / 2;
     const from = Math.max(pinLen, mid - H * 0.98), to = Math.max(from + 1, mid - H * 0.54);
     c.t = clamp01((y - from) / (to - from));
-    if (!it.mini && c.y < H * 2.2) it.mini = mountMini(it.win, it.id);
+    // A site is only there while its card is near. Kept for good, the five of them add up
+    // to more memory than an iPhone gives one page, and Safari closes a page that takes more.
+    const gone = Math.max(c.y - H, -c.y - c.h) / H; // screens between the card and the window
+    if (!it.mini && gone < (state.touch ? 0.4 : 1.2)) it.mini = mountMini(it.win, it.id);
+    else if (it.mini && gone > (state.touch ? 0.8 : 2.4)) { it.mini.destroy(); it.mini = null; }
   }
   // the blank button comes up once, when the contact form is reached
   const B = state.blank, by = B.y - y;
@@ -484,7 +489,12 @@ function tick(dt) {
     Object.assign(frame.blank, { x: B.x, y: by, w: B.w, rise: B.rise });
   }
 
-  if (stage) stage.frame(dt, frame, state.draw && !state.covered);
+  // With nothing in it to show, the canvas leaves the page: a clear sheet over the whole
+  // window still costs a full screen of memory, and makes everything under it cost its own.
+  if (stage) {
+    state.drawn = stage.frame(dt, frame, state.draw && !state.covered);
+    put(els.canvas, 'display', state.drawn ? 'block' : 'none');
+  }
 
   // the board captions, read from where the 3D layer drew each board
   const capO = stage ? smooth(0.86, 1, frame.A) * (1 - smooth(0, 0.14, N)) : 0;
@@ -637,10 +647,19 @@ const projects = createProjects({
     if (!it.live) return null;
     const r = it.win.getBoundingClientRect();
     if (r.bottom < 0 || r.top > window.innerHeight || r.width < 40) return null;
-    const face = it.win.querySelector('.has-real') ? still.cloneNode() : it.win.cloneNode(true);
-    face.removeAttribute('data-mini');
-    face.querySelectorAll('iframe').forEach((f) => f.remove());
-    face.classList.add('is-likeness');
+    let face;
+    if (it.mini && it.mini.likeness) {
+      face = document.createElement('div');
+      face.className = 'card__window mini is-likeness';
+      const shot = it.mini.likeness();
+      shot.classList.add('mini__film');
+      face.append(shot);
+    } else {
+      face = it.win.querySelector('.has-real') ? still.cloneNode() : it.win.cloneNode(true);
+      face.removeAttribute('data-mini');
+      face.querySelectorAll('iframe').forEach((f) => f.remove());
+      face.classList.add('is-likeness');
+    }
     return { left: r.left, top: r.top, width: r.width, height: r.height, face, away: (on) => { it.win.classList.toggle('is-away', on); } };
   },
   // while a project page covers the home page, the home page rests
@@ -656,7 +675,7 @@ const projects = createProjects({
 // Khadi's window holds a page of its own, which can't be copied, so it turns over as a
 // picture of that page.
 const still = Object.assign(new Image(), { alt: '' });
-setTimeout(() => { still.src = khadiTile; }, 6000);
+setTimeout(() => { if (!state.touch) still.src = khadiTile; }, 6000);
 
 // A picture of what the 3D layer drew inside a rectangle of the screen. The canvas only
 // holds its picture until the browser paints, so it is drawn again and copied at once.
@@ -712,7 +731,25 @@ function flatten() {
   measure();
 }
 
+// A phone closes a page that asks for too much and opens it again by itself. A page that
+// goes away in any other way says so first, so when nothing was said it was closed, and for
+// the rest of this visit it opens without its 3D layer instead of falling over again.
+function fellOver() {
+  if (!coarse.matches) return false;
+  try {
+    const note = window.sessionStorage;
+    if (note.getItem('here')) note.setItem('light', '1');
+    const say = () => { if (document.hidden) note.removeItem('here'); else note.setItem('here', '1'); };
+    say();
+    document.addEventListener('visibilitychange', say);
+    window.addEventListener('pagehide', () => note.removeItem('here'));
+    window.addEventListener('pageshow', say);
+    return !!note.getItem('light');
+  } catch { return false; }
+}
+
 async function boot() {
+  const fell = fellOver();
   fitName();
   measure();
   window.addEventListener('resize', measure);
@@ -732,7 +769,7 @@ async function boot() {
     if (lenis) lenis.raf(now);
     tick(dt);
     // A run of slow frames on a dense screen: draw fewer pixels instead of stuttering.
-    if (stage && state.opened && state.draw && pixelRatio() > 1) {
+    if (stage && state.opened && state.drawn && state.draw && pixelRatio() > 1) {
       state.slow = gap > 26 && gap < 250 ? state.slow + 1 : Math.max(0, state.slow - 2);
       if (state.slow > 45) { state.dprCap = Math.max(1, pixelRatio() - 0.5); state.slow = 0; sizeStage(); }
     }
@@ -747,6 +784,12 @@ async function boot() {
   fitName();
   measure();
   state.load.fonts = 1;
+  if (fell) {
+    flatten();
+    state.load = { fonts: 1, code: 1, scene: 1, shots: 1 };
+    state.ready = true;
+    return;
+  }
 
   try {
     const art = loadArt();

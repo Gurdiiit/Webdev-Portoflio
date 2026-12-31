@@ -1,0 +1,16 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>One mini site, for tools/film-minis.mjs</title>
+<style>html, body { margin: 0; background: #fff; overflow: hidden } #set { position: relative; width: 640px; height: 400px }</style>
+<div id="set"></div>
+<script type="module">
+  import '/src/style.css';
+  import { SITES, mountMini } from '/src/sites/index.js';
+  const id = new URLSearchParams(location.search).get('id'), site = SITES[id], loop = site.loop;
+  // how many times the demo has started, and for Khadi the moment its story does
+  window.film = { rounds: 0, phase: () => (window.film.mini ? window.film.mini.ctx.api.phase?.() : '') };
+  site.loop = (...a) => { window.film.rounds++; return loop(...a); };
+  await Promise.all([...document.fonts].map((f) => f.load().catch(() => {})));
+  window.film.start = () => { window.film.mini = mountMini(document.querySelector('#set'), id); };
+  window.film.ready = true;
+</script>

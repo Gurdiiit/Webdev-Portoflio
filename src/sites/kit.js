@@ -35,7 +35,17 @@ function tickAll(time, deltaMs) {
       if (d < best) { best = d; lead = m; }
     }
   }
-  for (const m of minis) if (!m.ctx.grid || m === lead) m.step(dt);
+  for (const m of minis) {
+    const on = !m.ctx.grid || m === lead;
+    if (m.play) m.play(on && m.ctx.inView); // a film keeps its own time
+    else if (on) m.step(dt);
+  }
+}
+// Adds a mini to the ones that take turns. Returns the way out.
+export function enroll(mini) {
+  minis.add(mini);
+  if (!ticking) { ticking = true; gsap.ticker.add(tickAll); }
+  return () => minis.delete(mini);
 }
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
@@ -125,15 +135,14 @@ export function createMini(host, site) {
     },
     destroy() {
       ctx.alive = false;
-      minis.delete(mini);
+      leave();
       ro.disconnect(); io.disconnect();
       for (const w of waiters.splice(0)) w.rej(STOP);
       if (api.destroy) api.destroy();
       host.innerHTML = '';
     },
   };
-  minis.add(mini);
-  if (!ticking) { ticking = true; gsap.ticker.add(tickAll); }
+  const leave = enroll(mini);
 
   (async () => {
     try {

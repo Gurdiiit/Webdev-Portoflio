@@ -101,6 +101,27 @@ body::after {
 }
 .pglow.is-on { opacity: 1; }
 
+/* On a phone the same light holds still. Every layer that never stops moving is kept in
+   memory at three times its size, on screen or not, and Safari closes a page that keeps
+   too many. Nothing follows a pointer there either. */
+.is-touch .lamps i {
+  inset: 0; animation: none;
+  /* the dot grid is painted here too, under the light, and fades out into the ground, so
+     both are one layer and nothing the size of the screen needs a mask */
+  background:
+    radial-gradient(52vw 46vh at 10% 0%, var(--glow-b), transparent 70%),
+    radial-gradient(44vw 58vh at 100% 36%, var(--glow2-b), transparent 72%),
+    radial-gradient(70vw 44vh at 36% 104%, var(--glow-b), transparent 72%),
+    radial-gradient(ellipse 72% 62% at 50% 42%, transparent, var(--ground) 78%),
+    radial-gradient(var(--line) 0.9px, transparent 1.1px) 0 0 / 30px 30px,
+    var(--ground);
+}
+.is-touch body::after { display: none; }
+.is-touch .work::before, .is-touch .about::before { animation: none; filter: none; }
+.is-touch .pglow, .is-touch .chip { display: none; }
+.is-touch .pill--soft { -webkit-backdrop-filter: none; backdrop-filter: none; }
+.is-touch .brief { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--card); }
+
 /* ---------- preview options (a study: removed once the accent and the line are chosen) ---------- */
 :root[data-accent='soft'] { --lime: #d9f58a; }
 :root[data-accent='moon'] { --lime: #cdd6ff; --lime-ink: #0b0c11; }

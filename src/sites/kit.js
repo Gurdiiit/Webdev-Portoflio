@@ -51,7 +51,8 @@ export function enroll(mini) {
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
 // `tall` draws a site that has one in its phone shape (see the stage it names for itself).
-export function createMini(host, site, { tall = false } = {}) {
+// `from` is the scene it begins with, for a demo that is cut into scenes.
+export function createMini(host, site, { tall = false, from = 0 } = {}) {
   const size = tall ? site.tall : STAGE;
   host.classList.add('mini', `m-${site.id}`);
   host.innerHTML = `<div class="mini__stage">${site.html}<i class="mini__cursor" aria-hidden="true"></i></div>`;
@@ -70,8 +71,11 @@ export function createMini(host, site, { tall = false } = {}) {
     cur: { x: size.w / 2, y: size.h + 60, fx: size.w / 2, fy: size.h + 60, tx: size.w / 2, ty: size.h + 60, t0: 0, dur: 0 },
   };
   // A demo cut into scenes says which one is on, so words outside the window can follow it.
-  ctx.from = 0;
-  ctx.tell = (scene) => host.dispatchEvent(new CustomEvent('mini-scene', { detail: scene, bubbles: true }));
+  // Once it is the visitor's, it says which of the same things they have done.
+  const say = (name, detail) => host.dispatchEvent(new CustomEvent(name, { detail, bubbles: true }));
+  ctx.from = from; ctx.scene = from; ctx.since = 0;
+  ctx.tell = (scene) => { ctx.scene = scene; ctx.since = ctx.t; say('mini-scene', scene); };
+  ctx.did = (scene) => say('mini-did', scene);
 
   const fit = () => {
     const w = host.clientWidth;
@@ -140,10 +144,20 @@ export function createMini(host, site, { tall = false } = {}) {
         cursor.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0)`;
       }
       for (let i = waiters.length - 1; i >= 0; i--) if (waiters[i].at <= ctx.t) waiters.splice(i, 1)[0].res();
+      if (ctx.frame) ctx.frame(dt);
     },
+    // the scene that is on, and how many seconds it has run
+    get now() { return [ctx.scene, ctx.t - ctx.since]; },
     // jumps to one scene of a demo that has them
     show(scene) {
       ctx.from = scene;
+      for (const w of waiters.splice(0)) w.rej(SKIP);
+    },
+    // hands the site to the visitor, who can then press and drag things in it, and takes it back
+    hand(yours) {
+      ctx.yours = yours; ctx.frame = null;
+      stage.inert = !yours;
+      stage.classList.toggle('is-yours', yours);
       for (const w of waiters.splice(0)) w.rej(SKIP);
     },
     destroy() {
@@ -162,7 +176,7 @@ export function createMini(host, site, { tall = false } = {}) {
     while (ctx.alive) {
       try {
         if (first) { first = false; await ctx.wait(0.5); }
-        await site.loop(ctx, api);
+        await (ctx.yours ? site.yours : site.loop)(ctx, api);
       } catch (e) {
         if (e === SKIP) continue;
         if (e !== STOP) console.error(e);

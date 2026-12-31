@@ -16,8 +16,13 @@ import woodizm from './woodizm.js';
 import daybreak from './daybreak.js';
 import { createMini } from './kit.js';
 import { createFilm } from './film.js';
+export { cuesOf } from './film.js';
 
 export const SITES = { khadi, tanjore, shiva, crsr, woodizm, daybreak };
 const touch = window.matchMedia('(pointer: coarse)');
-// `tall` asks for a site's phone shape, where it has one
-export const mountMini = (host, id, { tall = false } = {}) => (touch.matches ? createFilm(host, tall ? `${id}-tall` : id) : createMini(host, SITES[id], { tall }));
+export const playsFilm = () => touch.matches;
+// `tall` asks for a site's phone shape, where it has one; `from` for the scene it begins with;
+// and `live` for the site itself even on a touch screen, for when the visitor is to use it.
+export const mountMini = (host, id, { tall = false, from = 0, live = false } = {}) => (touch.matches && !live
+  ? createFilm(host, tall ? `${id}-tall` : id, { from })
+  : createMini(host, SITES[id], { tall, from }));

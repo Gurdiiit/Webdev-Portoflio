@@ -5,9 +5,7 @@
 const icon = (d, w = 16, s = 1.9) => `<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="${s}" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const I = {
   day: '<path d="M12 3.5v4M5 9.5 3.5 8M19 9.5 20.5 8M2.5 19h19M6 19a6 6 0 0 1 12 0"/>',
-  pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
-  box: '<path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/>',
-  team: '<path d="M16 20v-1.5a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4V20M9.5 10.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7M21 20v-1.5a4 4 0 0 0-3-3.87M16 3.63a3.5 3.5 0 0 1 0 6.75"/>',
+  map: '<path d="M4 4h9v16H4zM16.5 4H20v7h-3.5zM16.5 14.5H20V20h-3.5z"/>',
   files: '<path d="M4 6c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zM4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/>',
   play: '<path d="M7 4.5v15l12-7.5z" fill="currentColor"/>',
   close: '<path d="M6 6l12 12M18 6 6 18"/>',
@@ -36,7 +34,7 @@ const TILES = [
 const tone = (c) => (c >= 18 ? 'up2' : c > 3 ? 'up1' : c >= -3 ? 'flat' : c > -18 ? 'down1' : 'down2');
 const pct = (c) => `${c > 0 ? '+' : c < 0 ? '−' : ''}${Math.abs(c)}%`;
 const box = ([x, y, w, h], t = '') => `--${t}x:${x}px;--${t}y:${y}px;--${t}w:${w}px;--${t}h:${h}px;`;
-const tiles = TILES.map(([n, c, wide, tall], i) => `<div class="db-tile is-${tone(c)} ${i < 3 ? 'db-tile--l' : i < 5 ? '' : 'db-tile--s'}" data-tile="${n}" style="${box(wide)}${box(tall, 't')}--i:${i}"><b>${n}</b><span>${pct(c)}</span></div>`).join('');
+const tiles = TILES.map(([n, c, wide, tall], i) => `<div class="db-tile is-${tone(c)} ${i < 3 ? 'db-tile--l' : i < 5 ? '' : tall[3] < 40 ? 'db-tile--s db-tile--xs' : 'db-tile--s'}" data-tile="${n}" style="${box(wide)}${box(tall, 't')}--i:${i}"><b>${n}</b><span>${pct(c)}</span></div>`).join('');
 
 const LINES = [['Kitchen', 1.2], ['Baby care', 0.7], ['Wellness', 0.4], ['Home', 0.3], ['Fragrance', 0.3]];
 const lines = LINES.map(([n, v], i) => `<li style="--i:${i};--v:${(v / 1.2).toFixed(3)}"><span>${n}</span><i></i><b>+₹${v.toFixed(1)} L</b></li>`).join('');
@@ -54,9 +52,21 @@ const days = ROWS.map((r, y) => `<li><b>${r}</b><div>${Array.from({ length: DAYS
   return `<i class="db-day${gap ? ' is-gap' : ''}" style="--d:${x + y}">${gap ? `${icon(I.close, 13, 3)}${icon(I.tick, 15, 3)}` : ''}</i>`;
 }).join('')}</div></li>`).join('');
 
-// the seven days up to yesterday, a Thursday
-const WEEK = [['F', 64], ['S', 80], ['S', 34, 1], ['M', 58], ['T', 26, 1], ['W', 30, 1], ['T', 72]];
-const week = WEEK.map(([d, v, out], i) => `<li class="${out ? 'is-out' : ''}" style="--i:${i};--v:${v}"><i></i><span>${d}</span></li>`).join('');
+// Why each line moved: a sentence, and the seven days up to yesterday, a Thursday. A day
+// below zero is one of those the sentence is about.
+export const WHY = {
+  Kitchen: ['Two new products did most of it.', [44, 58, 62, 50, 64, 74, 84]],
+  'Baby care': ['Last month\'s buyers came back early.', [50, 62, 66, 54, 60, 72, 78]],
+  Snacks: ['Its ads ran out of money on 3 of the last 7 days.', [64, 80, -34, 58, -26, -30, 72]],
+  Wellness: ['A weekend offer lifted it, and it held.', [48, 82, 84, 66, 64, 68, 70]],
+  Home: ['Marketplaces did most of the work.', [52, 66, 70, 58, 62, 70, 74]],
+  Fragrance: ['Gift packs sold out on Sunday.', [56, 76, 84, 60, 58, 62, 66]],
+  Tea: ['Steady. Nothing here needs you.', [58, 64, 66, 58, 60, 60, 62]],
+  Gifts: ['A little quiet after the holidays.', [62, 68, 66, 56, 54, 56, 58]],
+  Pets: ['Delivery apps brought in new buyers.', [46, 58, 62, 54, 60, 66, 70]],
+  Bags: ['Two best sellers ran out on Monday.', [70, 84, 80, -34, -28, -26, -22]],
+};
+const week = 'FSSMTWT'.split('').map((d, i) => `<li style="--i:${i}"><i></i><span>${d}</span></li>`).join('');
 
 const SPARK = 'M0 40 L13 36 26 39 39 30 52 33 65 25 78 28 91 19 104 23 117 14 130 17 143 8';
 const LINE = 'M0 82 L44 70 88 76 132 52 176 60 220 38 264 46 308 26 352 34 396 14 440 20 500 4';
@@ -89,8 +99,8 @@ export default {
     <h3>The whole picture</h3><p>Size is sales. Colour is change.</p>
     <div class="db-tiles">${tiles}</div>
     <aside class="db-panel">
-      <h3>Snacks</h3><span class="db-chip db-chip--down">${icon(I.up, 9)}<b>8%</b></span>
-      <p>Its ads ran out of money on 3 of the last 7 days.</p>
+      <header><h3></h3><span class="db-chip">${icon(I.up, 9)}<b></b></span><button class="db-close" type="button" aria-label="Close">${icon(I.close, 14, 3)}</button></header>
+      <p></p>
       <ul class="db-week">${week}</ul>
       <button class="db-watch" type="button"><span>${icon(I.eye, 18)}Watch this</span><span>${icon(I.tick, 18, 2.6)}Watching</span></button>
     </aside>
@@ -101,16 +111,15 @@ export default {
     <p class="db-state"><b class="is-late">${icon(I.close, 11, 3.2)}3 days missing</b><b class="is-in">${icon(I.tick, 13, 3)}All in</b></p>
     <ul class="db-days">${days}</ul>
     <div class="db-dropzone"><span>${icon(I.drop, 21)}Drop the file here</span></div>
+    <button class="db-take db-file" type="button"><b>stores.xlsx</b></button>
     <i class="db-bit"><i></i></i><i class="db-bit"><i></i></i><i class="db-bit"><i></i></i>
   </section>
 
   <nav class="db-rail">
     <i class="db-mark"></i><i class="db-pill"></i>
-    <button type="button" class="db-nav db-nav--home">${icon(I.day, 18)}</button>
-    <button type="button" class="db-nav db-nav--map">${icon(I.pulse, 18)}</button>
-    <button type="button" class="db-nav">${icon(I.box, 18)}</button>
-    <button type="button" class="db-nav">${icon(I.team, 18)}</button>
-    <button type="button" class="db-nav db-nav--files">${icon(I.files, 18)}<b></b></button>
+    <button type="button" class="db-nav db-nav--home" aria-label="First page">${icon(I.day, 19)}</button>
+    <button type="button" class="db-nav db-nav--map" aria-label="The whole picture">${icon(I.map, 19)}</button>
+    <button type="button" class="db-nav db-nav--files" aria-label="Is everything in?">${icon(I.files, 19)}<b></b></button>
   </nav>
 
   <div class="db-sky"><div class="db-sky__in"><i class="db-sky__dawn"></i><i class="db-sky__day"></i><i class="db-sky__night"></i></div></div>
@@ -119,7 +128,7 @@ export default {
   <p class="db-sunpct"><b><span data-pct>86</span>%</b><span>there</span></p>
 
   <div class="db-hero">
-    <small><b data-clock>8:04</b> AM, Friday</small>
+    <small>Good morning. Friday, <b data-clock>8:04</b></small>
     <h2><span>Kitchen carried <br>the week.</span><span class="db-swap"><em class="is-late"><i></i>Stores has not <br>reported yet.</em><em class="is-in"><i></i>Every channel <br>is in.</em></span></h2>
     <button class="db-play" type="button">${icon(I.play, 15)}Play the brief</button>
   </div>
@@ -136,10 +145,12 @@ export default {
     <section class="db-ch db-ch--3"><h3><span class="db-in" style="--i:0">₹7 of ads</span><span class="db-in" style="--i:1">behind every</span><span class="db-in" style="--i:2">₹100 sold.</span></h3><div class="db-hundred">${hundred}</div></section>
   </div>
 
-  <p class="db-toast">${icon(I.tick, 18, 3)}<span>All in. Every page is up to date.</span></p>
+  <button class="db-chipdoor" type="button" aria-label="Back to the first page"></button>
+  <button class="db-toast" type="button">${icon(I.tick, 18, 3)}<span class="for-demo">All in. Every page is up to date.</span><span class="for-you">All in. See the first page</span></button>
 </div>`,
 
   setup(c) {
+    const pages = { home: c.$$('.db-home, .db-hero'), brief: c.$$('.db-brief'), map: c.$$('.db-map'), files: c.$$('.db-files') };
     const file = document.createElement('i');
     file.className = 'db-file';
     file.innerHTML = '<b>stores.xlsx</b>';
@@ -149,10 +160,27 @@ export default {
     const roll = (id, at) => c.$$(`[data-${id}]`).forEach((r, i) => r.style.setProperty('--n', at[i]));
     const again = (el, name) => { el.classList.remove(name); void el.offsetWidth; el.classList.add(name); };
     const api = {
-      view(v) { for (const n of ['home', 'brief', 'map', 'files']) c.set(`at-${n}`, n === v); },
-      chapter(n) { for (const i of [1, 2, 3]) c.set(`ch-${i}`, i === n); roll('figure', n === 1 ? [12, 14, 16] : n ? [12, 14, 16] : [0, 0, 0]); },
+      at: '', all: null,
+      view(v) {
+        api.at = v;
+        for (const n in pages) { c.set(`at-${n}`, n === v); for (const p of pages[n]) p.inert = n !== v; }
+      },
+      chapter(n) { for (const i of [1, 2, 3]) c.set(`ch-${i}`, i === n); roll('figure', n ? [12, 14, 16] : [0, 0, 0]); },
+      // opens one line's panel: what changed, why, and its seven days
+      why(name) {
+        const [, change, [x]] = TILES.find(([n]) => n === name), [line, days] = WHY[name], panel = c.$('.db-panel');
+        panel.querySelector('h3').textContent = name;
+        panel.querySelector('p').textContent = line;
+        const chip = panel.querySelector('.db-chip');
+        chip.classList.toggle('db-chip--down', change < 0); chip.classList.toggle('db-chip--up', change >= 0);
+        chip.querySelector('b').textContent = `${Math.abs(change)}%`;
+        panel.querySelectorAll('.db-week li').forEach((li, i) => { li.style.setProperty('--v', Math.abs(days[i])); li.classList.toggle('is-out', days[i] < 0); });
+        c.$$('.db-tile').forEach((t) => t.classList.toggle('is-open', t.dataset.tile === name));
+        c.set('is-left', x > 340); // it opens on the side that keeps the tile in sight
+      },
       // what the first page knows: before the missing days, and after them
       told(all) {
+        api.all = all;
         c.set('is-told', all);
         c.stage.style.setProperty('--sun', all ? 0.86 : 0.68);
         text('[data-pct]', all ? 86 : 68); text('[data-growth]', all ? '15%' : '12%');
@@ -161,27 +189,31 @@ export default {
         again(c.$('.db-sun i'), 'is-landing');
       },
       // the file breaks into the three days it holds, and each goes home to its own gap
-      split() {
-        const from = c.at(file, 0.5, 0.5), root = c.at('.db-files', 0, 0);
+      split(held = file) {
+        const from = c.at(held, 0.5, 0.5), root = c.at('.db-files', 0, 0);
         bits.forEach((b, i) => {
           const to = c.at(gaps[i]);
           b.style.cssText = `--fx:${from.x - root.x + (i - 1) * 34}px;--fy:${from.y - root.y}px;--tx:${to.x - root.x}px;--ty:${to.y - root.y}px;--i:${i}`;
         });
-        c.set('is-holding', false); c.set('is-dropped', true);
+        c.set('is-holding', false); c.set('is-over', false); c.set('is-dropped', true);
       },
       // how the page stands as each scene begins, whichever one played last
       ready(scene) {
-        for (const n of ['is-night', 'is-panel', 'is-holding', 'is-dropped', 'is-toast']) c.set(n, false);
+        for (const n of ['is-night', 'is-panel', 'is-holding', 'is-over', 'is-dropped', 'is-toast']) c.set(n, false);
         c.set('is-watching', scene === 3); c.set('is-all-in', scene === 0);
-        api.chapter(0);
+        api.why('Snacks'); api.chapter(0);
         api.view(['home', 'home', 'map', 'map'][scene]);
-        if ((scene === 0) !== c.stage.classList.contains('is-told')) api.told(scene === 0);
+        if ((scene === 0) !== api.all) api.told(scene === 0);
       },
     };
+    api.why('Snacks');
     api.ready(0);
     c.$('.db-sun i').classList.remove('is-landing');
     return api;
   },
+
+  // the visitor's turn: the same morning, with nothing played for them (fetched when it is asked for)
+  yours: async (c, a) => (await import('./daybreak.yours.js')).default(c, a),
 
   async loop(c, a) {
     const scenes = [
@@ -219,7 +251,7 @@ export default {
         await c.away(0.4);
         // the hand comes back with the file, from just outside the window
         c.cur.x = c.at('.db-files', 0.6).x; c.cur.y = c.at('.db-files', 0, 1).y + 26;
-        c.set('is-holding', true);
+        c.set('is-holding', true); c.set('is-over', true);
         await c.go('.db-dropzone', 0.8, 0.33, 0.4);
         await c.wait(0.18);
         a.split();

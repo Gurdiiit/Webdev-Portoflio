@@ -1,10 +1,11 @@
 // Films the mini sites, for phones and tablets.
 //
-//   node tools/film-minis.mjs [khadi tanjore ...] [--out folder] [--fps 60]
+//   node tools/film-minis.mjs [khadi tanjore ...] [--out folder] [--fps 60] [--keep folder]
 //
 // A site that also has a phone shape is filmed twice: daybreak, and daybreak-tall. One whose
-// demo is cut into scenes gets a small list of when each one starts, beside its film.
+// demo is cut into scenes gets a small list beside its film: when each one starts, and the end.
 // A low --fps makes a quick film to look over while working, and is never for the site itself.
+// --keep leaves the untouched recording in a folder, to try how hard it can be pressed.
 //
 // Each mini site is a page of its own that is drawn again and again while it plays. Five of
 // them cost an iPhone more memory than it gives one page, so on touch screens the site plays
@@ -12,7 +13,7 @@
 // second, taken with the browser's clock held still between pictures, so no frame is ever
 // late or missing however slow this computer is. Run it again after a mini site changes.
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createServer } from 'vite';
@@ -20,20 +21,21 @@ import { createServer } from 'vite';
 const args = process.argv.slice(2);
 const option = (name, otherwise) => { const at = args.indexOf(name); return at < 0 ? otherwise : args.splice(at, 2)[1]; };
 const out = option('--out', 'src/sites/films');
-const FPS = Number(option('--fps', 60));
+const FPS = Number(option('--fps', 60)), keep = option('--keep');
 const ids = args.length ? args : ['khadi', 'tanjore', 'shiva', 'crsr', 'woodizm', 'daybreak', 'daybreak-tall'];
 const CHROME = process.env.CHROME || '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
 const STEP = 1000 / FPS;
 // 1120 x 700, a phone's own pixels; and 1000 x 1250 for the phone shape
 const SHAPE = (id) => (id.endsWith('-tall') ? { W: 400, H: 500, DPR: 2.5 } : { W: 640, H: 400, DPR: 1.75 });
 const LIMIT = 100 * FPS; // a round is never longer than this
-// how hard each is pressed: Khadi's cloth fills the whole frame, and its grain hides it well
-const PRESS = { khadi: 30 };
+// how hard each is pressed: Khadi's cloth fills the whole frame, and its grain hides it well;
+// the dashboard is mostly flat colour
+const PRESS = { khadi: 30, daybreak: 25, 'daybreak-tall': 27 };
 
 // what every phone's own video chip can play, and the first frame as a picture to wait behind
 const run = (list, input) => new Promise((res, rej) => { const p = spawn('ffmpeg', ['-y', '-loglevel', 'error', ...input, ...list], { stdio: ['ignore', 'inherit', 'inherit'] }); p.on('close', (c) => (c ? rej(new Error('ffmpeg')) : res())); });
-async function pack(id, raw, first) {
-  await run(['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(PRESS[id] || 22), '-profile:v', 'high', '-g', '120',
+async function pack(id, raw, first, cues) {
+  await run(['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(PRESS[id] || 22), '-profile:v', 'high', '-g', '120', ...(cues.length ? ['-force_key_frames', cues.join()] : []),
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', join(out, `${id}.mp4`)], ['-i', raw]);
   await run(['-c:v', 'libwebp', '-quality', '82', join(out, `${id}.webp`)], ['-i', first]);
 }
@@ -100,9 +102,11 @@ async function film(id, base) {
       if (!ff.stdin.write(last)) await new Promise((r) => { ff.stdin.once('drain', r); });
     }
     ff.stdin.end(); await closed;
-    await pack(id, raw, first);
     const cues = await ask('window.film.cues()');
+    if (cues.length) cues.push(+(frames / FPS).toFixed(2));
+    await pack(id, raw, first, cues);
     if (cues.length) writeFileSync(join(out, `${id}.json`), `${JSON.stringify(cues)}\n`);
+    if (keep) { mkdirSync(keep, { recursive: true }); copyFileSync(raw, join(keep, `${id}.mkv`)); }
     rmSync(work, { recursive: true, force: true });
     console.log(id, `${frames} frames, ${(frames / FPS).toFixed(1)} s, ${Math.round(statSync(join(out, `${id}.mp4`)).size / 1024)} KB`);
   } finally { await b.close(); }

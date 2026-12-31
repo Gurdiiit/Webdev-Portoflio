@@ -1,0 +1,118 @@
+/* A mini site with its words (tour.js). It measures itself, not the window: side by side when
+   it has the room, words below when it has less, and one set of words at a time on a phone.
+   Only opacity, translate, scale and rotate move. */
+
+/* ---------- what a look may change: set any of these on .tour ---------- */
+.tour {
+  --tour-ink: var(--ink, #eef0f6);
+  --tour-ink-2: color-mix(in srgb, var(--tour-ink) 60%, transparent);  /* words that are waiting */
+  --tour-line: color-mix(in srgb, var(--tour-ink) 16%, transparent);   /* the lines, before they fill */
+  --tour-on: linear-gradient(90deg, #5a78ff, #b98cff 45%, #ff9a5c);    /* what fills them */
+  --tour-sun: #ffd9a8;                                                  /* the point at its tip */
+  --tour-radius: 22px;
+  --tour-edge: 0 0 0 1px rgba(255, 255, 255, 0.1);
+  --tour-shadow: 0 50px 90px -40px rgba(0, 0, 0, 0.85);
+  --tour-light: 1;                                                      /* how far its sky lights the page, 0 to 1 */
+  --tour-gap: clamp(28px, 4cqw, 60px);
+  --tour-title: 600 20px/1.25 var(--sans, system-ui, sans-serif);
+  --tour-text: 400 16px/1.45 var(--sans, system-ui, sans-serif);
+  --tour-button: rgba(255, 255, 255, 0.07);
+  --tour-button-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.16);
+  --tour-button-radius: 999px;
+  --tour-badge: #fff; --tour-badge-ink: #0d1323;
+  /* one swing past the end and back; a curve, so a phone can run it by itself */
+  --tour-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  position: relative;
+  container: tour / inline-size;
+  color: var(--tour-ink);
+}
+/* the words only: the site in the window has its own */
+.tour__words :where(button) { font: inherit; color: inherit; border: 0; background: none; padding: 0; cursor: pointer; text-align: inherit; -webkit-tap-highlight-color: transparent; }
+.tour__words :where(ol, p) { margin: 0; padding: 0; list-style: none; }
+:is(.tour__words, .tour__badge) svg { display: block; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.tour__in { display: grid; gap: 28px; }
+
+/* ---------- the window, and the light its sky throws ---------- */
+.tour__stand { position: relative; isolation: isolate; }
+.tour__window { position: relative; aspect-ratio: 640 / 400; border-radius: var(--tour-radius); overflow: hidden; overflow: clip; box-shadow: var(--tour-edge), var(--tour-shadow); background: #090d1a; cursor: pointer; }
+.is-tall .tour__window { aspect-ratio: 400 / 500; }
+.is-yours .tour__window { cursor: default; }
+.tour__mini { position: absolute; inset: 0; }
+.tour__light { position: absolute; z-index: -1; inset: -30% -18% -34%; pointer-events: none; opacity: var(--tour-light); }
+.tour__light::before, .tour__light::after { content: ''; position: absolute; inset: 0; transition: opacity 1.1s; }
+.tour__light::before { background: radial-gradient(38% 42% at 38% 42%, rgba(66, 92, 255, 0.42), rgba(66, 92, 255, 0.12) 62%, transparent), radial-gradient(34% 34% at 60% 66%, rgba(150, 92, 230, 0.3), transparent); opacity: 0.9; }
+.tour__light::after { background: radial-gradient(30% 38% at 70% 60%, rgba(255, 146, 84, 0.42), rgba(255, 146, 84, 0.1) 64%, transparent), radial-gradient(32% 26% at 54% 74%, rgba(226, 96, 154, 0.3), transparent); opacity: 0.9; }
+.tour[data-scene='2'] .tour__light::after, .tour[data-scene='3'] .tour__light::after { opacity: 0.3; }
+.tour[data-scene='2'] .tour__light::before, .tour[data-scene='3'] .tour__light::before { opacity: 0.6; }
+.tour.is-done .tour__light::after { opacity: 1; }
+
+.tour__badge { position: absolute; z-index: 3; left: 0; top: 0; opacity: 0; pointer-events: none; transform-origin: 0 0; will-change: transform, opacity; }
+.tour__badge b { display: flex; align-items: center; gap: 8px; height: 40px; margin: 16px 0 0 14px; padding: 0 16px 0 12px; border-radius: 4px 20px 20px 20px; background: var(--tour-badge); color: var(--tour-badge-ink); box-shadow: 0 14px 30px -10px rgba(0, 0, 0, 0.6); font: var(--tour-text); font-size: 15px; font-weight: 600; white-space: nowrap; }
+.tour__badge svg { width: 16px; height: 16px; fill: currentColor; }
+
+/* ---------- the words ---------- */
+.tour__words { position: relative; display: grid; gap: 24px; min-width: 0; }
+.tour__steps { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 28px; }
+.tour__step { position: relative; display: block; width: 100%; padding-top: 18px; transition: scale 0.4s var(--tour-spring); }
+.tour__step:active { scale: 0.985 0.95; transition-duration: 0.09s; }
+.is-yours .tour__step { cursor: default; }
+.is-yours .tour__step:active { scale: 1; }
+.tour__track { position: absolute; left: 0; right: 0; top: 0; height: 2px; border-radius: 1px; background: var(--tour-line); }
+.tour__track b { position: absolute; inset: 0; border-radius: 1px; background: var(--tour-on); transform-origin: 0 50%; scale: 0 1; opacity: 0; transition: opacity 0.3s; }
+/* the sun rides at the tip */
+.tour__track u { position: absolute; inset: 0; opacity: 0; transition: opacity 0.3s; }
+.tour__track u::before { content: ''; position: absolute; left: -5px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: radial-gradient(circle, #fff 0 35%, var(--tour-sun) 70%); box-shadow: 0 0 14px 2px color-mix(in srgb, var(--tour-sun) 60%, transparent); }
+.is-on .tour__track :is(b, u) { opacity: 1; }
+.is-yours .tour__track u { opacity: 0; }
+.tour__title { display: flex; align-items: center; gap: 9px; font: var(--tour-title); letter-spacing: -0.012em; color: color-mix(in srgb, var(--tour-ink) 74%, transparent); transition: color 0.25s, translate 0.5s var(--tour-spring); }
+.tour__step:hover .tour__title { color: var(--tour-ink); }
+.is-on .tour__title { color: var(--tour-ink); }
+.tour__line { display: grid; margin-top: 7px; font: var(--tour-text); color: var(--tour-ink-2); transition: color 0.25s; text-wrap: pretty; }
+.is-on .tour__line { color: color-mix(in srgb, var(--tour-ink) 80%, transparent); }
+/* what it shows, and what to do, take turns in the same place */
+.tour__line > span { grid-area: 1 / 1; transition: opacity 0.2s 0.08s, translate 0.45s 0.04s var(--tour-spring); }
+.tour__line > span + span, .is-yours .tour__line > span { opacity: 0; translate: 0 10px; transition-delay: 0s; }
+.is-yours .tour__line > span + span { opacity: 1; translate: none; transition-delay: 0.12s, 0.08s; }
+.is-yours .tour__line > span:first-child { translate: 0 -8px; }
+.tour__title em { flex: none; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: var(--tour-ink); color: var(--ground, #14161c); scale: 0; transition: scale 0.45s var(--tour-spring); }
+.tour__title em svg { width: 13px; height: 13px; stroke-width: 3.4; }
+.is-did .tour__title em { scale: 1; }
+.is-yours .is-did .tour__track b { opacity: 1; scale: 1; transition: opacity 0.2s, scale 0.5s cubic-bezier(0.2, 0.8, 0.2, 1); }
+
+.tour__foot { display: flex; align-items: center; gap: 14px 20px; min-height: 48px; }
+.tour__take { flex: none; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 20px 0 16px; border-radius: var(--tour-button-radius); background: var(--tour-button); box-shadow: var(--tour-button-edge); font: var(--tour-text); font-weight: 560; line-height: 1; white-space: nowrap; transition: scale 0.4s var(--tour-spring), background 0.25s; }
+.tour__take:hover { background: color-mix(in srgb, var(--tour-ink) 14%, transparent); }
+.tour__take:active { scale: 1.05 0.86; transition-duration: 0.09s; }
+.tour__take svg { width: 17px; height: 17px; fill: currentColor; stroke-width: 1.6; transition: rotate 0.5s var(--tour-spring); }
+.is-yours .tour__take svg { rotate: 135deg; }
+.tour__end { font: var(--tour-text); font-weight: 520; text-wrap: balance; }
+
+/* phones: a line in four pieces, pressed to jump, and under it the words of the scene that is on */
+.tour__bar { display: none; }
+@container tour (max-width: 599.9px) {
+  .tour__in { gap: 14px; }
+  .tour__words { gap: 0; grid-template-areas: 'bar' 'text' 'foot'; }
+  .tour__bar { grid-area: bar; display: grid; grid-auto-flow: column; gap: 6px; margin: 0 2px; }
+  .tour__bar button { height: 30px; display: grid; align-items: center; }
+  .tour__bar i { position: relative; height: 4px; border-radius: 2px; background: var(--tour-line); overflow: hidden; }
+  .tour__bar b { position: absolute; inset: 0; border-radius: 2px; background: var(--tour-ink); transform-origin: 0 50%; scale: 0 1; }
+  .tour__bar .is-past b, .is-done .tour__bar b { scale: 1 !important; }
+  .tour__bar button:not(.is-on, .is-past) b { scale: 0 1 !important; }
+  .tour__steps { grid-area: text; grid-template-columns: 1fr; gap: 0; }
+  .tour__steps li { grid-area: 1 / 1; visibility: hidden; opacity: 0; translate: 0 12px; transition: opacity 0.14s, visibility 0s 0.14s, translate 0s 0.14s; }
+  .tour__steps li.is-on { visibility: visible; opacity: 1; translate: none; transition: opacity 0.2s 0.06s, visibility 0s, translate 0.45s var(--tour-spring); }
+  .tour__step { padding-top: 6px; }
+  .tour__track { display: none; }
+  .tour__foot { display: contents; }
+  .tour__take { grid-area: foot; justify-content: center; height: 50px; margin-top: 18px; }
+  .tour__end { grid-area: text; padding-top: 6px; font: var(--tour-title); }
+  .is-done .tour__steps { visibility: hidden; }
+  .is-done .tour__steps li.is-on { visibility: hidden; opacity: 0; }
+}
+
+/* with the room for it, the words stand beside the window */
+@container tour (min-width: 900px) {
+  .tour__in { grid-template-columns: minmax(0, 1fr) clamp(290px, 29cqw, 400px); gap: var(--tour-gap); align-items: center; }
+  .tour__steps { grid-template-columns: 1fr; gap: clamp(16px, 1.9cqw, 26px); }
+  .tour__foot { flex-wrap: wrap; min-height: 74px; align-items: flex-start; }
+}

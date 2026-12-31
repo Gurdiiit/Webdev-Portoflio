@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>A mini site with its words, by itself (src/sites/tour.js)</title>
+<style>body { margin: 0; padding: clamp(20px, 5vw, 80px); } #stand { max-width: 1320px; margin: 0 auto; }</style></head>
+<body><div id="stand"></div>
+<script type="module">
+  import '/src/style.css';
+  import words from '/src/sites/daybreak.words.js';
+  import { createTour } from '/src/sites/tour.js';
+  window.tour = createTour(document.querySelector('#stand'), words);
+</script></body></html>

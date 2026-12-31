@@ -5,6 +5,10 @@
 import { enroll } from './kit.js';
 
 const files = import.meta.glob('./films/*.{mp4,webp}', { eager: true, query: '?url', import: 'default' });
+// A demo cut into scenes has a list beside its film: when each scene begins, and when the
+// last one ends, in seconds.
+const cues = import.meta.glob('./films/*.json', { eager: true, import: 'default' });
+export const cuesOf = (id) => cues[`./films/${id}.json`];
 
 // Safari only plays a film from an address that can hand it over in pieces, and Cloudflare
 // Pages always sends the whole file. So the whole file is fetched here and played from the
@@ -25,7 +29,8 @@ const load = (id) => {
 const refused = new Set();
 window.addEventListener('touchend', () => { for (const film of [...refused]) { refused.delete(film); film.play().catch(() => {}); } }, { passive: true });
 
-export function createFilm(host, id) {
+// `from` is the scene it begins with.
+export function createFilm(host, id, { from = 0 } = {}) {
   host.classList.add('mini', `m-${id}`);
   const film = document.createElement('video');
   film.className = 'mini__film';
@@ -42,6 +47,17 @@ export function createFilm(host, id) {
   const io = new IntersectionObserver(([en]) => { ctx.inView = en.isIntersecting; }, { threshold: 0.3 });
   io.observe(host);
   let on = false, ready = false, gone = false;
+  // which scene is on, told in the same way as the live ones tell it
+  const cut = cuesOf(id);
+  let scene = -1, wanted = cut && from ? cut[from] + 0.02 : null;
+  const seek = () => { if (wanted !== null && film.readyState) { film.currentTime = wanted; wanted = null; } };
+  film.addEventListener('loadedmetadata', seek);
+  const follow = () => {
+    if (!cut || wanted !== null || film.seeking || !film.readyState) return;
+    let n = cut.length - 2;
+    while (n > 0 && film.currentTime < cut[n]) n--;
+    if (n !== scene) { scene = n; host.dispatchEvent(new CustomEvent('mini-scene', { detail: n, bubbles: true })); }
+  };
   const start = () => film.play().catch((e) => { if (e.name === 'NotAllowedError') refused.add(film); });
   const show = (address) => { film.src = address; ready = true; if (on) start(); };
   // if it will not play from memory it is asked for by its own address, once
@@ -49,7 +65,10 @@ export function createFilm(host, id) {
   load(id).then((address) => { if (address && !gone) show(address); });
   const mini = {
     ctx,
+    get now() { return [scene, cut ? film.currentTime - cut[Math.max(0, scene)] : 0]; },
+    show(n) { if (cut) { wanted = cut[n] + 0.02; seek(); } },
     play(now) {
+      if (now) follow();
       if (now === on) return;
       on = now;
       refused.delete(film);

@@ -26,7 +26,7 @@ export const homeCss = css`
 .again { display: grid; grid-template-columns: 1.1fr 1fr; gap: 50px; align-items: center; padding: 56px 9% 130px; } .again > img { width: 100%; border-radius: 34px 90px 34px 34px; } .again p { margin: 14px 0 26px; color: var(--muted); max-width: 24em; font-size: 16px; }
 @container stage (max-width: 749px) {
   .hero { height: auto; padding: 14px 18px 30px; }
-  .copy { position: static; width: auto; } .copy h4 { font-size: 35px; } .copy > p { margin: 14px 0 20px; font-size: 15px; } .row { gap: 14px; padding-left: 6px; } .big { height: 46px; padding: 0 16px 0 24px; font-size: 13.5px; } .copy small { margin-top: 20px; font-size: 12px; }
+  .copy { position: static; width: auto; } .copy h4 { font-size: 35px; } .copy > p { margin: 14px 0 20px; font-size: 15px; } .row { flex-wrap: wrap; gap: 14px 12px; padding-left: 6px; } .big { height: 46px; padding: 0 16px 0 24px; font-size: 13.5px; } .copy small { margin-top: 20px; font-size: 12px; }
   .plate { position: relative; inset: auto; right: auto; top: auto; width: 100%; height: 240px; margin-top: 24px; border-width: 5px; border-radius: 84px 34px 70px 34px; } .table { right: 4px; top: auto; bottom: 10px; width: 132px; padding: 6px 6px 10px; border-radius: 22px; } .table img { height: 80px; border-radius: 16px 16px 6px 6px; } .table figcaption { font-size: 16px; margin-top: 7px; }
   .food { padding: 26px 18px 0; } .food h4, .again h4 { font-size: 34px; } .three { grid-template-columns: 1fr; gap: 12px; } .three img { aspect-ratio: 2.1; }
   .again { grid-template-columns: 1fr; gap: 22px; padding: 30px 18px 120px; }

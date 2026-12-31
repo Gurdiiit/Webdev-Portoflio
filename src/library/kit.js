@@ -29,3 +29,32 @@ export const mix = (a, b, t) => a + (b - a) * t;
 export const roll = (c, el, from, to, write = String) => { el._stop?.(); el._stop = c.glide('land', 0, 1, (t) => { el.textContent = write(Math.round(from + (to - from) * clamp(t))); }); };
 // Restarts a CSS animation that is set by a class.
 export const again = (el, name) => { el.classList.remove(name); void el.offsetWidth; el.classList.add(name); };
+
+// Something that opens and closes by its height, on a spring: const go = fold(c, el); go(true).
+// The box needs overflow: hidden, and one child that holds everything.
+export const fold = (c, box, kind = 'land') => {
+  let h = 0, stop = null;
+  box.style.height = '0px';
+  return (open, then) => {
+    stop?.();
+    box.toggleAttribute('inert', !open);
+    stop = c.glide(open ? kind : 'tap', h, open ? box.firstElementChild.offsetHeight : 0, (x) => { h = Math.max(0, x); box.style.height = `${h.toFixed(1)}px`; }, () => { stop = null; if (open) box.style.height = 'auto'; then?.(); });
+    if (box.style.height === 'auto') box.style.height = `${h}px`;
+  };
+};
+
+// Things that come in one after another: enter(c.$$('h4, p'), { step: 70, y: 18 }).
+export const enter = (all, { step = 70, y = 16, ms = 620, wait = 0 } = {}) => all.forEach((el, i) => el?.animate([{ opacity: 0, translate: `0 ${y}px` }, { opacity: 1, translate: '0 0' }], { duration: ms, delay: wait + i * step, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' }));
+// A thing that can be picked up and thrown a little, and springs back to its place.
+export const loose = (c, el, { turn = 0.05, reach = 70 } = {}) => {
+  let x = 0, y = 0, stop = null;
+  const put = () => { el.style.transform = x || y ? `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) rotate(${(x * turn).toFixed(2)}deg)` : ''; };
+  const soft = (v) => reach * Math.tanh(v / reach);
+  el.style.cursor = 'grab';
+  c.drag(el, {
+    axis: 'xy',
+    start() { stop?.(); },
+    move(m) { x = soft(m.x); y = soft(m.y); put(); },
+    end() { const a = x, b = y; stop = c.glide('land', 1, 0, (t) => { x = a * t; y = b * t; put(); }); },
+  });
+};

@@ -1,6 +1,7 @@
 // Films the mini sites, for phones and tablets.
 //
 //   node tools/film-minis.mjs [khadi tanjore ...] [--out folder]
+//   node tools/film-minis.mjs khadi-parcel        (one piece of the library, see WHOLE below)
 //
 // Each mini site is a page of its own that is drawn again and again while it plays. Five of
 // them cost an iPhone more memory than it gives one page, so on touch screens the site plays
@@ -20,12 +21,16 @@ const ids = args.length ? args : ['khadi', 'tanjore', 'shiva', 'crsr', 'woodizm'
 const CHROME = process.env.CHROME || '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
 const FPS = 60, STEP = 1000 / FPS, DPR = 1.75, W = 640, H = 400; // 1120 x 700, a phone's own pixels
 const LIMIT = 100 * FPS; // a round is never longer than this
+// Whole pages that are filmed for the library (src/library), where a phone gets the film too.
+const WHOLE = {
+  'khadi-parcel': { page: 'khadi.html', w: 360, h: 600, out: 'src/library/films', ready: "!!(window.__hd && window.__hd.phase) && document.fonts.status === 'loaded'", before: 11, start: "document.querySelector('.hd-replay').click()", secs: 12.6 },
+};
 // how hard each is pressed: Khadi's cloth fills the whole frame, and its grain hides it well
-const PRESS = { khadi: 30 };
+const PRESS = { khadi: 30, 'khadi-parcel': 31 };
 
 // what every phone's own video chip can play, and the first frame as a picture to wait behind
 const run = (list, input) => new Promise((res, rej) => { const p = spawn('ffmpeg', ['-y', '-loglevel', 'error', ...input, ...list], { stdio: ['ignore', 'inherit', 'inherit'] }); p.on('close', (c) => (c ? rej(new Error('ffmpeg')) : res())); });
-async function pack(id, raw, first) {
+async function pack(id, raw, first, out) {
   await run(['-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-c:v', 'libx264', '-preset', 'slow', '-crf', String(PRESS[id] || 22), '-profile:v', 'high', '-g', '120',
     '-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-movflags', '+faststart', join(out, `${id}.mp4`)], ['-i', raw]);
   await run(['-c:v', 'libwebp', '-quality', '82', join(out, `${id}.webp`)], ['-i', first]);
@@ -49,17 +54,17 @@ async function browser() {
 }
 
 async function film(id, base) {
-  const b = await browser();
+  const b = await browser(), one = WHOLE[id], [w, h] = one ? [one.w, one.h] : [W, H], to = one && at < 0 ? one.out : out;
   try {
-    const { targetId } = await b.send('Target.createTarget', { url: 'about:blank', width: W, height: H, enableBeginFrameControl: true });
+    const { targetId } = await b.send('Target.createTarget', { url: 'about:blank', width: w, height: h, enableBeginFrameControl: true });
     const { sessionId } = await b.send('Target.attachToTarget', { targetId, flatten: true });
     const s = (m, p) => b.send(m, p, sessionId);
     const ask = async (expression) => (await s('Runtime.evaluate', { expression, returnByValue: true, awaitPromise: false })).result.value;
     await s('Page.enable'); await s('Runtime.enable');
     b.on('Runtime.exceptionThrown', (e) => console.error(id, 'page error', e.exceptionDetails.exception?.description || e.exceptionDetails.text));
-    await s('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: DPR, mobile: false });
-    await s('Page.navigate', { url: `${base}tools/film.html?id=${id}` });
-    for (let i = 0; !(await ask('!!(window.film && window.film.ready)')); i++) { if (i > 200) throw new Error('the page did not load'); await new Promise((r) => setTimeout(r, 100)); }
+    await s('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: DPR, mobile: false });
+    await s('Page.navigate', { url: one ? base + one.page : `${base}tools/film.html?id=${id}` });
+    for (let i = 0; !(await ask(one ? one.ready : '!!(window.film && window.film.ready)')); i++) { if (i > 200) throw new Error('the page did not load'); await new Promise((r) => setTimeout(r, 100)); }
 
     // from here the clock only moves when it is told to
     let done; b.on('Emulation.virtualTimeBudgetExpired', () => done && done());
@@ -73,28 +78,28 @@ async function film(id, base) {
       const r = await s('HeadlessExperimental.beginFrame', { frameTimeTicks: t0 + n * STEP, interval: STEP, ...(shoot ? { screenshot: { format: 'png', optimizeForSpeed: true } } : {}) });
       if (r.screenshotData) last = Buffer.from(r.screenshotData, 'base64');
     };
-    await ask('window.film.start()');
+    if (one) { for (let i = 0; i < one.before * FPS; i++) await next(false); await ask(one.start); } else await ask('window.film.start()');
     // Khadi's film starts where its story does, the others where the demo does
     const cue = id === 'khadi' ? (r) => `window.film.rounds >= ${r} && /^story/.test(window.film.phase())` : (r) => `window.film.rounds >= ${r}`;
-    for (let i = 0; !(await ask(cue(2))); i++) { if (i > LIMIT * 2) throw new Error('the demo never came round'); await next(false); }
-    mkdirSync(out, { recursive: true });
+    for (let i = 0; !one && !(await ask(cue(2))); i++) { if (i > LIMIT * 2) throw new Error('the demo never came round'); await next(false); }
+    mkdirSync(to, { recursive: true });
     const work = mkdtempSync(join(tmpdir(), 'film-raw-')), raw = join(work, `${id}.mkv`), first = join(work, `${id}.png`);
     const ff = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-c:v', 'png', '-r', String(FPS), '-i', '-', '-c:v', 'libx264rgb', '-qp', '0', '-preset', 'ultrafast', raw], { stdio: ['pipe', 'inherit', 'inherit'] });
     const closed = new Promise((r) => { ff.on('close', r); });
     let frames = 0;
     for (; frames < LIMIT; frames++) {
-      if (frames > FPS && await ask(cue(3))) break;
+      if (one ? frames >= one.secs * FPS : frames > FPS && await ask(cue(3))) break;
       await next(true);
       if (!frames) {
-        if (!last || last.readUInt32BE(16) !== W * DPR) throw new Error(`the picture is ${last ? last.readUInt32BE(16) : 0} wide, not ${W * DPR}`);
+        if (!last || last.readUInt32BE(16) !== w * DPR) throw new Error(`the picture is ${last ? last.readUInt32BE(16) : 0} wide, not ${w * DPR}`);
         writeFileSync(first, last);
       }
       if (!ff.stdin.write(last)) await new Promise((r) => { ff.stdin.once('drain', r); });
     }
     ff.stdin.end(); await closed;
-    await pack(id, raw, first);
+    await pack(id, raw, first, to);
     rmSync(work, { recursive: true, force: true });
-    console.log(id, `${frames} frames, ${(frames / FPS).toFixed(1)} s, ${Math.round(statSync(join(out, `${id}.mp4`)).size / 1024)} KB`);
+    console.log(id, `${frames} frames, ${(frames / FPS).toFixed(1)} s, ${Math.round(statSync(join(to, `${id}.mp4`)).size / 1024)} KB`);
   } finally { b.close(); }
 }
 

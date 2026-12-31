@@ -2,21 +2,17 @@
 // the way to the products, because that is how this store's customers choose.
 import { css, html, pic, rupees } from '../../kit.js';
 import store, { ic, sw } from './_store.js';
-import { NAV, header, headerCss } from './_header.js';
+import { header, headerCss } from './_header.js';
 import { PACKS, homeCss, parcel } from './_home.js';
-import { LATIN, herb } from './_herbs.js';
+import { col, herbCol, linkCol, ranges } from './_nav.js';
 
-const link = (t) => `<a class="mega-a" href="#">${t}</a>`;
-const col = (title, inner) => `<div><p class="lab mega-h">${title}</p>${inner}</div>`;
-const herbs = (ids) => col('Key herbs', ids.map((id) => `<a class="mh" href="#">${herb(id)}<span><b>${LATIN[id][0]}</b><i class="herb-lat">${LATIN[id][1]}</i></span></a>`).join(''));
 const packs = (kind) => col(`${kind}, best sellers`, PACKS.filter((p) => p.for === kind).map((p) => `<a class="mpk" href="#"><i class="ph" style="background-image:url(${pic(p.pic)})"></i><span><b class="hf">${p.name}</b><em>${rupees(p.price)}</em></span></a>`).join(''));
 const feat = (p, t) => `<a class="mega-feat" href="#"><span class="mega-img"><span class="ph ph-cover" style="background-image:url(${pic(p)})"></span></span><b>${t}</b></a>`;
-const range = (cls, name, line, items) => `<div class="mega-sec ${cls}"><p class="mega-rh"><b class="hf">${name}</b><span class="mega-rn">${line}</span></p>${items.map((i) => `<a class="mega-a" href="#">${i}</a>`).join('')}</div>`;
 const PANELS = [
-  col('Hair, by concern', ['Hair fall', 'Dandruff', 'Early greying', 'Dry and frizzy', 'All hair care'].map(link).join('')) + herbs(['reetha', 'amla', 'neem', 'bhringraj']) + packs('Hair') + feat('khadi-hair', 'Shop hair care →'),
-  packs('Skin') + herbs(['kesar', 'aloe', 'haldi', 'neem']) + feat('khadi-cream', 'Shop skin care →'),
-  herbs(['neem', 'haldi', 'tulsi', 'aloe']) + feat('khadi-hair', 'Shop bath and body →'),
-  range('', 'Herbal Range', 'Everyday', NAV.slice(0, 3)) + range('mega-gold', 'Golden Range', 'Gifts', ['Hair', 'Skin', 'Combos']),
+  linkCol('Hair, by concern', ['Hair fall', 'Dandruff', 'Early greying', 'Dry and frizzy', 'All hair care']) + herbCol(['reetha', 'amla', 'neem', 'bhringraj']) + packs('Hair') + feat('khadi-hair', 'Shop hair care →'),
+  packs('Skin') + herbCol(['kesar', 'aloe', 'haldi', 'neem']) + feat('khadi-cream', 'Shop skin care →'),
+  herbCol(['neem', 'haldi', 'tulsi', 'aloe']) + feat('khadi-hair', 'Shop bath and body →'),
+  ranges,
 ];
 export default {
   store,

@@ -6,8 +6,8 @@ import { PROJECTS, project } from './projects.js';
 // The page's own words, in one place.
 export const WORDS = {
   title: 'Press anything.',
-  line: 'Every menu, cart and button from the projects, working. Each one says what it does for the customer.',
-  all: 'All stores',
+  line: 'Menus, carts, filters and buttons from our projects, all working. Each one says what it does for the customer.',
+  all: 'All projects',
   find: 'Find an element',
   hint: 'Cart, menu, filter, WhatsApp',
   none: 'Nothing by that name. Try cart, menu or filter.',
@@ -45,7 +45,7 @@ const one = (e, now) => {
   const lay = e.lay || 'tiles', solo = lay === 'wide' || lay === 'pan';
   const find = [e.name, e.also, e.in.map((s) => project(s).name).join(' ')].filter(Boolean).join(' ').toLowerCase();
   const tabs = solo && e.in.length > 1
-    ? `<div class="lb-tabs" role="group" aria-label="Store">${e.in.map((s, i) => `<button type="button" data-tab="${s}" aria-pressed="${i === 0}">${esc(project(s).name)}</button>`).join('')}</div>` : '';
+    ? `<div class="lb-tabs" role="group" aria-label="Project">${e.in.map((s, i) => `<button type="button" data-tab="${s}" aria-pressed="${i === 0}">${esc(project(s).name)}</button>`).join('')}</div>` : '';
   return `<article class="lb-job lb-job--${lay}" id="${e.id}" data-find="${esc(find)}">
 <div class="lb-words">
 <h3 class="lb-name">${esc(e.name)}${isFresh(e, now) ? ` <i class="lb-new">${WORDS.fresh}</i>` : ''}<button class="lb-link" type="button" data-copy="${e.id}" aria-label="Copy the address of ${esc(e.name)}">${icon.link}</button></h3>
@@ -69,7 +69,7 @@ ${mine.map((e) => one(e, now)).join('\n')}
 
 const groupsWithSome = () => GROUPS.filter((g) => ofGroup(g.id).length);
 const index = () => `<ol class="lb-index">${groupsWithSome().map((g) => `<li><a href="#${g.id}" data-go="${g.id}"><span>${esc(g.name)}</span><i data-count="${g.id}">${ofGroup(g.id).length}</i></a></li>`).join('')}</ol>`;
-const stores = (cls) => `<div class="${cls}" role="group" aria-label="Store"><button type="button" data-only="" aria-pressed="true">${WORDS.all}</button>${PROJECTS.filter((p) => countOf(p.id)).map((p) => `<button type="button" data-only="${p.id}" aria-pressed="false" style="--ground:${p.ground}"><i></i>${esc(p.name)}</button>`).join('')}</div>`;
+const stores = (cls) => `<div class="${cls}" role="group" aria-label="Project"><button type="button" data-only="" aria-pressed="true">${WORDS.all}</button>${PROJECTS.filter((p) => countOf(p.id)).map((p) => `<button type="button" data-only="${p.id}" aria-pressed="false" style="--ground:${p.ground}"><i></i>${esc(p.name)}</button>`).join('')}</div>`;
 
 const tray = () => `<div class="lb-tray" data-tray>
 <div class="lb-panel" data-panel hidden>

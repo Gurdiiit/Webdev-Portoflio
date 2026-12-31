@@ -4,13 +4,9 @@ import { css, html } from '../../kit.js';
 import store, { ic } from './_store.js';
 import { header, headerCss, strip } from './_header.js';
 import { hero, homeCss } from './_home.js';
+import { LISTS } from './_nav.js';
 
 const list = (title, rows) => `<div><h4 class="serif">${title}</h4>${rows.map((r) => `<a href="#"${/→$/.test(r) ? ' class="all-of"' : ''}>${r.replace(/ →$/, '')}${/→$/.test(r) ? ic.arrow(16) : ''}</a>`).join('')}</div>`;
-export const LISTS = (what) => [
-  ['By shape', [`All ${what} →`, 'Rectangle', 'Square', 'Cat Eye', 'Round', 'Wayfarer', 'Oval', 'Navigator', 'Aviator', 'More shapes →']],
-  ['By wearer', ['Men', 'Women', 'Unisex', 'Explore all wearer options →']],
-  ['Featured brands', ['Gucci', 'Burberry', 'Maybach', 'Prada', 'Cartier', 'Tom Ford', 'Versace', 'All brands →']],
-];
 export default {
   store,
   css: headerCss + homeCss + css`
@@ -19,7 +15,7 @@ export default {
 .sheet.is-out { animation: sheet-out .16s ease-in both; }
 @keyframes sheet { from { opacity: .4; transform: translateY(-10px); } } @keyframes sheet-out { to { opacity: 0; transform: translateY(-8px); } }
 .sheet h4 { margin-bottom: 10px; font-size: 25px; }
-.sheet a { display: flex; align-items: center; gap: 10px; width: max-content; padding: 6.5px 0; font-size: 14.5px; font-weight: 500; transition: color .2s, transform .35s var(--e); animation: row .3s calc(var(--i) * 18ms) var(--e) both; } .sheet a:is(:hover, .is-over) { color: var(--gold); transform: translateX(5px); } .sheet .all-of { font-weight: 600; }
+.sheet a { display: flex; align-items: center; gap: 10px; width: max-content; padding: 4.8px 0; font-size: 14.5px; font-weight: 500; transition: color .2s, transform .35s var(--e); animation: row .3s calc(var(--i) * 18ms) var(--e) both; } .sheet a:is(:hover, .is-over) { color: var(--gold); transform: translateX(5px); } .sheet .all-of { font-weight: 600; }
 @keyframes row { from { opacity: 0; transform: translateY(8px); } }
 .island nav { gap: 0; }
 @container stage (max-width: 1100px) { .island nav > * { padding: 0 11px; } .island .brand { width: 190px; } }`,

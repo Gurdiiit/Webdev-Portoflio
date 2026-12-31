@@ -62,8 +62,8 @@ export const homeCss = css`
   .band { left: 23%; width: 34px; } .band::before { width: 28px; } .band::after { left: calc(100% + 28px); }
   .cord-a { top: 126px; } .cord-b { top: 236px; } .cord-v { left: 19%; }
   .bow { width: 126px; height: 84px; left: calc(19% - 61px); top: 154px; }
-  .word { left: calc(23% + 76px); top: 112px; font-size: 100px; }
-  .patch { left: calc(23% + 76px); right: 10px; top: 262px; height: 50px; padding: 0 12px; font-size: 14.5px; line-height: 1.15; white-space: normal; }
+  .word { left: calc(23% + 76px); top: 122px; font-size: 82px; }
+  .patch { left: calc(23% + 76px); right: 10px; top: 262px; height: 50px; padding: 0 12px; font-size: 13px; line-height: 1.2; white-space: normal; }
   .cta { left: 14px; bottom: 26px; padding: 12px; gap: 10px; } .cta .btn { height: 52px; padding: 0 18px; font-size: 15px; }
   .best { padding: 28px 14px 90px; }
   .wall { flex-direction: column; align-items: center; padding: 34px 20px; gap: 40px; }

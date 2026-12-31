@@ -1,0 +1,98 @@
+/* "One drop": everything that can be pressed is a piece of soft gel. It flattens under the
+   finger, its neighbours give way a little, and it swings back. Lime is only the gel of a
+   chosen key and of the button that sends; everything else that is on is near white, with
+   the colours of a daybreak in it. */
+.tk {
+  --tk-font: 'Onest', system-ui, sans-serif;
+  --tk-t-name: 14.5px; --tk-t-title: 28px;
+  --tk-ink: #f0f1f7; --tk-soft: #a9adbf; --tk-faint: rgba(169, 173, 191, 0.62);
+  --tk-ground: #14161d;
+  --tk-panel: linear-gradient(180deg, #21242f, #191b24 58%);
+  --tk-ring: rgba(214, 218, 255, 0.09);
+  --tk-shade: 0 40px 90px -30px #000, 0 10px 34px -10px rgba(0, 0, 0, 0.6);
+  --tk-veil: rgba(11, 12, 17, 0.78);
+  --tk-face: radial-gradient(120% 130% at 50% -20%, #434859, #2d313f 56%, #292c39); --tk-top: rgba(255, 255, 255, 0.24); --tk-edge: #171921; --tk-under: 0 12px 18px -12px #000;
+  --tk-depth: 5px; --tk-press: 5px; --tk-latched: 2px;
+  --tk-on: radial-gradient(120% 120% at 50% -10%, #fff, #eeeaff 52%, #ffdfe0); --tk-on-ink: #1d1a2b; --tk-on-soft: rgba(29, 26, 43, 0.62); --tk-on-edge: #a490c0; --tk-on-top: #fff;
+  --tk-well: #101218; --tk-well-ring: rgba(214, 218, 255, 0.08);
+  --tk-light-a: #a9c2ff; --tk-light-b: #ffc79c;
+  --tk-go: radial-gradient(110% 120% at 50% -14%, #f3ffb8, #d8ff4e 46%, #c3f321); --tk-go-edge: #86a713; --tk-go-glow: rgba(210, 255, 58, 0.26);
+  --tk-paper: radial-gradient(130% 130% at 20% -10%, #fff, #f1edff 58%, #ffe7e2); --tk-paper-ink: #1d1a2b; --tk-paper-soft: rgba(29, 26, 43, 0.58); --tk-paper-edge: #a797c4;
+  --tk-r-panel: 32px; --tk-r-key: 22px; --tk-r-field: 22px; --tk-r-go: 999px;
+  --daybreak: linear-gradient(100deg, #8fa9ff, #c39ff6 34%, #ff9ebd 64%, #ffc07f);
+  --wet: inset 0 1.5px 1px -0.5px var(--tk-top), inset 0 -8px 14px -9px rgba(172, 160, 255, 0.22), inset 0 0 0 1px var(--tk-ring);
+}
+.tk-title, .tk-intro__title, .tk-group__name, .tk-budget__value, .tk-next h3 { font-weight: 600; letter-spacing: -0.038em; }
+.tk-intro__title { font-size: clamp(47px, 5.7vw, 90px); font-weight: 620; line-height: 0.95; letter-spacing: -0.052em; }
+
+/* gel: light along its upper edge, a shine near the top, and colour coming out below */
+.tk-key__face, .tk-drop__face, .tk-small > [data-face], .tk-round > [data-face], .tk-quick > [data-face] { box-shadow: var(--wet); }
+.tk-key__face::before, .tk-go__face::before, .tk-pick__thumb::before, .tk-budget__bead::before { content: ''; position: absolute; z-index: 1; left: 13%; right: 13%; top: 4px; height: 34%; max-height: 17px; border-radius: 999px; background: radial-gradient(50% 100% at 50% 0, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0)); pointer-events: none; }
+.tk-key { --tk-latched: 3px; }
+.tk-key__off { background: var(--tk-face); box-shadow: var(--wet); }
+.tk-key__off .tk-key__art { color: #c4c0f2; }
+.tk-key__on { color: #1b200a; background: radial-gradient(120% 120% at 50% -16%, #f4ffc0, #d9ff52 44%, #c4f425); box-shadow: inset 0 2px 1px -0.5px #fff, inset 0 -12px 16px -10px rgba(98, 130, 0, 0.55); }
+.tk-key[aria-pressed='true']::before { background: #86a713; }
+.tk-key[aria-pressed='true'] .tk-key__face::before { background: radial-gradient(50% 100% at 50% 0, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0)); }
+.tk-key .tk-tick { background: #1b200a; color: #e6ff8a; }
+.tk-go__face { box-shadow: inset 0 2px 1px -0.5px #fff, inset 0 -10px 14px -9px rgba(98, 130, 0, 0.5); }
+.tk-go__face::before { background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0)); left: 16px; right: 16px; top: 3px; height: 14px; }
+
+/* the switch: a bead of light gel in a groove */
+.tk-pick__track { border-radius: 26px; }
+.tk-pick__thumb { border-radius: 22px; box-shadow: 0 3px 0 var(--tk-on-edge), 0 10px 16px -7px #000, inset 0 2px 1px -0.5px #fff, inset 0 -9px 12px -8px rgba(210, 130, 190, 0.55); }
+.tk-slot, .tk-pick__track { box-shadow: inset 0 0 0 1px var(--tk-well-ring), inset 0 5px 10px -4px #000; }
+
+/* a list is its key drawn out until it is a panel; its choices swing in after it */
+.tk-drop__skin { background: radial-gradient(130% 70% at 50% -12%, #474c5f, #2c303d 58%, #272a36); box-shadow: inset 0 1.5px 1px -0.5px var(--tk-top), inset 0 -18px 26px -18px rgba(172, 160, 255, 0.24), inset 0 0 0 1px var(--tk-ring), 0 var(--tk-depth) 0 var(--tk-edge), 0 34px 60px -18px #000; }
+.tk-option, .tk-drop__light, .tk-drop__done { border-radius: 15px; }
+.tk-option { padding-left: 12px; }
+.tk-drop__light { background: rgba(214, 218, 255, 0.11); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.tk-drop__done { background: #3b4051; }
+.tk-beads b { width: 7px; height: 7px; background: radial-gradient(circle at 40% 30%, #fff, #cbbcff 60%, #ffb8c9); }
+.tk-ray { height: 2.5px; bottom: 1px; left: 22px; right: 22px; background: var(--daybreak); box-shadow: none; }
+
+/* the budget is a tube with gel in it, and a drop that pulls it along */
+.tk-budget__rail { --bead: 40px; }
+.tk-budget__line { height: 18px; margin-top: -9px; left: 9px; right: 9px; border-radius: 9px; background: #101218; box-shadow: inset 0 0 0 1px var(--tk-well-ring), inset 0 4px 7px -3px #000; }
+.tk-budget__lit { height: 14px; margin-top: -7px; border-radius: 0; background: var(--daybreak); box-shadow: inset 0 2px 1px -1px rgba(255, 255, 255, 0.75), inset 0 -4px 5px -3px rgba(120, 60, 140, 0.5); }
+.has-value > .tk-budget__rail::before { content: ''; position: absolute; left: 11px; top: 50%; width: 14px; height: 14px; margin-top: -7px; border-radius: 7px 0 0 7px; background: #8fa9ff; box-shadow: inset 0 2px 1px -1px rgba(255, 255, 255, 0.75), inset 0 -4px 5px -3px rgba(80, 60, 160, 0.5); }
+.is-unsure > .tk-budget__rail::before { display: none; }
+.tk-budget__stop { width: 5px; height: 5px; margin: -2.5px 0 0 -2.5px; border-radius: 50%; background: rgba(214, 218, 255, 0.3); }
+.tk-budget__stop.is-lit { background: rgba(255, 255, 255, 0.85); }
+.tk-budget__bead { height: 34px; margin-top: -18px; box-shadow: 0 3px 0 var(--tk-on-edge), 0 12px 18px -6px #000, inset 0 2px 1px -0.5px #fff, inset 0 -9px 12px -7px rgba(210, 130, 190, 0.6); }
+.tk-budget__bead::before { top: 3px; height: 12px; background: linear-gradient(180deg, #fff, rgba(255, 255, 255, 0)); }
+.tk-budget:not(.has-value) .tk-budget__bead, .tk-budget.is-unsure .tk-budget__bead { filter: none; background: radial-gradient(120% 130% at 50% -20%, #5a6076, #3b4051 60%); box-shadow: 0 3px 0 var(--tk-edge), 0 12px 18px -6px #000, var(--wet); }
+.tk-budget:not(.has-value) .tk-budget__bead::before, .tk-budget.is-unsure .tk-budget__bead::before { background: linear-gradient(180deg, rgba(255, 255, 255, 0.24), rgba(255, 255, 255, 0)); }
+
+/* what was answered, and the message */
+.tk-chip > [data-face] { box-shadow: inset 0 1.5px 1px -0.5px #fff, inset 0 -6px 8px -6px rgba(210, 130, 190, 0.6); }
+.tk-letter { border-radius: 24px; padding: 16px 18px 18px; box-shadow: 0 var(--tk-depth) 0 var(--tk-paper-edge), 0 26px 44px -20px #000, inset 0 2px 1px -0.5px #fff, inset 0 -18px 26px -20px rgba(210, 130, 190, 0.5); }
+
+/* the rim: a thread of gel that grows with every step */
+.tk-rim { left: 34px; right: 34px; }
+.tk-rim::before { top: -2px; height: 4px; border-radius: 4px; background: var(--daybreak); box-shadow: 0 0 22px 2px rgba(195, 159, 246, 0.28); }
+.tk-rim b { display: none; }
+
+/* the stage: a soft tray the drop lives in */
+.tk-dropstage { border-radius: 28px; overflow: hidden; background: radial-gradient(80% 90% at 50% 18%, #232633, #181a22 70%); box-shadow: inset 0 0 0 1px var(--tk-ring), inset 0 10px 24px -16px #000; }
+.tk-dropstage::before { content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0; background: linear-gradient(180deg, #4a5590, #9a78c0 40%, #f29bb2 72%, #ffc99a); }
+.tk-dropstage.is-risen::before { opacity: 1; transition: opacity 1.2s 0.1s; }
+.tk-scene--in.tk-dropstage { overflow: visible; } .tk-scene--in.tk-dropstage::before { inset: 0; }
+.tk-scene--in::after { inset: -20px -40px -14px; }
+.tk-ink { position: absolute; z-index: 1; inset: 0; border-radius: inherit; overflow: hidden; pointer-events: none; font: 640 20px/1 'Onest', system-ui, sans-serif; letter-spacing: -0.035em; color: #1d1a2b; }
+.tk-ink > span { position: absolute; left: 0; top: 0; display: block; white-space: nowrap; will-change: transform; transition: opacity 0.1s; }
+.tk-ink > .is-gone { opacity: 0 !important; } .tk-ink > .is-light { color: #cfd2e6; } .tk-ink > .is-dim { color: rgba(29, 26, 43, 0.42); } .tk-ink > .is-light.is-dim { color: rgba(207, 210, 230, 0.5); }
+.tk-ink i { display: inline-block; font-style: normal; } .tk-ink .is-gap { width: 0.26em; }
+.tk-ink .is-new { animation: od-letter 0.46s both; transform-origin: 50% 90%; }
+@keyframes od-letter { 0% { transform: translateY(0.7em) scale(0.7, 1.5); opacity: 0; } 34% { transform: translateY(-0.16em) scale(0.9, 1.16); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); } 62% { transform: translateY(0.05em) scale(1.1, 0.9); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); } 82% { transform: translateY(-0.02em) scale(0.97, 1.03); } 100% { transform: none; } }
+.tk-ink svg { display: block; height: 1em; width: auto; stroke-width: 2; } .tk-ink svg .s { fill: color-mix(in srgb, currentColor 14%, transparent); }
+/* everything chosen so far, a bead for each */
+.tk-beadline { position: absolute; z-index: 1; left: 0; right: 0; bottom: 3.4%; display: flex; justify-content: center; gap: 1.6%; pointer-events: none; }
+.tk-beadline span { display: grid; place-items: center; width: 8.6%; aspect-ratio: 1; border-radius: 50%; color: #d5d7ea; background: var(--tk-face); box-shadow: var(--wet), 0 3px 5px -1px #000; animation: od-bead 0.6s both; transition: color 0.2s; }
+.tk-beadline span.is-now { color: #1d1a2b; background: var(--tk-on); }
+.tk-beadline svg { width: 62%; height: auto; stroke-width: 2.6; }
+@keyframes od-bead { 0% { transform: translateY(-140%) scale(0.5); opacity: 0; } 30% { transform: translateY(8%) scale(1.18, 0.8); opacity: 1; animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); } 56% { transform: translateY(-7%) scale(0.94, 1.07); animation-timing-function: cubic-bezier(0.37, 0, 0.63, 1); } 80% { transform: scale(1.02, 0.98); } 100% { transform: none; } }
+
+@media (max-height: 710px) { .tk-sheet { --tk-t-title: 25px; --tk-r-key: 19px; } }
+@media (max-width: 400px) { .tk { --tk-t-name: 13.5px; } }

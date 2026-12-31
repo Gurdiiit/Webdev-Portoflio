@@ -15,8 +15,6 @@ export const ic = {
   search: (s = 18) => icon('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>', s, 1.8),
   close: (s = 20) => icon('m6 6 12 12M18 6 6 18', s, 1.8),
   menu: (s = 22) => icon('M4 8h16M4 16h16', s, 1.7),
-  sun: (s = 20) => icon('<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/>', s),
-  moon: (s = 20) => icon('M20.3 14.8A8.8 8.8 0 0 1 9.2 3.7a8.8 8.8 0 1 0 11.1 11.1Z', s),
 };
 // the kolam is drawn in ivory; on pale clay it turns to terracotta
 export const kolam = (cls = '') => `<img class="kolam ${cls}" src="${pic('tanjore-kolam')}" alt="">`;

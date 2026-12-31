@@ -83,7 +83,7 @@ function edges(jobs) {
       const f = full(), x = Math.round(Math.min(f, Math.max(340, w)));
       const whole = x > f - 24;
       stage.style.width = whole ? '' : `${x}px`;
-      piece.style.setProperty('--edge', `${whole ? f : x}px`);
+      piece.style.setProperty('--at', `${whole ? f : x}px`);
       piece.classList.toggle('is-narrow', !whole && x < 750);
       b.firstChild.textContent = whole ? WORDS.drag : `${x} px${x < 500 ? ', phone' : x < 1000 ? ', tablet' : ''}`;
       b.setAttribute('aria-valuemax', f); b.setAttribute('aria-valuenow', whole ? f : x); b.setAttribute('aria-valuetext', whole ? 'Computer' : `${x} pixels`);
@@ -115,7 +115,7 @@ function edges(jobs) {
       if (e.key === 'End' || e.key === 'Escape') { e.preventDefault(); glide(full()); }
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); glide(stage.offsetWidth < full() - 24 ? full() : PHONE); }
     });
-    addEventListener('resize', () => { if (!stage.style.width) piece.style.setProperty('--edge', `${full()}px`); else set(Math.min(stage.offsetWidth, full())); }, { passive: true });
+    addEventListener('resize', () => { if (!stage.style.width) piece.style.setProperty('--at', `${full()}px`); else set(Math.min(stage.offsetWidth, full())); }, { passive: true });
   }
 }
 
@@ -130,7 +130,7 @@ export function elementsPage(page = document.querySelector('[data-elements]')) {
   keepNear(pieces.map((p) => p.querySelector('.lb-stage')));
   arrive([...page.querySelectorAll('.lb-say, .lb-intro .lb-index, .lb-head, .lb-words, .lb-tabs, .lb-piece')]);
   tabs(page);
-  edges(jobs.filter((j) => j.matches('.lb-job--wide, .lb-job--pan')));
+  edges(jobs.filter((j) => j.matches('.lb-job--wide')));
 
   /* which stores are shown */
   const url = () => new URL(location.href);

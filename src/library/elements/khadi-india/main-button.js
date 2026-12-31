@@ -10,6 +10,6 @@ export default {
 .cta .ic { transition: transform .3s cubic-bezier(.3,1.5,.5,1); }
 .cta:is(:hover, .is-over) .ic { transform: translateX(4px); }
 @container stage (max-height: 160px) { .cta { height: 54px; margin-top: 14px; } }`,
-  html: html`<div class="fab-ivory" style="position:absolute;inset:0"></div><button class="btn btn-green cta" data-note="Opens the best sellers">${sw}Shop best sellers${ic('arrow')}</button>`,
+  html: html`<button class="btn btn-green cta" data-note="Opens the best sellers">${sw}Shop best sellers${ic('arrow')}</button>`,
   start(c) { c.demo(async (d) => { await d.over('.cta', 700); }); },
 };

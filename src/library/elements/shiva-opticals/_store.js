@@ -43,3 +43,15 @@ export default {
 .pops { animation: sv-pop .45s var(--e); }
 `,
 };
+
+// Frame shapes, as the "find your frame of mind" cards draw them (viewBox 0 0 160 76). The
+// lenses are first, so they can be tinted.
+export const SHAPES = {
+  round: ['Round', '<circle class="lens" cx="43" cy="39" r="23"/><circle class="lens" cx="117" cy="39" r="23"/><path d="M66 35c7-5 21-5 28 0M20 31l-9-4m129 4 9-4"/>'],
+  oval: ['Oval', '<ellipse class="lens" cx="43" cy="40" rx="27" ry="20"/><ellipse class="lens" cx="117" cy="40" rx="27" ry="20"/><path d="M70 36c5-4 15-4 20 0M16 32l-8-3m136 3 8-3"/>'],
+  rectangle: ['Rectangle', '<rect class="lens" x="13" y="23" width="58" height="34" rx="9"/><rect class="lens" x="89" y="23" width="58" height="34" rx="9"/><path d="M71 32c5-3 13-3 18 0M13 29l-7-2m141 2 7-2"/>'],
+  square: ['Square', '<path class="lens" d="M20 17h43c5 0 8 3 8 8l-3 29c-1 5-4 8-9 8H26c-5 0-8-3-9-8l-4-29c0-5 3-8 7-8Zm77 0h43c5 0 8 3 8 8l-5 29c-1 5-4 8-9 8h-32c-5 0-8-3-9-8l-4-29c0-5 3-8 8-8Z"/><path d="M71 28c5-4 13-4 18 0M14 24l-7-2m140 2 7-2"/>'],
+  aviator: ['Aviator', '<path class="lens" d="M14 25c4-7 42-9 51 0 8 9-3 37-16 39-13 1-33-18-35-31v-8Zm132 0c-4-7-42-9-51 0-8 9 3 37 16 39 13 1 33-18 35-31v-8Z"/><path d="M65 29c7-5 23-5 30 0M51 17h58M14 26l-7-2m139 2 7-2"/>'],
+  cat: ['Cat eye', '<path class="lens" d="m12 20 9 31c3 11 30 15 40 3 7-8 11-21 8-26-7-9-31-4-57-8Zm136 0-9 31c-3 11-30 15-40 3-7-8-11-21-8-26 7-9 31-4 57-8Z"/><path d="M69 32c6-5 16-5 22 0M12 20l-5-3m141 3 5-3"/>'],
+};
+export const shape = (id, w = 120) => `<svg class="shape" viewBox="0 0 160 76" width="${w}" height="${(w * 76) / 160}" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SHAPES[id][1]}</svg>`;

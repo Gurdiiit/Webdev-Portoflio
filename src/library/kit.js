@@ -25,5 +25,7 @@ export const icon = (d, size = 20, width = 1.5) => `<svg class="i" viewBox="0 0 
 export const rupees = (n) => `₹${n.toLocaleString('en-IN')}`;
 export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const mix = (a, b, t) => a + (b - a) * t;
+// A number that rolls to its new value instead of jumping: roll(c, el, 185, 370, rupees)
+export const roll = (c, el, from, to, write = String) => { el._stop?.(); el._stop = c.glide('land', 0, 1, (t) => { el.textContent = write(Math.round(from + (to - from) * clamp(t))); }); };
 // Restarts a CSS animation that is set by a class.
 export const again = (el, name) => { el.classList.remove(name); void el.offsetWidth; el.classList.add(name); };

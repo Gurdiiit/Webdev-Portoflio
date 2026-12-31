@@ -23,7 +23,7 @@ export default {
   css: css`
 :host { --tx-haldi: url(${pic('khadi-tex-haldi')}); --tx-khadi-ivory: url(${pic('khadi-tex-ivory')}); --tx-khadi-raw: url(${pic('khadi-tex-raw')}); --tx-khadi-neem-l: url(${pic('khadi-tex-neem')}); }
 ${adapt(base).replaceAll("'Fraunces'", "'Fraunces Khadi','Fraunces'")}
-.kh { color: #10231a; font-family: var(--bf); --ring: #a3122a; }
+.kh { background: #fbf8f2 var(--tx-khadi-ivory) 0 0 / 240px; color: #10231a; font-family: var(--bf); --ring: #a3122a; }
 .logo { background-image: url(${pic('khadi-logo')}); }
 `,
 };

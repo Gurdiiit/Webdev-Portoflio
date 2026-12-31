@@ -42,4 +42,42 @@ export const ELEMENTS = [
     also: 'call to action, cta, add to cart, shop now',
     in: ['khadi-india', 'shiva-opticals', 'tanjore', 'chothu-ram-sant-ram', 'woodizm-studio'],
   },
+  {
+    id: 'icon-buttons', group: 'buttons', name: 'Icon buttons', tall: [170, 210],
+    does: 'Big enough for a thumb, and they keep count of what is saved and what is in the cart.',
+    also: 'wishlist, heart, search, bag, badge, counter',
+    in: ['khadi-india', 'shiva-opticals', 'chothu-ram-sant-ram', 'woodizm-studio'],
+  },
+  {
+    id: 'quantity', group: 'buttons', name: 'Quantity picker', tall: [170, 210],
+    does: 'Two, three, ten. One thumb, and the price follows.',
+    also: 'stepper, number, plus minus',
+    in: ['khadi-india', 'shiva-opticals', 'woodizm-studio', 'chothu-ram-sant-ram'],
+  },
+  {
+    id: 'tabs', group: 'buttons', name: 'Tabs and chips', tall: [320, 320],
+    does: 'One press changes what is shown, and the page stays where it was.',
+    also: 'switch, toggle, segmented control',
+    in: ['shiva-opticals', 'khadi-india', 'tanjore'],
+  },
+  {
+    id: 'day-night', group: 'buttons', name: 'Day and night switch', tall: [420, 400],
+    does: 'The whole store turns dark for people who browse in bed.',
+    also: 'dark mode, light mode, theme',
+    in: ['shiva-opticals'],
+  },
+
+  /* ---------- menus ---------- */
+  {
+    id: 'header', group: 'menus', name: 'Header that makes room', lay: 'wide', tall: [520, 600],
+    does: 'Stays at the top and gets smaller, so the products keep the screen.',
+    also: 'navigation, sticky header, top bar',
+    in: ['khadi-india', 'shiva-opticals', 'tanjore'],
+  },
+  {
+    id: 'mega-menu', group: 'menus', name: 'Mega menu', lay: 'pan', tall: [560, 580],
+    does: 'Everything the store sells, one press from any page.',
+    also: 'dropdown, navigation, categories',
+    in: ['khadi-india', 'shiva-opticals', 'tanjore', 'chothu-ram-sant-ram'],
+  },
 ];

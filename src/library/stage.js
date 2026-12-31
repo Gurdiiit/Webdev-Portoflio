@@ -2,6 +2,7 @@
 // Each stands in a shadow root, so a store's own stylesheet can be used as it is and never
 // touches the page or its neighbours.
 import base from './stage.css?inline';
+import { Spring } from '../spring.js';
 import { takeTurns } from './turns.js';
 
 const files = import.meta.glob(['./elements/*/*.js', '!./elements/*/_*.js'], { import: 'default' });
@@ -117,6 +118,14 @@ function context(act, host, root) {
       over(end);
       return end;
     },
+    // c.glide('land', 0, 1, (x) => ...): from one number to another on one of the site's springs.
+    // What it returns stops it, and says how far it got.
+    glide(kind, from, to, set, done) {
+      const s = new Spring(kind, from);
+      const end = c.frame((dt) => { s.step(dt, to); set(s.x); if (s.still) { end(); done?.(); } });
+      set(from);
+      return () => { end(); return s.x; };
+    },
     // c.travel((t) => ...): 0 when the stage has just come up from below, 1 when it is about
     // to leave at the top. This is what an element that answers to scrolling listens to.
     travel(fn) {
@@ -131,6 +140,20 @@ function context(act, host, root) {
       travellers.add(go);
       over(() => travellers.delete(go));
       go();
+    },
+    // c.pass('.page', (y, t) => ...): a page on the stage that moves as the visitor scrolls past
+    // it. y is how many pixels it has gone, t how far down it is, 0 to 1. Returns { to(y) },
+    // for an element that moves the page itself, such as "back to top".
+    pass(selector, fn, limit = Infinity) {
+      const page = c.$(selector);
+      let far = 0, t = 0, shift = 0, y = 0, stop = null;
+      const put = (at) => { y = Math.min(far, Math.max(0, at)); page.style.transform = `translate3d(0,${-y.toFixed(1)}px,0)`; fn?.(y, far ? y / far : 0); };
+      c.size(() => { far = Math.min(limit, Math.max(0, page.offsetHeight - host.offsetHeight)); put(t * far + shift); });
+      c.travel((x) => { t = x; if (!stop) put(t * far + shift); });
+      return {
+        get y() { return y; },
+        to(goal, done) { stop?.(); stop = c.glide('travel', y, goal, put, () => { stop = null; shift = goal - t * far; done?.(); }); },
+      };
     },
     // c.size((width) => ...): now, and whenever the stage gets wider or narrower
     size(fn) {

@@ -13,7 +13,7 @@ export const img = (name) => urls[`./img/${name}.webp`];
 export const stitch = (w, h, r, cls = '', inset = 4) =>
   `<svg class="sw ${cls}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect x="${inset}" y="${inset}" width="${w - inset * 2}" height="${h - inset * 2}" rx="${Math.max(0, r - inset)}"/></svg>`;
 
-const STOP = Symbol('stop');
+const STOP = Symbol('stop'), SKIP = Symbol('skip');
 const minis = new Set();
 let ticking = false;
 // In the work grid only one film plays at a time: the one nearest the middle of the
@@ -50,25 +50,33 @@ export function enroll(mini) {
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export function createMini(host, site) {
+// `tall` draws a site that has one in its phone shape (see the stage it names for itself).
+export function createMini(host, site, { tall = false } = {}) {
+  const size = tall ? site.tall : STAGE;
   host.classList.add('mini', `m-${site.id}`);
   host.innerHTML = `<div class="mini__stage">${site.html}<i class="mini__cursor" aria-hidden="true"></i></div>`;
   const stage = host.firstElementChild;
   stage.inert = true;
+  stage.style.width = `${size.w}px`; stage.style.height = `${size.h}px`;
+  stage.classList.toggle('is-tall', tall);
   const cursor = stage.lastElementChild;
+  if (tall) cursor.style.transform = `translate3d(${size.w / 2}px, ${size.h + 60}px, 0)`;
   const waiters = [];
   const ctx = {
     id: site.id, host, stage,
     $: (s) => stage.querySelector(s),
     $$: (s) => [...stage.querySelectorAll(s)],
     t: 0, k: 1, alive: true, inView: false, grid: !!host.closest('.card'),
-    cur: { x: 320, y: 460, fx: 320, fy: 460, tx: 320, ty: 460, t0: 0, dur: 0 },
+    cur: { x: size.w / 2, y: size.h + 60, fx: size.w / 2, fy: size.h + 60, tx: size.w / 2, ty: size.h + 60, t0: 0, dur: 0 },
   };
+  // A demo cut into scenes says which one is on, so words outside the window can follow it.
+  ctx.from = 0;
+  ctx.tell = (scene) => host.dispatchEvent(new CustomEvent('mini-scene', { detail: scene, bubbles: true }));
 
   const fit = () => {
     const w = host.clientWidth;
     if (!w) return;
-    ctx.k = w / STAGE.w;
+    ctx.k = w / size.w;
     stage.style.setProperty('--k', ctx.k.toFixed(5));
   };
   const ro = new ResizeObserver(fit);
@@ -82,7 +90,7 @@ export function createMini(host, site) {
   ctx.at = (target, ox = 0.5, oy = 0.5) => {
     const el = typeof target === 'string' ? ctx.$(target) : target;
     const a = stage.getBoundingClientRect(), b = el.getBoundingClientRect();
-    const k = a.width / STAGE.w || 1;
+    const k = a.width / size.w || 1;
     return { x: (b.left - a.left + b.width * ox) / k, y: (b.top - a.top + b.height * oy) / k, el };
   };
   ctx.go = async (target, dur = 0.75, ox = 0.5, oy = 0.6) => {
@@ -110,7 +118,7 @@ export function createMini(host, site) {
   };
   ctx.away = (dur = 0.6) => {
     const c = ctx.cur;
-    Object.assign(c, { fx: c.x, fy: c.y, tx: STAGE.w * 0.5, ty: STAGE.h + 50, t0: ctx.t, dur });
+    Object.assign(c, { fx: c.x, fy: c.y, tx: size.w * 0.5, ty: size.h + 50, t0: ctx.t, dur });
     return ctx.wait(dur);
   };
   ctx.set = (name, on) => stage.classList.toggle(name, on);
@@ -133,6 +141,11 @@ export function createMini(host, site) {
       }
       for (let i = waiters.length - 1; i >= 0; i--) if (waiters[i].at <= ctx.t) waiters.splice(i, 1)[0].res();
     },
+    // jumps to one scene of a demo that has them
+    show(scene) {
+      ctx.from = scene;
+      for (const w of waiters.splice(0)) w.rej(SKIP);
+    },
     destroy() {
       ctx.alive = false;
       leave();
@@ -145,11 +158,16 @@ export function createMini(host, site) {
   const leave = enroll(mini);
 
   (async () => {
-    try {
-      await ctx.wait(0.5);
-      while (ctx.alive) await site.loop(ctx, api);
-    } catch (e) {
-      if (e !== STOP) console.error(e);
+    let first = true;
+    while (ctx.alive) {
+      try {
+        if (first) { first = false; await ctx.wait(0.5); }
+        await site.loop(ctx, api);
+      } catch (e) {
+        if (e === SKIP) continue;
+        if (e !== STOP) console.error(e);
+        return;
+      }
     }
   })();
 

@@ -6,11 +6,16 @@
 <script type="module">
   import '/src/style.css';
   import { SITES, mountMini } from '/src/sites/index.js';
-  const id = new URLSearchParams(location.search).get('id'), site = SITES[id], loop = site.loop;
-  // how many times the demo has started, and for Khadi the moment its story does
-  window.film = { rounds: 0, phase: () => (window.film.mini ? window.film.mini.ctx.api.phase?.() : '') };
-  site.loop = (...a) => { window.film.rounds++; return loop(...a); };
+  const name = new URLSearchParams(location.search).get('id'), id = name.replace(/-tall$/, ''), tall = name !== id;
+  const site = SITES[id], loop = site.loop, set = document.querySelector('#set');
+  if (tall) { set.style.width = `${site.tall.w}px`; set.style.height = `${site.tall.h}px`; }
+  // how many times the demo has started, and for Khadi the moment its story does; and for one
+  // cut into scenes, when each of them began in the round that was filmed (its second)
+  let began = 0; const cues = [];
+  window.film = { rounds: 0, phase: () => (window.film.mini ? window.film.mini.ctx.api.phase?.() : ''), cues: () => cues };
+  site.loop = (...a) => { window.film.rounds++; if (window.film.rounds === 2) began = performance.now(); return loop(...a); };
+  set.addEventListener('mini-scene', (e) => { if (window.film.rounds === 2) cues[e.detail] = +((performance.now() - began) / 1000).toFixed(2); });
   await Promise.all([...document.fonts].map((f) => f.load().catch(() => {})));
-  window.film.start = () => { window.film.mini = mountMini(document.querySelector('#set'), id); };
+  window.film.start = () => { window.film.mini = mountMini(set, id, { tall }); };
   window.film.ready = true;
 </script>

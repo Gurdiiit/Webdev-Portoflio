@@ -15,7 +15,7 @@ uniform vec4 uOne;             // the disc everything starts from: its place, it
 uniform float uPx, uDot, uT, uGlow, uKey, uRing, uBreath, uSlab, uPlain, uSharp, uSee, uSoft;
 uniform sampler2D uState;
 uniform sampler2DArray uBoard, uPics;
-uniform vec4 uRect[6]; uniform float uRound;
+uniform vec4 uRect[6], uFit[6]; uniform float uRound;   // where the pages lie, and which part of each shows
 uniform vec4 uFree, uFreeN;   // the one disc that leaves the wall: place and size, way it faces and glow
 uniform vec4 uDrop;           // a ripple: place, how far it has run, how high it stands
 const float R = .452, H = .034, T = .030, HOLE = .482;
@@ -76,12 +76,14 @@ vec3 metal(vec3 rd, vec3 n, float side, vec3 p, float rr, float rad, vec4 b, flo
   float near = smoothstep(.030, .006, px);                     // close enough to see the grain
   vec3 tang = cross(fn, out_); float grain = 0.;
   if (near > 0.) { float a = atan(dot(p, vec3(1., 0., 0.)), dot(p, cross(fn, vec3(1., 0., 0.)))); uint h = mixer(uvec2(uint(rr*420. + 40.), uint(k.x*999.))); grain = (float(h & 1023u)/1023. - .5)*near; N = normalize(N + out_*grain*.045 + tang*sin(a*2. + 1.)*.05*near*(1. - wall)); }
+  float bare = 1. - b.a; vec3 alb = b.rgb;
   vec3 V = -rd, L = light(N), re = reflect(rd, N);
+  re.y += .34*bare*smoothstep(.1, -.4, re.z)*far;   // seen from behind, bare metal keeps the violet of the morning, not its brown
   float f = pow(1. - max(0., dot(N, V)), 5.);
   // turned metal throws its light back in a fan across the grain
   vec3 re2 = normalize(re + tang*.55), re3 = normalize(re - tang*.55);
   vec3 env = near > .01 ? (around(re)*.5 + around(re2)*.25 + around(re3)*.25) : around(re);
-  float bare = 1. - b.a; vec3 alb = b.rgb;
+  env *= mix(vec3(1.), vec3(.80, .66, 1.10), bare*smoothstep(.1, -.4, re.z)*far);
   vec3 c = alb*L*mix(1.12, .85, bare);
   vec3 tint = mix(vec3(.05), alb*3.2 + .10, bare);
   c += env*(tint*(1. + grain*.9) + f*.5)*mix(1.25, 1., bare);
@@ -138,7 +140,7 @@ void main() {
         float dc = !gone ? meet(eye - vec3(c, 0.) - lift3, rd, n, rad, 0., p, side, rr, th) : 0.;
         vec3 dcol = vec3(0.);
         if (dc > 0.) {
-          float px = uPx*th; vec4 b = in_ ? texelFetch(uBoard, ivec3(ivec2(id), side > 0. ? 0 : 1), 0) : vec4(.024, .026, .036, 0.);
+          float px = uPx*th; vec4 b = in_ ? texelFetch(uBoard, ivec3(ivec2(id), side > 0. ? 0 : 1), 0) : vec4(.01370, .01521, .02315, 0.);
           float fresh = max(0., b.a - .5)*0.;
           dcol = metal(rd, n, side, p, rr, rad, b, px, fresh, k);
           if (uFreeN.w > 0.) { vec3 at = vec3(c, lift) + p, d = uFree.xyz - at; float dd = dot(d, d); dcol += vec3(.58, 1., .045)*uFreeN.w*(b.rgb*.6 + .03)*max(0., dot(n*side, d)/sqrt(dd) + .25)*3.2/(1.2 + dd); }
@@ -147,7 +149,7 @@ void main() {
             if (at < 0) dcol = mix(dcol, uGround, uPlain);
             else {
               vec4 q = uRect[at]; vec2 w2 = mix(c, eye.xy + rd.xy*tp, uSharp), uv = (w2 - q.xy)/(q.zw - q.xy); uv.y = 1. - uv.y; if (rd.z > 0.) uv.x = 1. - uv.x;
-              vec3 pic = texture(uPics, vec3(uv, float(at))).rgb; vec2 h = (q.zw - q.xy)*.5, m = abs(w2 - (q.xy + q.zw)*.5) - h + uRound; float r = length(max(m, 0.)) + min(max(m.x, m.y), 0.) - uRound;
+              vec3 pic = texture(uPics, vec3(uv*uFit[at].xy + uFit[at].zw, float(at))).rgb; vec2 h = (q.zw - q.xy)*.5, m = abs(w2 - (q.xy + q.zw)*.5) - h + uRound; float r = length(max(m, 0.)) + min(max(m.x, m.y), 0.) - uRound;
               float in2 = clamp(.5 - r/(uPx*tp), 0., 1.); dcol = mix(dcol, vec3(0.), uSharp); flat_ += (1. - A)*dc*uSharp*mix(uGround, pic, in2); keep += (1. - A)*dc*uSharp;
             }
           }
@@ -171,7 +173,7 @@ void main() {
   // the disc that left
   if (uFree.w > 0.) {
     vec3 p, n = normalize(uFreeN.xyz); float side, rr, th;
-    float c = meet((eye - uFree.xyz)/uFree.w, rd, n, R, 0., p, side, rr, th); th *= uFree.w;
+    float c = meet((eye - uFree.xyz)/uFree.w, rd, n, R, 0., p, side, rr, th); th *= uFree.w; c *= 1. - smoothstep(R*1.03, R*1.10, length(p));
     if (c > 0. && th < hit) { vec3 m = metal(rd, n, side, p, rr, R, vec4(.56, 1., .035, 1.), uPx*th/uFree.w, 0., vec2(.3, .7)) + vec3(.40, .72, .02)*.42; col = mix(col, m, c); }
     vec3 d = uFree.xyz - eye; float along = max(0., dot(d, rd)); float miss = length(d - rd*along)/uFree.w;
     if (along < hit + 2.) col += vec3(.50, .95, .05)*uFreeN.w*.05/(.25 + miss*miss*1.6);

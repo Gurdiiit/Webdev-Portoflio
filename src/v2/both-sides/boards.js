@@ -66,7 +66,7 @@ export class Boards {
     const b = this.wall.board(), W = this.pw, H = this.ph, put = (x, y, c, e) => this.dot(b, W - 1 - x, y, c, e), p = this.phone;
     const all = BACKS.order.split(' '), rows = [all.slice(0, 3).join(' '), all.slice(3).join(' ')], k = p ? 1 : 2, x0 = p ? 8 : 14, y0 = p ? 26 : 14;
     rows.forEach((t, i) => write(t, x0, y0 + i * 12 * k, (x, y) => put(x, y, INK), k));
-    const n = p ? 8 : 14, w = p ? 6 : 12, gap = p ? 3 : 4.6, foot = p ? 140 : 148, tall = p ? 62 : 76, h = [.34, .46, .40, .55, .50, .62, .38, .58, .66, .52, .71, .64, .78, 1];
+    const n = p ? 8 : 14, w = p ? 6 : 12, gap = p ? 3 : 4.4, foot = p ? 146 : 132, tall = p ? 76 : 72, h = [.34, .46, .40, .55, .50, .62, .38, .58, .66, .52, .71, .64, .78, 1];
     for (let i = 0; i < n; i++) {
       const last = i === n - 1, X = Math.round(x0 + i * (w + gap)), high = last ? up : Math.round(h[p ? i * 1.5 | 0 : i] * tall * .86 * Math.min(1, Math.max(0, bars * 1.6 - i * .045)));
       for (let j = 0; j < high; j++) for (let q = 0; q < w; q++) put(X + q, foot - j, last ? LIME : BAR[Math.min(3, (j / tall * 4.4) | 0)]);

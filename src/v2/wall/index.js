@@ -21,7 +21,7 @@ export class Wall {
     this.cam = { x: 0, y: 0, w: 200, yaw: 0, pitch: 0, fov: 40, sx: 0, sy: 0, z: 0 };
     this.look = { glow: 1, key: 1, ring: 1, breath: 1, plain: 0, sharp: 0, see: 2, ground: [0.0037, 0.0044, 0.0060], round: 1 };
     this.sun = [.10, -.10, -1]; this.free = { x: 0, y: 0, z: 0, size: 0, n: [0, 0, 1], glow: 0 }; this.drop = { x: 0, y: 0, run: 0, high: 0 };
-    this.rects = Array.from({ length: 6 }, () => [1e6, 1e6, 1e6 + 1, 1e6 + 1]);
+    this.rects = Array.from({ length: 6 }, () => [1e6, 1e6, 1e6 + 1, 1e6 + 1]); this.fits = Array.from({ length: 6 }, () => [1, 1, 0, 0]);
     this.program = new Program(gl, WALL_VS, WALL_FS(phone ? 12 : 16), 'wall'); this.vao = gl.createVertexArray();
     texture(gl, 0, gl.TEXTURE_2D, (t) => { gl.texStorage2D(t, 1, gl.RGBA8, nx, ny); params(gl, t, { min: gl.NEAREST, mag: gl.NEAREST }); });
     texture(gl, 1, gl.TEXTURE_2D_ARRAY, (t) => { gl.texStorage3D(t, 1, gl.SRGB8_ALPHA8, nx, ny, 2); params(gl, t, { min: gl.NEAREST, mag: gl.NEAREST }); });
@@ -120,7 +120,7 @@ export class Wall {
     this.program.use().set({
       uEye: this.eye, uF: this.F, uX: this.X, uY: this.Y, uSun: this.sun.map((v) => v / sl), uGround: l.ground, uGrid: [this.nx, this.ny], uGone: this.gone || [1e6, 1e6], uOne: this.one || [0, 0, 0, 1e6], uPx: 2 * this.axes.ty / this.canvas.height, uDot: this.canvas.height / this.h, uT: this.time,
       uGlow: l.glow, uKey: l.key, uRing: l.ring, uBreath: l.breath, uSlab: this.lifting ? .97 : .47, uPlain: l.plain, uSharp: l.sharp, uSee: l.see, uSoft: 1.15, uRound: l.round,
-      uState: { unit: 0 }, uBoard: { unit: 1 }, uPics: { unit: 2 }, 'uRect[0]': { many: '4', list: this.rects.flat() },
+      uState: { unit: 0 }, uBoard: { unit: 1 }, uPics: { unit: 2 }, 'uRect[0]': { many: '4', list: this.rects.flat() }, 'uFit[0]': { many: '4', list: this.fits.flat() },
       uFree: [f.x, f.y, f.z, f.size], uFreeN: [...un, f.glow], uDrop: [q.x, q.y, q.run, q.high],
     });
     gl.bindVertexArray(this.vao); gl.drawArrays(gl.TRIANGLES, 0, 3);

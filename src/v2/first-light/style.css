@@ -94,3 +94,4 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em
   .head { display: block; margin-bottom: 20px; } .head p { margin-top: 10px; } .jobs { grid-template-columns: 1fr; gap: 30px; } .job__words small { display: none; } .job__words b { font-size: 18px; }
   .solve__cols { grid-template-columns: 1fr; gap: 54px; } .solve__scene { height: 74vw; margin-bottom: 0; }
 }
+.talk { position: fixed; z-index: 45; left: 0; top: 0; display: block; will-change: transform; }

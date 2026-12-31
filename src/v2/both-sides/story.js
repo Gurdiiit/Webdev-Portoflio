@@ -30,10 +30,10 @@ const EYE = {
     rest: { p: [42, 48], w: 80, yaw: .10, pitch: 0, fov: 50, t: 1.4 },
     title: { p: [42, 50], w: 88, yaw: -.40, pitch: -.06, fov: 58, t: 1.1 },
     photo: { p: [43, 86], w: 82, yaw: .36, pitch: .10, fov: 58, t: 1.1 },
-    shade: { p: [42, 116], w: 86, yaw: -.30, pitch: .26, fov: 58, t: 1.1 },
-    buy: { p: [42, 116], w: 90, yaw: .28, pitch: -.28, fov: 58, t: 1.0 },
-    press: { p: [44, 124], w: 78, yaw: -.18, pitch: .22, fov: 56, t: 1.0 },
-    order: { p: [42, 86], w: 92, yaw: PI + .20, pitch: -.04, fov: 52, t: 1.2 },
+    shade: { p: [42, 106], w: 86, yaw: -.30, pitch: .26, fov: 58, t: 1.1 },
+    buy: { p: [42, 122], w: 88, yaw: .28, pitch: -.28, fov: 58, t: 1.0 },
+    press: { p: [41, 128], w: 86, yaw: -.18, pitch: .22, fov: 56, t: 1.0 },
+    order: { p: [42, 90], w: 90, yaw: PI + .20, pitch: -.04, fov: 52, t: 1.2 },
   },
 };
 
@@ -104,36 +104,44 @@ export class Story {
 
     // ---- the one that goes through the wall
     const behind = want >= 6, hole = this.hole ??= this.closest(b.at(...b.L.center)), hx = w.px(hole), hy = w.py(hole);
-    if (want >= 5 && !this.free && (want > 5 || this.since > .42)) { this.free = { t: 0 }; w.gone = [Math.floor(hx), Math.floor(hy)]; w.drop = { x: hx, y: hy, run: 0, high: 1 }; }
-    if (want < 5 && this.free && this.through <= 0) { this.free = null; w.gone = null; w.free.size = 0; }
+    if (want >= 5 && !this.free && (want > 5 || this.since > .42)) { this.free = { t: 0 }; this.given = false; this.lime?.(false); w.gone = [Math.floor(hx), Math.floor(hy)]; w.drop = { x: hx, y: hy, run: 0, high: 1 }; }
+    if (want < 5 && this.free && this.through <= 0) { this.free = null; w.gone = null; w.free.size = 0; this.lime?.(true); }
     if (w.drop.high > .002) { w.drop.run += dt * 46; w.drop.high *= Math.exp(-dt * 1.5); if (w.drop.high <= .002) w.drop.high = 0; }
-    const was = this.through; this.through = clamp(was + (behind && this.free ? 1 : -1) * dt / (behind ? 1.75 : 1.15));
-    if (was <= 0 && this.through > 0) { this.bars = 0; this.landed = false; this.back = b.dash(0, 0); w.hide(this.back); } // the far side is laid out while nobody can see it
-    if (!behind && this.through > 0 && !this.home) { this.home = true; w.hide(b.page[5]); } if (behind || this.through <= 0) this.home = false;
+    const was = this.through; this.through = clamp(was + (behind && this.free ? 1 : -1) * dt / (behind ? (this.phone ? 2.2 : 2.5) : 1.3));
+    if (was <= 0 && this.through > 0) { this.bars = 0; this.landed = this.given = false; this.back = b.dash(0, 0); w.hide(this.back); } // the far side is laid out while nobody can see it
+    if (!behind && this.through > 0 && !this.home) { this.home = true; this.given = false; this.lime?.(false); w.hide(b.page[5]); } if (behind || this.through <= 0) this.home = false;
     if (w.far !== !!this.over) { this.over = w.far; w.at.fill(-1); w.job.fill(null); w.goal.set(w.far ? this.back : b.page[5]); this.shown = 5; }
     if (w.far && behind) { // the bars stand up, then the last one
       if (this.bars === 0) { this.bars = 1; w.into(this.back = b.dash(0, 1), { x: w.nx / 2, y: b.last.foot, dir: [.55, 1], speed: 130 }); }
-      else if (this.bars === 1 && this.through >= 1 && this.landed) { this.bars = 2; w.into(this.back = b.dash(b.last.tall, 1), { x: b.last.x, y: b.last.foot, speed: 78, jitter: .06 }); this.rung?.(); }
+      else if (this.bars === 1 && this.through >= 1 && this.landed) { this.bars = 2; this.rose = this.time; w.into(this.back = b.dash(b.last.tall, 1), { x: b.last.x, y: b.last.foot, speed: 96, jitter: .05 }); }
     }
-    this.fly(dt, hx, hy);
 
     // ---- the pages
     if (id === 'tiles') this.lay6(dt); else if (this.laid) { this.laid = false; look.sharp.goal = look.plain.goal = 0; w.grow(1, { speed: 400 }); if (w.far) w.into(this.back = b.dash(b.last.tall, 1), { speed: 260 }); }
-    this.eyeNow(dt); w.step(dt);
+    this.eyeNow(dt); w.setCamera(); this.fly(dt, hx, hy); w.step(dt);
   }
 
-  // ---- the lime disc: jumps off the button, turns over in the air, drops back through its own hole
+  // ---- the lime disc: jumps off the button, turns over in the air, drops back through its own
+  // hole, and leads the way: whatever the eye does behind the wall, it stays just ahead of it
   fly(dt, hx, hy) {
-    const { wall: w, free: f, boards: b } = this; if (!f) { w.free.size = 0; return; } f.t += dt; const s = this.stop, L = b.last;
-    let x = hx, y = hy, z = 0, a = 0; const t = this.through;
-    if (s < 6 || t < .06) { const q = Math.min(1, f.t / .55), k = Math.sin(this.time * 2.1) * .25; const up = 1 - (1 - q) ** 2.4; z = up * 13 + k; a = q * PI * 2 + Math.sin(this.time * 1.3) * .35; y = hy + up * (this.phone ? 7 : 9); x = hx - up * 3; f.big = mix(1, this.phone ? 6 : 8, up); f.from = [x, y, z, a]; this.landed = false; }
-    else {
-      const p = span(t, .06, .30), q = span(t, .30, 1), [fx, fy, fz, fa] = f.from || [hx, hy, 4, 0], e = p * p;
-      if (p < 1) { x = mix(fx, hx, Math.min(1, p * 1.6)); y = mix(fy, hy, Math.min(1, p * 1.6)); z = mix(fz, -5, e); a = mix(fa % (2 * PI), 0, Math.min(1, p * 1.6)); }
-      else { const ex = L.x, ey = L.foot + 1.5, r = smooth(q); x = mix(hx, ex, r); y = mix(hy, ey, r) + Math.sin(r * PI) * (this.phone ? 34 : 52); z = -5 - Math.sin(r * PI) * (this.phone ? 34 : 58) + (r > .9 ? (r - .9) * 48 : 0); a = r * PI * 6; if (q >= 1 && !this.landed) this.landed = true; }
+    const { wall: w, free: f, boards: b } = this; if (!f) { w.free.size = 0; return; } f.t += dt; const L = b.last, t = this.through;
+    let at, a, big;
+    if (t < .06) {
+      const q = Math.min(1, f.t / .55), up = 1 - (1 - q) ** 2.4; at = [hx - up * 3, hy + up * (this.phone ? 7 : 9), up * 13 + Math.sin(this.time * 2.1) * .25]; a = q * PI * 2 + Math.sin(this.time * 1.3) * .35; big = mix(1, this.phone ? 6 : 8, up); f.from = [...at, a, big]; this.landed = false;
+    } else {
+      const p = span(t, .06, .30), [fx, fy, fz, fa, fb] = f.from || [hx, hy, 4, 0, 1], k = Math.min(1, p * 1.6); at = [mix(fx, hx, k), mix(fy, hy, k), mix(fz, -1, p * p)]; a = mix(fa % (2 * PI), 0, k); big = mix(fb, .92, smooth(span(t, .06, .22)));
+      if (t > .30) {
+        const { axes: { x, y, z }, eye: e } = w, s = smooth(span(t, .30, .42)), go = smooth(span(t, .60, .97)), far = mix(9, 17, smooth(span(t, .30, .48))) + 26 * smooth(span(t, .50, .78)), rx = mix(0, this.phone ? 1.6 : 4.6, s), ry = mix(0, 2.2, s) - 5 * smooth(span(t, .5, .8));
+        const lead = [0, 1, 2].map((i) => e[i] + x[i] * rx + y[i] * ry - z[i] * far), end = [L.x, L.foot + 1.5, -1.2];
+        at = at.map((v, i) => mix(mix(v, lead[i], s), end[i], go)); at[2] -= Math.sin(go * PI) * 14; a = (t - .30) * PI * 11; big = mix(.92, this.phone ? 3.4 : 5.2, s) * (1 - .3 * go); if (t >= 1 && !this.landed) this.landed = true;
+        if (this.bars === 2) { // the last bar shoots up under it and throws it off, down into the corner
+          const r = this.time - this.rose, top = L.foot + Math.min(L.tall, r * 96) + big * .5, q = span(r, L.tall / 96, L.tall / 96 + .5), to = this.corner?.(), goal = to && w.hit(to.x, to.y);
+          at = [L.x, top, -1.5]; if (q > 0 && goal) { const v = q * q; at = [mix(L.x, goal[0], q), mix(top, goal[1], v) + Math.sin(q * PI) * 16, -1.5 - Math.sin(q * PI) * 9]; big = mix(big, to.size / (w.w / Math.exp(this.cam.w.x)) / .904, q); } a += q * PI * 4;
+          if (q >= 1 && !this.given) { this.given = true; this.lime?.(true); }
+        }
+      }
     }
-    const big = t < .30 ? mix(f.big || 1, .92, smooth(span(t, .06, .22))) : 1 + smooth(span(t, .30, .5)) * (this.phone ? 2.4 : 5.5) * (1 - smooth(span(t, .92, 1)));
-    Object.assign(w.free, { x, y, z, size: this.landed && this.bars === 2 ? 0 : big, n: [.18 * Math.sin(a * .5), Math.sin(a), Math.cos(a)], glow: this.landed ? 0 : 1 });
+    Object.assign(w.free, { x: at[0], y: at[1], z: at[2], size: this.given ? 0 : big, n: [.18 * Math.sin(a * .5), Math.sin(a), Math.cos(a)], glow: 1 });
   }
 
   // ---- the eye goes after it: up to the hole, through, and round to look back
@@ -142,7 +150,7 @@ export class Story {
     if (id === 'tiles') this.above(); else this.place(id);
     for (const k of Object.values(c)) k.step(dt); for (const k in look) w.look[k] = look[k].step(dt);
     const e = this.lean.map((l) => l.step(dt)), calm = id === 'rest' ? 1 : id === 'tiles' ? 0 : .35, o = w.cam;
-    let r = { x: c.x.x, y: c.y.x, w: Math.exp(c.w.x), yaw: c.yaw.x + (e[0] * .07 + Math.sin(this.time * .21) * .012) * calm, pitch: c.pitch.x - e[1] * .035 * calm, fov: c.fov.x, sx: c.sx.x, sy: c.sy.x, d: null };
+    let r = { x: c.x.x, y: c.y.x, w: Math.exp(c.w.x), yaw: c.yaw.x + (e[0] * .07 + Math.sin(this.time * .21) * .012) * calm, pitch: c.pitch.x - e[1] * .035 * calm, fov: c.fov.x, sx: c.sx.x, sy: c.sy.x, d: null, zAt: 0 };
     // the pull back from one disc to the wall
     if (this.opened < 1 || this.time - this.go0 < 2.6) { const q = this.opened < 1 ? 0 : smooth(clamp((this.time - this.go0) / 2.3)) ** .9, x = w.px(this.middle), y = w.py(this.middle), n = this.phone ? 2.5 : 5.2; r = { ...r, x: mix(x, r.x, q), y: mix(y, r.y, q), w: Math.exp(mix(Math.log(n), Math.log(r.w), q)), yaw: r.yaw * q + Math.sin(q * PI) * .5, pitch: r.pitch * q - Math.sin(q * PI) * .30 }; }
     const t = this.through; if (t > 0 && t < 1 && this.free) {
@@ -159,7 +167,7 @@ export class Story {
       Object.assign(o, r); w.setCamera(); const was = w.eye; const eye2 = eye.map((v, i) => mix(was[i], v, edge));
       const yaw2 = t < .5 ? mix(r.yaw > PI * .6 ? r.yaw - r.yaw : r.yaw, yaw, edge) : mix(r.yaw, yaw, edge), pitch2 = mix(r.pitch, pitch, edge), z2 = [Math.sin(yaw2) * Math.cos(pitch2), Math.sin(pitch2), Math.cos(yaw2) * Math.cos(pitch2)];
       r = { ...r, yaw: yaw2, pitch: pitch2, fov: mix(r.fov, fov, edge), d: D, x: eye2[0] - z2[0] * D, y: eye2[1] - z2[1] * D, zAt: eye2[2] - z2[2] * D };
-    } else r.zAt = 0;
+    }
     Object.assign(o, r);
     // night in front, morning behind
     const near = 1 - smooth(span(Math.log(o.d && t > 0 && t < 1 ? 30 : o.w), Math.log(26), Math.log(150))); w.look.ring = look.ring.x * mix(.22, 1, near); if (w.one) { w.one[3] = this.opened < 1 ? 0 : grown(this.time - this.go0); if (w.one[3] > 1000) w.one = null; }
@@ -175,7 +183,8 @@ export class Story {
     if (!this.laid && this.since > .05 && this.through >= 1) {
       this.laid = true; this.laidAt = this.time; const board = w.board();
       w.rects = Array.from({ length: 6 }, (_, i) => { const r = this.rects[i]; if (!r) return [1e6, 1e6, 1e6 + 1, 1e6 + 1]; const [x, y, a, c] = r; return [-(x + a - w.w / 2) / cell, (w.h / 2 - y - c) / cell, -(x - w.w / 2) / cell, (w.h / 2 - y) / cell]; });
-      this.rects.forEach((r, i) => { const q = w.rects[i], x0 = Math.round(q[0] + w.nx / 2), x1 = Math.round(q[2] + w.nx / 2), y0 = Math.round(w.ny / 2 - q[3]), y1 = Math.round(w.ny / 2 - q[1]); w.lay(board, w.pics[i], x0, y0, x1 - x0, y1 - y0, { flip: true }); });
+      w.fits = this.rects.map(([, , a, c]) => { const k = a / c / 1.6; return k > 1 ? [1, 1 / k, 0, 0] : [k, 1, (1 - k) / 2, 0]; }); while (w.fits.length < 6) w.fits.push([1, 1, 0, 0]); // as the tile itself crops it
+      this.rects.forEach((r, i) => { const q = w.rects[i], I = w.pics[i], f = w.fits[i], x0 = Math.round(q[0] + w.nx / 2), x1 = Math.round(q[2] + w.nx / 2), y0 = Math.round(w.ny / 2 - q[3]), y1 = Math.round(w.ny / 2 - q[1]); w.lay(board, I, x0, y0, x1 - x0, y1 - y0, { flip: true, crop: [f[2] * I.width, 0, f[0] * I.width, f[1] * I.height] }); });
       w.into(this.back = board, { x: this.phone ? 0 : 40, y: 20, speed: 210, jitter: .14 });
       w.look.round = (this.round || 4) / cell;
     }

@@ -42,13 +42,14 @@ function say(stop) { root.classList.toggle('is-walking', stop > 0); root.classLi
 let shown = false, landed = false, pointer = null, awake = false, last_ = null;
 function frame(dt, y) {
   if (story) {
-    const walking = y < page.edge + page.h * .1;
+    const walking = y < page.edge + page.h * .1, past = y > page.edge - 2 && awake;
     if (walking || !story.settled) {
       story.step(dt, story.opened >= 1 && awake ? reached(y) : 0);
       if (pointer && mouse && story.stop < 5 && story.opened >= 1) { // the discs under the pointer turn, along the whole way it came
         const p = wall.hit(...pointer); if (p) { const q = last_ || p, d = Math.hypot(p[0] - q[0], p[1] - q[1]), n = Math.min(12, Math.ceil(d / 3) || 0); for (let i = 1; i <= n; i++) wall.touch(q[0] + (p[0] - q[0]) * i / n, q[1] + (p[1] - q[1]) * i / n, clamp(Math.exp(story.cam.w.x) / 34, 1.4, 7), .55); last_ = p; }
       }
-      const there = story.settled && tileImgs.every((i) => i.complete && i.naturalWidth); if (there !== landed) land(there);
+      if (past && !story.settled) for (let i = 0; i < 5; i++) story.step(1 / 30, 7); // whoever scrolls on past it finds the pages there, at once
+      const there = (story.settled || past) && tileImgs.every((i) => i.complete && i.naturalWidth); if (there !== landed) land(there);
       if (!landed) { wall.draw(); if (!shown) { shown = true; canvas.classList.add('is-on'); } }
     }
   }
@@ -75,6 +76,8 @@ async function begin() {
     first.classList.add('is-waiting');
     const [pg, photo, still] = await Promise.all([image(phone ? page1s : page1), image(photoUrl), image(phone ? still1s : still1)]); T0.load = .5;
     story = new Story(wall, new Boards(wall, { page: pg, photo, still }, phone), { phone }); story.moved = say; measure();
+    // while the lime disc is on its way there is no other lime thing on the screen; it ends as the button
+    story.lime = (on) => talk.hold(on ? '' : 'away'); story.corner = () => ({ x: page.w - Math.max(18, Math.min(52, page.w * .034)) - 62, y: innerHeight - 47, size: 50 });
     wall.load(['store', 'shiva', 'tanjore'].map((id) => pics[`../city/plates/${id}${phone ? '-s' : ''}.webp`]), phone ? [960, 600] : [1600, 1000]).then(() => { T0.load = 1; tileImgs.forEach((i) => { i.loading = 'eager'; }); });
   } else { letters.set(1); root.classList.add('is-awake'); awake = true; talk.enter(); }
 

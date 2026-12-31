@@ -1,6 +1,7 @@
 // Every word on the Work and Solutions pages, in one place and free of any one look. The
-// three designs all read from here. Names, labels and lines follow the shared word list for
-// version 2. Nothing here claims a launch, a result or a client that was not checked.
+// three designs all read from here. The features come from the shared list of what we do
+// (/mnt/project-files/v2/content/what-we-do.md). Each one was seen working in the project it
+// is named under. Nothing here states whether a project is live, and no result is claimed.
 import khadiD from '../pages/img/khadi-desktop-product.webp';
 import khadiP from '../pages/img/khadi-phone-home.webp';
 import shivaD from '../pages/img/shiva-desktop-product.webp';
@@ -20,41 +21,122 @@ const film = (id) => ({ film: films[`../sites/films/${id}.mp4`], poster: posters
 
 export const WORK_PAGE = {
   title: 'Find the one closest to yours.',
-  line: 'Five websites and a sales dashboard. Open any of them and look around.',
+  line: 'Six projects. Press anything we built and watch it work.',
+  site: 'The whole site', built: 'What we built', also: 'Also in it',
   open: 'Open project',
   like: 'One like this',
-  yours: { word: 'Yours', title: 'The next one is yours.', field: 'Your business name', hint: 'Type your business name', after: 'Now tell me what it should do.' },
+  yours: { word: 'Yours', title: 'The next one is yours.', field: 'Your business name', hint: 'Type your business name', after: 'Now tell us what it should do.' },
   end: { text: 'Not sure what you need?', link: 'See the solutions' },
 };
 
-// at: how far down the phone picture its best part is. tint: the project's own light. deep: its darkest colour. word: the trade in one word.
+// at: how far down the phone picture its best part is. tint: the project's own light. deep: its
+// darkest colour. word: the trade in one word. built: the scenes in parts/, name first, then
+// what it does for the person buying. also: features to name without a scene.
 export const WORK = [
-  { id: 'khadi-india', key: 'khadi', at: '34%', trade: 'Herbal and beauty store', word: 'Beauty', client: 'Khadi India', kind: 'Custom Shopify theme', label: 'Preview build', line: 'The range arrives as a wrapped parcel that unties as you scroll.', tint: '#e9a21b', deep: '#1a3c27', wide: khadiD, tall: khadiP, ...film('khadi'), need: 'store', needKind: 'new' },
-  { id: 'daybreak-dashboard', key: 'daybreak', at: '0%', trade: 'Sales dashboard', word: 'Sales', client: 'Daybreak Dashboard', kind: 'Sales dashboard', label: 'Design proposal, sample data', line: 'Every sales channel on one screen, and the day told in a sentence.', tint: '#ff9a4a', deep: '#1a35c4', wide: daybreakD, tall: daybreakP, poster: daybreakD, need: 'dashboard', needKind: 'dashboard' },
-  { id: 'shiva-opticals', key: 'shiva', at: '30%', trade: 'Eyewear store', word: 'Eyewear', client: 'Shiva Opticals', kind: 'Shopify theme', label: 'Preview build', line: 'The exact frame and colour stay in view from browsing to cart.', tint: '#d4bb8a', deep: '#0d2325', wide: shivaD, tall: shivaP, ...film('shiva'), need: 'store', needKind: 'new' },
-  { id: 'tanjore', key: 'tanjore', at: '38%', trade: 'Restaurant website', word: 'Food', client: 'Tanjore', kind: 'WordPress website', label: 'Preview build', line: 'The food and the room come first, with Menu, Visit and Catering in reach.', tint: '#e0683f', deep: '#7b1c13', wide: tanjoreD, tall: tanjoreP, ...film('tanjore'), need: 'website', needKind: 'company' },
-  { id: 'chothu-ram-sant-ram', key: 'crsr', at: '42%', trade: 'Industrial catalogue', word: 'Tools', client: 'Chothu Ram Sant Ram', kind: 'WordPress and WooCommerce', label: 'Preview build', line: 'Find the exact tool by specification, then send one enquiry for many.', tint: '#e2583f', deep: '#1d292f', wide: crsrD, tall: crsrP, ...film('crsr'), need: 'website', needKind: 'company' },
-  { id: 'woodizm-studio', key: 'woodizm', at: '46%', trade: 'Home and decor store', word: 'Decor', client: 'Woodizm Studio', kind: 'Shopify storefront', label: 'Proposal', line: 'Two coaster sets open the shop, shown for what they are made of.', tint: '#88d8ee', deep: '#56372c', wide: woodizmD, tall: woodizmP, ...film('woodizm'), need: 'store', needKind: 'new' },
+  { id: 'khadi-india', key: 'khadi', at: '34%', trade: 'Herbal and beauty store', word: 'Beauty', client: 'Khadi India', kind: 'Shopify',
+    line: 'A shopper on a phone never has to scroll back up to buy.',
+    built: [
+      { id: 'bar', name: 'Sticky buy bar', gain: 'The price and Add to cart follow the thumb down the page.' },
+      { id: 'cart', name: 'Cart with coupons', gain: 'It opens on the same page, so nobody loses their place.' },
+      { id: 'quick', name: 'Quick add', gain: 'One press takes it off the shelf and into the cart.' }],
+    also: ['Mega menu by herb', 'Search', 'Wishlist', 'Pincode check', 'Policy pages'],
+    tint: '#e9a21b', deep: '#1a3c27', wide: khadiD, tall: khadiP, ...film('khadi'), need: 'store', needKind: 'new' },
+  { id: 'daybreak-dashboard', key: 'daybreak', at: '0%', trade: 'Sales dashboard', word: 'Sales', client: 'Daybreak Dashboard', kind: 'Software',
+    line: 'The morning report reads itself out before the first meeting.',
+    built: [
+      { id: 'sentence', name: 'The day in a sentence', gain: 'What happened and why, in words.' },
+      { id: 'why', name: 'Why it moved', gain: 'Press a number that fell and it tells you the reason.' },
+      { id: 'missing', name: 'Missing files', gain: 'It spots the gap before anyone trusts the total.' }],
+    also: ['Every channel on one map', 'Weekly goal', 'Drop a file in', 'Phone layout'], note: 'The numbers here are made up.',
+    tint: '#ff9a4a', deep: '#1a35c4', wide: daybreakD, tall: daybreakP, ...film('daybreak'), need: 'dashboard', needKind: 'dashboard' },
+  { id: 'shiva-opticals', key: 'shiva', at: '30%', trade: 'Eyewear store', word: 'Eyewear', client: 'Shiva Opticals', kind: 'Shopify',
+    line: 'Out of 520 frames, the exact one they picked is the one in the cart.',
+    built: [
+      { id: 'colour', name: 'The exact colour', gain: 'Photo, name and cart all show the one they picked.' },
+      { id: 'shape', name: 'Browse by shape', gain: 'People know the shape before they know the brand.' },
+      { id: 'compare', name: 'Compare', gain: 'Two frames side by side, down to the millimetre.' }],
+    also: ['Sticky buy bar', 'Home testing requests', 'Mega menu by wearer and brand', 'Day and night looks'],
+    tint: '#d4bb8a', deep: '#0d2325', wide: shivaD, tall: shivaP, ...film('shiva'), need: 'store', needKind: 'new' },
+  { id: 'tanjore', key: 'tanjore', at: '38%', trade: 'Restaurant website', word: 'Food', client: 'Tanjore', kind: 'WordPress',
+    line: 'The menu answers a search, and the chat answers the rest.',
+    built: [
+      { id: 'menu', name: 'Menu search', gain: 'Type dosa and every dosa comes up.' },
+      { id: 'chat', name: 'Chat with answers', gain: 'Hours, menu and catering, from the café’s own FAQs.' },
+      { id: 'whatsapp', name: 'WhatsApp in reach', gain: 'One press from anywhere on the site.' }],
+    also: ['An 80 dish menu loaded', 'Catering and franchise forms', 'Mega menu'],
+    tint: '#e0683f', deep: '#7b1c13', wide: tanjoreD, tall: tanjoreP, ...film('tanjore'), need: 'website', needKind: 'company' },
+  { id: 'chothu-ram-sant-ram', key: 'crsr', at: '42%', trade: 'Industrial catalogue', word: 'Tools', client: 'Chothu Ram Sant Ram', kind: 'WooCommerce',
+    line: 'A buyer with half a product code finds the tool and sends one enquiry for the lot.',
+    built: [
+      { id: 'search', name: 'Search by code', gain: 'Four digits are enough to find the tool.' },
+      { id: 'filter', name: 'Filters by spec', gain: 'Seven of them, diameter and grade included.' },
+      { id: 'tray', name: 'One enquiry', gain: 'Buyers collect a list and send it once.' }],
+    also: ['Compare', 'WhatsApp button', 'Menu by family and brand', 'Form consent and policies'],
+    tint: '#e2583f', deep: '#1d292f', wide: crsrD, tall: crsrP, ...film('crsr'), need: 'store', needKind: 'new' },
+  { id: 'woodizm-studio', key: 'woodizm', at: '46%', trade: 'Home and decor store', word: 'Decor', client: 'Woodizm Studio', kind: 'Shopify',
+    line: 'The old store’s 27 products came across with their photos and prices.',
+    built: [
+      { id: 'moved', name: 'Products moved over', gain: 'Nobody types the catalogue in again.' },
+      { id: 'bag', name: 'A bag that adds up', gain: 'Change the number and the total follows.' },
+      { id: 'sort', name: 'Filter and sort', gain: 'Clocks only, dearest first, in two presses.' }],
+    also: ['Two looks to choose from', 'Search', 'Gifting page'],
+    tint: '#88d8ee', deep: '#56372c', wide: woodizmD, tall: woodizmP, ...film('woodizm'), need: 'store', needKind: 'move' },
 ];
 
 export const SOLUTIONS_PAGE = {
   title: 'Which of these sounds like you?',
-  line: 'Pick a problem and see it fixed. You can take more than one.',
-  sides: { site: { label: 'For your customers', name: 'Websites' }, tool: { label: 'For your team', name: 'Business tools' } },
-  fix: 'Fix it', undo: 'Show the mess', gets: 'You get', about: "Let's talk about", add: 'Add to my list', added: 'On your list',
-  sample: 'Sample screen, made for this page', like: 'Built like this',
-  other: { title: 'None of these?', text: 'Tell me in your own words.', link: "Let's talk" },
+  line: 'Pick the one that hurts and see it fixed. You can take more than one.',
+  groups: [
+    { id: 'site', name: 'Stores and websites', line: 'What your customers see' },
+    { id: 'tool', name: 'Business software', line: 'What your team works in' },
+    { id: 'market', name: 'Marketing engineering', line: 'For a new site or the one you have' }],
+  fix: 'Fix it', undo: 'Break it again', gets: 'What you get', about: "Let's talk about", add: 'Add to my list', added: 'On your list',
+  like: 'See it in',
+  other: { title: 'None of these?', text: 'Tell us in your own words.', link: "Let's talk" },
   work: 'See the work',
 };
 
+// pain: the problem in an owner's words. name and talk: the solution, and how it reads after
+// "Let's talk about". line: what changes for the business. gets: from the shared list, in the
+// order Press it, Built, Offered. proof: the projects where a visitor can press it.
 // before, after: the problem and its fix in one word each, for the design that is made of words.
 export const SOLUTIONS = [
-  { id: 'store', wish: 'New orders', side: 'site', pain: 'Orders still come through DMs and calls.', name: 'Shopify stores', talk: 'stores', line: 'Designed, stocked and ready to sell.', gets: ['A look drawn from what you sell', 'Products, photos and prices loaded', 'Sticky cart, WhatsApp button, coupons', 'Pages that search engines can read'], proof: ['khadi-india', 'shiva-opticals', 'woodizm-studio'], kinds: [['new', 'A new store'], ['redesign', 'A redesign'], ['move', 'Moving to Shopify'], ['fix', 'A fix']], before: 'DMs', after: 'Store', tint: '#ff8a5c' },
-  { id: 'landing', wish: 'New enquiries', side: 'site', pain: 'The ads get clicks, not enquiries.', name: 'Landing pages', talk: 'landing pages', line: 'One offer, one page, one button.', gets: ['A headline that matches your ad', 'One clear button from top to bottom', 'A form people finish', 'Fast on a phone'], proof: [], kinds: [['product', 'A product or offer'], ['campaign', 'An ad campaign'], ['launch', 'A launch']], before: 'Clicks', after: 'Landing', tint: '#ffd23f' },
-  { id: 'website', wish: 'A link worth sending', side: 'site', pain: 'The website undersells the work.', name: 'Agency and company websites', talk: 'websites', line: 'Your best work up front, and one easy way to get in touch.', gets: ['A brand look of your own', 'Work and services, quick to read', 'An enquiry step on every page', 'Titles and pages built for search'], proof: ['tanjore', 'chothu-ram-sant-ram'], kinds: [['agency', 'An agency'], ['company', 'A company'], ['personal', 'A personal brand']], before: 'Dated', after: 'Website', tint: '#7ad7c1' },
-  { id: 'dashboard', wish: "Yesterday's numbers", side: 'tool', pain: 'The numbers live in five places.', name: 'Dashboards and task trackers', talk: 'dashboards', line: "Today's numbers and open tasks on one screen.", gets: ['Every channel on one screen', 'The day told in a sentence', 'Tasks with a name and a date', 'Works on your phone'], proof: ['daybreak-dashboard'], kinds: [['dashboard', 'A dashboard'], ['tracker', 'A task tracker']], before: 'Tabs', after: 'Dashboard', tint: '#6d8bff' },
-  { id: 'systems', wish: 'All in one place', side: 'tool', pain: 'The business runs on spreadsheets.', name: 'CRM, ERP and HRMS', talk: 'systems', line: 'Customers, stock and staff in one system, built around how you work.', gets: ['CRM: customers and follow-ups', 'ERP: stock, orders and bills', 'HRMS: attendance, leave and pay', 'Change one, the others know'], proof: [], kinds: [['crm', 'A CRM'], ['erp', 'An ERP'], ['hrms', 'An HRMS']], before: 'Sheets', after: 'System', tint: '#5fd38d' },
-  { id: 'automation', wish: 'The busywork done', side: 'tool', pain: 'Someone copies and pastes all day.', name: 'Automation and AI', talk: 'automation', line: 'The repeat work runs itself, and AI writes the first draft.', gets: ['Bills, stock and messages that update themselves', 'Reminders that send themselves', 'An assistant that answers from your files', 'A person asked when it matters'], proof: [], kinds: [['workflow', 'A workflow'], ['ai', 'An AI assistant']], before: 'Paste', after: 'Automatic', tint: '#b78cff' },
+  { id: 'store', group: 'site', name: 'Shopify stores', short: 'Store', talk: 'a store', pain: 'You’re fixing the store at midnight instead of running the business.',
+    line: 'We build it and load the products. After that you change prices and offers yourself.',
+    gets: ['Sticky cart, quick add and coupons', 'Filters, search and compare', 'WhatsApp in reach on every page', 'Products, photos and prices loaded', 'Offers and photos you change yourself', 'Domain, hosting and code in your name'],
+    proof: ['khadi-india', 'shiva-opticals', 'woodizm-studio'], kinds: [['new', 'A new store'], ['redesign', 'A redesign'], ['move', 'Moving to Shopify'], ['fix', 'A fix']], before: 'Midnight', after: 'Store', tint: '#ff8a5c' },
+  { id: 'landing', group: 'site', name: 'Landing pages', short: 'Landing', talk: 'a landing page', pain: 'The ads get clicks and the phone stays quiet.',
+    line: 'The page says what the ad said, and asks for one thing.',
+    gets: ['A headline that matches the ad', 'One button, always in reach', 'A short form that reaches your WhatsApp', 'A link that looks right when it’s shared', 'Presses counted for each ad'],
+    proof: [], kinds: [['product', 'A product or offer'], ['campaign', 'An ad campaign'], ['launch', 'A launch']], before: 'Clicks', after: 'Calls', tint: '#ffd23f' },
+  { id: 'website', group: 'site', name: 'Company websites', short: 'Website', talk: 'a website', pain: 'The website looks old and nobody in the office can change it.',
+    line: 'Your work comes first, and anyone in the office can edit a page.',
+    gets: ['A menu that shows everything you do', 'Search by name or product code', 'One enquiry for many products', 'A chat that answers from your FAQs', 'Pages your team edits without us'],
+    proof: ['tanjore', 'chothu-ram-sant-ram'], kinds: [['agency', 'An agency'], ['company', 'A company'], ['personal', 'A personal brand']], before: 'Dated', after: 'Website', tint: '#7ad7c1' },
+  { id: 'dashboard', group: 'tool', name: 'Dashboards and task trackers', short: 'Dashboard', talk: 'a dashboard', pain: 'Every report starts with five files.',
+    line: 'The files go in once. The day comes back as a sentence.',
+    gets: ['The day in one sentence, with the reason', 'Every channel on one screen', 'Missing files spotted', 'An alert when a number passes its limit', 'Tasks with a name and a date'],
+    proof: ['daybreak-dashboard'], kinds: [['dashboard', 'A dashboard'], ['tracker', 'A task tracker']], before: 'Files', after: 'Answer', tint: '#6d8bff' },
+  { id: 'systems', group: 'tool', name: 'CRM, ERP and HRMS', short: 'Systems', talk: 'a system', pain: 'Nobody remembers who promised the customer what.',
+    line: 'Customers, orders, stock and staff sit in one place, built around how you work.',
+    gets: ['Customers, enquiries and follow-ups', 'Orders, stock, purchases and money', 'Staff, attendance, leave and pay', 'Owners, managers and staff each see their part', 'Your Excel files brought in and checked', 'Backups, and updates that can be undone'],
+    proof: [], kinds: [['crm', 'A CRM'], ['erp', 'An ERP'], ['hrms', 'An HRMS']], before: 'Memory', after: 'System', tint: '#5fd38d' },
+  { id: 'automation', group: 'tool', name: 'Automation and AI', short: 'Automation', talk: 'automation', pain: 'Someone types the same order into three places.',
+    line: 'It’s typed once and the rest fills itself in.',
+    gets: ['Sheets, store and stock kept in step', 'Reports and reminders on a schedule', 'AI drafts the reply, a person approves it', 'Photos sorted and matched to products'],
+    proof: [], kinds: [['workflow', 'A workflow'], ['ai', 'An AI assistant']], before: 'Typing', after: 'Done', tint: '#b78cff' },
+  { id: 'seo', group: 'market', name: 'SEO', short: 'Search', talk: 'SEO', pain: 'People search for what you sell and land on someone else.',
+    line: 'Everything people type about what you sell gets a page Google can read.',
+    gets: ['A page for each thing people search', 'Titles written for what they type', 'Price and stock shown in the result', 'Old links sent on to the new pages', 'Guides that answer a question'],
+    proof: ['khadi-india', 'shiva-opticals'], kinds: [], before: 'Lost', after: 'Found', tint: '#8fb4ff' },
+  { id: 'speed', group: 'market', name: 'Speed and checkout', short: 'Speed', talk: 'speed', pain: 'You’ve been told nothing can be done about the speed.',
+    line: 'We find what’s slow and take it out, on the store you already have.',
+    gets: ['Photos sized for each screen', 'Apps replaced by code in the theme', 'Heavy things load after the page opens', 'UPI, cards and cash on delivery set up', 'Tested on slow phones and slow data'],
+    proof: [], kinds: [], before: 'Loading', after: 'Open', tint: '#ffb27d' },
+  { id: 'conversion', group: 'market', name: 'Conversion tracking', short: 'Tracking', talk: 'tracking', pain: 'You get visitors, but they don’t buy.',
+    line: 'Every step is counted from first load to checkout, so you see where people leave.',
+    gets: ['Every step to checkout counted', 'Presses and forms per page and per ad', 'One change at a time, compared', 'A follow-up when a cart is left behind'],
+    proof: [], kinds: [], before: 'Guessing', after: 'Knowing', tint: '#e58ad8' },
 ];
 
 export const project = (id) => WORK.find((w) => w.id === id);

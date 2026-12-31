@@ -14,7 +14,7 @@ export class Bed {
     Object.assign(this, { x, y, w, high, gap, flat, top, tall }); const { canvas: c, lines } = this, r = Math.min(3, window.devicePixelRatio || 1); this.ratio = r;
     c.width = Math.round(wide * r); c.height = Math.round(tall * r); c.style.width = `${wide}px`; c.style.height = `${tall}px`; c.style.top = `${top}px`;
     const old = this.letters; this.letters = []; const n = lines.length, s = lines.map((_, i) => (n - i) ** 1.1), sum = s.reduce((a, b) => a + b); this.share = s.map((v) => v / sum);
-    lines.forEach((t, l) => setWord(t, x, w, .13).forEach((b, i) => { if (b.c === ' ') return; const k = this.letters.length; this.letters.push({ c: b.c, line: l, i, x: b.x, w: b.w, m: b.x + b.w / 2, h: old[k]?.h ?? 0, v: old[k]?.v ?? 0, up: old[k]?.up ?? this.up, at: 1e9 }); }));
+    lines.forEach((t, l) => setWord(t, x, w, .13).forEach((b, i) => { if (b.c === ' ') return; const k = this.letters.length; this.letters.push({ c: b.c, line: l, i, x: b.x, w: b.w, m: b.x + b.w / 2, h: old[k]?.h ?? 0, v: old[k]?.v ?? 0, up: old[k]?.up ?? this.up, rise: old[k]?.rise ?? this.up, at: 1e9 }); }));
     this.rows = lines.map((_, l) => this.letters.filter((b) => b.line === l)); this.base = y + n * high + (n - 1) * gap; this.drawn = null;
   }
   // stands every letter up (1) or lays it flat (0), as a wave from a place
@@ -27,17 +27,18 @@ export class Bed {
   // between two letters it goes from one height to the other
   between(l, x, f) { const r = this.rows[l]; let i = 0; while (i < r.length - 1 && r[i + 1].m < x) i++; const a = r[i], b = r[Math.min(i + 1, r.length - 1)], k = b === a ? 0 : clamp((x - a.m) / (b.m - a.m)); return mix(f(a), f(b), k); }
   level(l, x) { return this.between(l, x, (b) => b.h); }
-  standing(l, x) { return this.between(l, x, (b) => b.up); }
+  standing(l, x) { return this.between(l, x, (b) => b.rise); }
   space(l, x) { return this.gap * mix(.35, 1, this.standing(l, x)); }
 
   // load: { x, reach, deep }: something lies at x and has sunk in `deep` pixels
   step(dt, load) {
     this.time += dt; const { rows, high, flat } = this, n = Math.max(1, Math.round(dt * 240)), h = dt / n; let moved = 0;
     for (const b of this.letters) if (this.time >= b.at) { b.up = b.next; b.at = 1e9; b.v += (b.next ? 1 : -1) * high * 5; }
+    for (const b of this.letters) if (b.rise !== b.up) { const d = b.up - b.rise, s = dt / .15; b.rise = Math.abs(d) <= s ? b.up : b.rise + Math.sign(d) * s; }
     for (let s = 0; s < n; s++) rows.forEach((r, l) => {
       const deep = load ? load.deep * this.share[l] * (l ? 1 : 1.05) : 0, reach = load ? load.reach * (1 + l * .28) : 1;
       for (let i = 0; i < r.length; i++) {
-        const b = r[i], rest = mix(flat, high, b.up), w = deep > 0 ? Math.exp(-(((b.m - load.x) / reach) ** 2)) : 0, most = Math.max(flat * .6, rest - deep * w);
+        const b = r[i], rest = mix(flat, high, b.up), w = deep > 0 ? Math.exp(-(((b.m - load.x) / reach) ** 2)) : 0, most = Math.max(flat * .6, mix(flat, high, b.rise) - deep * w);
         const pull = ((r[i - 1]?.h ?? b.h) + (r[i + 1]?.h ?? b.h) - 2 * b.h) * 260;
         b.v += ((rest - b.h) * 330 + pull - b.v * 9.5) * h; b.h += b.v * h;
         if (w > .02 && b.h > most) { b.h = most; if (b.v > 0) b.v *= 1 - w; } if (b.h < flat * .5) { b.h = flat * .5; b.v = Math.abs(b.v) * .3; }

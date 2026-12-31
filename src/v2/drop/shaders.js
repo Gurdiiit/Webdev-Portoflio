@@ -4,16 +4,16 @@
 // the few pieces near it, so thirty pieces cost no more than the ground they cover.
 export const MOST = 48;
 export const GEL_VS = `
-layout(location = 0) in uvec4 aA; layout(location = 1) in uvec4 aB; layout(location = 2) in uvec4 aC; layout(location = 3) in vec2 aAt;
+layout(location = 0) in uvec4 aA; layout(location = 1) in uvec4 aB; layout(location = 2) in uvec4 aC; layout(location = 3) in uvec4 aD; layout(location = 4) in vec2 aAt;
 uniform vec2 uView; uniform float uTile;
-flat out uvec4 vA, vB, vC; out vec2 vP;
+flat out uvec4 vA, vB, vC, vD; out vec2 vP;
 void main() {
-  vP = aAt + vec2(gl_VertexID & 1, gl_VertexID >> 1)*uTile; vA = aA; vB = aB; vC = aC;
+  vP = aAt + vec2(gl_VertexID & 1, gl_VertexID >> 1)*uTile; vA = aA; vB = aB; vC = aC; vD = aD;
   vec2 q = vP/uView*2. - 1.; gl_Position = vec4(q.x, -q.y, 0., 1.);
 }`;
 
 export const GEL_FS = `
-flat in uvec4 vA, vB, vC; in vec2 vP; out vec4 o;
+flat in uvec4 vA, vB, vC, vD; in vec2 vP; out vec4 o;
 uniform vec4 uP[${MOST}];   // middle, half its size
 uniform vec4 uQ[${MOST}];   // corner, how wide its round edge is, how far it melts, 1 for a ball
 uniform vec4 uC[${MOST}];   // how much dawn, how much daylight, how clear, how it glows
@@ -77,11 +77,11 @@ void shade(float d, vec2 g, float bev, vec4 tone, vec3 own, vec2 mid, float ther
 
 void main() {
   float d = 1e3, bev = 1., layer = -1., there = 0.; vec2 g = vec2(0., 1.), mid = vec2(0.); vec4 tone = vec4(0.); vec3 own = vec3(0.);
-  for (int k = 0; k < 12; k++) {
-    uint i = k < 4 ? vA[k] : k < 8 ? vB[k - 4] : vC[k - 8]; if (i == 255u) break;
+  for (int k = 0; k < 16; k++) {
+    uint i = k < 4 ? vA[k] : k < 8 ? vB[k - 4] : k < 12 ? vC[k - 8] : vD[k - 12]; if (i == 255u) break;
     vec4 P = uP[i], Q = uQ[i], C = uC[i], T = uR[i]; vec2 p = vP - P.xy, q = vec2(p.x*T.x + p.y*T.y, p.y*T.x - p.x*T.y);
-    vec3 s = Q.w > .5 ? egg(q, P.zw) : box(q, P.zw, min(Q.x, min(P.z, P.w))); s.yz = vec2(s.y*T.x - s.z*T.y, s.z*T.x + s.y*T.y);
-    vec2 in_ = clamp(q, -P.zw, P.zw); vec3 c = Q.w > .5 ? sky(vec2(in_.x/P.z*.3 + .5, .5 + .56*in_.y/P.w)) : sky(vec2((P.x + in_.x - uSky.x)/uSky.z, mix(.5 + .36*in_.y/P.w, (P.y + in_.y - uSky.y)/uSky.w, .5)));
+    vec3 s = Q.w > .99 ? egg(q, P.zw) : Q.w < .01 ? box(q, P.zw, min(Q.x, min(P.z, P.w))) : mix(box(q, P.zw, min(Q.x, min(P.z, P.w))), egg(q, P.zw), Q.w); s.yz = vec2(s.y*T.x - s.z*T.y, s.z*T.x + s.y*T.y);
+    vec2 in_ = clamp(q, -P.zw, P.zw); vec3 c = sky(mix(vec2((P.x + in_.x - uSky.x)/uSky.z, mix(.5 + .36*in_.y/P.w, (P.y + in_.y - uSky.y)/uSky.w, .5)), vec2(in_.x/P.z*.3 + .5, .5 + .56*in_.y/P.w), Q.w));
     if (C.w > .004) shine(s.x, s.yz, c, C.w*T.w);
     if (T.z != layer) { if (layer >= 0.) shade(d, g, bev, tone, own, mid, there); d = s.x; g = s.yz; bev = Q.y; tone = C; own = c; mid = P.xy; there = T.w; layer = T.z; continue; }
     float h = Q.z > 0. ? clamp(.5 + .5*(d - s.x)/Q.z, 0., 1.) : step(s.x, d);

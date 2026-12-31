@@ -3,7 +3,7 @@
 import { GEL_VS, GEL_FS, MOST } from './shaders.js';
 import { Program, Pace, texture, params, clamp } from '../lib/gl.js';
 
-const TILE = 44, MANY = 12;
+const TILE = 44, MANY = 16, SIZE = MANY + 8;
 export class Gel {
   constructor(canvas, { phone = false } = {}) {
     const keep = new URLSearchParams(location.search).has('film');
@@ -12,9 +12,9 @@ export class Gel {
     this.program = new Program(gl, GEL_VS, GEL_FS, 'gel');
     texture(gl, 0, gl.TEXTURE_2D, (t) => { gl.texImage2D(t, 0, gl.RGBA, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array(4)); params(gl, t); });
     this.vao = gl.createVertexArray(); gl.bindVertexArray(this.vao); this.buf = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, this.buf);
-    // twelve piece numbers and a place, twenty bytes a square
-    for (const l of [0, 1, 2]) { gl.enableVertexAttribArray(l); gl.vertexAttribIPointer(l, 4, gl.UNSIGNED_BYTE, 20, l * 4); gl.vertexAttribDivisor(l, 1); }
-    gl.enableVertexAttribArray(3); gl.vertexAttribPointer(3, 2, gl.FLOAT, false, 20, 12); gl.vertexAttribDivisor(3, 1); gl.bindVertexArray(null);
+    // sixteen piece numbers and a place, 24 bytes a square
+    for (const l of [0, 1, 2, 3]) { gl.enableVertexAttribArray(l); gl.vertexAttribIPointer(l, 4, gl.UNSIGNED_BYTE, SIZE, l * 4); gl.vertexAttribDivisor(l, 1); }
+    gl.enableVertexAttribArray(4); gl.vertexAttribPointer(4, 2, gl.FLOAT, false, SIZE, MANY); gl.vertexAttribDivisor(4, 1); gl.bindVertexArray(null);
     this.P = new Float32Array(MOST * 4); this.Q = new Float32Array(MOST * 4); this.C = new Float32Array(MOST * 4); this.R = new Float32Array(MOST * 4);
     this.resize();
   }
@@ -22,8 +22,8 @@ export class Gel {
   resize() {
     const { canvas: c, gl } = this, r = this.pace.ratio; this.w = c.clientWidth; this.h = c.clientHeight; const w = Math.round(this.w * r), h = Math.round(this.h * r);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } gl.viewport(0, 0, w, h); this.ratio = r;
-    this.nx = Math.ceil(this.w / TILE); this.ny = Math.ceil(this.h / TILE); const n = this.nx * this.ny; this.data = new ArrayBuffer(n * 20); this.u8 = new Uint8Array(this.data); this.f32 = new Float32Array(this.data); this.count = new Uint8Array(n);
-    gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.bufferData(gl.ARRAY_BUFFER, n * 20, gl.DYNAMIC_DRAW);
+    this.nx = Math.ceil(this.w / TILE); this.ny = Math.ceil(this.h / TILE); const n = this.nx * this.ny; this.data = new ArrayBuffer(n * SIZE); this.u8 = new Uint8Array(this.data); this.f32 = new Float32Array(this.data); this.count = new Uint8Array(n);
+    gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.bufferData(gl.ARRAY_BUFFER, n * SIZE, gl.DYNAMIC_DRAW);
   }
   // A piece: middle x, y; half its width and height; corner r; edge `bev`; `melt` in pixels;
   // `ball`; tones dawn, light, clear, glow; turn in radians; layer; how much of it is there
@@ -41,9 +41,9 @@ export class Gel {
       const x0 = clamp(Math.floor((p.x - hx) / TILE), 0, nx), x1 = clamp(Math.ceil((p.x + hx) / TILE), 0, nx), y0 = clamp(Math.floor((p.y - hy) / TILE), 0, ny), y1 = clamp(Math.ceil((p.y + hy) / TILE), 0, ny);
       for (let y = y0; y < y1; y++) for (let x = x0; x < x1; x++) { const t = y * nx + x; if (count[t] < MANY) (lists[t] ||= new Uint8Array(MANY))[count[t]++] = i; }
     });
-    for (let t = 0; t < nx * ny; t++) if (count[t]) { const b = n * 20; for (let k = 0; k < MANY; k++) u8[b + k] = k < count[t] ? lists[t][k] : 255; f32[n * 5 + 3] = (t % nx) * TILE; f32[n * 5 + 4] = ((t / nx) | 0) * TILE; n++; }
+    for (let t = 0; t < nx * ny; t++) if (count[t]) { const b = n * SIZE; for (let k = 0; k < MANY; k++) u8[b + k] = k < count[t] ? lists[t][k] : 255; const f = (b + MANY) / 4; f32[f] = (t % nx) * TILE; f32[f + 1] = ((t / nx) | 0) * TILE; n++; }
     gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); if (!n) return;
-    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, u8, 0, n * 20);
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.bindBuffer(gl.ARRAY_BUFFER, this.buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, u8, 0, n * SIZE);
     this.program.use().set({ uView: [this.w, this.h], uTile: TILE, uPx: 1 / this.ratio, uT: this.time, uKey: this.key, uFar: far, uSky: this.sky, uPatch: this.patch, uBack: { unit: 0 }, 'uP[0]': { many: '4', list: P }, 'uQ[0]': { many: '4', list: Q }, 'uC[0]': { many: '4', list: C }, 'uR[0]': { many: '4', list: R } });
     gl.bindVertexArray(this.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
   }

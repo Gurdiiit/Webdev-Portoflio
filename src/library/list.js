@@ -50,7 +50,7 @@ export const ELEMENTS = [
   },
   {
     id: 'quantity', group: 'buttons', name: 'Quantity picker', tall: [170, 210],
-    does: 'Change how many with one thumb, and the price follows.',
+    does: 'Change how many, and the price changes with it.',
     also: 'stepper, number, plus minus',
     in: ['khadi-india', 'shiva-opticals', 'woodizm-studio', 'chothu-ram-sant-ram'],
   },
@@ -70,13 +70,13 @@ export const ELEMENTS = [
   /* ---------- first look ---------- */
   {
     id: 'first-banner', group: 'first-look', name: 'First banner', lay: 'wide', tall: [600, 640],
-    does: 'What the store sells and where to press, before anyone scrolls.',
+    does: 'Says what the store sells and gives the customer one thing to press.',
     also: 'hero, opening, landing, motion',
     in: ['khadi-india', 'shiva-opticals', 'tanjore', 'chothu-ram-sant-ram', 'woodizm-studio'],
   },
   {
     id: 'garland', group: 'first-look', name: 'Products on a thread', lay: 'wide', tall: [560, 600],
-    does: 'Best sellers a customer can push, so they stop and look.',
+    does: 'Best sellers hang on a thread, and a push sets them swinging.',
     also: 'hero, carousel, swing, physics',
     in: ['khadi-india'],
   },
@@ -88,7 +88,7 @@ export const ELEMENTS = [
   },
   {
     id: 'picture-frames', group: 'first-look', name: 'Picture frames', lay: 'cards', tall: [360, 400], show: false,
-    does: 'Pictures sit in a shape of the store’s own, so they are remembered as that store’s.',
+    does: 'Pictures sit in the store’s own shape: an arch, a polaroid, a stitched edge.',
     also: 'image, photo, mask, arch, polaroid',
     in: ['khadi-india', 'tanjore', 'woodizm-studio', 'shiva-opticals'],
   },
@@ -126,45 +126,45 @@ export const ELEMENTS = [
   },
   {
     id: 'footer', group: 'menus', name: 'Footer', lay: 'wide', tall: [560, 440], show: false,
-    does: 'What people look for last: the menu, the hours, how to get in touch.',
+    does: 'Where people scroll to for the hours, the address and the policies.',
     also: 'bottom of the page, contact, opening hours',
     in: ['tanjore', 'khadi-india'],
   },
 
   /* ---------- finding a product ---------- */
   {
-    id: 'search', group: 'finding', name: 'Search as you type', lay: 'cards', tall: [440, 460], show: false,
+    id: 'search', group: 'finding', name: 'Search as you type', lay: 'cards', tall: [440, 460],
     does: 'Answers from the first letters, by name or by product code.',
     also: 'find, autocomplete, sku, suggestions',
     in: ['tanjore', 'chothu-ram-sant-ram'],
   },
   {
-    id: 'filters', group: 'finding', name: 'Filters', lay: 'wide', tall: [620, 600], show: false,
+    id: 'filters', group: 'finding', name: 'Filters', lay: 'wide', tall: [620, 600],
     does: 'Shows how many are left before a customer presses, so no filter leads to an empty page.',
     also: 'facets, sort, narrow, brand, shape',
     in: ['shiva-opticals'],
   },
   {
     id: 'shop-by', group: 'finding', name: 'Shop by need', lay: 'cards', tall: [470, 480], show: false,
-    does: 'For customers who know the shape of their face, or the herb they trust, and no product names.',
+    does: 'For customers who know the herb or the frame shape they want, and no product names.',
     also: 'concern, ingredient, shape, category, herb',
     in: ['khadi-india', 'shiva-opticals'],
   },
   {
-    id: 'product-card', group: 'finding', name: 'Product card with quick add', lay: 'cards', tall: [540, 540], show: false,
-    does: 'Picture, price and a button, so a sure customer can buy straight from the list.',
+    id: 'product-card', group: 'finding', name: 'Product card with quick add', lay: 'cards', tall: [540, 540],
+    does: 'A customer who is sure can buy straight from the list.',
     also: 'tile, grid, quick add, add to cart',
     in: ['khadi-india', 'shiva-opticals', 'chothu-ram-sant-ram'],
   },
   {
-    id: 'product-row', group: 'finding', name: 'Row of products', lay: 'wide', tall: [500, 560], show: false,
+    id: 'product-row', group: 'finding', name: 'Row of products', lay: 'wide', tall: [530, 570],
     does: 'A whole range in one row, by swipe, by drag or by arrow.',
     also: 'carousel, slider, scroller',
     in: ['khadi-india', 'shiva-opticals', 'woodizm-studio'],
   },
   {
     id: 'section-heading', group: 'finding', name: 'Section headings', lay: 'cards', tall: [230, 240], show: false,
-    does: 'Says what this stretch of the page holds, and links to all of it.',
+    does: 'Says what comes next, and links to all of it.',
     also: 'title, heading, view all, ruler',
     in: ['khadi-india', 'tanjore', 'woodizm-studio'],
   },
@@ -172,13 +172,13 @@ export const ELEMENTS = [
   /* ---------- product page ---------- */
   {
     id: 'product-pictures', group: 'product', name: 'Product pictures', lay: 'cards', tall: [470, 500], show: false,
-    does: 'Every side of the product, one press or one swipe each.',
+    does: 'Every picture of the product, a swipe apart.',
     also: 'gallery, images, thumbnails, zoom',
     in: ['khadi-india', 'shiva-opticals'],
   },
   {
     id: 'colour-picker', group: 'product', name: 'Colour picker', lay: 'wide', tall: [560, 500], show: false,
-    does: 'Picking a colour changes the picture, so customers see what will arrive.',
+    does: 'Pick a colour and the picture changes to the one that will arrive.',
     also: 'variant, swatch, option, size',
     in: ['shiva-opticals'],
   },
@@ -190,7 +190,7 @@ export const ELEMENTS = [
   },
   {
     id: 'facts', group: 'product', name: 'Facts at a glance', lay: 'cards', tall: [300, 310], show: false,
-    does: 'Size, material and fit in one small table, so nobody has to ask.',
+    does: 'What people ask at the counter, answered in one small table.',
     also: 'specifications, table, details, measurements',
     in: ['khadi-india', 'shiva-opticals', 'chothu-ram-sant-ram'],
   },
@@ -216,7 +216,7 @@ export const ELEMENTS = [
   },
   {
     id: 'origin', group: 'trust', name: 'Who is behind it', tall: [260, 260], show: false,
-    does: 'Where the store is and how long it has been there, for a customer’s first order.',
+    does: 'Where the store is and how long it has been there, for someone ordering the first time.',
     also: 'about, address, made in, since, heritage',
     in: ['khadi-india', 'shiva-opticals', 'chothu-ram-sant-ram'],
   },
@@ -242,19 +242,19 @@ export const ELEMENTS = [
   },
   {
     id: 'free-delivery', group: 'buying', name: 'Free delivery bar', lay: 'cards', tall: [280, 280], show: false,
-    does: 'Shows how close the cart is to free delivery while there is still time to add one more.',
+    does: 'Shows how much more makes delivery free.',
     also: 'shipping, progress, threshold, upsell',
     in: ['khadi-india'],
   },
   {
     id: 'offer-code', group: 'buying', name: 'Offer code', lay: 'cards', tall: [280, 280], show: false,
-    does: 'One press copies the code and one puts it in, so nobody mistypes it at checkout.',
+    does: 'One press copies the code and the next one puts it in.',
     also: 'coupon, discount, promo, voucher',
     in: ['khadi-india'],
   },
   {
     id: 'kits', group: 'buying', name: 'Kits', lay: 'cards', tall: [440, 440], show: false,
-    does: 'A set tied together, so one press buys all of it.',
+    does: 'A set tied together and bought with one press.',
     also: 'bundle, combo, gift set',
     in: ['khadi-india'],
   },
@@ -268,13 +268,13 @@ export const ELEMENTS = [
   },
   {
     id: 'whatsapp', group: 'asking', name: 'WhatsApp button', lay: 'cards', tall: [300, 300], show: false,
-    does: 'Opens WhatsApp with the message already started, so asking takes one press.',
+    does: 'Opens WhatsApp with the message already started.',
     also: 'chat, message, contact, click to chat',
     in: ['chothu-ram-sant-ram', 'tanjore'],
   },
   {
     id: 'chat', group: 'asking', name: 'Chat for common questions', lay: 'cards', tall: [540, 540], show: false,
-    does: 'Common questions, answered from the restaurant’s own list.',
+    does: 'Hours, menu and catering, answered from the café’s own list.',
     also: 'chatbot, faq, assistant, help',
     in: ['tanjore'],
   },
@@ -308,13 +308,13 @@ export const ELEMENTS = [
   },
   {
     id: 'drawings', group: 'materials', name: 'Drawings', lay: 'cards', tall: [420, 440], show: false,
-    does: 'Drawn line by line for one store, so no other store has them.',
+    does: 'Drawn line by line for one store. No other store has them.',
     also: 'illustration, icon, svg, kolam, herbs, line art',
     in: ['khadi-india', 'tanjore', 'shiva-opticals'],
   },
   {
     id: 'stitches', group: 'materials', name: 'Running stitch', lay: 'wide', tall: [260, 260], show: false,
-    does: 'One line of thread edges every button and card, so the whole store looks sewn by one hand.',
+    does: 'A line of thread runs round the buttons and cards, as if one hand had sewn the whole store.',
     also: 'border, dashed, outline, thread, needle',
     in: ['khadi-india'],
   },

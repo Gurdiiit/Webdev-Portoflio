@@ -13,6 +13,12 @@ export const FRAMES = [
   { id: '02v', pic: 'shiva-prada-02v', brand: 'Prada', model: '02V 2581/O1', price: 20330, shape: 'Round', mm: [51, 22, 140], colour: 'Brown' },
   { id: '21zv', pic: 'shiva-21zv', brand: 'Prada', model: '21ZV 11R/1O1 53', price: 27890, shape: 'Cat eye', mm: [53, 17, 145], colour: 'Green' },
 ];
+// the same frame in its other colours, for a row and for the filters
+export const SHELF = [
+  ...FRAMES,
+  { ...FRAMES[2], id: '02v-grey', pic: 'shiva-prada-02v-grey', model: '02V Grey', colour: 'Grey' },
+  { ...FRAMES[2], id: '02v-havana', pic: 'shiva-02v-havana', model: '02V 2AU1/O1', colour: 'Havana' },
+];
 
 export const mood = html`<section class="mood"><h4 class="serif">Find your frame of mind.</h4><div class="shapes">${Object.keys(SHAPES).map((s) => `<div class="shp">${shape(s, 132)}<span>${SHAPES[s][0]}${ic.arrow(14)}</span></div>`).join('')}</div></section>
 <section class="shelf">${FRAMES.map((f) => `<article class="fr"><img src="${pic(f.pic)}" alt=""><b>${f.brand}</b><span>${f.model.split(' ')[0]} · ${f.shape}</span><strong>₹${f.price.toLocaleString('en-IN')}</strong></article>`).join('')}</section>`;

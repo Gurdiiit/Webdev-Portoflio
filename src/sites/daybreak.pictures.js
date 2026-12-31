@@ -26,8 +26,9 @@ export function screens(el) {
     <button type="button" class="dp-switch" role="switch" aria-checked="false" aria-label="Light look"><span><i></i></span></button></div>`;
   const key = el.querySelector('.dp-switch'), wins = [...el.querySelectorAll('.dp-win > div')], time = clock();
   const turn = (light) => { el.classList.toggle('is-light', light); key.setAttribute('aria-checked', light); wins.forEach((w, i) => land(w, (4 - i) * 70)); };
-  key.addEventListener('click', () => { time.clear(); el.classList.add('is-in'); turn(!el.classList.contains('is-light')); });
-  return { time: 1500, play() { if (el.classList.contains('is-in')) return; el.classList.add('is-in'); time.after(1150, () => turn(true)); }, destroy: time.clear };
+  let touched = false;
+  key.addEventListener('click', () => { time.clear(); touched = true; turn(!el.classList.contains('is-light')); });
+  return { time: 1100, play() { if (!touched) time.after(350, () => turn(true)); }, destroy: time.clear };
 }
 
 // ---------- one filter: pick a line, and the total and every bar follow ----------

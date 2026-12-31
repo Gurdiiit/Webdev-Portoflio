@@ -23,6 +23,7 @@ export default {
     job: 'Sales came in as files, one from every channel, and someone built the weekly report from them by hand.',
     how: [
       'One person took it from the first questions to a working pilot.',
+      'Files are reviewed before they count.',
       { picture: 'screens', title: 'Five screens, one set', line: 'Buttons, menus and charts are made once and used on all five, in light and in dark.', by: 'React, TypeScript, Radix, design tokens' },
       { picture: 'filter', title: 'One filter', line: 'Pick a brand or a product and the charts follow.', by: 'Interactive charts, typed FastAPI contracts' },
       { picture: 'load', title: 'No blank screens', line: 'Each page loads only what it needs and keeps what it already has.', by: 'Pages in chunks, skeletons, TanStack Query cache' },

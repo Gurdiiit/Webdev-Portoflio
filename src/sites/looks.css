@@ -9,8 +9,8 @@
   --tour-radius: 10px;
   --tour-title: 560 19px/1.25 'DL Wide', var(--sans, system-ui, sans-serif);
   --tour-text: 400 16px/1.45 'DL Text', var(--sans, system-ui, sans-serif);
-  --tour-button: linear-gradient(#262c3b, #1d2230); --tour-button-radius: 8px;
-  --tour-button-edge: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 5px 0 #07090d;
+  --tour-button: linear-gradient(#ffffff, #dde2f2); --tour-button-ink: #12151d; --tour-button-radius: 8px;
+  --tour-button-edge: inset 0 1px 0 #fff, 0 5px 0 #7d86a8;
   --tour-press: 1; --tour-press-by: 0 4px;
   --tour-badge: #ffb27d; --tour-badge-ink: #1c0f08;
   --tour-spring: cubic-bezier(0.34, 1.25, 0.5, 1);
@@ -49,8 +49,8 @@
   --tour-radius: 4px;
   --tour-title: 600 20px/1.25 'Geist', var(--sans, system-ui, sans-serif);
   --tour-text: 400 16px/1.45 'Geist', var(--sans, system-ui, sans-serif);
-  --tour-button: radial-gradient(120% 160% at 30% 0, #3a3d4b, #20222b 70%); --tour-button-radius: 999px;
-  --tour-button-edge: inset 0 1px 0 rgba(255, 255, 255, 0.2), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  --tour-button: radial-gradient(120% 170% at 30% 0, #ffffff, #cfd3e6 88%); --tour-button-ink: #12141c; --tour-button-radius: 999px;
+  --tour-button-edge: inset 0 1px 0 #fff, inset 0 0 0 1px rgba(255, 255, 255, 0.4);
   --tour-press: 1.02 0.7;
   --tour-spring: cubic-bezier(0.25, 1.75, 0.4, 1);
 }

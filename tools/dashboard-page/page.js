@@ -5,6 +5,7 @@
 import '../../src/style.css';
 import '../../src/sites/looks.css';
 import { feel } from '../../src/spring.js';
+import { createTalk } from '../../src/talk-button.js';
 import words from '../../src/sites/daybreak.words.js';
 import { createTour } from '../../src/sites/tour.js';
 import { createHours } from '../../src/sites/hours.js';
@@ -18,6 +19,7 @@ const HAND = { 'first-light': 'heavy', 'both-sides': 'light', 'one-drop': 'soft'
 const wear = (look) => {
   root.dataset.look = look; feel(HAND[look]);
   document.querySelector('[name="theme-color"]').content = GROUND[look];
+  document.dispatchEvent(new Event('looks-changed'));
   looks.forEach((b) => { const on = b.dataset.lookIs === look; b.setAttribute('aria-checked', on); b.tabIndex = on ? 0 : -1; });
 };
 looks.forEach((b, i) => {
@@ -32,19 +34,27 @@ createHours(document.querySelector('#hours'), words.result);
 createBehind(document.querySelector('#behind'), words.behind, { pictures });
 createMorning(document.querySelector('#morning'), words.mornings);
 
-// the one main button: it hops when something has been done, and says what it was
-const talk = document.querySelector('#talk'), label = talk.querySelector('span'), note = talk.querySelector('p');
-const hop = (say) => {
-  label.textContent = say;
-  talk.classList.remove('is-hop'); void talk.offsetWidth; talk.classList.add('is-hop');
-};
-document.addEventListener('tour-done', () => setTimeout(hop, 900, "Let's talk dashboards"));
-document.addEventListener('morning-done', () => setTimeout(hop, 900, "Let's talk about yours"));
+// the one main button of the site (src/talk-button.js). It hops when something has been done and
+// says what it was, steps aside on a phone while the demo is in the visitor's hands, and lies
+// down beside the last line. Here it only says where it would lead.
+const talk = createTalk({ href: '/contact/?need=dashboard' }), hint = document.querySelector('#hint');
+const small = matchMedia('(max-width: 760px)');
+document.addEventListener('tour-hand', ({ detail: mine }) => talk.hold(mine && small.matches ? 'away' : ''));
+document.addEventListener('tour-done', () => { talk.hold(''); setTimeout(() => talk.hop({ word: 'dashboards' }), 1100); });
+document.addEventListener('morning-done', () => setTimeout(() => talk.hop({ word: 'about yours' }), 900));
+document.addEventListener('looks-changed', () => setTimeout(talk.update, 60));
+setTimeout(() => talk.enter(), 900);
 let quiet = 0;
-talk.querySelector('button').addEventListener('click', () => {
-  note.textContent = 'On the site this opens the form, with Dashboard already chosen.';
-  talk.classList.add('is-told'); clearTimeout(quiet); quiet = setTimeout(() => talk.classList.remove('is-told'), 3600);
+document.addEventListener('click', (e) => {
+  if (!e.target.closest('[data-talk], [data-talk-dock]')) return;
+  e.preventDefault();
+  // over the button in its corner, under it where it lies in the page
+  const r = talk.rect(), wide = document.documentElement.clientWidth, low = r.top > innerHeight * 0.8;
+  hint.style.cssText = `left:${Math.max(16, Math.min(wide - 266, r.left + r.width - 250))}px;${low ? `bottom:${innerHeight - r.top + 12}` : `top:${r.top + r.height + 12}`}px`;
+  hint.textContent = 'On the site this opens the form, with Dashboard already chosen.';
+  hint.classList.add('is-told'); clearTimeout(quiet); quiet = setTimeout(() => hint.classList.remove('is-told'), 3600);
 });
+addEventListener('scroll', () => hint.classList.remove('is-told'), { passive: true });
 
 // what comes into sight for the first time rises to its place
 const see = new IntersectionObserver((list) => list.forEach((en) => { if (en.isIntersecting) { en.target.classList.add('is-in'); see.unobserve(en.target); } }), { threshold: 0.25 });

@@ -28,7 +28,7 @@ img, video { display: block; }
 .bar nav a { padding: 12px 10px; color: var(--soft); transition: color .2s; } .bar nav a[aria-current], .bar nav a:hover { color: var(--ink); }
 @media (min-width: 900px) { .bar { font-size: 16px; } .bar nav { gap: 14px; } }
 
-.talk { position: fixed; z-index: 40; right: max(14px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); height: 54px; border-radius: 99px; background: var(--lime); color: var(--on-lime); font-weight: 600; font-size: 16px; letter-spacing: -.012em; transform-origin: 100% 60%; overflow: hidden; will-change: transform; box-shadow: 0 10px 30px rgba(0, 0, 0, .34); }
+.talk { position: fixed; z-index: 40; right: max(14px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); height: 54px; border-radius: var(--r-talk, 99px); background: var(--lime); color: var(--on-lime); font-weight: 600; font-size: 16px; letter-spacing: -.012em; transform-origin: 100% 60%; overflow: hidden; will-change: transform; box-shadow: 0 10px 30px rgba(0, 0, 0, .34); }
 .talk__in { display: flex; align-items: center; height: 100%; padding: 0 23px; width: max-content; }
 .talk__words { display: inline-flex; white-space: pre; } .talk__b { font-style: normal; opacity: 0; }
 .talk__n { flex: none; min-width: 26px; height: 26px; margin-left: 10px; margin-right: -10px; border-radius: 99px; background: var(--on-lime); color: var(--lime); font-size: 14px; line-height: 26px; text-align: center; transform: scale(0); } .talk__n:empty { position: absolute; }

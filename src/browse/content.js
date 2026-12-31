@@ -4,8 +4,8 @@
 // is named under. Nothing here states whether a project is live, and no result is claimed.
 import khadiD from '../pages/img/khadi-desktop-product.webp';
 import khadiP from '../pages/img/khadi-phone-home.webp';
-import shivaD from '../pages/img/shiva-desktop-product.webp';
-import shivaP from '../pages/img/shiva-phone-home.webp';
+import shivaD from './img/shiva-desktop-product.webp';
+import shivaP from './img/shiva-phone-home.webp';
 import tanjoreP from '../pages/img/tanjore-phone-home.webp';
 import crsrD from '../pages/img/crsr-desktop-product.webp';
 import crsrP from '../pages/img/crsr-phone-home.webp';
@@ -96,45 +96,45 @@ export const SOLUTIONS_PAGE = {
   work: 'See the work',
 };
 
-// pain: the problem in an owner's words. name and talk: the solution, and how it reads after
-// "Let's talk about". line: what changes for the business. gets: from the shared list, in the
+// pain: the problem in an owner's words. line: what they get. talk: how the lime button says it,
+// after "Let's talk". Names, problems and lines are the content thread's (home.md). gets: from the shared list, in the
 // order Press it, Built, Offered. proof: the projects where a visitor can press it.
 // before, after: the problem and its fix in one word each, for the design that is made of words.
 export const SOLUTIONS = [
-  { id: 'store', group: 'site', name: 'Shopify stores', short: 'Store', talk: 'a store', pain: 'You’re fixing the store at midnight instead of running the business.',
-    line: 'We build it and load the products. After that you change prices and offers yourself.',
+  { id: 'store', group: 'site', name: 'Shopify stores', short: 'Store', talk: 'stores', pain: 'You’re fixing the store at midnight instead of running the business.',
+    line: 'Opens with your products, photos, prices and policies already in.',
     gets: ['Sticky cart, quick add and coupons', 'Filters, search and compare', 'WhatsApp in reach on every page', 'Products, photos and prices loaded', 'Offers and photos you change yourself', 'Domain, hosting and code in your name'],
     proof: ['khadi-india', 'shiva-opticals', 'woodizm-studio'], kinds: [['new', 'A new store'], ['redesign', 'A redesign'], ['move', 'Moving to Shopify'], ['fix', 'A fix']], before: 'Midnight', after: 'Store', tint: '#ff8a5c' },
-  { id: 'landing', group: 'site', name: 'Landing pages', short: 'Landing', talk: 'a landing page', pain: 'The ads get clicks and the phone stays quiet.',
-    line: 'The page says what the ad said, and asks for one thing.',
+  { id: 'landing', group: 'site', name: 'Landing pages', short: 'Landing page', talk: 'landing pages', pain: 'The ads get clicks and the phone stays quiet.',
+    line: 'One offer and one button, for an ad, a launch or an event.',
     gets: ['A headline that matches the ad', 'One button, always in reach', 'A short form that reaches your WhatsApp', 'A link that looks right when it’s shared', 'Presses counted for each ad'],
     proof: [], kinds: [['product', 'A product or offer'], ['campaign', 'An ad campaign'], ['launch', 'A launch']], before: 'Clicks', after: 'Calls', tint: '#ffd23f' },
-  { id: 'website', group: 'site', name: 'Company websites', short: 'Website', talk: 'a website', pain: 'The website looks old and nobody in the office can change it.',
-    line: 'Your work comes first, and anyone in the office can edit a page.',
+  { id: 'website', group: 'site', name: 'Agency and company websites', short: 'Website', talk: 'websites', pain: 'The website looks old and nobody in the office can change it.',
+    line: 'Says what you do in one screen, then gets people to call.',
     gets: ['A menu that shows everything you do', 'Search by name or product code', 'One enquiry for many products', 'A chat that answers from your FAQs', 'Pages your team edits without us'],
     proof: ['tanjore', 'chothu-ram-sant-ram'], kinds: [['agency', 'An agency'], ['company', 'A company'], ['personal', 'A personal brand']], before: 'Dated', after: 'Website', tint: '#7ad7c1' },
-  { id: 'dashboard', group: 'tool', name: 'Dashboards and task trackers', short: 'Dashboard', talk: 'a dashboard', pain: 'Every report starts with five files.',
-    line: 'The files go in once. The day comes back as a sentence.',
+  { id: 'dashboard', group: 'tool', name: 'Dashboards and task trackers', short: 'Dashboard', talk: 'dashboards', pain: 'Every report starts with five files.',
+    line: 'Sales, stock and open tasks on one screen, fed by your own files.',
     gets: ['The day in one sentence, with the reason', 'Every channel on one screen', 'Missing files spotted', 'An alert when a number passes its limit', 'Tasks with a name and a date'],
     proof: ['daybreak-dashboard'], kinds: [['dashboard', 'A dashboard'], ['tracker', 'A task tracker']], before: 'Files', after: 'Answer', tint: '#6d8bff' },
-  { id: 'systems', group: 'tool', name: 'CRM, ERP and HRMS', short: 'Systems', talk: 'a system', pain: 'Nobody remembers who promised the customer what.',
-    line: 'Customers, orders, stock and staff sit in one place, built around how you work.',
+  { id: 'systems', group: 'tool', name: 'CRM, ERP and HRMS', short: 'CRM or ERP', talk: 'systems', pain: 'Nobody remembers who promised the customer what.',
+    line: 'Customers, orders, stock, leave and pay in one system, set up around your team.',
     gets: ['Customers, enquiries and follow-ups', 'Orders, stock, purchases and money', 'Staff, attendance, leave and pay', 'Owners, managers and staff each see their part', 'Your Excel files brought in and checked', 'Backups, and updates that can be undone'],
     proof: [], kinds: [['crm', 'A CRM'], ['erp', 'An ERP'], ['hrms', 'An HRMS']], before: 'Memory', after: 'System', tint: '#5fd38d' },
   { id: 'automation', group: 'tool', name: 'Automation and AI', short: 'Automation', talk: 'automation', pain: 'Someone types the same order into three places.',
-    line: 'It’s typed once and the rest fills itself in.',
+    line: 'Reports, reminders and data entry run by themselves. A person approves what AI writes.',
     gets: ['Sheets, store and stock kept in step', 'Reports and reminders on a schedule', 'AI drafts the reply, a person approves it', 'Photos sorted and matched to products'],
     proof: [], kinds: [['workflow', 'A workflow'], ['ai', 'An AI assistant']], before: 'Typing', after: 'Done', tint: '#b78cff' },
-  { id: 'seo', group: 'market', name: 'SEO', short: 'Search', talk: 'SEO', pain: 'People search for what you sell and land on someone else.',
-    line: 'Everything people type about what you sell gets a page Google can read.',
+  { id: 'seo', group: 'market', name: 'SEO', short: 'SEO', talk: 'SEO', pain: 'People search for what you sell and land on someone else.',
+    line: 'Titles, pages and product data written for what your customers type into Google.',
     gets: ['A page for each thing people search', 'Titles written for what they type', 'Price and stock shown in the result', 'Old links sent on to the new pages', 'Guides that answer a question'],
     proof: ['khadi-india', 'shiva-opticals'], kinds: [], before: 'Lost', after: 'Found', tint: '#8fb4ff' },
   { id: 'speed', group: 'market', name: 'Speed and checkout', short: 'Speed', talk: 'speed', pain: 'You’ve been told nothing can be done about the speed.',
-    line: 'We find what’s slow and take it out, on the store you already have.',
+    line: 'We find what slows the store down, take it out and shorten the checkout.',
     gets: ['Photos sized for each screen', 'Apps replaced by code in the theme', 'Heavy things load after the page opens', 'UPI, cards and cash on delivery set up', 'Tested on slow phones and slow data'],
     proof: [], kinds: [], before: 'Loading', after: 'Open', tint: '#ffb27d' },
   { id: 'conversion', group: 'market', name: 'Conversion tracking', short: 'Tracking', talk: 'tracking', pain: 'You get visitors, but they don’t buy.',
-    line: 'Every step is counted from first load to checkout, so you see where people leave.',
+    line: 'Every step to the checkout is counted, so the page that loses the most people gets fixed first.',
     gets: ['Every step to checkout counted', 'Presses and forms per page and per ad', 'One change at a time, compared', 'A follow-up when a cart is left behind'],
     proof: [], kinds: [], before: 'Guessing', after: 'Knowing', tint: '#e58ad8' },
 ];

@@ -35,8 +35,11 @@ export function puppet(el, from = {}) {
   return p;
 }
 
-/** Play a scene in a window. Returns { el, stop }. */
-export function play(host, scene, skin, { loop = true, ready } = {}) {
+/**
+ * Play a scene in a window. It starts again when it is over, unless onEnd says to stop there.
+ * Returns { el, stop, freeze }: freeze keeps the last picture, stop takes it away.
+ */
+export function play(host, scene, skin, { loop = true, ready, onEnd } = {}) {
   const el = make(`<div class="pt pt--${skin}" aria-hidden="true" inert><div class="pt__s"></div></div>`);
   const s = el.firstElementChild;
   host.append(el);
@@ -91,10 +94,12 @@ export function play(host, scene, skin, { loop = true, ready } = {}) {
         await scene.run(c);
         if (!loop) return;
         await c.wait(0.9);
+        if (onEnd && onEnd() === false) return;
         s.classList.add('is-out'); await c.wait(0.22);
         build(); s.classList.remove('is-out'); await c.wait(0.2);
       }
     } catch (e) { if (e !== STOP) console.error(e); }
   })();
-  return { el, c, stop() { dead = true; for (const o of [...cut]) o.end(); cut.clear(); ro.disconnect(); el.remove(); } };
+  const freeze = () => { dead = true; for (const o of [...cut]) o.end(); cut.clear(); ro.disconnect(); };
+  return { el, c, freeze, stop() { freeze(); el.remove(); } };
 }

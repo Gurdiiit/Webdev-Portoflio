@@ -78,7 +78,7 @@ export const lasts = (kind) => { const [seconds, bounce] = read(kind); return (5
 // says. Whatever was running on the same thing gives way.
 const held = new WeakMap(); // thing -> { property: { anim, set, was } }
 export function run(el, frames, timing, after) {
-  const mine = held.get(el) || held.set(el, {}).get(el), keys = Object.keys(frames[0]).filter((k) => k !== 'offset'), old = new Set();
+  const mine = held.get(el) || held.set(el, {}).get(el), keys = Object.keys(frames[0]).filter((k) => !/^(offset|easing|composite)$/.test(k)), old = new Set();
   const anim = el.animate(frames, { ...timing, fill: 'both' });
   for (const k of keys) {
     const last = mine[k], now = el.style[k], was = after ? after[k] : last && now === last.set ? last.was : now;

@@ -21,6 +21,7 @@
       <div class="roof__say">
         <h1 id="about-title">I’m Gurdit Singh. I build online stores, websites and the software that runs them.</h1>
         <p class="read">The design makes people stop and look. What sells is the stretch between the first load and the paid order, and that’s where I put the hours.</p>
+        <p class="roof__go"><a class="dock" href="/contact/" data-talk-dock>Let’s talk</a></p>
       </div>
       <!-- the lobby: one person at the desk, and the board that says who works on every floor -->
       <div class="lobby">
@@ -34,8 +35,9 @@
           <a href="#cart"><b>3</b><em class="lamp" data-lamp="cart"></em><span>Cart and checkout</span><i>Gurdit</i></a>
           <a href="#found"><b>2</b><em class="lamp" data-lamp="found"></em><span>SEO</span><i>Gurdit</i></a>
           <a href="#watch"><b>1</b><em class="lamp" data-lamp="watch"></em><span>Conversion tracking</span><i>Gurdit</i></a>
-          <label class="board__you"><b>G</b><em class="lamp" data-lamp="open"></em><span>Your store</span><input data-brand-field type="text" autocomplete="organization" maxlength="40" placeholder="Your name" aria-label="Your business name"></label>
+          <label class="board__you" data-talk-clear><b>G</b><em class="lamp" data-lamp="open"></em><span>Your store</span><input data-brand-field type="text" autocomplete="organization" maxlength="40" placeholder="Your name" aria-label="Your business name"></label>
           <a href="#tools"><b>B</b><em class="lamp" data-lamp="tools"></em><span>Business software</span><i>Gurdit</i></a>
+          <a href="#kit"><b>B2</b><em class="lamp" data-lamp="kit"></em><span>What I work with</span><i>Gurdit</i></a>
         </nav>
       </div>
     </section>
@@ -81,15 +83,34 @@
     </div>
 
     <section class="cellar" id="tools" data-talk-word="software" data-talk-href="/contact/?side=tools" aria-labelledby="tools-t">
-      <div class="floor__say"><p class="label"><b>B</b><em class="lamp" data-lamp="tools"></em>Business software</p><h2 id="tools-t">Then you can close the spreadsheet.</h2><p class="read">Orders, stock, tasks and follow-ups on one screen, and the repeat work done by itself.</p><p class="proof">Dashboards, CRM, ERP, HRMS, task trackers. Sign-in with roles, Excel files brought in, reports on a schedule, AI that drafts replies for you to approve.</p><a class="more" href="/solutions/#dashboard">See the software</a></div>
+      <div class="floor__say"><p class="label"><b>B</b><em class="lamp" data-lamp="tools"></em>Business software</p><h2 id="tools-t">Then you can close the spreadsheet.</h2><p class="read">Orders, stock, tasks and follow-ups on one screen, and the repeat work done by itself. <a class="link" href="/work/daybreak-dashboard/">Weekly reports went from 60 hours to 5.</a></p><p class="proof">Dashboards, CRM, ERP, HRMS, task trackers. Sign-in with roles, Excel files brought in, reports on a schedule, AI that drafts replies for you to approve.</p><a class="more" href="/solutions/#dashboard">See the software</a></div>
       <div class="room" data-room="tools"></div>
+    </section>
+
+    <section class="cellar cellar--kit" id="kit" aria-labelledby="kit-t">
+      <div class="floor__say"><p class="label"><b>B2</b><em class="lamp" data-lamp="kit"></em>Workshop</p><h2 id="kit-t">What I work with</h2></div>
+      <div class="chest" data-chest>
+        <i class="worktop" aria-hidden="true"></i>
+        <div class="unit"><details name="kit"><summary><b>Shopify</b><span>Online Store 2.0, Liquid, JSON templates, AJAX Cart API, Theme Check</span></summary><div class="tray"><div class="tray__in"><p>Themes, sections a shop owner can edit, colour swatches, compare, cart drawers, and an order form that takes a different lens for each eye.</p><div class="bed"><a class="piece" href="/work/khadi-india/"><span class="hole"><span class="shot"><img src="/src/v2/city/plates/store-s.webp" width="960" height="600" alt="" loading="lazy" decoding="async" style="--x: 8%; --y: 52%; --z: 2.7"></span></span>Khadi India</a><a class="piece" href="/work/shiva-opticals/"><span class="hole"><span class="shot"><img src="/src/v2/city/plates/shiva-s.webp" width="960" height="600" alt="" loading="lazy" decoding="async" style="--x: 92%; --y: 41%; --z: 1.9"></span></span>Shiva Opticals</a></div></div></div></details><i class="lip" aria-hidden="true"></i></div>
+        <div class="unit"><details name="kit"><summary><b>WordPress</b><span>Block themes, WooCommerce</span></summary><div class="tray"><div class="tray__in"><p>Block themes a client can edit, searchable menus, product catalogues, enquiry forms.</p><div class="bed"><a class="piece" href="/work/tanjore/"><span class="hole"><span class="shot"><img src="/src/v2/city/plates/tanjore-s.webp" width="960" height="600" alt="" loading="lazy" decoding="async" style="--x: 92%; --y: 38%; --z: 2.1"></span></span>Tanjore</a><a class="piece" href="/work/chothu-ram-sant-ram/"><span class="hole"><span class="shot"><img src="/src/v2/city/plates/crsr-s.webp" width="960" height="600" alt="" loading="lazy" decoding="async" style="--x: 96%; --y: 30%; --z: 2"></span></span>Chothu Ram Sant Ram</a></div></div></div></details><i class="lip" aria-hidden="true"></i></div>
+        <div class="unit"><details name="kit"><summary><b>Front end</b><span>JavaScript, TypeScript, React, Vite, HTML, CSS, GSAP, three.js</span></summary><div class="tray"><div class="tray__in"><p>Layouts from 320 px up that work by thumb, mouse and keyboard. Motion and 3D.</p><div class="bed"><a class="piece piece--els" href="/elements/"><span class="hole"><i class="cloth-neem"></i><i class="el-leaf"></i><i class="el-steel"></i></span>Elements</a></div></div></div></details><i class="lip" aria-hidden="true"></i></div>
+        <div class="unit"><details name="kit"><summary><b>Software and data</b><span>Python, FastAPI, REST, SQL, PostgreSQL, Supabase, TanStack Query</span></summary><div class="tray"><div class="tray__in"><p>Dashboards, file imports that catch mistakes, weekly reports, and the APIs and database behind them.</p><div class="bed"><a class="piece" href="/work/daybreak-dashboard/"><span class="hole"><span class="shot"><img src="/src/v2/city/plates/dash-s.webp" width="960" height="600" alt="" loading="lazy" decoding="async" style="--x: 27%; --y: 0%; --z: 1.55"></span></span>Daybreak Dashboard</a></div></div></div></details><i class="lip" aria-hidden="true"></i></div>
+        <div class="unit"><details name="kit"><summary><b>Testing and release</b><span>Git, GitHub Actions, Playwright, pytest, axe-core, ESLint, Docker, Google Cloud Run</span></summary><div class="tray"><div class="tray__in"><p>Automatic checks on every change, and a test copy beside the finished one.</p><div class="bed"><span class="leds" aria-hidden="true"><i class="led"></i><i class="led"></i><i class="led"></i><i class="led"></i><i class="led"></i><i class="led"></i><i class="led"></i></span></div></div></div></details><i class="lip" aria-hidden="true"></i></div>
+        <div class="unit"><details name="kit"><summary><b>Marketing engineering</b><span>Structured data, sitemaps, link previews, event tracking</span></summary><div class="tray"><div class="tray__in"><p>Competitor analysis, titles and product data for search, speed, and every step to checkout counted.</p><div class="bed"><a class="piece" href="/work/khadi-india/"><span class="hole"><span class="shot"><img src="/src/v2/city/plates/store-s.webp" width="960" height="600" alt="" loading="lazy" decoding="async" style="--x: 14%; --y: 50%; --z: 3.2"></span></span>Khadi India</a></div></div></div></details><i class="lip" aria-hidden="true"></i></div>
+        <i class="plinth" aria-hidden="true"></i>
+      </div>
+      <div class="kit__more">
+        <p class="read">I run the project as well: what is needed, the milestones, the feedback and the sign-off. AI tools write some of the code. I direct them, then review and test what they make.</p>
+        <p class="proof">B.Tech in Computer Engineering, Thapar Institute of Engineering and Technology, 2020 to 2024, with a specialisation in full stack development.</p>
+        <p class="from"><a class="link" href="https://www.linkedin.com/in/gurdit-s-444726118" target="_blank" rel="me noopener">LinkedIn</a><a class="link" href="https://github.com/Gurdiiit" target="_blank" rel="me noopener">GitHub</a></p>
+      </div>
     </section>
 
     <section class="ask" data-end id="ask" aria-labelledby="ask-t">
       <div class="ask__say"><h2 id="ask-t">What are you opening?</h2>
         <p class="read">Tell me what you sell, or what slows your team down.</p>
         <div class="ask__go"><a class="dock" href="/contact/" data-talk-dock>Let’s talk</a><a class="quiet" href="/work/" data-press>See the work</a></div>
-        <ul class="ask__links"><li><a href="https://www.linkedin.com/in/gurdit-s-444726118" rel="noopener">LinkedIn</a></li><li><a href="https://github.com/Gurdiiit" rel="noopener">GitHub</a></li><li><a href="https://wa.me/919501581452" rel="noopener">WhatsApp</a></li><li><a href="mailto:gurditsinghsachdev@gmail.com">Email</a></li></ul></div>
+        <p class="or">Or message me on <a class="link" href="https://wa.me/919501581452" target="_blank" rel="noopener">WhatsApp</a> or by <a class="link" href="mailto:gurditsinghsachdev@gmail.com">email</a>.</p></div>
       <div class="room room--plot" data-room="plot"></div>
     </section>
 

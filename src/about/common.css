@@ -20,7 +20,11 @@ img, svg, canvas { display: block; max-width: none; }
 
 /* Where the lime button lands at the end of the page (src/talk-button.js), and the second one
    beside it */
-.dock { display: inline-grid; place-items: center; width: 168px; height: 56px; border-radius: var(--talk-r); background: var(--lime); color: var(--lime-ink); font-weight: 600; }
+.dock { display: inline-grid; place-items: center; width: 168px; height: 56px; border-radius: var(--talk-r, 28px); background: var(--lime); color: var(--lime-ink); font-weight: 600; }
+/* The logo and the button come in by themselves. Until the script has them they are not there,
+   and if it never comes they show anyway. */
+@media (scripting: enabled) { html:not(.is-dressed) :is(.logo, .dock) { opacity: 0; animation: show 0.01s 4s forwards; } }
+@keyframes show { to { opacity: 1; } }
 .quiet { display: inline-flex; align-items: center; height: 52px; padding: 0 24px; border-radius: 999px; font-size: 15px; font-weight: 560; box-shadow: inset 0 0 0 1px var(--line); background: rgba(238, 240, 246, 0.05); }
 
 /* Things made of real materials. The same button, cloth and sign appear in every version. */

@@ -21,6 +21,7 @@ export function shell(hand) {
   createScreen(top, sheet, { talk });
   daybreakLabel(document.querySelector('[data-now]'));
   headerLogo(top.querySelector('.logo'), LOOKS[hand]).arrive();
+  document.documentElement.classList.add('is-dressed');
 
   // It goes out of the way on the way down and comes back as soon as the visitor turns round.
   let last = scrollY;

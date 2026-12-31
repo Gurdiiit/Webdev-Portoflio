@@ -6,6 +6,7 @@ import { shell } from './shell.js';
 import { onBrand, wireBrand } from './common.js';
 import { Hand } from './hand.js';
 import { ROOMS, pop } from './rooms.js';
+import { chest as Chest } from './chest.js';
 
 const { talk } = shell('heavy');
 const house = document.querySelector('[data-house]');
@@ -30,6 +31,29 @@ const rooms = $$('[data-room]').map((el) => {
   room.ready?.({ $: q, $$: qq });
   return { id, el, spill, room, q, qq, seen: 0, state: 'waiting' };
 });
+/* ---------- the workshop: no picture this time, the chest itself is the job ---------- */
+const box = $('[data-chest]'), aside = () => (innerWidth > 899 ? 0.985 : 0.62);
+// the hand comes along to whichever drawer the visitor opens
+const chest = Chest(box, (u, { y }) => {
+  talk.update();
+  if (playing || !hand.el.classList.contains('is-here')) return;
+  const r = u.lip.getBoundingClientRect(), h = house.getBoundingClientRect();
+  hand.to(r.left - h.left + r.width * aside(), y - scrollY - h.top + r.height * 0.7);
+});
+rooms.splice(rooms.length - 1, 0, { id: 'kit', el: box, spill: box, q: (s) => box.querySelector(s), qq: (s) => [...box.querySelectorAll(s)], seen: 0, state: 'waiting', room: {
+  async show({ go, wait }) {
+    if (chest.out || now.fast) return; // somebody was quicker, or has gone past
+    const [first, second] = chest.units;
+    await go(first.lip, 0.5, 0.6, 'travel');
+    if (chest.out || now.fast) return;
+    hand.click();
+    await wait(0.12);
+    const { far } = chest.pull(first); talk.update();
+    hand.to(hand.x.goal, hand.y.goal + far, 'land'); // the hand goes with the drawer
+    await wait(0.95);
+    if (chest.out === first) await go(second.lip, aside(), 0.7);
+  },
+} });
 const fit = () => rooms.forEach((r) => r.el.style.setProperty('--k', (r.el.clientWidth / 480).toFixed(4)));
 fit();
 
@@ -105,7 +129,7 @@ async function sign() {
   const all = names.map((_, i) => i), finish = () => { now.fast = true; all.forEach(signed); now.fast = false; };
   if (scrollY > innerHeight * 0.6) { finish(); return; }
   hand.place(...hand.spot($('[data-lobby]'), 0.62, 0.62));
-  await sleep(0.6);
+  await sleep(1.15); // the light first, then the button, then the hand
   if (playing) { finish(); return; }
   // down the board in one go, a window lights up at every name
   await Promise.race([hand.sweep(all.map((i) => [names[i], 0.9, 0.6]), 1.7, signed), sleep(3)]);
@@ -151,21 +175,20 @@ async function handOver() {
 }
 
 /* ---------- the last word ---------- */
-// The hand ends on the lime button, and stays with it for as long as the empty plot is in view.
-async function last() {
-  const at = () => hand.go(talk.el, 0.01, 0.42);
-  hand.hold = 1;
-  hand.el.classList.add('is-last');
-  await at();
+// One tap on the lime button, wherever it is, and the hand goes back to the plot to wait there.
+async function last(plot) {
   if (now.fast) return;
+  hand.el.classList.add('is-last');
+  await hand.go(talk.el, 0.8, 0.72);
   hand.click(); talk.knock(4);
-  hand.stay = at;
+  await sleep(0.55);
+  hand.go(plot, 0.55, 0.955);
 }
-addEventListener('scroll', () => { if (hand.stay && rooms.find((r) => r.id === 'plot').seen > 0) hand.stay(); if (you.holds) trail(); }, { passive: true });
+addEventListener('scroll', () => { if (you.holds) trail(); }, { passive: true });
 
 /* ---------- names and sizes ---------- */
 wireBrand(house);
 onBrand((n) => { $('[data-first]').textContent = (n || 'Your store').trim()[0].toUpperCase(); });
 let width = innerWidth;
 addEventListener('resize', () => { if (innerWidth === width) return; width = innerWidth; fit(); hand.again(); });
-document.fonts.ready.then(() => { fit(); sign(); });
+document.fonts.ready.then(() => { fit(); sign(); setTimeout(() => talk.enter(), 620); });

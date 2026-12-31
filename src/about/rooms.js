@@ -344,16 +344,16 @@ export const ROOMS = {
       await wait(0.2);
       // knocked in with two taps, and the sky answers
       for (const [from, to, a, b] of [[-26, -13, -3, 1.5], [-13, 0, 1.5, 0]]) {
-        await go(post, 0.52, -0.06, 'land');
+        await go(post, 0.8, -0.05, 'land');
         hand.click();
         spring(post, (x) => ({ opacity: 1, transform: `translateY(${mix(from, to, x)}px) rotate(${mix(a, b, x)}deg)` }), 'tap');
         squash($('.y-sign'), 0.12);
         await wait(0.16);
-        if (to) { go(post, 0.52, -0.5, 'land'); await wait(0.2); }
+        if (to) { go(post, 0.8, -0.48, 'land'); await wait(0.2); }
       }
       spring($('.y-glow'), (x) => ({ opacity: mix(0.25, 1, Math.min(1, x)), transform: `translateY(${mix(70, 0, x)}px)` }), 'travel');
       await wait(0.5);
-      await last();
+      await last($('.y-string'));
     },
   },
 };

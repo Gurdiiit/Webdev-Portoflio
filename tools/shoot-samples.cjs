@@ -10,6 +10,7 @@ let chromium; try { ({ chromium } = require('playwright')); } catch { ({ chromiu
   await p.goto(`http://127.0.0.1:5190/designs/samples.html?film&only=none&skin=${skin}`, { waitUntil: 'load' }); await p.waitForFunction(() => window.__ready);
   await p.addStyleTag({ content: 'body{padding:0!important}main{display:block!important;padding:0!important}.shot{position:relative;width:360px;height:225px;overflow:hidden}.sm__f{visibility:hidden}' });
   const ids = await p.evaluate(async () => (await import('/src/browse/samples/index.js')).SAMPLES);
+  const done = []; // saved together at the end: writing a picture makes the server reload the page
   for (const id of ids) {
     if (only.length && !only.includes(id)) continue;
     for (const side of ['a', 'b']) {
@@ -20,8 +21,10 @@ let chromium; try { ({ chromium } = require('playwright')); } catch { ({ chromiu
       }, [id, skin, side]);
       await p.waitForTimeout(350);
       const png = `/tmp/side-${id}-${side}.png`; await (await p.$('.shot')).screenshot({ path: png });
-      execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-c:v', 'libwebp', '-quality', '82', '-compression_level', '6', `${out}/${id}-${side}.webp`]);
+      done.push([png, `${out}/${id}-${side}.webp`]);
     }
   }
-  await b.close(); console.log('done');
+  await b.close();
+  for (const [png, to] of done) execFileSync('ffmpeg', ['-y', '-loglevel', 'error', '-i', png, '-c:v', 'libwebp', '-quality', '82', '-compression_level', '6', to]);
+  console.log('done');
 })();

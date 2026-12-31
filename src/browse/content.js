@@ -10,7 +10,7 @@ import shivaP from './img/shiva-phone-home.webp';
 import tanjoreP from '../pages/img/tanjore-phone-home.webp';
 import crsrD from '../pages/img/crsr-desktop-product.webp';
 import crsrP from '../pages/img/crsr-phone-home.webp';
-import woodizmD from './img/woodizm-desktop-product.webp';
+import woodizmD from './img/woodizm-desktop-home.webp';
 import woodizmP from './img/woodizm-phone-home.webp';
 import daybreakD from './img/daybreak-desktop.webp';
 import daybreakP from './img/daybreak-phone.webp';

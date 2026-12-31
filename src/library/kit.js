@@ -151,3 +151,19 @@ export const basket = (c, box, { draw, price, write = rupees, pop = 'pops', onCh
   c.press('[data-out]', (b) => { const id = b.closest('[data-line]').dataset.line; if (rows.has(id)) set(id, 0); });
   return { add, set, has: (id) => rows.has(id), get size() { return rows.size; } };
 };
+
+// Pictures side by side that move one at a time: const g = slides(c, '.track', (i) => ...).
+export const slides = (c, track, onChange) => {
+  const el = c.$(track), n = el.children.length;
+  let i = 0, x = 0, w = 1, stop = null, from = 0;
+  const put = (to) => { x = to; el.style.transform = `translate3d(${(-x).toFixed(1)}px,0,0)`; };
+  const go = (to) => { const at = clamp(to, 0, n - 1); if (at !== i) { i = at; onChange?.(i); } stop?.(); stop = c.glide('land', x, i * w, put, () => { stop = null; }); };
+  c.size(() => { w = el.parentElement.offsetWidth; stop?.(); stop = null; put(i * w); });
+  c.drag(el, {
+    start() { stop?.(); stop = null; from = x; },
+    move(m) { const to = from - m.x, far = (n - 1) * w; put(to < 0 ? to * 0.35 : to > far ? far + (to - far) * 0.35 : to); },
+    end(m) { if (m.moved || x !== i * w) go(m.moved ? i + (Math.abs(m.vx) > 0.35 ? -Math.sign(m.vx) : Math.round((x - i * w) / w)) : i); },
+  });
+  onChange?.(0);
+  return { go, get i() { return i; }, n };
+};

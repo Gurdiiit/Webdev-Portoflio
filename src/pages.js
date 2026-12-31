@@ -44,7 +44,7 @@ function render(p, index) {
   </section>
   <section class="pp__craft">
     <p class="pp__made" data-in>${p.craft}</p>
-    <p class="label pp__stack" data-in>${p.stack.slice(0, 5).join(' · ')}</p>
+    <p class="label pp__stack" data-in>${p.stack.slice(0, 5).map((s) => `<b>${s}</b>`).join(' ')}</p>
     <ul class="pp__strip" data-in aria-label="Colours and materials">
       ${p.textures.slice(0, 3).map((t) => `<li class="pp__tex" style="background-image:url(${siteImg(t)})"></li>`).join('')}
       ${p.colours.map(([n, h]) => `<li style="background:${h}" title="${n} ${h}"></li>`).join('')}

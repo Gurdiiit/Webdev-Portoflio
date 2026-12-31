@@ -86,6 +86,8 @@ legend + .brief__hint, .brief__legend + .brief__hint { margin-top: -8px; }
 .brief__nav.is-done .brief__error { display: none; }
 
 @media (max-width: 759px) {
+  .contact__panel { gap: 36px; }
+  .contact__intro, .contact__side { flex: 1 1 100%; max-width: none; }
   .brief { padding: 18px; border-radius: 18px; }
   .brief__pair { grid-template-columns: 1fr; }
   .brief__view { min-height: 366px; }

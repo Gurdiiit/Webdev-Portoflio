@@ -13,11 +13,13 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { BOARD, TALL_BOARD_SCALE, FACES } from './partspec.js';
 import { buildParts, buildBoards, buildBlank, updateToggle } from './parts.js';
 import { Group, outBack } from './group.js';
+import { Spring, squash } from '../spring.js';
 
 const FOV = 24;
 const TAN = Math.tan((FOV * Math.PI) / 360);
 const EDGE_ON = 1.52; // a tile hanging from a line, seen as a line itself
-const clamp01 = (t) => Math.min(1, Math.max(0, t));
+const clamp = (t, a, b) => Math.min(b, Math.max(a, t));
+const clamp01 = (t) => clamp(t, 0, 1);
 const lerp = (a, b, t) => a + (b - a) * t;
 const inOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 const smooth = (a, b, t) => { t = clamp01((t - a) / (b - a)); return t * t * (3 - 2 * t); };
@@ -43,6 +45,13 @@ const ROWS = {
   tall: { row: [2, 2, 1, 1, 0], col: [0, 1, 0, 1, 0], step: 0.2 },
 };
 const SWING = 0.44; // how long one board takes to swing flat
+// On a phone the boards leave the group on their own time (see `send`): seconds before each
+// one lets go, and before each comes back. The first grows into the tile in front of you
+// while the rest drop away from behind it, the bottom row first.
+const LEAVE = [0.05, 0.075, 0.05, 0.025, 0], RETURN = [0, 0.01, 0.05, 0.09, 0.13];
+const HOP = 0.8; // a dropped board jumps a little before it falls, in its own drops per second
+const PULL = 22; // and then gathers speed, in drops per second squared
+const LEAN = [0, 0.1, -0.13, 0.12, -0.08]; // how far each has turned by the time it is gone
 
 export class Hero {
   constructor(renderer, assets = {}) {
@@ -87,6 +96,11 @@ export class Hero {
       board.pos = new THREE.Vector3();
       board.quat = new THREE.Quaternion();
       board.full = 1; board.visible = false; board.layer = 0; board.flat = 0;
+      board.sx = board.sy = 1; // squash and stretch
+      // its flight on a phone: how far it has dropped, how far it is into its tile, how far
+      // it has turned over there, and the squash as it lands
+      board.trip = { told: false, clock: 9, drop: new Spring('land'), tile: new Spring('land'), turn: new Spring('turn'), hit: new Spring('tap') };
+      board.now = { scale: 1, flip: 0, layer: 0, visible: false };
       board.obj.visible = false;
       this.root.add(board.obj);
     }
@@ -193,6 +207,93 @@ export class Hero {
     tile.pos.set(0, (-BOARD.h / 2) * scale, 0).applyQuaternion(tile.quat).add(hinge);
   }
 
+  // A phone's boards, once the page says so. The first grows out of the group into the tile
+  // under the heading and turns over into its site; the others hop, drop off the bottom of
+  // the screen, and swing down from the top edge of their own tiles as those come up. The
+  // scroll only says when. Springs do the rest, so it takes the same short time however the
+  // page is scrolled, and can be turned round at any moment without a jolt.
+  // `now` comes in as the board rests in the group, and goes out as it should be drawn.
+  send(board, dt, f, card, now, toX, toY) {
+    const { trip, pos, quat, index: i } = board, { drop, tile, turn, hit } = trip, { k } = this;
+    const q = this._q3, e = this._e, size = (card.w * k) / BOARD.w;
+    const straight = i === 0 && f.shared;
+    if (f.handed !== trip.told) { trip.told = f.handed; trip.clock = 0; }
+    trip.clock += dt;
+    // one thing in front at a time: the first turns over once the others are out of its way,
+    // and they come back up once it has its own face to them again
+    const lead = this.boards[0].trip;
+    const clear = this.boards.every((b) => !b.index || b.trip.drop.x > 0.7);
+    if (!trip.told && !straight && f.shared && lead.turn.x > 0.45) trip.clock = 0;
+    const go = trip.told ? trip.clock >= LEAVE[i] : trip.clock < RETURN[i];
+    board.sx = board.sy = 1;
+
+    // out of sight it is simply where it should be
+    if (card.gone || !trip.told) {
+      const there = trip.told && (straight || card.y < 0) ? 1 : 0;
+      if (card.gone || !straight) { tile.set(there); turn.set(there); hit.set(0); }
+    }
+
+    if (straight) {
+      // on the way back it shows its face again before it lets go of the tile
+      const was = tile.x, a = tile.step(dt, go || turn.x > 0.6 ? 1 : 0);
+      turn.step(dt, go && clear && (a > 0.9 || turn.x > 0) ? 1 : 0);
+      if (was < 1 && a >= 1) hit.v -= Math.min(1.8, tile.v * 0.2);
+      const s = hit.step(dt, 0), m = clamp01(a);
+      if (a !== 0) {
+        this._m.set(toX(card.x + card.w / 2), toY(card.y + card.h / 2), 0);
+        pos.lerp(this._m, a);
+        pos.z += Math.sin(Math.PI * m) * 1.6;
+        // it leans back into its speed and comes level as it arrives
+        quat.slerp(this._q2.identity(), m).multiply(q.setFromEuler(e.set(clamp(-tile.v * 0.05, -0.34, 0.34), 0, 0)));
+        now.scale = lerp(now.scale, size, a);
+        if (a > 0.25) now.layer = 1;
+        [board.sx, board.sy] = squash(s);
+      }
+    } else {
+      if (f.panel.y + f.panel.h < 0) drop.set(1);
+      else if (trip.told) {
+        if (go && drop.x < 1) {
+          if (!drop.x && !drop.v) drop.v = -HOP;
+          drop.v += PULL * dt;
+          drop.x = Math.min(1, drop.x + drop.v * dt);
+        }
+      } else if (!go) { if (drop.x >= 1) drop.set(1); drop.step(dt, 0); }
+
+      const u = drop.x;
+      if (u !== 0) {
+        const m = clamp01(u);
+        pos.x = lerp(pos.x, toX(card.x + card.w / 2), m * 0.3);
+        pos.y = lerp(pos.y, toY(this.H) - BOARD.h * now.scale * 0.65, u);
+        pos.z += m * 1.5;
+        quat.multiply(q.setFromEuler(e.set(-0.5 * m, 0, LEAN[i] * m)));
+        [board.sx, board.sy] = squash(clamp(drop.v * 0.02, -0.04, 0.09));
+        if (u >= 1) now.visible = false;
+      }
+
+      // at its tile, once it is away from the group
+      const called = card.called && u >= 1;
+      const a = tile.step(dt, called ? 1 : 0);
+      turn.step(dt, called && a > 0.7 ? 1 : 0);
+      if (a > 0) {
+        quat.setFromEuler(e.set((1 - a) * EDGE_ON, 0, 0));
+        pos.set(0, (-BOARD.h / 2) * size, 0).applyQuaternion(quat);
+        pos.x += toX(card.x + card.w / 2); pos.y += toY(card.y);
+        now.scale = size; now.layer = 1; now.visible = true;
+        board.sx = board.sy = 1;
+      }
+    }
+
+    now.flip = Math.PI * turn.x;
+    if (now.flip) {
+      quat.multiply(q.setFromEuler(e.set(0, now.flip, 0)));
+      pos.z += Math.sin(clamp(now.flip, 0, Math.PI)) * 0.6;
+      if (now.flip >= Math.PI / 2) now.visible = false;
+    }
+    // what the page needs to know: 1 once the site is square on, and how far it swung past
+    card.t = turn.x === 1 && turn.still ? 1 : turn.x > 0 ? 0.5 : 0;
+    card.past = turn.x - 1;
+  }
+
   update(dt, f) {
     const { W, H, k } = this;
     const p = f.panel;
@@ -203,7 +304,8 @@ export class Hero {
     const pw = p.w * k, ph = p.h * k;
     const tall = this.tall;
     // room for the boards (a 16 x 9 box, or 9 x 16 on a tall screen) and for the stack (12 x 9)
-    const S = Math.max(0.2, tall ? Math.min((pw - 0.8) / 9, (ph - 1.2) / 16) : Math.min((pw - 1.4) / 16, (ph - 1.2) / 9));
+    // (on a phone the three rows fill the room under the heading, about 11.6 high with captions)
+    const S = Math.max(0.2, tall ? Math.min((pw - (f.phone ? 0.3 : 0.8)) / 9, f.phone ? ph / 11.6 : (ph - 1.2) / 16) : Math.min((pw - 1.4) / 16, (ph - 1.2) / 9));
     const SK = tall ? S : Math.max(0.2, Math.min((pw - 1.2) / 12, (ph - 1) / 9));
     const stack = tall ? STACK.tall : STACK.wide;
     const rows = tall ? ROWS.tall : ROWS.wide;
@@ -222,7 +324,7 @@ export class Hero {
     const v1 = this._v1, v2 = this._v2, q1 = this._q1, q2 = this._q2, q3 = this._q3, hinge = this._t;
     const gathered = clamp01(f.N || 0), apart = smooth(0, 0.5, gathered);
     const lineY = toY(f.lineY);
-    let flying = false;
+    let flying = false, grouped = false;
     let back = 0;
 
     if (__GROUP__ && f.A < 1) this.group.update(dt, f, pw, ph, lx, ly);
@@ -263,8 +365,16 @@ export class Hero {
         back = Math.min(back, -i * STACK.dz * SK * apart - 0.3 * scale);
       }
 
-      // the stack drops out of the bottom of the screen, each board toward its own card
       const card = f.tiles[i];
+      if (f.phone && card) {
+        const now = board.now;
+        now.scale = scale; now.flip = 0; now.layer = 0; now.visible = visible;
+        this.send(board, dt, f, card, now, toX, toY);
+        ({ scale, flip, layer, visible } = now);
+        if (visible && layer) flying = true;
+      }
+
+      // the stack drops out of the bottom of the screen, each board toward its own card
       const drop = clamp01((f.R - i * 0.1) / 0.56);
       if (drop > 0) {
         const e = drop * drop;
@@ -276,7 +386,7 @@ export class Hero {
       }
 
       // at its card: it swings down from the card's top edge, then turns over into the site
-      const t = card ? card.t : 0;
+      const t = card && !f.phone ? card.t : 0;
       if (t > 0) {
         scale = (card.w * k) / BOARD.w;
         hinge.set(toX(card.x + card.w / 2), toY(card.y), 0);
@@ -293,11 +403,12 @@ export class Hero {
       this.flips[i] = flip;
 
       if (i === this.away) visible = false;
+      if (visible && !layer) grouped = true;
       board.full = scale; board.visible = visible;
       const obj = board.obj;
       obj.position.copy(pos);
       obj.quaternion.copy(quat);
-      obj.scale.setScalar(scale);
+      obj.scale.set(scale * board.sx, scale * board.sy, scale);
       obj.visible = visible;
       if (layer !== board.layer) {
         board.layer = layer;
@@ -349,13 +460,13 @@ export class Hero {
     for (const part of this.parts) {
       const { board, spec } = part;
       const { slot } = spec;
-      const bs = board.full;
+      const bs = board.full, bx = bs * board.sx, by = bs * board.sy;
 
       // a part clicks up out of its board once the board is nearly flat. The scroll only
       // says when: the click itself is a spring, so it lands the same at any scroll speed
       const out = __GROUP__ || f.A >= Math.min(0.995, board.start + SWING * 0.74 + part.rank * 0.018);
       let near = 0, nx = 0, ny = 0;
-      v2.set(slot[0] * bs, slot[1] * bs, 0).applyQuaternion(board.quat).add(board.pos);
+      v2.set(slot[0] * bx, slot[1] * by, 0).applyQuaternion(board.quat).add(board.pos);
       if (playful && f.pointer.inside) {
         nx = (lx - v2.x) / 1.5; ny = (ly - v2.y) / 1.5;
         near = Math.exp(-(nx * nx + ny * ny));
@@ -373,7 +484,7 @@ export class Hero {
         wave += Math.exp(-q * q) * Math.exp(-r.t * 2.2);
       }
 
-      v2.set(slot[0] * bs, slot[1] * bs, (lerp(-0.5, slot[2], part.up) - wave * 0.34) * bs).applyQuaternion(board.quat).add(board.pos);
+      v2.set(slot[0] * bx, slot[1] * by, (lerp(-0.5, slot[2], part.up) - wave * 0.34) * bs).applyQuaternion(board.quat).add(board.pos);
       q2.setFromAxisAngle(Z, slot[3] || 0).premultiply(board.quat);
       if (near > 0.01) q2.multiply(q3.setFromEuler(this._e.set(-ny * near * 0.34, nx * near * 0.34, 0)));
 
@@ -402,7 +513,7 @@ export class Hero {
       } else {
         obj.position.copy(v2);
         obj.quaternion.copy(q2);
-        obj.scale.setScalar(bs * slot[4]);
+        obj.scale.set(bx * slot[4], by * slot[4], bs * slot[4]);
       }
       obj.visible = visible;
       if (board.layer !== part.layer) {
@@ -410,7 +521,9 @@ export class Hero {
         obj.traverse((o) => o.layers.set(board.layer));
       }
     }
-    this.flying = flying;
+    this.flying = flying; this.grouped = grouped;
+    // on a phone: every board is back in the group, near enough for its caption
+    this.home = this.boards.every((b) => Math.abs(b.trip.drop.x) + Math.abs(b.trip.tile.x) < 0.06);
     this.inSky = f.A < 1 && (__GROUP__ ? f.grow > 0 : rise > 0);
 
     updateToggle(this.toggle.toggle, dt);
@@ -447,6 +560,8 @@ export class Hero {
       this.wall.material.opacity = lerp(0.26, 0.17, gathered) * smooth(0.45, 1, dock);
       this.wall.visible = dock > 0.45;
     }
+    // the boards take their shadows with them: the wall lets go of all of them at once
+    if (f.phone) this.wall.material.opacity *= 1 - clamp01(this.boards.reduce((m, b) => Math.max(m, b.trip.drop.x, b.trip.tile.x), 0) * 4);
     this.key.position.set(cx - 11, cy + 13, 15);
     this.key.target.position.set(cx, cy, 0);
     this.key.target.updateMatrixWorld();
@@ -476,8 +591,8 @@ export class Hero {
     b.x = (at.x - W / 2) * k; b.y = -(at.y - H / 2) * k;
     b.obj.position.set(b.x, b.y - (1 - r) * b.h * s * 1.4 + Math.sin(time * 0.9) * 0.05, 1);
     b.obj.scale.setScalar(s);
-    const px = f.pointer.active && f.pointer.mouse ? clampOne((f.pointer.x - at.x) / (W * 0.4)) : 0;
-    const py = f.pointer.active && f.pointer.mouse ? clampOne((f.pointer.y - at.y) / (H * 0.5)) : 0;
+    const px = f.pointer.active && f.pointer.mouse ? clamp((f.pointer.x - at.x) / (W * 0.4), -1, 1) : 0;
+    const py = f.pointer.active && f.pointer.mouse ? clamp((f.pointer.y - at.y) / (H * 0.5), -1, 1) : 0;
     b.tx = (b.tx || 0) + (px - (b.tx || 0)) * (1 - Math.exp(-dt * 5));
     b.ty = (b.ty || 0) + (py - (b.ty || 0)) * (1 - Math.exp(-dt * 5));
     b.obj.quaternion.setFromEuler(this._e.set(0.1 + b.ty * 0.2 - (1 - r) * 1.2, -0.26 + b.tx * 0.4 + Math.sin(time * 0.43) * 0.05, 0.02));
@@ -490,7 +605,7 @@ export class Hero {
   rollBlank() { if (this.blank.roll >= 1) this.blank.roll = 0; }
 
   // whether the parts and boards of the hero are on the screen, and whether anything is
-  inHero(f) { return f.panel.y + f.panel.h > 0 && f.panel.y < this.H && (this.inSky || f.A > 0); }
+  inHero(f) { return f.panel.y + f.panel.h > 0 && f.panel.y < this.H && (this.inSky || (f.phone ? this.grouped : f.A > 0)); }
   shows(f) { return this.inHero(f) || !!this.flying || this.blank.obj.visible; }
 
   render(f) {
@@ -525,8 +640,6 @@ export class Hero {
     }
   }
 }
-
-const clampOne = (t) => Math.max(-1, Math.min(1, t));
 
 // The turn, as the angle of the face that is up: it tips away until it is edge-on, and
 // the next one comes round from the other edge, a touch past level, and settles.

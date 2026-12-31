@@ -61,6 +61,9 @@
 
 .pp__craft { display: grid; gap: 22px; padding: 16vh var(--in) 0; }
 .pp__made { font-size: var(--t-title); font-weight: 480; line-height: 1.2; letter-spacing: -0.035em; max-width: 23em; }
+/* each name stays whole, and the dot stays with the one before it */
+.pp__stack b { font-weight: inherit; white-space: nowrap; }
+.pp__stack b:not(:last-child)::after { content: ' ·'; }
 .pp__strip { display: flex; height: clamp(84px, 12vw, 176px); margin: 18px calc(var(--in) * -1) 0; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px var(--ring); }
 .pp__strip li { flex: 1; transition: flex-grow var(--settle) var(--out); }
 .pp__strip .pp__tex { flex: 1.7; background-size: 240px; }
@@ -103,16 +106,21 @@
 .pp__go .dot { background: currentColor; }
 
 @media (max-width: 759px) {
-  .pp__head { gap: 18px; padding-top: 4vh; padding-bottom: 5vh; }
+  /* the same steps as the home page's sections (style.css) */
+  .pp__bar::before { background: var(--ground); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .pp__head { gap: var(--to-p); padding-top: 26px; padding-bottom: var(--to-next); }
   .pp__facts { gap: 4px 18px; }
   .pp__window { border-radius: 12px; }
-  .pp__pairs, .pp__craft, .pp__field { padding-top: 11vh; }
+  .pp__pairs, .pp__craft, .pp__field { padding-top: 64px; }
   .pp__pair { grid-template-columns: 1fr; gap: 16px; padding: 24px 0 28px; }
-  .pp__pair--h { display: none; }
+  /* one column: the label says what comes first, and the line on the left marks the answer */
+  .pp__pair--h { display: flex; align-items: center; gap: 10px; padding: 0 0 18px; }
+  .pp__pair--h span + span { color: var(--accent); }
+  .pp__pair--h span + span::before { content: ''; display: inline-block; width: 1px; height: 1.1em; margin-right: 10px; vertical-align: -0.2em; background: color-mix(in srgb, var(--glow) 60%, transparent); }
   .pp__answer { padding-left: 16px; border-left: 1px solid color-mix(in srgb, var(--glow) 50%, transparent); }
   .pp__strip { border-radius: 14px; }
   .pp__shots { gap: 10px; padding-top: 10px; }
   .shot { border-radius: 12px; }
   .pp__field ul { grid-template-columns: 1fr; gap: 18px; }
-  .pp__next { border-radius: 20px; }
+  .pp__next { margin: 64px calc(var(--g) * -1) calc(var(--g) * -1); padding: 44px var(--e) 40px; border-radius: 28px 28px 0 0; }
 }

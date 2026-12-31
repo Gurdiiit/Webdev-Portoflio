@@ -80,9 +80,9 @@ export function createBrief(form, { onBrand, onStep } = {}) {
     // the step turns over like every other tile: away over its top edge, and the next one
     // comes round from below
     const turn = { transformPerspective: 1100, transformOrigin: '50% 50%' };
-    gsap.to(from, { ...turn, rotationX: 78 * dir, opacity: 0, duration: 0.28, ease: 'power2.in', onComplete: () => { from.classList.remove('is-on'); gsap.set(from, { clearProps: 'all' }); } });
+    gsap.to(from, { ...turn, rotationX: 78 * dir, opacity: 0, duration: 0.16, ease: 'power2.in', onComplete: () => { from.classList.remove('is-on'); gsap.set(from, { clearProps: 'all' }); } });
     to.classList.add('is-on');
-    gsap.fromTo(to, { ...turn, rotationX: -78 * dir, opacity: 0 }, { rotationX: 0, opacity: 1, duration: 0.7, delay: 0.26, ease: 'back.out(1.2)', clearProps: 'transform' });
+    gsap.fromTo(to, { ...turn, rotationX: -78 * dir, opacity: 0 }, { rotationX: 0, opacity: 1, duration: 0.42, delay: 0.14, ease: 'back.out(1.2)', clearProps: 'transform' });
     if (onStep) onStep();
     back.hidden = i === 0;
     next.hidden = i > LAST;
@@ -96,7 +96,7 @@ export function createBrief(form, { onBrand, onStep } = {}) {
       form.classList.add('is-ready');
     } else form.classList.remove('is-ready');
     const focus = to.querySelector('input, textarea, .chip-b, a');
-    if (focus) setTimeout(() => focus.focus({ preventScroll: true }), 500);
+    if (focus) setTimeout(() => focus.focus({ preventScroll: true }), 300);
   }
 
   next.addEventListener('click', () => {

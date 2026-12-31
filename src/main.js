@@ -167,7 +167,7 @@ function sizeStage() {
 // safe to run whenever the page reflows.
 function place() {
   const sy = window.scrollY;
-  const { W, H, g, navH, footH, mobile } = state;
+  const { W, H, g, e, navH, footH, mobile } = state;
   state.statementTop = mobile ? els.statement.getBoundingClientRect().top + sy - (H + state.pinLen) : 0;
   state.maxY = Math.max(1, document.documentElement.scrollHeight - (state.touch ? state.CH : H));
   for (const it of items) {
@@ -185,8 +185,8 @@ function place() {
   state.ledeY = H - (mobile ? 20 : 30) - els.lede.offsetHeight;
   const under = state.restY + H * (mobile ? 0.03 : 0.022);
   const room = state.ledeY - under - (mobile ? 22 : 14);
-  M.small = mobile ? 17 : 20;
-  M.big = Math.max(M.small, Math.min((W - 2 * g) / M.em, room / 0.92));
+  M.small = 17;
+  M.big = Math.max(M.small, Math.min((W - 2 * e) / M.em, room / 0.92));
   M.x = (W - M.em * M.big) / 2 - M.lead * M.big;
   M.y = under + (mobile ? 0 : (room - M.big * 0.92) / 2);
   put(els.mark, 'fontSize', px(M.big));
@@ -255,8 +255,9 @@ function measure() {
   const CH = Math.round((touch && rulers && rulers.large.offsetHeight) || H);
   if (W !== state.W || H !== state.H || CH !== state.CH) {
     const mobile = W < 760;
-    const g = mobile ? 12 : 24, navH = mobile ? 58 : 76, footH = mobile ? 48 : 60;
-    Object.assign(state, { W, H, CH, mobile, touch, g, navH, footH, pinLen: Math.round(H * (root.classList.contains('no-gl') ? 1 : (mobile ? 2.2 : 2.7) + (__GROUP__ ? 0.15 : 0))) });
+    // boxes keep g from the side of the screen, words e (--g and --e in style.css)
+    const g = mobile ? 12 : 24, e = mobile ? 20 : 24, navH = mobile ? 58 : 76, footH = mobile ? 48 : 60;
+    Object.assign(state, { W, H, CH, mobile, touch, g, e, navH, footH, pinLen: Math.round(H * (root.classList.contains('no-gl') ? 1 : (mobile ? 2.2 : 2.7) + (__GROUP__ ? 0.15 : 0))) });
     root.classList.toggle('is-touch', touch);
     root.style.setProperty('--vh', `${H}px`);
     root.style.setProperty('--foot', `${footH}px`);
@@ -405,7 +406,7 @@ function tick(dt) {
   const shrink = smooth(0, 0.42, dockRaw);
   const up = smooth(0.24, 0.94, dockRaw);
   const ms = lerp(1, M.small / M.big, shrink);
-  const mx = lerp(M.x, g, shrink);
+  const mx = lerp(M.x, state.e, shrink);
   const my = lerp(M.y, (navH - M.small * 0.92) / 2, up);
   put(els.mark, 'transform', `translate3d(${mx.toFixed(2)}px, ${my.toFixed(2)}px, 0) scale(${ms.toFixed(5)})`);
   put(els.mark, 'letterSpacing', `${lerp(-0.05, -0.01, shrink).toFixed(3)}em`);
@@ -470,16 +471,16 @@ function tick(dt) {
     const it = items[i], dd = it.doc;
     const c = frame.tiles[i] || (frame.tiles[i] = {});
     c.x = dd.x; c.y = dd.y - y; c.w = dd.w; c.h = dd.h;
-    // every card gets its board the same way, once the hero has gone: as the card comes up
-    // the screen the board swings down from its top edge, then turns over into the site
-    const mid = dd.y + dd.h / 2;
-    const from = Math.max(pinLen, mid - H * 0.98), to = Math.max(from + 1, mid - H * 0.54);
+    // Every card gets its board the same way, once the hero has gone. It starts as the top of
+    // the card comes on to the screen: the board swings down from that edge, then turns over
+    // into the site, and is there once the whole card is (or its middle, on a low screen).
+    const from = Math.max(pinLen, dd.y - H), to = Math.max(from + 1, Math.min(dd.y + dd.h, dd.y + (dd.h + H) / 2) - H);
     c.t = clamp01((y - from) / (to - from));
     // A site is only there while its card is near. Kept for good, the five of them add up
     // to more memory than an iPhone gives one page, and Safari closes a page that takes more.
     const gone = Math.max(c.y - H, -c.y - c.h) / H; // screens between the card and the window
     if (!it.mini && gone < (state.touch ? 0.4 : 1.2)) it.mini = mountMini(it.win, it.id);
-    else if (it.mini && gone > (state.touch ? 0.8 : 2.4)) { it.mini.destroy(); it.mini = null; }
+    else if (it.mini && !it.keep && gone > (state.touch ? 0.8 : 2.4)) { it.mini.destroy(); it.mini = null; }
   }
   // the blank button comes up once, when the contact form is reached
   const B = state.blank, by = B.y - y;
@@ -524,6 +525,26 @@ function tick(dt) {
 
 // ---------- opening ----------
 
+// On a computer Khadi's window is a whole page of its own, the shop's real first screen, and
+// putting it in holds everything still for up to a third of a second. In the middle of a
+// scroll that is felt as a stop, so it goes in while the visitor's hand is resting on the
+// first screen, and then it stays. If they never rest it goes in as its card comes near.
+function bringKhadi() {
+  const it = items.find((x) => x.id === 'khadi');
+  if (state.touch) return;
+  it.keep = true;
+  let stirred = performance.now();
+  const stir = () => { stirred = performance.now(); };
+  const signs = ['scroll', 'pointermove', 'pointerdown', 'keydown'];
+  for (const s of signs) window.addEventListener(s, stir, { passive: true });
+  const look = setInterval(() => {
+    if (!it.mini && (performance.now() - stirred < 500 || document.hidden || state.covered)) return;
+    clearInterval(look);
+    for (const s of signs) window.removeEventListener(s, stir);
+    if (!it.mini) it.mini = mountMini(it.win, it.id);
+  }, 150);
+}
+
 // The page is loaded: the measure is full. One thing moves at a time from here. The line
 // bows into the horizon; the button comes up from behind it, dark; the light reaches it,
 // then falls over the name; the words settle last.
@@ -545,7 +566,8 @@ function openTop() {
     .to(state, { name: 1, duration: 1.1, ease: 'power1.inOut' }, 1.4)
     .to(state, { words: 1, duration: 0.8, ease: 'power3.out' }, 2.05)
     .add(() => document.body.classList.add('is-settled'), 2.2)
-    .to(state, { cap: 1, duration: 0.7, ease: 'none' }, 2.5);
+    .to(state, { cap: 1, duration: 0.7, ease: 'none' }, 2.5)
+    .add(bringKhadi);
   // the loose group bursts open over the horizon as the light behind it comes up
   if (__GROUP__) {
     state.opening
@@ -625,7 +647,7 @@ document.addEventListener('click', (e) => {
   if (target === null) return;
   e.preventDefault();
   setMenu(false);
-  if (lenis) lenis.scrollTo(target, { duration: 1.6 });
+  if (lenis) lenis.scrollTo(target, { duration: 0.9 });
   else if (target === 0) window.scrollTo({ top: 0, behavior: 'smooth' });
   else target.scrollIntoView({ behavior: 'smooth' });
 });
@@ -704,7 +726,7 @@ for (const it of items) {
 }
 
 // everything below the hero is lit as it is reached
-light($$('.work__head > *, .card__meta, .grid__label, .reference, .about > :not(ol), .steps li, .parts > :not(ul), .parts__list li, .contact__intro, .brief'));
+light($$('.work__head > *, .card__meta, .grid__label, .reference, .about > :not(ol), .steps li, .parts > :not(ul), .parts__list li, .contact__intro > *, .brief'));
 
 // one lime thing per screen: while the contact section shows its own button, the header's goes quiet
 new IntersectionObserver(([en]) => root.classList.toggle('is-at-contact', en.isIntersecting), { threshold: 0.25 }).observe($('#contact'));

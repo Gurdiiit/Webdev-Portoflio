@@ -280,8 +280,8 @@ export class Hero {
       if (t > 0) {
         scale = (card.w * k) / BOARD.w;
         hinge.set(toX(card.x + card.w / 2), toY(card.y), 0);
-        this.hang(board, hinge, scale, t / 0.58, q1.identity());
-        flip = Math.PI * smooth(0.62, 1, t);
+        this.hang(board, hinge, scale, t / 0.32, q1.identity());
+        flip = Math.PI * smooth(0.12, 1, t);
         if (flip > 0) {
           quat.multiply(q3.setFromEuler(this._e.set(0, flip, 0)));
           pos.z += Math.sin(flip) * 0.6;

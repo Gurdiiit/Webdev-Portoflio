@@ -36,7 +36,7 @@
 /* Moonlight on the page: three lamps fixed to the window that breathe slowly, a pool
    that follows the pointer, and a drifting light behind each section. The 3D parts stay
    unlit by the page, so the line is still the only bright thing in the hero. */
-.lamps { position: fixed; inset: 0; z-index: -1; overflow: hidden; overflow: clip; pointer-events: none; opacity: 0; transition: opacity var(--glide); }
+.lamps { position: fixed; inset: 0; z-index: -1; overflow: hidden; overflow: clip; pointer-events: none; opacity: 0; transition: opacity 1.2s; }
 .lamps i {
   position: absolute; inset: -10%;
   background:
@@ -78,7 +78,7 @@
 /* a faint dot grid that only shows near the middle of the window */
 body::after {
   content: '';
-  opacity: 0; transition: opacity var(--settle);
+  opacity: 0; transition: opacity var(--opening);
   position: fixed; inset: 0; z-index: -1;
   pointer-events: none;
   background-image: radial-gradient(var(--line) 0.9px, transparent 1.1px);

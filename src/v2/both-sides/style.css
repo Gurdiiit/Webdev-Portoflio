@@ -18,11 +18,10 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 540; letter-spacing: -.042em
 @media (hover: hover) { a:hover > .disc, .key:hover .disc { transform: rotateX(180deg); } } a:active > .disc, .is-now > .disc { transform: rotateX(180deg); }
 
 /* ---- header */
-.top { transition: transform .4s cubic-bezier(.2, .8, .2, 1); } .top.is-away { transform: translateY(-100%); }
+.top { transition: transform .4s cubic-bezier(.2, .8, .2, 1); } .top.is-away:not(.has-menu) { transform: translateY(-100%); }
 .top__link { color: var(--soft); transition: color .16s; } .top__link:hover, .is-open > .top__link { color: var(--text); }
 .top::before { content: ''; position: absolute; inset: 0 0 auto; height: 180%; pointer-events: none; opacity: 0; transition: opacity .3s; background: linear-gradient(#0d0e12f2, #0d0e12b0 45%, #0d0e1200); z-index: -1; } .is-walking .top::before, .top.is-solid::before, .top.has-menu::before, .top.has-sheet::before { opacity: 1; }
-.mm-in { background: #13151bf7; border-radius: 10px; box-shadow: 0 0 0 1px #ffffff14, 0 30px 80px -20px #000000d0; }
-.mm-panel .mm-in { opacity: 0; transform: translateY(-10px); transition: opacity .16s, transform .16s; } .mm.is-open .mm-in { opacity: 1; transform: none; transition: opacity .14s, transform var(--land); }
+:root { --panel-bg: #13151b; --panel-r: 10px; --panel-ring: #ffffff14; } /* the sheet under the menu: src/panel.js */
 .mm-item { position: relative; padding: 9px 0 9px 46px; } .mm-item .face::before { content: ''; position: absolute; left: 4px; top: 13px; width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(from 20deg, #3a3e4c, #232631 22%, #3f4454 48%, #242732 74%, #3a3e4c); box-shadow: inset 0 0 0 1px #ffffff1f; transition: transform var(--turn), background .12s .1s; } @media (hover: hover) { .mm-item:hover .face::before { transform: rotateX(180deg); background: var(--lime); } }
 .mm-pic .face, .mm-job .face { display: block; overflow: hidden; border-radius: var(--r); background: #08090c; } .mm-pic img, .mm-job img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; }
 
@@ -55,7 +54,7 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 540; letter-spacing: -.042em
 .talk .talk__at { font-family: var(--wide); text-transform: none; letter-spacing: -.01em; font-weight: 600; }
 
 /* ---- the phone menu */
-.sheet { opacity: 0; transition: opacity .16s; } .sheet.is-in { opacity: 1; } .sheet__group { border-top: 1px solid #ffffff1c; } .sheet__group > button { padding: 17px 0; font-size: 21px; font-weight: 560; letter-spacing: -.02em; } .sheet__list { transition: grid-template-rows var(--land); }
+.sheet { opacity: 0; transition: opacity .16s; } .sheet.is-in { opacity: 1; } .sheet__group { border-top: 1px solid #ffffff1c; } .sheet__group > button { padding: 17px 0; font-size: 21px; font-weight: 560; letter-spacing: -.02em; }
 
 @media (max-width: 860px) {
   :root { --top: 58px; }

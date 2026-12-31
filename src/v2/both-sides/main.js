@@ -1,6 +1,8 @@
 import '../shared/base.css';
 import { feel } from '../../spring.js';
 import { createTalk } from '../../talk-button.js';
+import '../../talk-looks.css';
+import { createPanel, createScreen } from '../../panel.js';
 import { createPress } from '../../press.js';
 import { Wall } from '../wall/index.js';
 import { Boards } from './boards.js';
@@ -9,7 +11,7 @@ import { Letters } from '../lib/letters.js';
 import { clamp, span } from '../lib/gl.js';
 import { menu, daybreakLabel } from '../shared/menu.js';
 import page1 from '../wall/boards/eyewear.webp'; import page1s from '../wall/boards/eyewear-s.webp'; import still1 from '../wall/boards/still.webp'; import still1s from '../wall/boards/still-s.webp';
-import { SmallLogo } from '../../brand/motion/small.js'; import photoUrl from '../../sites/img/shiva-campaign.webp';
+import { headerLogo } from '../shared/logo.js'; import photoUrl from '../../sites/img/shiva-campaign.webp';
 import f1 from '../../sites/img/shiva-prada-02v.webp'; import f2 from '../../sites/img/shiva-burberry-2431.webp'; import f3 from '../../sites/img/shiva-prada-18zv.webp'; import f4 from '../../sites/img/shiva-prada-02v-grey.webp';
 
 feel('light');
@@ -21,8 +23,8 @@ const pics = import.meta.glob('../city/plates/*.webp', { eager: true, query: '?u
 const hero = $('[data-hero]'), stage = $('.stage', hero), canvas = $('[data-wall]'), first = $('.half'), top = $('[data-top]');
 const WALK = phone ? 2.3 : 3.4; // how many screens the telling is long
 root.style.setProperty('--walk', `${WALK * 100}vh`);
-$$('.mm-panel').forEach((p) => $$('.mm-item, .mm-job, .mm-pics', p).forEach((e, i) => e.style.setProperty('--d', i)));
 createPress();
+const mark = headerLogo($('.logo'), 'smooth-over-dots', { still: FILM });
 
 let story = null, wall = null, letters = null, talk = null;
 const tiles = $$('.job__pic', first), tileImgs = tiles.map((t) => $('img', t));
@@ -63,7 +65,7 @@ const T0 = { load: 0, t: 0, seen: 0 };
 function opening(dt) {
   if (!story) return; T0.t += dt; T0.seen = Math.min(T0.load, T0.seen + dt / .9); if (story.opened < 1) story.open(T0.seen, dt);
   if (story.opened >= 1 && !T0.words) T0.words = T0.t + 1.35;
-  if (T0.words && T0.t > T0.words) { const t = clamp((T0.t - T0.words) / 1.15); letters.set(t); if (t > .70 && !awake) { awake = true; root.classList.add('is-awake'); talk?.enter(); } if (t >= 1 && !mouse && letters.canvas.isConnected) { $('[data-title]').style.setProperty('--ink', 1); letters.canvas.remove(); } }
+  if (T0.words && T0.t > T0.words) { const t = clamp((T0.t - T0.words) / 1.15); letters.set(t); if (t > .70 && !awake) { awake = true; root.classList.add('is-awake'); talk?.enter(); mark.arrive(); } if (t >= 1 && !mouse && letters.canvas.isConnected) { $('[data-title]').style.setProperty('--ink', 1); letters.canvas.remove(); } }
 }
 const image = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
 
@@ -71,7 +73,7 @@ async function begin() {
   await document.fonts.load('560 40px "Geist"');
   letters = new Letters($('[data-title]'), { dot: true, cell: .088, reach: Math.max(80, innerWidth * .07) });
   talk = createTalk({ href: '/contact/' });
-  daybreakLabel($('[data-now]')); menu(top, { onOpen: (m) => talk.hold(m ? 'corner' : '') });
+  daybreakLabel($('[data-now]')); menu(top, { onOpen: createPanel(top, { talk }).show }); createScreen(top, document.getElementById('sheet'), { talk }); window.talk = talk;
   measure();
   if (wall) {
     first.classList.add('is-waiting');
@@ -80,7 +82,7 @@ async function begin() {
     // while the lime disc is on its way there is no other lime thing on the screen; it ends as the button
     story.lime = (on) => talk.hold(on ? '' : 'away'); story.corner = () => ({ x: page.w - Math.max(18, Math.min(52, page.w * .034)) - 62, y: innerHeight - 47, size: 50 });
     wall.load(['store', 'shiva', 'tanjore'].map((id) => pics[`../city/plates/${id}${phone ? '-s' : ''}.webp`]), phone ? [960, 600] : [1600, 1000]).then(() => { T0.load = 1; tileImgs.forEach((i) => { i.loading = 'eager'; }); return Promise.all([f1, f2, f3, f4].map(image)); }).then((frames) => { story.boards.further(frames); if (FILM) window.ready2 = 1; });
-  } else { letters.set(1); root.classList.add('is-awake'); awake = true; talk.enter(); }
+  } else { letters.set(1); root.classList.add('is-awake'); awake = true; talk.enter(); mark.arrive(); }
 
   let width = innerWidth;
   addEventListener('resize', () => { page.vh = innerHeight; if (innerWidth === width && phone) return; width = innerWidth; wall?.resize(); letters.measure(); measure(); talk.update(); });

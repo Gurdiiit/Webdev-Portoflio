@@ -22,8 +22,8 @@ const EYE = {
     title: { p: [58, 58], w: 122, yaw: -.58, pitch: -.10, fov: 48, t: 1.15 },
     photo: { p: [184, 62], w: 158, yaw: .46, pitch: .05, fov: 44, t: 1.25 },
     shade: { p: [68, 98], w: 142, yaw: -.36, pitch: .36, fov: 46, t: 1.2 },
-    buy: { p: [130, 88], w: 226, yaw: .30, pitch: -.24, fov: 46, t: 1.1 },
-    press: { p: [206, 126], w: 96, yaw: -.26, pitch: .20, fov: 44, t: 1.05 },
+    buy: { p: [142, 101], w: 262, yaw: .26, pitch: -.20, fov: 46, t: 1.1 },
+    press: { p: [204, 121], w: 100, yaw: -.26, pitch: .20, fov: 44, t: 1.05 },
     order: { p: [128, 82], w: 268, yaw: PI + .24, pitch: -.05, fov: 40, t: 1.3 },
   },
   tall: {

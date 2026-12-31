@@ -7,7 +7,7 @@ import { clamp, mix } from '../lib/gl.js';
 
 export class Bed {
   // canvas: lies over the hero. lines: the words, in capitals
-  constructor(canvas, lines) { Object.assign(this, { canvas, lines, g: canvas.getContext('2d'), up: 0, time: 0, light: [0, 0, 0] }); this.letters = []; }
+  constructor(canvas, lines) { Object.assign(this, { canvas, lines, g: canvas.getContext('2d'), up: 0, time: 0, light: [0, 0, 0], dim: .36 }); this.letters = []; } // dim: how bright they are lying flat, when something else is shown on them
   // x, y: top left of the first line; w: how wide; high: one line at rest; gap: between lines
   // the canvas itself starts at 0, `top` and is `tall` high
   measure({ x, y, w, high, gap, flat, top, tall, wide }) {
@@ -58,7 +58,8 @@ export class Bed {
     const [lx, ly, on] = light, R = this.high * 3.6; let ink = '#eceef6';
     if (on > .01) { ink = g.createRadialGradient(lx, ly, this.high * .2, lx, ly, R); const c = (a) => (v) => Math.round(mix(v[0], a, 1 - on)); const at = (t, col) => ink.addColorStop(t, `rgb(${col.map((v, i) => Math.round(mix([236, 238, 246][i], v, on))).join()})`); at(0, [255, 196, 140]); at(.30, [255, 176, 168]); at(.62, [222, 196, 246]); at(1, [236, 238, 246]); }
     g.strokeStyle = ink; const W = this.stroke;
-    for (const [b, top, foot] of boxes) { if (foot - top < 1.5) continue; const v = Math.min(b.w * .30, W.most), s = Math.min(v * W.level, (foot - top) * .205); drawLetter(g, b.c, b.x, top, b.w, foot - top, v, s); }
+    for (const [b, top, foot] of boxes) { if (foot - top < 1.5) continue; const v = Math.min(b.w * .30, W.most), s = Math.min(v * W.level, (foot - top) * .205); g.globalAlpha = mix(this.dim, 1, clamp((foot - top - this.flat * 1.4) / (this.high * .45))); drawLetter(g, b.c, b.x, top, b.w, foot - top, v, s); }
+    g.globalAlpha = 1;
     return true;
   }
 }

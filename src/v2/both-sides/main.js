@@ -80,7 +80,7 @@ async function begin() {
     const [pg, photo, still] = await Promise.all([image(phone ? page1s : page1), image(photoUrl), image(phone ? still1s : still1)]); T0.load = .5;
     story = new Story(wall, new Boards(wall, { page: pg, photo, still }, phone), { phone }); story.moved = say; measure();
     // while the lime disc is on its way there is no other lime thing on the screen; it ends as the button
-    story.lime = (on) => talk.hold(on ? '' : 'away'); story.corner = () => ({ x: page.w - Math.max(18, Math.min(52, page.w * .034)) - 62, y: innerHeight - 47, size: 50 });
+    story.lime = (on, out) => talk.hold(on ? '' : 'away', { who: 'story', out }); story.corner = () => ({ x: page.w - Math.max(18, Math.min(52, page.w * .034)) - 62, y: innerHeight - 47, size: 50 });
     wall.load(['store', 'shiva', 'tanjore'].map((id) => pics[`../city/plates/${id}${phone ? '-s' : ''}.webp`]), phone ? [960, 600] : [1600, 1000]).then(() => { T0.load = 1; tileImgs.forEach((i) => { i.loading = 'eager'; }); return Promise.all([f1, f2, f3, f4].map(image)); }).then((frames) => { story.boards.further(frames); if (FILM) window.ready2 = 1; });
   } else { letters.set(1); root.classList.add('is-awake'); awake = true; talk.enter(); mark.arrive(); }
 

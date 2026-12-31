@@ -17,7 +17,8 @@ flat in uvec4 vA, vB, vC, vD; in vec2 vP; out vec4 o;
 uniform vec4 uP[${MOST}];   // middle, half its size
 uniform vec4 uQ[${MOST}];   // corner, how wide its round edge is, how far it melts, 1 for a ball
 uniform vec4 uC[${MOST}];   // how much dawn, how much daylight, how clear, how it glows
-uniform vec4 uR[${MOST}];   // turned by (cos, sin), its layer, how much is there
+uniform vec4 uR[${MOST}];   // turned by (cos, sin), its layer (x.5: with a sunrise of its own), how much is there
+uniform vec2 uView;
 uniform vec4 uSky;          // the piece of sky all dawn pieces share: left, top, wide, high
 uniform vec4 uPatch;        // what lies behind the clear ones: left, top, wide, high
 uniform float uPx, uT, uKey, uFar;   // uFar: how far a glow reaches
@@ -49,8 +50,8 @@ vec3 lit = vec3(0.);
 void over(vec3 c, float a) { res = vec4(c*a + res.rgb*(1. - a), a + res.a*(1. - a)); }
 
 // the light a piece throws on what lies under it, further away from the lamp than towards it
-void shine(float d, vec2 g, vec3 own, float much) {
-  float dl = max(0., d - dot(g, vec2(.30, .72))*14.), win = sq(clamp(1. - dl/uFar, 0., 1.));
+void shine(float d, vec2 g, vec3 own, float much, float big) {   // a small one throws a small light
+  float dl = max(0., d - dot(g, vec2(.30, .72))*14.*big)/big, win = sq(clamp(1. - dl/uFar, 0., 1.));
   lit = 1. - (1. - lit)*(1. - min(vec3(.96), own*much*win*(.34*exp(-dl*.055) + .20*exp(-dl*.014))));
 }
 // one layer of melted pieces, seen from above
@@ -81,8 +82,8 @@ void main() {
     uint i = k < 4 ? vA[k] : k < 8 ? vB[k - 4] : k < 12 ? vC[k - 8] : vD[k - 12]; if (i == 255u) break;
     vec4 P = uP[i], Q = uQ[i], C = uC[i], T = uR[i]; vec2 p = vP - P.xy, q = vec2(p.x*T.x + p.y*T.y, p.y*T.x - p.x*T.y);
     vec3 s = Q.w > .99 ? egg(q, P.zw) : Q.w < .01 ? box(q, P.zw, min(Q.x, min(P.z, P.w))) : mix(box(q, P.zw, min(Q.x, min(P.z, P.w))), egg(q, P.zw), Q.w); s.yz = vec2(s.y*T.x - s.z*T.y, s.z*T.x + s.y*T.y);
-    vec2 in_ = clamp(q, -P.zw, P.zw); vec3 c = sky(mix(vec2((P.x + in_.x - uSky.x)/uSky.z, mix(.5 + .36*in_.y/P.w, (P.y + in_.y - uSky.y)/uSky.w, .5)), vec2(in_.x/P.z*.3 + .5, .5 + .56*in_.y/P.w), Q.w));
-    if (C.w > .004) shine(s.x, s.yz, c, C.w*T.w);
+    vec2 in_ = clamp(q, -P.zw, P.zw); vec3 c = sky(mix(fract(T.z) > .2 ? vec2(.3 + (P.x + in_.x)/uView.x*.5, .80 + .19*in_.y/P.w) : vec2((P.x + in_.x - uSky.x)/uSky.z, mix(.5 + .36*in_.y/P.w, (P.y + in_.y - uSky.y)/uSky.w, .5)), vec2(in_.x/P.z*.3 + .5, .5 + .56*in_.y/P.w), Q.w));
+    if (C.w > .004) shine(s.x, s.yz, c, C.w*T.w, clamp(min(P.z, P.w)/26., .22, 1.));
     if (T.z != layer) { if (layer >= 0.) shade(d, g, bev, tone, own, mid, there); d = s.x; g = s.yz; bev = Q.y; tone = C; own = c; mid = P.xy; there = T.w; layer = T.z; continue; }
     float h = Q.z > 0. ? clamp(.5 + .5*(d - s.x)/Q.z, 0., 1.) : step(s.x, d);
     d = mix(d, s.x, h) - Q.z*h*(1. - h); g = mix(g, s.yz, h); bev = mix(bev, Q.y, h); tone = mix(tone, C, h); own = mix(own, c, h); mid = mix(mid, P.xy, h); there = mix(there, T.w, h);

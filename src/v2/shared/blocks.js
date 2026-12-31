@@ -54,7 +54,7 @@ export const solutions = ({ scene = () => '' } = {}) => `<section class="solve" 
 
 export const ending = (which) => `<section class="end" id="end" aria-labelledby="end-h">
   <h2 id="end-h">${ENDING[which]}</h2>
-  <ul class="end__keys">${ENDING.keys.map(([t, q]) => `<li><a class="key" href="/contact/${q}"><span class="face">${t}</span></a></li>`).join('')}</ul>
+  <ul class="end__keys" data-talk-clear>${ENDING.keys.map(([t, q]) => `<li><a class="key" href="/contact/${q}"><span class="face">${t}</span></a></li>`).join('')}</ul>
   <div class="end__talk" data-dock></div>
   <p class="end__or">${ENDING.or} <a href="/contact/#whatsapp">WhatsApp</a> <a href="/contact/#email">Email</a></p>
   <p class="end__who">${ENDING.who} <a href="/about/">${ENDING.about}</a></p>

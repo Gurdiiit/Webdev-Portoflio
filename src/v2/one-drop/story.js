@@ -40,14 +40,14 @@ export class Thing {
     if (a) {
       a.t += dt; const t = a.t - a.wait; if (t < 0) { if (a.out) this.settle(dt); return; }
       if (!a.go) { // it sets off from wherever its beginning is now
-        a.go = true; const f = a.out ? now : a.from.now || a.from, e = a.out ? a.to.now || a.to : goal; a.x = f.x; a.y = f.y; a.was = a.out ? { ...now } : { ...now, w: 3, h: 3, r: 3 };
+        a.go = true; const f = a.out ? now : a.from.now || a.from, e = a.out ? a.to.now || a.to : goal; a.x = f.x; a.y = f.y; a.was = a.out ? { ...now } : { ...now, w: 3, h: 3, r: 3, ...f.was };
         const dx = e.x - a.x, dy = (this.feet && !a.out ? e.y + goal.h - this.drop * .8 : e.y) - a.y; a.time ||= clamp(.27 + Math.hypot(dx, dy) / 2300, .32, .9); a.vx = dx / a.time; a.vy = dy / a.time - G * a.time / 2; a.end = a.vy + G * a.time;
         if (!a.out) { this.on = 1; a.from.gave?.(this); }
       }
       if (t < a.time) {
         const vy = a.vy + G * t, k = clamp(t / .09), s = this.drop, e = clamp(Math.hypot(a.vx, vy) / 2700, 0, .5) * k;
-        now.x = a.x + a.vx * t; now.y = a.y + a.vy * t + G * t * t / 2; now.w = mix(a.was.w, s * (1 + e), k); now.h = mix(a.was.h, s / (1 + e) ** .7, k); now.r = mix(a.was.r, s, k); now.bev = mix(a.was.bev, s, k); now.turn = k > .5 || !a.out ? Math.atan2(vy, a.vx) : 0;
-        now.ball = k; now.dawn = mix(a.was.dawn, 1, k); now.light = mix(a.was.light, 0, k); now.clear = mix(a.was.clear, .8, k); now.glow = mix(a.was.glow, .5, k); this.high = true; return;
+        now.x = a.x + a.vx * t; now.y = a.y + a.vy * t + G * t * t / 2; now.w = mix(a.was.w, s * (1 + e), k); now.h = mix(a.was.h, s / (1 + e) ** .7, k); now.r = mix(a.was.r, s, k); now.bev = mix(a.was.bev, s, k); now.turn = k > .6 || a.was.w < 9 ? Math.atan2(vy, a.vx) : 0; const c = a.was.w < 9 ? 1 : clamp(k * 2 - 1);
+        now.ball = c * k; now.dawn = mix(a.was.dawn, 1, c); now.light = mix(a.was.light, 0, c); now.clear = mix(a.was.clear, .8, c); now.glow = mix(a.was.glow, .5, c); this.high = true; return;
       }
       this.air = null; this.high = false; if (a.out) { this.gone = true; this.on = 0; a.to.took?.(this); a.then?.(); return; }
       const s = this.drop; now.x = goal.x; now.turn = goal.turn; now.w = s * 1.35; now.h = s * .62; now.y = this.feet ? goal.y + goal.h - now.h : goal.y; now.r = s; now.ball = .9;
@@ -83,7 +83,9 @@ export class Ball {
   hold(x, y) { this.spot = [x, y]; if (this.size < .05) { this.x = x; this.y = y; this.vx = this.vy = 0; } this.state = 'held'; }
   // it crouches, the letters go down under it, and off it goes to `y`
   jump(y, top) { this.crouch = .15; this.goingTo = y; this.top = top; this.awake = 1; }
-  gave() { this.left = (this.left || 0) + 1; this.vq += 1.6; }
+  // it bursts: every droplet that leaves takes its share of it along
+  burst() { this.parts = 0; this.left = 0; this.spot = [this.x, this.y]; this.state = 'held'; this.vx *= .3; this.vy = 0; }
+  gave() { if (!this.parts) return; this.left++; this.vq += 2.2; this.full = Math.max(0, 1 - this.left / this.parts); if (this.left >= this.parts) this.parts = 0; }
   took() { this.full = Math.min(1, this.full + this.each); this.vq += 2.4; }
   step(dt, bed) {
     const n = Math.max(1, Math.round(dt / SLICE)), h = dt / n; this.t += dt; if (this.state === 'off' && this.size < .01) return;
@@ -122,11 +124,13 @@ export class Ball {
 // floor, y upwards is negative, in units of the room they are played in.
 export class Play {
   constructor({ gel, bits, phone }) { Object.assign(this, { gel, bits, phone, things: [], old: [], cues: [], t: 0, room: null, from: null }); }
-  at(t, fn) { this.cues.push({ t, fn }); }
+  at(t, fn) { this.cues.push({ t, fn }); this.mixed = true; }
+  at2(wait, fn) { this.at(this.t + wait, fn); }
+  get narrow() { return this.room.narrow; }
   X(x) { return this.room.x + this.room.w / 2 + x * this.room.u; } Y(y) { return this.room.floor + y * this.room.u; }
   thing([x, y, w, h], look = {}, html = '', kind = '') {
     const u = this.room.u, { layer = 1, feet = false, ...o } = look; let label = null;
-    if (html) { label = document.createElement('div'); label.className = `bit ${kind}`; label.innerHTML = html; label.style.fontSize = `${(this.room.type * u).toFixed(2)}px`; this.bits.append(label); }
+    if (html) { label = document.createElement('div'); label.className = `bit ${kind}${this.room.narrow ? ' is-narrow' : ''}`; label.innerHTML = html; label.style.setProperty('--t', `${(this.room.type * u).toFixed(2)}px`); this.bits.append(label); }
     const t = new Thing(this, { x: this.X(x), y: this.Y(y), w: w * u / 2, h: h * u / 2, ...o, r: (o.r ?? 18) * u, bev: Math.min(o.bev ?? 11, h / 2) * u, melt: (o.melt || 0) * u }, { layer, label, feet }); t.unit = u;
     if (label) t.size(); this.things.push(t); return t;
   }
@@ -138,7 +142,8 @@ export class Play {
   // words that lie on something else, without a piece of their own
   words([x, y, w, h], html, kind = '') { const t = this.thing([x, y, w, h], { layer: 1 }, html, kind); t.p.w = 0; t.bare = true; return t; }
   // they land one after another. `from`: a thing, a place, or what the last scene left
-  enter(list, t = 0, gap = .05, from = null) { list.forEach((thing, i) => { if (thing.bare) this.at(t + i * gap + .42, () => { thing.on = 1; thing.age = 0; }); else this.at(t + i * gap, () => thing.fly(from || this.from)); }); }
+  // They leave nearly together and arrive one by one: a burst, then a patter.
+  enter(list, t = 0, gap = .05, from = null) { if (!from) this.firsts += list.filter((l) => !l.bare).length; list.forEach((thing, i) => { if (thing.bare) this.at(t + i * gap + .46, () => { thing.on = 1; thing.age = 0; }); else this.at(t + i * .018, () => { const f = from || this.from, a = f.now || f; thing.fly({ x: a.x, y: a.y, was: a.was, gave: (o) => f.gave?.(o) }, { time: clamp(.27 + Math.hypot(thing.goal.x - a.x, thing.goal.y - a.y) / 2300, .34, .9) + i * gap }); }); }); }
   // a drop falls on something and presses it
   tap(thing, t, fn, from = null) {
     this.at(t, () => { const u = this.room.u, g = thing.goal, d = this.ball(0, 0, 9, { layer: 5 }); d.goal.x = g.x + g.w * .32; d.goal.y = g.y - g.h * .3; const f = from || { x: d.goal.x + 40 * u, y: g.y - g.h - 150 * u }; d.fly(f, { time: .30, then: () => { d.gone = true; d.on = 0; thing.knock(7 * u); fn?.(); } }); });
@@ -146,16 +151,28 @@ export class Play {
   // something new leaves `from` and lands on a pile
   send(from, thing, { time, then } = {}) { const g = from.goal; thing.fly({ x: g.x + g.w * .3, y: g.y }, { time, then }); return thing; }
 
-  start(id, room, ball) { this.clear(); Object.assign(this, { t: 0, cues: [], room, from: ball, id }); SCENES[id].play(this); ball.each = 1 / Math.max(1, this.things.length); this.cues.sort((a, b) => a.t - b.t); }
+  start(id, room, ball) { this.clear(); Object.assign(this, { t: 0, cues: [], room, from: ball, id, firsts: 0 }); SCENES[id].play(this); ball.each = 1 / Math.max(1, this.things.length); }
   // all of it turns back into droplets and flies to the drop
   gather(ball, time = .36) { this.cues = []; const all = this.things.filter((t) => { if (t.on && !t.gone && !t.bare) return true; t.quiet(); t.gone = true; return false; }); ball.each = 1 / Math.max(1, all.length); all.forEach((t, i) => t.leave(ball, { wait: i * Math.min(.018, .16 / all.length), time })); return all.length; }
+  // the next scene comes straight out of what is on the stage now, wherever that is
+  pour(id, room, ball) {
+    const list = this.things.filter((t) => t.on && !t.gone && !t.bare).sort((a, b) => b.goal.w * b.goal.h - a.goal.w * a.goal.h).map(({ now }) => ({ x: now.x, y: now.y, was: { w: now.w, h: now.h, r: now.r, bev: now.bev, dawn: now.dawn, light: now.light, clear: now.clear, glow: now.glow } })); let i = 0;
+    const from = { get now() { const p = list[i++ % list.length]; return i > list.length ? { x: p.x, y: p.y } : p; } }; this.start(id, room, ball); this.from = from; ball.each = 1 / Math.max(1, this.things.length); return list.length;
+  }
   clear() { for (const t of this.things) t.drop_(); this.things = []; }
   step(dt) {
-    this.t += dt; while (this.cues.length && this.cues[0].t <= this.t) this.cues.shift().fn();
+    this.t += dt; for (;;) { if (this.mixed) { this.cues.sort((a, b) => a.t - b.t); this.mixed = false; } if (!this.cues.length || this.cues[0].t > this.t) break; this.cues.shift().fn(); }
     for (const t of this.things) if (!t.gone) t.step(dt);
     if (this.things.some((t) => t.gone)) this.things = this.things.filter((t) => { if (t.gone) t.drop_(); return !t.gone; });
   }
   draw() { for (const t of this.things) { t.draw(); if (t.bare) t.p.on = 0; } }
+}
+
+// the drop lights the letters round it, and shows them bent through itself
+const lens = Object.assign(document.createElement('canvas'), { width: 192, height: 192 }), pen = lens.getContext('2d');
+export function shine(ball, bed, gel) {
+  const lit = ball.state === 'off' ? 0 : ball.p.glow * ball.size, y = ball.y; bed.draw([ball.x, y, lit * .92]); if (!ball.p.on || y < -200) return;
+  const P = ball.R * 3, r = bed.ratio; pen.clearRect(0, 0, 192, 192); pen.drawImage(bed.canvas, (ball.x - P / 2) * r, (y - P / 2 - bed.top) * r, P * r, P * r, 0, 0, 192, 192); gel.behind(lens, ball.x - P / 2, y - P / 2, P, P);
 }
 
 // ---------------------------------------------------------------- the whole of it
@@ -163,7 +180,7 @@ export class Story {
   constructor({ gel, bed, bits, phone, keys }) {
     Object.assign(this, { gel, bed, phone, t: 0, cues: [], phase: 'load', seen: 0, id: null, touched: false, turn: 0, down: false });
     this.ball = new Ball(gel, phone ? 40 : 64); this.play = new Play({ gel, bits, phone });
-    this.keys = keys.map((el) => ({ el, id: el.dataset.wish, thing: new Thing(this.play, { bev: 13 }, { layer: 2 }) }));
+    this.keys = keys.map((el) => ({ el, id: el.dataset.wish, thing: new Thing(this.play, { bev: 13 }, { layer: 2.5 }) }));
   }
   after(t, fn) { this.cues.push({ t: this.t + t, fn }); this.cues.sort((a, b) => a.t - b.t); }
   // places: { hero: room, pick: room, keys: [[x, y, w, h], ...], home }
@@ -193,10 +210,10 @@ export class Story {
   self() { if (this.touched || this.down) return; const list = this.order || ['store', 'dashboard', 'website', 'systems', 'conversion', 'landing', 'automation']; this.pick(list[this.turn++ % list.length], true); }
   pick(id, self = false) {
     if (this.phase === 'load' || this.phase === 'fall') return; if (!self) this.touched = true; const { ball, bed, play } = this, hero = this.places.hero; this.cues = []; this.id = id; this.light(id); this.onpick?.(id, self); ball.to = null; ball.onhit = null;
-    const go = () => { ball.state = 'off'; ball.full = 0; play.start(id, this.room, ball); this.phase = 'scene'; this.after(SCENES[id].time + (self ? 1.5 : 4.5), () => (self || !this.down ? this.rest() : 0)); };
+    const go = () => { ball.burst(); play.start(id, this.room, ball); ball.parts = play.firsts; this.phase = 'scene'; this.after(SCENES[id].time + (self ? 1.5 : 4.5), () => (self || !this.down ? this.rest() : 0)); };
+    if (this.down) { this.phase = 'scene'; ball.state = 'off'; ball.full = 0; if (!play.pour(id, this.room, ball)) play.start(id, this.room, { x: this.room.x + this.room.w / 2, y: this.room.floor - this.room.h }); return; }
     if (ball.state === 'bed') { this.phase = 'jump'; ball.jump(this.spot[1] - ball.R * .2, go); ball.onleap = () => bed.stand(0, ball.x, 2600); }
-    else { this.phase = 'jump'; bed.stand(0); play.gather(ball, this.wasDown !== this.down ? .62 : .3); ball.hold(...this.spot); this.after(this.wasDown !== this.down ? .72 : .4, go); }
-    this.wasDown = this.down;
+    else { this.phase = 'jump'; bed.stand(0); play.gather(ball, .3); ball.full = 0; ball.hold(...this.spot); this.after(.4, go); }
   }
   replay() { const { play, ball } = this; play.start(this.id, this.room, ball); for (let i = 0; i < 60 * SCENES[this.id].time; i++) play.step(1 / 60); }
   // back to sleep
@@ -207,8 +224,11 @@ export class Story {
   // the page has been scrolled on: what is on the stage falls into the next section, and climbs back
   go(down) {
     if (down === this.down || this.phase === 'load' || this.phase === 'fall') return; this.down = down; const id = this.id || 'store';
-    if (down) { this.pick(id, !this.touched); this.bed.stand(1); }
-    else this.rest();
+    if (!down) { this.rest(); return; }
+    // whatever lies on the stage falls down into the next section and is told again there
+    const { ball, bed, play } = this, full = play.things.some((t) => t.on && !t.gone); this.cues = []; if (!this.id) { this.id = id; this.onpick?.(id, true); } this.light(id); ball.onhit = null; ball.to = null; ball.crouch = 0; ball.leap = false; ball.top = null; this.phase = 'scene';
+    if (full) { ball.state = 'off'; ball.full = 0; play.pour(id, this.room, ball); } else { ball.vy = 0; ball.burst(); play.start(id, this.room, ball); ball.parts = play.firsts; }
+    bed.stand(1, ball.x);
   }
 
   // ----- hands
@@ -223,8 +243,6 @@ export class Story {
   draw() {
     const { ball, bed, play, gel } = this; ball.draw(); play.draw(); const r = this.play.room || this.places.hero; gel.sky = [r.x, r.floor - r.h, r.w, r.h];
     for (const k of this.keys) { const t = k.thing; t.draw(); if (k.there) { const { now, goal } = t, s = `translate(${(now.x - goal.x).toFixed(2)}px,${(now.y - goal.y).toFixed(2)}px) scale(${(now.w / goal.w).toFixed(4)},${(now.h / goal.h).toFixed(4)})`; if (s !== k.last) k.el.style.transform = k.last = s; } }
-    const lit = ball.state === 'off' ? 0 : ball.p.glow * ball.size, y = ball.y; bed.draw([ball.x, y, lit * .92]);
-    if (ball.p.on && y > -200) { const P = ball.R * 3, c = this.lens ||= Object.assign(document.createElement('canvas'), { width: 192, height: 192 }), g = this.lensG ||= c.getContext('2d'); g.clearRect(0, 0, 192, 192); g.drawImage(bed.canvas, (ball.x - P / 2) * bed.ratio, (y - P / 2 - bed.top) * bed.ratio, P * bed.ratio, P * bed.ratio, 0, 0, 192, 192); gel.behind(c, ball.x - P / 2, y - P / 2, P, P); }
-    gel.draw();
+    shine(ball, bed, gel); gel.draw();
   }
 }

@@ -20,7 +20,7 @@ export default {
     c.$('.all').classList.add('is-compact');
     const n = counter(c, { price: COST, write: price });
     c.size(() => { edge = row.getBoundingClientRect().bottom - page.getBoundingClientRect().top - 90; page.style.minHeight = `${edge / 0.42 + c.host.offsetHeight}px`; });
-    c.pass('.page', (y) => { const on = y > edge; if (on !== bar.classList.contains('on')) { bar.classList.toggle('on', on); bar.toggleAttribute('inert', !on); } }, () => edge / 0.42);
+    const way = c.pass('.page', (y) => { const on = y > edge; if (on !== bar.classList.contains('on')) { bar.classList.toggle('on', on); bar.toggleAttribute('inert', !on); } }, () => edge / 0.42);
     const show = (k) => { view.src = pic(COLOURS[at].pics[k] ?? COLOURS[at].pics[0]); view.animate([{ opacity: 0, transform: 'translateX(18px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' }); c.$$('.thumb').forEach((t, i) => t.setAttribute('aria-pressed', i === k)); };
     c.press('[data-colour]', (b) => {
       at = +b.dataset.colour;
@@ -31,5 +31,6 @@ export default {
     c.press('[data-thumb]', (b) => show(+b.dataset.thumb));
     c.press('[data-buy]', (b) => { count.textContent = held += n.n; again(count, 'pops'); says(c, b, 'In your tray'); });
     c.press('[data-cart]', () => c.note('Opens the tray')); c.press('[data-menu], [data-nav]', () => c.note('Opens the menu'));
+    c.demo(async (d) => { if (way.y < edge) { way.to(edge * 1.12); await d.wait(1100); } });
   },
 };

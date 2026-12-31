@@ -19,12 +19,13 @@ export default {
     const n = counter(c, { price: P.price, pop: 'tug-a' });
     const look = (y) => { const on = y > edge; if (on === bar.classList.contains('on')) return; bar.classList.toggle('on', on); bar.toggleAttribute('inert', !on); };
     c.size(() => { edge = row.getBoundingClientRect().bottom - page.getBoundingClientRect().top - 66; page.style.minHeight = `${edge / 0.42 + c.host.offsetHeight}px`; });
-    c.pass('.page', look, () => edge / 0.42);
+    const way = c.pass('.page', look, () => edge / 0.42);
     c.press('[data-buy]', (b) => {
       count.textContent = held += n.n; again(count, 'tug-a');
       says(c, b, 'Added', { at: b.closest('.stick') && c.narrow ? '.s' : 'b' });
     });
     c.press('[data-heart]', (b) => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
     c.press('[data-menu], .nl[data-nav]', () => c.note('Opens the menu')); c.press('[data-cart]', () => c.note('Opens the cart'));
+    c.demo(async (d) => { if (way.y < edge) { way.to(edge * 1.12); await d.wait(1100); } });
   },
 };

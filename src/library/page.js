@@ -79,6 +79,7 @@ function edges(jobs) {
     b.innerHTML = `<span>${WORDS.drag}</span>`;
     piece.append(b);
     const full = () => piece.clientWidth;
+    const tell = (w, f) => { b.setAttribute('aria-valuemax', f); b.setAttribute('aria-valuenow', w); b.setAttribute('aria-valuetext', w === f ? 'Computer' : `${w} pixels`); };
     const set = (w) => {
       const f = full(), x = Math.round(Math.min(f, Math.max(340, w)));
       const whole = x > f - 24;
@@ -86,7 +87,7 @@ function edges(jobs) {
       piece.style.setProperty('--at', `${whole ? f : x}px`);
       piece.classList.toggle('is-narrow', !whole && x < 750);
       b.firstChild.textContent = whole ? WORDS.drag : `${x} px${x < 500 ? ', phone' : x < 1000 ? ', tablet' : ''}`;
-      b.setAttribute('aria-valuemax', f); b.setAttribute('aria-valuenow', whole ? f : x); b.setAttribute('aria-valuetext', whole ? 'Computer' : `${x} pixels`);
+      tell(whole ? f : x, f);
     };
     const glide = (to) => {
       const s = new Spring('land', stage.offsetWidth);
@@ -94,6 +95,7 @@ function edges(jobs) {
       const step = (t) => { s.step((t - last) / 1000, to); last = t; set(s.x); if (!s.still) requestAnimationFrame(step); };
       requestAnimationFrame(step);
     };
+    tell(innerWidth, innerWidth); // the exact width comes with the first move, so nothing is measured here
     b.addEventListener('pointerdown', (e) => {
       if (e.button) return;
       e.preventDefault(); b.focus({ preventScroll: true }); b.setPointerCapture(e.pointerId);

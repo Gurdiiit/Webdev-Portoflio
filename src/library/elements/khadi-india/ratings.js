@@ -4,7 +4,7 @@ import { css, html } from '../../kit.js';
 import store, { sw } from './_store.js';
 
 const STAR = 'M12 2.6l2.8 6.1 6.6.8-4.9 4.5 1.3 6.6L12 17.3 6.2 20.6l1.3-6.6L2.6 9.5l6.6-.8z';
-const SAY = ['Press a star.', 'Not for me.', 'It was all right.', 'Good. I would use it again.', 'Very good.', 'My mother asked where I got it.'];
+const SAY = ['Press a star.', 'Not for me.', 'It was all right.', 'Good.', 'Very good.', 'I would buy it again.'];
 export default {
   store, middle: true,
   css: css`

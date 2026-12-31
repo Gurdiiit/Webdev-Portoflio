@@ -1,5 +1,5 @@
 // Pieces photographed where they live. The picture leans in, and the round arrow turns to you.
-import { clamp, css, html, pic } from '../../kit.js';
+import { css, html, pic, shelf } from '../../kit.js';
 import store from './_store.js';
 import { TILES } from './_home.js';
 
@@ -15,13 +15,7 @@ export default {
 @container stage (max-width: 749px) { .head { padding: 0 16px 16px; } .head .serif { font-size: 33px; } .row { gap: 12px; padding: 0 16px; } .tile { width: 232px; } .pic { height: 232px; } }`,
   html: html`<div class="wrap"><header class="head"><p class="caps">The collection</p><h4 class="serif">Find your <em>kind of character.</em></h4></header><div class="row">${ROW.map(tile).join('')}</div></div>`,
   start(c) {
-    const row = c.$('.row');
-    let x = 0, far = 0, stop = null, from = 0;
-    const put = (to) => { x = to; row.style.transform = `translate3d(${(-x).toFixed(1)}px,0,0)`; };
-    const step = () => row.firstElementChild.offsetWidth + parseFloat(getComputedStyle(row).columnGap);
-    const go = (to) => { stop?.(); stop = c.glide('travel', x, clamp(to, 0, far), put, () => { stop = null; }); };
-    c.size(() => { far = Math.max(0, row.offsetWidth - c.width); put(clamp(x, 0, far)); });
-    c.drag(row, { start() { stop?.(); from = x; }, move(m) { const to = from - m.x; put(to < 0 ? to * 0.35 : to > far ? far + (to - far) * 0.35 : to); }, end(m) { if (m.moved) go(Math.round((x - m.vx * 260) / step()) * step()); } });
-    c.demo(async (d) => { await d.over(c.$('.tile'), 800); go(step()); await d.wait(1000); go(0); });
+    const s = shelf(c, '.row');
+    c.demo(async (d) => { await d.over(c.$('.tile'), 800); s.by(1); await d.wait(1000); s.go(0); });
   },
 };

@@ -41,14 +41,14 @@ const piece = (e, store, i) => {
 </section>`;
 };
 
-const one = (e, now) => {
+const one = (e, now, h = 'h3') => {
   const lay = e.lay || 'tiles', solo = lay === 'wide' || lay === 'pan';
   const find = [e.name, e.also, e.in.map((s) => project(s).name).join(' ')].filter(Boolean).join(' ').toLowerCase();
   const tabs = solo && e.in.length > 1
     ? `<div class="lb-tabs" role="group" aria-label="Project">${e.in.map((s, i) => `<button type="button" data-tab="${s}" aria-pressed="${i === 0}">${esc(project(s).name)}</button>`).join('')}</div>` : '';
   return `<article class="lb-job lb-job--${lay}" id="${e.id}" data-find="${esc(find)}">
 <div class="lb-words">
-<h3 class="lb-name">${esc(e.name)}${isFresh(e, now) ? ` <i class="lb-new">${WORDS.fresh}</i>` : ''}<button class="lb-link" type="button" data-copy="${e.id}" aria-label="Copy the address of ${esc(e.name)}">${icon.link}</button></h3>
+<${h} class="lb-name">${esc(e.name)}${isFresh(e, now) ? ` <i class="lb-new">${WORDS.fresh}</i>` : ''}<button class="lb-link" type="button" data-copy="${e.id}" aria-label="Copy the address of ${esc(e.name)}">${icon.link}</button></${h}>
 <p class="lb-does">${esc(e.does)}</p>
 ${e.more ? `<details class="lb-more"><summary>${WORDS.more}${icon.down}</summary><ul>${e.more.map((m) => `<li>${esc(m)}</li>`).join('')}</ul></details>` : ''}
 </div>
@@ -87,7 +87,7 @@ export function page(now = Date.now()) {
 <div class="lb-say"><h1>${WORDS.title}</h1><p>${WORDS.line}</p></div>
 ${index()}
 </header>
-${first.map((e) => one(e, now)).join('\n')}
+${first.map((e) => one(e, now, 'h2')).join('\n')}
 ${stores('lb-stores lb-stores--page')}
 ${GROUPS.map((g) => group(g, now)).join('\n')}
 <p class="lb-empty" data-empty hidden></p>

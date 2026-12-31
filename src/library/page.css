@@ -6,7 +6,7 @@
 @layer lb.look {
   .lb, .lb-tray, .lb-said {
     --lb-ground: oklch(0.19 0.01 270); --lb-raised: oklch(0.245 0.012 270); --lb-high: oklch(0.29 0.013 270);
-    --lb-ink: #eef0f6; --lb-soft: rgba(238, 240, 246, 0.62); --lb-faint: rgba(238, 240, 246, 0.42); --lb-line: rgba(238, 240, 246, 0.1);
+    --lb-ink: #eef0f6; --lb-soft: rgba(238, 240, 246, 0.62); --lb-faint: rgba(238, 240, 246, 0.54); --lb-line: rgba(238, 240, 246, 0.1);
     --lb-light: #cdd6ff;
     --lb-r: 18px; --lb-r-tray: 26px; --lb-r-chip: 999px;
     --lb-sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;

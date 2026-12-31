@@ -4,6 +4,7 @@
 // written out in full, addressed to Gurdit.
 import gsap from 'gsap';
 import './contact.css';
+import { ease, play } from './spring.js';
 
 const EMAIL = 'gurditsinghsachdev@gmail.com';
 const WHATSAPP = '919501581452';
@@ -82,7 +83,8 @@ export function createBrief(form, { onBrand, onStep } = {}) {
     const turn = { transformPerspective: 1100, transformOrigin: '50% 50%' };
     gsap.to(from, { ...turn, rotationX: 78 * dir, opacity: 0, duration: 0.16, ease: 'power2.in', onComplete: () => { from.classList.remove('is-on'); gsap.set(from, { clearProps: 'all' }); } });
     to.classList.add('is-on');
-    gsap.fromTo(to, { ...turn, rotationX: -78 * dir, opacity: 0 }, { rotationX: 0, opacity: 1, duration: 0.42, delay: 0.14, ease: 'back.out(1.2)', clearProps: 'transform' });
+    gsap.fromTo(to, { ...turn, rotationX: -78 * dir }, { rotationX: 0, ...ease('turn'), delay: 0.1, clearProps: 'transform' });
+    gsap.fromTo(to, { opacity: 0 }, { opacity: 1, duration: 0.16, delay: 0.1, ease: 'none' });
     if (onStep) onStep();
     back.hidden = i === 0;
     next.hidden = i > LAST;
@@ -102,7 +104,7 @@ export function createBrief(form, { onBrand, onStep } = {}) {
   next.addEventListener('click', () => {
     const problem = check(at);
     error.textContent = problem;
-    if (problem) { gsap.fromTo(next, { x: -6 }, { x: 0, duration: 0.5, ease: 'elastic.out(1, 0.35)' }); return; }
+    if (problem) { play(next, 'jelly', (x) => ({ translate: `${x.toFixed(2)}px` }), { from: 0, to: 0, v: 260 }); return; } // it shakes its head
     go(at + 1);
   });
   back.addEventListener('click', () => { error.textContent = ''; go(at - 1); });

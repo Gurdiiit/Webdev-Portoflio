@@ -20,6 +20,8 @@
 }
 
 .pp { position: relative; isolation: isolate; padding: 0 var(--g) var(--g); }
+/* "Let's talk" stays in the corner over the page, the one lime thing on it */
+a.talk { z-index: 32; }
 /* the page opens under its own lamp */
 .pp::before {
   content: '';
@@ -102,8 +104,7 @@
 .pp__next:hover::before { transform: translateY(-5%); }
 .pp__next .label { color: color-mix(in srgb, var(--contact-ink) 60%, transparent); }
 .pp__next strong { font-size: var(--t-head); font-weight: 520; line-height: 1; text-wrap: balance; letter-spacing: -0.05em; }
-.pp__go { justify-self: start; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; margin-top: 10px; border-radius: 999px; font-style: normal; font-size: var(--t-button); font-weight: 560; letter-spacing: 0.04em; text-transform: uppercase; background: var(--pill); color: var(--pill-ink); box-shadow: inset 0 0 0 1px var(--lime-ring), 0 8px 26px -8px var(--lime-glow); }
-.pp__go .dot { background: currentColor; }
+.pp__go { justify-self: start; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; margin-top: 10px; border-radius: 999px; font-style: normal; font-size: var(--t-button); font-weight: 560; letter-spacing: 0.04em; text-transform: uppercase; background: var(--pill-soft); box-shadow: inset 0 0 0 1px var(--ring), inset 0 -10px 14px -9px var(--glow-b); }
 
 @media (max-width: 759px) {
   /* the same steps as the home page's sections (style.css) */
@@ -122,5 +123,5 @@
   .pp__shots { gap: 10px; padding-top: 10px; }
   .shot { border-radius: 12px; }
   .pp__field ul { grid-template-columns: 1fr; gap: 18px; }
-  .pp__next { margin: 64px calc(var(--g) * -1) calc(var(--g) * -1); padding: 44px var(--e) 40px; border-radius: 28px 28px 0 0; }
+  .pp__next { margin: 64px calc(var(--g) * -1) calc(var(--g) * -1); padding: 44px var(--e) calc(var(--talk-foot) + 1px); border-radius: 28px 28px 0 0; }
 }

@@ -94,7 +94,7 @@ test('a call needs a number, an email needs an address only when the page sends 
 
 test('the shortest message', () => {
   assert.equal(text(make({ need: ['store'], name: 'Asha', reply: 'whatsapp' })),
-    "Hi Gurdit, I'm Asha.\nI need a Shopify store.\nPlease reply here on WhatsApp.");
+    "Hi Gurdit, I’m Asha.\nI need a Shopify store.\nPlease reply here on WhatsApp.");
 });
 test('the fullest message', () => {
   const b = make({
@@ -103,7 +103,7 @@ test('the fullest message', () => {
     note: 'Before Holi, please.', reply: 'call', phone: '098765 43210', hours: 'evening',
   });
   assert.equal(text(b), [
-    "Hi Gurdit, I'm Asha from Kesari Sarees.",
+    "Hi Gurdit, I’m Asha from Kesari Sarees.",
     'I need a redesign of our Shopify store and a CRM.',
     'We work in clothing and jewellery, and today we sell through Instagram and WhatsApp.',
     '50 to 200 products.',

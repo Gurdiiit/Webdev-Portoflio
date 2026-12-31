@@ -3,7 +3,7 @@
 // is still missing, and takes you there, until there is nothing missing and it sends.
 import './talk.css';
 import './page.css';
-import { needs, words } from './options.js';
+import { needs, words, page } from './options.js';
 import { createBrief, message, useLink } from './brief.js';
 import { kit } from './markup.js';
 import { connect } from './fields.js';
@@ -29,6 +29,9 @@ export function contactPage(root, { scene, art, springs: own, moves: ownMoves, d
     onEnter(name) { const gap = fields.missing(); if (gap && order.includes(gap.at) && gap.at !== name) fields.slots[gap.at].focus(); else form.requestSubmit(); },
   });
   pressable(root, moves);
+  // what the page says about their details follows the way messages are sent
+  const details = $('[data-details]');
+  if (details && page.details[ways.kind]) details.textContent = page.details[ways.kind];
 
   /* ---------- each thing you need brings its own question ---------- */
   const holder = $('[data-kinds]');
@@ -71,6 +74,7 @@ export function contactPage(root, { scene, art, springs: own, moves: ownMoves, d
     if (begun !== form.classList.contains('has-need')) { form.classList.toggle('has-need', begun); if (begun && !now) arrive([go], { y: 46, name: 'land' }); }
     const gap = fields.missing(), text = gap ? words.missing[gap.at] : words.send[brief.get('reply')];
     go.classList.toggle('is-ready', !gap);
+    fields.still(!gap);
     if (!gap && !now && go.textContent !== text) pop(go.querySelector('[data-face]'), 0.06);
     roll(text, now);
   }

@@ -227,7 +227,7 @@ export function plot(root, brief) {
     const next = floors.find((f) => f.held && !f.out && f.x < 7), to = next ? (next.y + next.h) * tall : roof;
     stands = to > stands ? stands + (to - stands) * Math.min(1, dt * 17) : next ? to : Math.max(to, stands - dt * 60);
     const y = stands;
-    const b = brief.all, text = b.business.trim(), show = text || 'Your name';
+    const b = brief.all, text = b.business.trim() || b.name.trim(), show = text || 'Your name';
     if (name !== show) { name = show; typed = 1; }
     typed = Math.max(0, typed - dt * 3.2);
     const high = S * 2.05, s = Math.min(1, (S * 17) / measure(c, show, high)), size = high * s, icon = b.trade && trades[b.trade], pad = icon ? size * 1.5 : 0;

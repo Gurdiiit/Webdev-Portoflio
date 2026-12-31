@@ -109,7 +109,7 @@ class Sheet {
     const lime = from?.matches('[data-talk]');
     this.roll(lime ? wording(from) : this.saying(), true);
     if (from) from.classList.add('tk-away');
-    this.button?.hold('away');
+    this.button?.hold('away', { who: 'talk' });
     this.el.classList.add('is-on');
     this.moving = true;
     halt(this.mover);
@@ -137,7 +137,7 @@ class Sheet {
     if (this.pushed) { this.pushed = false; history.back(); }
     for (const d of Object.values(this.fields.drops)) d.close(true);
     document.activeElement?.blur?.();
-    this.button?.hold(''); // back to its place, unseen until this window has become it
+    this.button?.hold('', { who: 'talk' }); // back to its place, unseen until this window has become it
     const from = this.from, f = this.spot(true), box = this.el.getBoundingClientRect();
     const seen = f && f.width && f.bottom > 0 && f.top < innerHeight;
     const end = seen ? { l: f.left - box.left, t: f.top - box.top, r: f.right - box.left, b: f.bottom - box.top, c: round(from) } : this.start;
@@ -223,6 +223,7 @@ class Sheet {
     this.$('[data-count]').textContent = i < 0 ? '' : words.step(i + 1, ORDER.length);
     this.el.setAttribute('aria-labelledby', this.step().getAttribute('aria-labelledby'));
     this.$('[data-all]').hidden = name !== 'need' && name !== 'plan';
+    this.fields.still(name === 'who');
     this.$('[data-quick]').hidden = name === 'after' && this.state !== 'failed';
     this.steps.scrollTop = 0;
     this.problem.textContent = '';

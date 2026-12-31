@@ -29,7 +29,6 @@
   .tk-stack { display: grid; gap: 14px; }
   .tk-stack > * { min-width: 0; }
   .tk-where:not(:has(> :not([hidden]))) { display: none; }
-  .tk-carried { padding: 0 2px; font-size: var(--tk-t-small); color: var(--tk-soft); }
 
   .tk-sofar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 16px; }
   .tk-sofar:empty { display: none; }
@@ -43,7 +42,7 @@
   .tk-all { align-self: center; padding: 12px 0; font-size: var(--tk-t-small); color: var(--tk-soft); text-decoration: underline; text-decoration-color: rgba(238, 240, 246, 0.24); text-underline-offset: 4px; white-space: nowrap; }
   .tk-problem { flex: 1; align-self: center; font-size: var(--tk-t-small); line-height: 1.25; color: var(--tk-wrong); }
   .tk-problem:empty { display: none; }
-  .tk-problem:not(:empty) + .tk-all { display: none; }
+  .tk-problem:not(:empty) ~ :is(.tk-all, .tk-still) { display: none; }
   .is-busy .tk-go__dot { animation: tk-busy 0.7s ease-in-out infinite alternate; }
 
 

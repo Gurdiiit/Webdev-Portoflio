@@ -113,6 +113,9 @@ export function kit(id = 'tk', art = drawings) {
       <textarea class="tk-letter__own" data-own aria-labelledby="${id}-letter-l" hidden></textarea>
     </section>`;
 
+  // stands beside the button while it says Send, in the place a problem would take
+  const still = () => `<p class="tk-still" id="${id}-still" data-still hidden>${esc(words.still)}</p>`;
+
   const go = (label) => `
     <button type="submit" class="tk-go" data-go data-press="0.08"><span class="tk-go__face" data-face><span class="tk-go__roll"><span class="tk-go__say" data-say>${esc(label)}</span></span><i class="tk-go__dot" aria-hidden="true"></i></span></button>`;
 
@@ -168,6 +171,7 @@ export function kit(id = 'tk', art = drawings) {
       </div>
       <footer class="tk-sheet__foot" data-foot>
         <p class="tk-problem" data-problem role="alert"></p>
+        ${still()}
         <a class="tk-all" data-all href="./contact/">${words.allInOne}</a>
         ${go(words.next)}
       </footer>
@@ -222,6 +226,7 @@ export function kit(id = 'tk', art = drawings) {
         <p class="tk-problem" data-problem role="alert"></p>
         ${go(words.missing.need)}
       </div>
+      ${still()}
     </form>`;
 
   const next = () => `
@@ -233,6 +238,10 @@ export function kit(id = 'tk', art = drawings) {
         <li><span class="tk-label">Phone and WhatsApp</span><a href="tel:${person.phone}">${person.phoneShown}</a></li>
         <li><span class="tk-label">Elsewhere</span><a href="${person.linkedin}" target="_blank" rel="noopener">LinkedIn</a><a href="${person.github}" target="_blank" rel="noopener">GitHub</a></li>
       </ul>
+    </section>
+    <section class="tk-details" id="privacy" aria-labelledby="${id}-privacy">
+      <h2 id="${id}-privacy">${esc(page.details.title)}</h2>
+      <p data-details>${esc(page.details.apps)}</p>
     </section>`;
 
   const direct = () => `

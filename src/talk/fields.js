@@ -87,6 +87,11 @@ export function connect(root, brief, { onEnter } = {}) {
   }
   show(true);
 
+  // "Nothing is sent until you press Send" is there, and read out with the button, only while
+  // the button says Send
+  const still = $('[data-still]'), go = $('[data-go]');
+  c.still = (on) => { still.hidden = !on; if (on) go.setAttribute('aria-describedby', still.id); else go.removeAttribute('aria-describedby'); };
+
   c.missing = () => missing(all(), { direct: isDirect() });
   // shows what is wrong next to the question itself, and goes there
   c.point = (gap, { focus = true } = {}) => {

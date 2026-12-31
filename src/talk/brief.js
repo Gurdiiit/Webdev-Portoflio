@@ -143,7 +143,7 @@ export function letter(b, here) {
   const who = b.name.trim(), firm = b.business.trim();
 
   add('hello', who || firm
-    ? `Hi ${person.name}, ${who ? `I'm ${who}` : 'this is'}${firm ? `${who ? ' from ' : ' '}${firm}` : ''}.`
+    ? `Hi ${person.name}, ${who ? `I’m ${who}` : 'this is'}${firm ? `${who ? ' from ' : ' '}${firm}` : ''}.`
     : `Hi ${person.name},`);
 
   const wants = b.need.filter((id) => id !== 'other').map((id) => needSaid(b, id));

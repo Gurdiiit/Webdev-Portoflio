@@ -305,6 +305,7 @@ export const words = {
   edit: 'Edit', rewrite: 'Write it again from my answers',
   empty: 'Your message writes itself here as you answer.',
   send: { whatsapp: 'Send on WhatsApp', email: 'Send', call: 'Send' },
+  still: 'Nothing is sent until you press Send.',
   sending: 'Sending',
   copy: 'Copy the message', copied: 'Copied',
   // what the lime button on the page says while something is still missing
@@ -346,9 +347,17 @@ export const page = {
   next: {
     title: 'What happens next',
     steps: [
-      { name: "I find what's costing you", text: 'Slow pages, lost enquiries, hours of typing. I start there.' },
+      { name: 'I find what’s costing you', text: 'Slow pages, lost enquiries, hours of typing. I start there.' },
       { name: 'I study your rivals', text: 'What they do well and what they miss, so yours is planned to beat them.' },
       { name: 'You see it early', text: 'You approve the direction as soon as a preview is ready.' },
     ],
+  },
+  // What becomes of what they type. The last link in every footer leads here, /contact/#privacy.
+  // It has to be true for the way messages are sent (deliver.js), so each way has its own.
+  details: {
+    title: 'Your details',
+    apps: 'What you type stays in this tab until you press Send. Then it comes to me through your own WhatsApp or mail app, and I use it to answer you and plan the work. The site sets no cookies. Want a message deleted? Tell me.',
+    web3forms: 'What you type stays in this tab until you press Send. Then it comes to me through your own WhatsApp, or to my inbox through Web3Forms, a form service, and I use it to answer you and plan the work. The site sets no cookies. Want a message deleted? Tell me.',
+    post: 'What you type stays in this tab until you press Send. Then it comes to me through your own WhatsApp, or straight to my inbox, and I use it to answer you and plan the work. The site sets no cookies. Want a message deleted? Tell me.',
   },
 };

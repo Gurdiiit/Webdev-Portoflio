@@ -33,7 +33,7 @@ class Body {
   // wider than it should be means flatter, so it keeps its bulk
   shape(top) {
     const q = this.goal ? clamp(this.w.x / Math.max(1, this.goal[2]), 0.55, 1.6) ** 0.45 : 1, w = Math.max(2, this.w.x), h = Math.max(2, this.h.x / q);
-    return { x: this.x.x + this.lx, y: this.y.x + this.ly - top, w, h, r: Math.min(this.r, w / 2, h / 2), soft: this.soft, on: this.on, tint: this.tint, stray: this.stray };
+    return { x: this.x.x + this.lx, y: this.y.x + this.ly - top, w, h, r: Math.min(this.r, w / 2, h / 2), soft: this.soft, on: this.on, tint: this.tint, stray: this.stray || this.flight };
   }
 }
 const bodies = Array.from({ length: MOST }, () => new Body());
@@ -62,11 +62,12 @@ const stages = [...document.querySelectorAll('[data-step]')].map((step, n) => {
     s.trays = Object.keys(p.at).filter((i) => !(Array.isArray(scene.bare) && scene.bare.includes(+i))).map((i) => { const t = document.createElement('i'); t.className = 'tray'; el.prepend(t); return { t, i: +i }; });
     s.labels = (scene.labels || []).map(([i, text, cls = '', inset = 0, pose = null]) => {
       el.insertAdjacentHTML('beforeend', `<div class="on ${cls}" aria-hidden="true">${text}</div>`);
-      return { i, el: el.lastElementChild, inset, pose, live: false };
+      return { i, el: el.lastElementChild, inset, poses: pose && [].concat(pose), live: false };
     });
   } else {
     s.own = scene.links ? s.$$('a') : scene.rows ? s.$$('details') : [s.$(scene.field)];
     s.trays = []; s.labels = [];
+    if (scene.links) s.own.forEach((a) => { a.innerHTML = `<span>${a.innerHTML}</span>`; });
     if (scene.links || scene.field) s.trays = s.own.map((_, i) => { const t = document.createElement('i'); t.className = 'tray'; el.prepend(t); return { t, i }; });
   }
   s.again = (fn) => drop.again(s, fn);
@@ -106,10 +107,16 @@ function measure() {
 function fit(s) {
   const end = s.own ? null : last(s);
   for (const l of s.labels) {
-    const g = real(s, (l.pose || end).at[l.i]), k = l.inset * s.u; l.goal = g;
+    const g = real(s, (l.poses?.at(-1) || end).at[l.i]), k = l.inset * s.u; l.goal = g;
     Object.assign(l.el.style, { left: `${g[0] - g[2] / 2 + k - s.x}px`, top: `${g[1] - g[3] / 2 + k - s.y}px`, width: `${g[2] - 2 * k}px`, height: `${g[3] - 2 * k}px` });
     if (k) l.el.style.borderRadius = `${Math.max(2, Math.min(g[4], g[2] / 2, g[3] / 2) - k)}px`;
   }
+}
+
+// how words have to move to stay on a box that is not home yet
+function moved(o, g) {
+  const dx = o.x - g[0], dy = o.y - g[1], sx = o.w / g[2], sy = o.h / g[3];
+  return Math.abs(dx) + Math.abs(dy) < 0.05 && Math.abs(sx - 1) + Math.abs(sy - 1) < 0.001 ? '' : `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
 }
 
 // ------------------------------------------------------------------ the drop
@@ -226,8 +233,8 @@ const drop = {
     if (!s.own) { this.s = s; this.play(true); this.s = null; }
     s.el.classList.remove('is-lit'); s.el.classList.add('is-set');
     const end = s.own ? null : last(s);
-    for (const l of s.labels) { l.live = !l.pose || l.pose === end; l.el.classList.toggle('is-on', l.live); l.el.style.transform = ''; }
-    s.own?.forEach((e) => e.classList.remove('is-on', 'is-under'));
+    for (const l of s.labels) { l.live = !l.poses || l.poses.includes(end); l.el.classList.toggle('is-on', l.live); l.el.style.transform = ''; }
+    s.own?.forEach((e) => { e.classList.remove('is-on', 'is-under'); e.lit = false; if (s.scene.links) e.firstChild.style.transform = ''; });
   },
   again(s, fn) {
     if (this.s !== s) return;
@@ -248,17 +255,23 @@ const drop = {
   // The words ride on their box, and show once it is nearly there.
   ride() {
     const { s, pose } = this; if (!s) return;
-    if (s.own) { if (s.scene.links) s.own.forEach((e, i) => { const b = bodies[i], on = b.on && b.goal && b.wait < 0 && Math.abs(b.w.x / b.goal[2] - 1) < 0.4 && Math.abs(b.y.x - b.goal[1]) < b.goal[3] * 0.42; if (on !== e.lit) { e.lit = on; e.classList.toggle('is-on', !!on); } }); return; }
-    const end = pose === last(s) || pose?.last;
+    s.scene.every?.(s, bodies[0].shape(0));
+    if (s.own) {
+      if (s.scene.links) s.own.forEach((e, i) => {
+        const b = bodies[i], g = b.goal, on = !!(b.on && g && b.wait < 0 && Math.abs(b.w.x / g[2] - 1) < 0.4 && Math.abs(b.y.x - g[1]) < g[3] * 0.42);
+        if (on !== !!e.lit) { e.lit = on; e.classList.toggle('is-on', on); }
+        e.firstChild.style.transform = on ? moved(b.shape(0), g) : '';
+      });
+      return;
+    }
+    const end = pose === last(s);
     for (const l of s.labels) {
-      const b = bodies[l.i], g = l.goal, mine = l.pose ? l.pose === pose : end;
+      const b = bodies[l.i], g = l.goal, mine = l.poses ? l.poses.includes(pose) : end;
       const on = !!(mine && b.on && b.wait < 0 && Math.abs(b.w.x / g[2] - 1) < 0.45 && Math.hypot(b.x.x - g[0], b.y.x - g[1]) < 12 + 0.3 * Math.min(g[2], g[3]));
       if (on !== l.live) { l.live = on; l.el.classList.toggle('is-on', on); }
       if (!on) continue;
-      const o = b.shape(0), dx = o.x - g[0], dy = o.y - g[1], sx = o.w / g[2], sy = o.h / g[3];
-      const still = Math.abs(dx) + Math.abs(dy) < 0.05 && Math.abs(sx - 1) + Math.abs(sy - 1) < 0.001;
-      if (still && l.still) continue;
-      l.still = still; l.el.style.transform = still ? '' : `translate(${dx.toFixed(2)}px,${dy.toFixed(2)}px) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+      const way = moved(b.shape(0), g);
+      if (way !== l.way) { l.way = way; l.el.style.transform = way; }
     }
   },
 

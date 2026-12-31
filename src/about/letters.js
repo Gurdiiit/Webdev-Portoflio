@@ -51,6 +51,15 @@ export class Letters {
       l.at = Math.min(0.32, d * 0.07); l.push = power * 9.5 * Math.exp(-((d / reach) ** 2)) + power * 1.2 * Math.exp(-d / 2);
     }
   }
+  /** The light has come up to y, counted from the top of the heading: letters inside it change colour. */
+  dawn(y, ink) {
+    let all = true;
+    for (const l of this.list || []) {
+      const lit = l.y + l.h * 0.56 > y; all &&= lit;
+      if (lit !== !!l.lit) { l.lit = lit; l.s.style.webkitTextFillColor = lit ? ink : ''; }
+    }
+    return all;
+  }
   step(dt) {
     if (!this.list) return;
     let busy = false;

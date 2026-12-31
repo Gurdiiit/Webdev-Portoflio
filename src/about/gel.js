@@ -103,8 +103,8 @@ export class Gel {
       if (s.stray) return; // a drop that falls away does not pull the colours with it
       x0 = Math.min(x0, s.x - hw); x1 = Math.max(x1, s.x + hw); y0 = Math.min(y0, s.y - hh); y1 = Math.max(y1, s.y + hh);
     });
-    // the colours run once from the top of the group to its foot, and follow it slowly
-    const goal = [x0, y0, Math.max(40, x1 - x0), Math.max(40, y1 - y0)], f = 1 - Math.exp(-dt * 16);
+    // the colours run once from the top of the group to its foot, and go along with it
+    const goal = [x0, y0, Math.max(40, x1 - x0), Math.max(40, y1 - y0)], f = list.filter((s) => !s.stray).length < 2 ? 1 : 1 - Math.exp(-dt * 40);
     this.range = this.range && !this.jump ? this.range.map((v, i) => v + (goal[i] - v) * f) : goal; this.jump = false;
     list.forEach((s) => { x0 = Math.min(x0, s.x - s.w / 2); x1 = Math.max(x1, s.x + s.w / 2); y0 = Math.min(y0, s.y - s.h / 2); y1 = Math.max(y1, s.y + s.h / 2); });
     const pad = 130, X = Math.max(0, Math.floor((x0 - pad) * r)), Y = Math.max(0, Math.floor((this.h - y1 - pad) * r));

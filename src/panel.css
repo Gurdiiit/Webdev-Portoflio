@@ -1,0 +1,20 @@
+/* The wide menu's sheet (panel.js): one surface behind all of its panels, in three pieces so it
+   can grow longer without its corners changing shape. A page dresses it with these. */
+:where(:root) {
+  --panel-bg: #12151d; --panel-r: 16px; --panel-ring: rgba(255, 255, 255, 0.07);
+  --panel-shade: rgba(0, 0, 0, 0.75); --panel-mark: currentColor;
+}
+.panel { position: absolute; z-index: -1; height: 0; pointer-events: none; visibility: hidden; }
+.panel.is-on { visibility: visible; }
+.panel > i { position: absolute; left: 0; right: 0; top: 0; }
+.panel__top, .panel__foot { height: calc(var(--panel-r) + 8px); background: var(--panel-bg); border: 1px solid var(--panel-ring); }
+.panel__top { border-bottom: 0; border-radius: var(--panel-r) var(--panel-r) 0 0; }
+.panel__foot { border-top: 0; border-radius: 0 0 var(--panel-r) var(--panel-r); }
+.panel__mid { height: 100px; transform-origin: 0 0; background: var(--panel-bg); border: 1px solid var(--panel-ring); border-width: 0 1px; }
+.panel > .panel__shade { left: 1%; right: 1%; height: 150px; background: radial-gradient(closest-side, var(--panel-shade), transparent); }
+/* the line of light under the word that is open */
+.panel-mark { position: absolute; left: 0; width: 100px; height: 2px; margin-left: -50px; border-radius: 1px; background: var(--panel-mark); opacity: 0; pointer-events: none; }
+/* what is on the sheet: hidden, open, or on its way out; and never past the sheet's lower edge */
+[data-menu] > [id] { visibility: hidden; pointer-events: none; clip-path: inset(-60px -60px 0 -60px); }
+[data-menu].is-open > [id] { visibility: visible; pointer-events: auto; }
+[data-menu].is-leaving > [id] { visibility: visible; pointer-events: none; }

@@ -1,46 +1,55 @@
 /* The travelling "Let's talk" button (talk-button.js). A page dresses it with these; how it
-   moves does not change with them. The corners may be anything up to half its height. */
-:root {
+   moves does not change with them. The corners may be anything up to half its height. They are
+   weak on purpose, as its letters are, so a page's own `:root { --talk-h: 56px }` and
+   `.talk { font: ... }` win wherever they are written. */
+:where(:root) {
   --talk-h: 50px; --talk-pad: 20px; --talk-gap: 6px;
   --talk-r: calc(var(--talk-h) / 2);
-  --talk-bg: var(--lime);
-  --talk-ring: color-mix(in srgb, var(--lime) 66%, white);
-  --talk-top: color-mix(in srgb, var(--lime) 38%, white);
-  --talk-ink: var(--lime-ink);
-  --talk-glow: var(--lime-glow);
+  --talk-bg: var(--lime, #d2ff3a);
+  --talk-ring: color-mix(in srgb, var(--lime, #d2ff3a) 66%, white);
+  --talk-top: color-mix(in srgb, var(--lime, #d2ff3a) 38%, white);
+  --talk-ink: var(--lime-ink, #14180a);
+  --talk-glow: var(--lime-glow, rgba(210, 255, 58, 0.3));
+  /* more than 0 and it is a block: its face stands this high on a side of this colour */
+  --talk-lift: 0px; --talk-under: color-mix(in srgb, var(--lime, #d2ff3a) 62%, black);
+  --talk-z: 9; /* above everything it has to stay on top of, an open phone menu too */
   /* clear of the edge, and of the bar at the foot of an iPhone */
-  --talk-side: var(--g); --talk-foot: max(22px, calc(env(safe-area-inset-bottom, 0px) + 8px));
+  --talk-side: var(--g, 20px); --talk-foot: max(22px, calc(env(safe-area-inset-bottom, 0px) + 8px));
 }
+:where(.talk) { font-size: var(--t-button, 13px); font-weight: 560; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; }
 .talk {
-  position: fixed; z-index: 9;
+  position: fixed; z-index: var(--talk-z);
   right: var(--talk-side); bottom: var(--talk-foot);
   height: var(--talk-h);
   border-radius: var(--talk-r);
   color: var(--talk-ink);
-  visibility: hidden;
+  white-space: nowrap;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none; user-select: none;
 }
+/* written into the page it is a plain button, and shows itself only if the script hasn't come
+   after four seconds */
+.talk:not(.is-made) { display: flex; align-items: center; padding: 0 var(--talk-pad); background: var(--talk-bg); animation: talk-late 1ms 4s both; }
+@keyframes talk-late { from { visibility: hidden; } to { visibility: visible; } }
+.talk.is-made { visibility: hidden; left: auto; top: auto; }
 .talk.is-in { visibility: visible; }
 .talk.is-away { pointer-events: none; }
 .talk:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
 .talk__body { position: absolute; left: 50%; top: 50%; width: 0; height: var(--talk-h); margin-top: calc(var(--talk-h) / -2); }
-.talk__body > *, .talk__words > * { position: absolute; left: 0; top: 0; }
-.talk__words { width: 0; height: 100%; }
+.talk__body > *, .talk__side > *, .talk__face > *, .talk__words > * { position: absolute; left: 0; top: 0; }
+.talk__side, .talk__face, .talk__words { width: 0; height: 100%; }
 /* two ends and a middle, so it can grow and shrink without its corners changing shape */
-.talk__end, .talk__mid { height: 100%; background: var(--talk-bg); border: 1px solid var(--talk-ring); border-top-color: var(--talk-top); }
+.talk__end, .talk__mid { height: 100%; background: var(--talk-bg) border-box; border: 1px solid var(--talk-ring); border-top-color: var(--talk-top); }
 .talk__end { width: calc(var(--talk-h) / 2); }
 .talk__end--l { border-right: 0; border-radius: var(--talk-r) 0 0 var(--talk-r); }
 .talk__end--r { border-left: 0; border-radius: 0 var(--talk-r) var(--talk-r) 0; }
 .talk .talk__mid { left: -50px; width: 100px; border-width: 1px 0; }
+.talk__side > * { background: var(--talk-under) border-box; border-color: transparent; }
 /* the light it gives off, and the shadow that lifts it off a pale picture: painted once and
    only ever stretched */
 .talk .talk__glow { left: -60px; top: 30%; width: 120px; height: 130%; background: radial-gradient(closest-side, var(--talk-glow), transparent), radial-gradient(43% 40% at 50% 46%, rgba(6, 8, 2, 0.6), transparent); opacity: 0.6; transition: opacity var(--settle, 0.3s); }
-.talk__at {
-  height: 100%; display: flex; align-items: center;
-  font-size: var(--t-button, 13px); font-weight: 560; letter-spacing: 0.04em; text-transform: uppercase; white-space: nowrap;
-}
+.talk__at { height: 100%; display: flex; align-items: center; }
 .talk__at > span { opacity: 0; }
 .talk__at--own > span { opacity: 1; }
 .talk .talk__dot { top: 50%; width: 6px; height: 6px; margin-top: -3px; }

@@ -176,6 +176,7 @@ img { display: block; max-width: 100%; }
 .mark a {
   display: block;
   padding-bottom: 0.14em; margin-bottom: -0.14em;
+  padding-right: 0.1em; /* the tight spacing ends the box inside the last letter, which would cut it */
   background: linear-gradient(180deg, #fff 10%, color-mix(in srgb, var(--ink) calc(30% + 70% * var(--even, 0)), var(--ground)) 88%);
   -webkit-background-clip: text; background-clip: text;
   color: transparent;

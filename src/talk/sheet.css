@@ -3,7 +3,7 @@
 @layer tk.base, tk.look;
 
 .tk-lock { overflow: hidden; }
-.is-away { visibility: hidden; }
+.tk-away { visibility: hidden; }
 
 @layer tk.base {
   .tk-sheet {
@@ -30,7 +30,7 @@
   .tk-where:not(:has(> :not([hidden]))) { display: none; }
   .tk-carried { padding: 0 2px; font-size: var(--tk-t-small); color: var(--tk-soft); }
 
-  .tk-sofar { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 16px; }
+  .tk-sofar { position: relative; z-index: 2; display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 16px; }
   .tk-sofar:empty { display: none; }
   .tk-chip { position: relative; display: block; padding-bottom: 2px !important; border-radius: 999px; --tk-press: 1.5px; }
   .tk-chip::before { content: ''; position: absolute; inset: 2px 0 0; border-radius: inherit; }
@@ -43,9 +43,6 @@
   .tk-problem { flex: 1; align-self: center; font-size: var(--tk-t-small); line-height: 1.25; color: var(--tk-wrong); }
   .tk-problem:empty { display: none; }
   .tk-problem:not(:empty) + .tk-all { display: none; }
-  .tk-go__face { overflow: hidden; }
-  .tk-go__say { white-space: nowrap; }
-  .tk-go__old { position: absolute; left: 22px; white-space: nowrap; }
   .is-busy .tk-go__dot { animation: tk-busy 0.7s ease-in-out infinite alternate; }
 
   .tk-after__text { color: var(--tk-soft); margin-top: -6px; max-width: 34ch; }
@@ -62,13 +59,19 @@
   @media (min-width: 760px) {
     .tk-sheet { inset: auto 24px 24px auto; width: 464px; margin: 0; }
   }
-  /* a short window: the keys lie down */
-  @media (max-height: 700px) {
-    .tk-sheet { --tk-t-title: 25px; }
-    .tk-sheet .tk-key:not(.tk-key--wide) .tk-key__face { min-height: 66px; flex-direction: row-reverse; align-items: center; padding: 10px 12px 10px 14px; }
+  /* a short window: everything on the first step comes closer together */
+  @media (max-height: 710px) {
+    .tk-sheet { --tk-t-title: 25px; --tk-t-name: 13.5px; }
+    .tk-sheet .tk-step > .tk-title { margin-bottom: 10px; }
+    .tk-sheet .tk-keys { gap: 10px; } .tk-sheet .tk-keys__side { gap: 6px; }
+    .tk-sheet .tk-key:not(.tk-key--wide) > .tk-key__face { min-height: 76px; }
+    .tk-sheet .tk-key:not(.tk-key--wide) > .tk-key__face > * { gap: 5px; padding: 8px 8px 9px 10px; }
     .tk-sheet .tk-key:not(.tk-key--wide) .tk-key__art, .tk-sheet .tk-key:not(.tk-key--wide) .tk-key__art svg { height: 24px; }
-    .tk-sheet .tk-key:not(.tk-key--wide) .tk-tick { display: none; }
-    .tk-sheet .tk-key__name { --tk-t-name: 14.5px; }
+    .tk-sheet .tk-key--wide > .tk-key__face { min-height: 44px; }
+  }
+  @media (max-height: 600px) {
+    .tk-sheet .tk-keys__for span { display: none; }
+    .tk-sheet .tk-sheet__steps { padding-top: 4px; padding-bottom: 10px; }
   }
   @keyframes tk-busy { from { transform: translateX(-3px) scale(0.8); } to { transform: translateX(3px) scale(1.15); } }
 }

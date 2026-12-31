@@ -1,4 +1,4 @@
-// The small drawings: one on each of the seven keys, and one for each line of work, which
+// The small drawings: one on each of the ten keys, and one for each line of work, which
 // the scene on the contact page puts on its products. Solid shapes (f) and faint ones (s)
 // over an outline. The pieces marked m move when a key is switched on; see talk.css.
 const svg = (inner, w = 48, h = 36) => `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${inner}</svg>`;
@@ -16,6 +16,12 @@ export const art = {
   systems: svg('<rect class="s" x="3.5" y="3.5" width="12" height="29.5" rx="3.2"/><rect class="s" x="18" y="3.5" width="12" height="29.5" rx="3.2"/><rect class="s" x="32.5" y="3.5" width="12" height="29.5" rx="3.2"/><rect class="m1 f" x="6.5" y="7" width="6" height="7.5" rx="1.6"/><path d="M36 9h5M36 14h5M21.5 24.5h5M21.5 28.5h5M7 24.5h5"/>'),
   // steps on a line, with a point running through them
   automation: svg('<path d="M15.5 18h4M28.5 18h4"/><rect class="s" x="3" y="11.5" width="12.5" height="13" rx="3.6"/><rect class="s" x="19.5" y="13.5" width="9" height="9" rx="4.5"/><rect class="s" x="32.5" y="11.5" width="12.5" height="13" rx="3.6"/><circle class="m1 f" cx="9.25" cy="18" r="2.7"/>'),
+  // a search, and the first answer under it
+  seo: svg('<g class="m1"><circle class="s" cx="19" cy="14.5" r="10.5"/><path class="k" d="M26.8 22.300l8.2 8.7"/></g><path d="M14.5 12.500h9M14.5 17h5.5"/>'),
+  // a dial whose needle swings up
+  speed: svg('<path class="s" d="M7.5 31a17.5 17.5 0 1 1 33 0z"/><path d="M13.5 22.500l1.8 1M24 11.200v2.200M34.5 22.500l-1.8 1"/><path class="m1 k" d="M24 27.500l7-9.5"/><circle class="f" cx="24" cy="27.5" r="2.6"/>'),
+  // what goes in at the top, and what is left at the foot
+  conversion: svg('<rect class="m1 s" x="5" y="4" width="38" height="7.4" rx="3"/><rect class="m2 s" x="11.5" y="14.5" width="25" height="7.4" rx="3"/><rect class="m3 f" x="17.5" y="25" width="13" height="7.4" rx="3"/>'),
   // anything at all
   other: svg('<path class="m1" d="M24 4.5v27M12.3 11.25l23.4 13.5M35.7 11.25L12.3 24.75"/>'),
 };
@@ -34,7 +40,7 @@ export const trades = {
 export const icon = {
   bag: svg('<path d="M12.5 14h23l2.3 17.3a1.7 1.7 0 0 1-1.7 1.9H11.9a1.7 1.7 0 0 1-1.7-1.9z"/><path d="M17.5 14.2c0-10.4 13-10.4 13 0"/>'),
   search: svg('<circle cx="21" cy="16" r="9.5"/><path d="M28 23.5l8 8"/>'),
-  chat: svg('<path d="M9.5 32l2-6.5a13.5 13.5 0 1 1 5 4.7z"/><path d="M19 11.5c-1.5 1-1.5 3-.5 5 1.5 3.2 4 5.5 7 6.8 2 .8 3.600.2 4-1.3l-3.2-2.3-1.7 1.3c-1.7-.8-3.2-2.2-4-4l1.3-1.5z"/>'),
+  chat: svg('<path d="M9.5 32l2-6.5a13.5 13.5 0 1 1 5 4.7z"/><path d="M19 11.5c-1.5 1-1.5 3-.5 5 1.5 3.2 4 5.5 7 6.8 2 .8 3.6.2 4-1.3l-3.2-2.3-1.7 1.3c-1.7-.8-3.2-2.2-4-4l1.3-1.5z"/>'),
   sheet: svg('<rect x="10" y="4.5" width="28" height="27" rx="4"/><path d="M10 13.5h28M10 22.5h28M20.5 13.5v18"/>'),
   spark: svg('<path d="M24 5c1.5 8.5 4.5 11.5 13 13-8.5 1.5-11.5 4.5-13 13-1.5-8.5-4.5-11.5-13-13 8.5-1.5 11.5-4.5 13-13z"/>'),
   tick: svg('<path d="M12 18.5l8 8L36 10"/>'),

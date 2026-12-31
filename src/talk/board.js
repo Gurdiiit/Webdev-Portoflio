@@ -6,7 +6,7 @@
 //
 // Everything is placed on a board 100 units wide and 62 high. Another scene can stand in
 // its place: see README.md.
-import { move, put, shove, clock } from './motion.js';
+import { move, put, shove } from './motion.js';
 import { trades, icon } from './art.js';
 import { months } from './place.js';
 import { when } from './options.js';
@@ -147,7 +147,7 @@ export function board(root, brief) {
     el.dataset.tone = tone;
     const on = el.firstElementChild;
     on.innerHTML = html;
-    if (!now) on.animate([{ opacity: same ? 0.3 : 0 }, { opacity: 1 }], { duration: 240 / clock.rate, delay: same ? 0 : 110 / clock.rate, fill: 'backwards', easing: 'ease-out' });
+    if (!now) on.animate([{ opacity: same ? 0.3 : 0 }, { opacity: 1 }], { duration: 240, delay: same ? 0 : 110, fill: 'backwards', easing: 'ease-out' });
   };
 
   function lay(now = false) {

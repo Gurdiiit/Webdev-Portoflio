@@ -62,10 +62,10 @@ function tidy(brief) {
   if (brief.all.size && !(size && has(size.choices, brief.all.size))) brief.all.size = '';
 }
 
-// Which side's questions to ask: a website's, unless every need is a business tool.
+// Which group's questions to ask: the one every need belongs to, or a website's.
 export function sideOf({ need }) {
-  const known = need.map((id) => needs[id]?.side).filter(Boolean);
-  return known.length && known.every((s) => s === 'tools') ? 'tools' : 'websites';
+  const known = new Set(need.map((id) => needs[id]?.side).filter(Boolean));
+  return known.size === 1 ? [...known][0] : 'websites';
 }
 export const sizeOf = ({ need }) => needs[need.find((id) => needs[id]?.size)]?.size || null;
 
@@ -145,6 +145,7 @@ export function letter(b, here) {
   const else_ = b.need.includes('other');
   if (wants.length) add('need', `I need ${list(wants)}${else_ ? `, and ${needs.other.say}` : ''}.`);
   else if (else_) add('need', `I need ${needs.other.say}.`);
+  add('trouble', b.need.map((id) => by(needs[id].kinds, b.kind[id])?.tell).filter(Boolean).join(' '));
 
   const does = said(by(trade.choices, b.trade)), has = said(by(today[side], b.today));
   const field = does && b.trade !== 'another' && `we work in ${does}`;

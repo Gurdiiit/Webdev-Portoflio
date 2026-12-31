@@ -12,7 +12,7 @@
   .tk {
     /* words */
     --tk-font: var(--sans, 'Geist', system-ui, sans-serif);
-    --tk-t-title: 28px; --tk-t-value: 17px; --tk-t-name: 15.5px; --tk-t-label: 13px; --tk-t-small: 14px;
+    --tk-t-title: 28px; --tk-t-value: 17px; --tk-t-name: 14.5px; --tk-t-label: 13px; --tk-t-small: 14px;
     --tk-ink: #eef0f6;
     --tk-soft: rgba(238, 240, 246, 0.64);
     --tk-faint: rgba(238, 240, 246, 0.36);
@@ -87,36 +87,42 @@
     background: var(--tk-face);
     box-shadow: inset 0 0 0 1px var(--tk-ring), inset 0 1px 0 var(--tk-top);
   }
-  /* on: the whole face turns to moonlight. The light one is laid over the dark one and only
-     its opacity changes. */
-  .tk-key__face::before, .tk-small > [data-face]::before {
-    content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0;
-    background: var(--tk-on); box-shadow: inset 0 1px 0 var(--tk-on-top), inset 0 -1px 0 rgba(143, 155, 198, 0.35);
-    transition: opacity 0.16s ease-out;
-  }
-  [aria-pressed='true'] > .tk-key__face::before, [aria-pressed='true'] > [data-face]::before { opacity: 1; }
+  /* on: the face turns to moonlight. On a small button the light one fades in over the dark. */
+  .tk-key__on, .tk-small > [data-face]::before { background: var(--tk-on); box-shadow: inset 0 1px 0 var(--tk-on-top), inset 0 -1px 0 rgba(143, 155, 198, 0.35); }
+  .tk-small > [data-face]::before { content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity 0.16s ease-out; }
+  .tk-small[aria-pressed='true'] > [data-face]::before { opacity: 1; }
   .tk-key[aria-pressed='true']::before, .tk-small[aria-pressed='true']::before { background: var(--tk-on-edge); }
-  .tk-key[aria-pressed='true'], .tk-small[aria-pressed='true'] { color: var(--tk-on-ink); }
+  .tk-small[aria-pressed='true'] { color: var(--tk-on-ink); }
+  .tk-key__on { color: var(--tk-on-ink); }
+  /* a mouse carries a little light with it */
+  @media (hover: hover) {
+    .tk-key__off::after, .tk-drop__lid > .tk-drop__face::after { content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity 0.25s; background: radial-gradient(130px circle at var(--at-x, 50%) var(--at-y, 50%), color-mix(in srgb, var(--tk-light-a) 20%, transparent), transparent); }
+    .tk-key:hover > .tk-key__face > .tk-key__off::after, .tk-drop:not(.is-open) > .tk-drop__lid:hover > .tk-drop__face::after { opacity: 1; }
+  }
 }
 
-/* ---------- the seven keys ---------- */
+/* ---------- the ten keys: three groups of three, and the way out ---------- */
 @layer tk.base {
-  .tk-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .tk-keys__side { display: grid; gap: 8px; align-content: start; }
-  .tk-keys__for { font-size: var(--tk-t-label); color: var(--tk-soft); padding: 0 2px 2px; }
-  .tk-key { width: 100%; }
-  .tk-key__face { flex-direction: column; justify-content: space-between; gap: 10px; min-height: 106px; padding: 13px 14px 13px; }
-  .tk-key__face > * { position: relative; }
-  .tk-key__art { height: 36px; margin-left: -2px; color: var(--tk-light-a); transition: color 0.16s; }
-  .tk-key__art svg { display: block; height: 36px; width: auto; overflow: visible; }
+  .tk-keys { display: grid; gap: 14px; }
+  .tk-keys__side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  .tk-keys__for { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 0 2px !important; font-size: var(--tk-t-label); color: var(--tk-soft); white-space: nowrap; }
+  .tk-keys__for b { font-weight: 560; color: var(--tk-ink); }
+  .tk-keys__for span { overflow: hidden; text-overflow: ellipsis; }
+  .tk-key { width: 100%; display: grid; }
+  .tk-key > .tk-key__face { display: grid; min-height: 94px; }
+  .tk-key__face > * { position: relative; grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; padding: 11px 10px 11px 12px; border-radius: inherit; }
+  .tk-key__on { clip-path: circle(0% at var(--at-x, 50%) var(--at-y, 50%)); transition: clip-path 0.34s cubic-bezier(0.22, 0.7, 0.24, 1); }
+  .tk-key[aria-pressed='true'] .tk-key__on { clip-path: circle(142% at var(--at-x, 50%) var(--at-y, 50%)); }
+  .tk-key__art { height: 30px; margin-left: -2px; }
+  .tk-key__off .tk-key__art { color: var(--tk-light-a); }
+  .tk-key__art svg { display: block; height: 30px; width: auto; overflow: visible; }
   .tk svg .f { fill: currentColor; stroke: none; }
   .tk svg .s { fill: color-mix(in srgb, currentColor 18%, transparent); }
   .tk svg .k { stroke-width: 2; }
-  .tk-key__name { font-size: var(--tk-t-name); font-weight: 540; line-height: 1.16; letter-spacing: -0.012em; text-wrap: balance; }
-  .tk-key--wide { grid-column: 1 / -1; }
-  .tk-key--wide .tk-key__face { flex-direction: row; justify-content: flex-start; align-items: center; min-height: 52px; padding: 0 16px 0 12px; gap: 8px; }
+  .tk-key__name { font-size: var(--tk-t-name); font-weight: 540; line-height: 1.17; letter-spacing: -0.014em; text-wrap: balance; }
+  .tk-key--wide > .tk-key__face { min-height: 52px; }
+  .tk-key--wide > .tk-key__face > * { flex-direction: row; justify-content: flex-start; align-items: center; padding: 0 16px 0 12px; gap: 8px; }
   .tk-key--wide .tk-key__art, .tk-key--wide .tk-key__art svg { height: 24px; }
-  .tk-key[aria-pressed='true'] .tk-key__art { color: var(--tk-on-ink); }
   /* each drawing plays once as its key goes on: out, a little too far, and back */
   .was-pressed .tk-key__art :is(.m1, .m2, .m3, .m4) { animation: 0.55s cubic-bezier(0.37, 0, 0.63, 1) both; transform-box: fill-box; }
   .was-pressed [data-art='store'] .m1 { animation-name: tk-swing; transform-origin: 50% 100%; }
@@ -129,6 +135,10 @@
   .was-pressed [data-art='dashboard'] .m2 { animation-delay: 0.04s; } .was-pressed [data-art='dashboard'] .m3 { animation-delay: 0.08s; } .was-pressed [data-art='dashboard'] .m4 { animation-delay: 0.12s; }
   .was-pressed [data-art='systems'] .m1 { animation: tk-hand 0.8s cubic-bezier(0.45, 0, 0.3, 1) both; }
   .was-pressed [data-art='automation'] .m1 { animation: tk-run 0.8s cubic-bezier(0.5, 0, 0.3, 1) both; }
+  .was-pressed [data-art='seo'] .m1 { animation: tk-seek 0.8s cubic-bezier(0.4, 0, 0.4, 1) both; }
+  .was-pressed [data-art='speed'] .m1 { animation-name: tk-swing-up; transform-origin: 0 100%; animation-duration: 0.7s; }
+  .was-pressed [data-art='conversion'] :is(.m1, .m2, .m3) { animation-name: tk-fall; transform-origin: 50% 0; }
+  .was-pressed [data-art='conversion'] .m2 { animation-delay: 0.07s; } .was-pressed [data-art='conversion'] .m3 { animation-delay: 0.14s; }
   .was-pressed [data-art='other'] .m1 { animation: tk-spin 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) both; transform-origin: 50% 50%; }
   @keyframes tk-swing { 25% { transform: rotate(-16deg); } 52% { transform: rotate(11deg); } 78% { transform: rotate(-4deg); } }
   @keyframes tk-smile { 30% { transform: scaleY(0.4); } 62% { transform: scaleY(1.24); } }
@@ -138,14 +148,17 @@
   @keyframes tk-rise { 0% { transform: scaleY(0.1); } 45% { transform: scaleY(1.16); } 72% { transform: scaleY(0.95); } }
   @keyframes tk-hand { 0%, 10% { transform: none; } 38%, 52% { transform: translate(14.5px, 6px) rotate(6deg); } 84%, 100% { transform: translate(29px, 0); opacity: 1; } }
   @keyframes tk-run { 0%, 8% { transform: none; } 40%, 50% { transform: translateX(14.75px); } 86%, 100% { transform: translateX(29.5px); } }
+  @keyframes tk-seek { 24% { transform: translate(9px, 1px); } 52% { transform: translate(3px, 7px); } 80% { transform: translate(-1px, -1px); } }
+  @keyframes tk-swing-up { 0% { transform: rotate(-86deg); } 48% { transform: rotate(14deg); } 72% { transform: rotate(-6deg); } }
+  @keyframes tk-fall { 0% { transform: translateY(-9px) scaleX(1.3); opacity: 0; } 46% { transform: translateY(1.6px) scaleX(0.94); opacity: 1; } 72% { transform: translateY(-0.6px) scaleX(1.03); } }
   @keyframes tk-spin { from { transform: rotate(-120deg) scale(0.7); } }
 
   /* the tick is drawn, and in a list where the order counts it holds a number instead */
   .tk-tick { position: absolute; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 600 12px/1 var(--tk-font); font-style: normal; opacity: 0; }
-  .tk-key > .tk-key__face > .tk-tick { position: absolute; top: 11px; right: 11px; }
-  .tk-key--wide > .tk-key__face > .tk-tick { top: 50%; margin-top: -11px; right: 14px; }
+  .tk-key .tk-tick { top: 11px; right: 11px; }
+  .tk-key--wide .tk-tick { top: 50%; margin-top: -11px; right: 14px; }
   .tk-tick:empty::after { content: ''; width: 9px; height: 5px; margin-top: -2px; border: solid currentColor; border-width: 0 0 1.8px 1.8px; transform: rotate(-45deg); }
-  [aria-pressed='true'] .tk-tick, [aria-selected='true'] .tk-tick { opacity: 1; }
+  .tk-key .tk-tick, [aria-selected='true'] .tk-tick { opacity: 1; }
 }
 @layer tk.look {
   .tk-tick { background: var(--tk-on-ink); color: #f4f6ff; }
@@ -154,25 +167,29 @@
 /* ---------- one of a few, with a thumb that slides ---------- */
 @layer tk.base {
   .tk-pick { position: relative; }
+  .tk-pick > legend { float: left; width: 100%; } /* an ordinary line, not one set into the border */
+  .tk-pick > legend ~ * { clear: both; }
   .tk-months { position: absolute; right: 2px; top: 0; font-size: var(--tk-t-label); line-height: 1.3; }
   .tk-pick__track { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); margin-top: 8px; border-radius: var(--tk-r-field); padding: 4px; touch-action: pan-y; }
   .tk-pick__thumb { position: absolute; left: 0; top: 4px; bottom: calc(4px + 3px); width: 0; border-radius: calc(var(--tk-r-field) - 4px); opacity: 0; will-change: transform, width; }
   .has-value > .tk-pick__track > .tk-pick__thumb { opacity: 1; }
-  .tk-pick__one { position: relative; display: grid; place-items: center; min-height: 48px; padding: 4px 6px 7px; font-size: var(--tk-t-small); font-weight: 520; line-height: 1.12; letter-spacing: -0.012em; text-align: center; text-wrap: balance; cursor: pointer; user-select: none; -webkit-user-select: none; transition: color 0.16s; }
+  .tk-pick__one { position: relative; display: grid; place-items: center; min-height: 48px; padding: 4px 6px 7px; font-size: var(--tk-t-small); font-weight: 520; line-height: 1.12; letter-spacing: -0.012em; text-align: center; text-wrap: balance; cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .tk-pick__lit { position: absolute; inset: 0; padding: inherit; display: grid; grid-template-columns: repeat(var(--n), 1fr); pointer-events: none; clip-path: inset(0 100% 0 0); }
+  .tk-pick:not(.has-value) .tk-pick__lit { visibility: hidden; }
   .tk-pick__one input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
   .tk-pick__one:has(:focus-visible) { outline: 2px solid var(--tk-focus); outline-offset: -2px; border-radius: calc(var(--tk-r-field) - 4px); }
 }
 @layer tk.look {
   .tk-pick__track { background: var(--tk-well); box-shadow: inset 0 0 0 1px var(--tk-well-ring), inset 0 2px 5px rgba(0, 0, 0, 0.35); }
   .tk-pick__thumb { background: var(--tk-on); box-shadow: 0 3px 0 var(--tk-on-edge), 0 8px 14px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 var(--tk-on-top); }
-  .tk-pick__one.is-on { color: var(--tk-on-ink); }
+  .tk-pick__lit { color: var(--tk-on-ink); }
 }
 
 /* ---------- drop-down ---------- */
 @layer tk.base {
   .tk-drop { position: relative; }
   .tk-drop__face { min-height: 62px; flex-direction: column; }
-  .tk-drop__face .tk-label { position: absolute; z-index: 1; left: 16px; right: 44px; top: 10px; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tk-drop__face .tk-label { position: absolute; z-index: 1; left: 16px; right: 16px; top: 10px; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tk-drop__button { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 0 16px 10px; border-radius: inherit; }
   .tk-drop__value { display: block; min-width: 0; padding: 1px 0; font-weight: 500; letter-spacing: -0.014em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tk-drop__value.is-empty { color: var(--tk-faint); }
@@ -186,12 +203,12 @@
   .is-closing > .tk-drop__lid .tk-beads b { transform: none; }
 
   .tk-drop.is-open { z-index: 30; }
-  .tk-drop__box { position: absolute; left: var(--left, 0); width: var(--span, 100%); top: 0; z-index: 1; padding-top: 62px; scroll-margin: 84px 0 96px; }
+  .tk-drop__box { position: absolute; left: var(--left, 0); width: var(--span, 100%); top: 0; z-index: 1; padding-top: 62px; }
   .tk-drop__skin { position: absolute; left: 0; top: 0; border-radius: var(--tk-r-field); will-change: width, height; }
   .is-open > .tk-drop__lid { z-index: 2; pointer-events: none; width: var(--span, 100%); margin-left: var(--left, 0); }
   .is-open > .tk-drop__lid .tk-drop__button { pointer-events: auto; }
   .is-open > .tk-drop__lid::before { opacity: 0; }
-  .tk-drop__scroll { position: relative; max-height: min(60vh, 470px); overflow-y: auto; overscroll-behavior: contain; padding: 0 6px 8px; scrollbar-width: none; }
+  .tk-drop__scroll { position: relative; max-height: 470px; overflow-y: auto; overscroll-behavior: contain; padding: 0 6px 8px; scrollbar-width: none; }
   .tk-drop__scroll::-webkit-scrollbar { display: none; }
   .tk-drop__light { position: absolute; left: 6px; right: 6px; top: 0; height: 0; border-radius: 11px; will-change: transform, height; }
   .tk-drop__list { position: relative; }
@@ -199,7 +216,10 @@
   .tk-option__name { justify-self: start; font-weight: 500; }
   .tk-option small { font-size: var(--tk-t-label); color: var(--tk-soft); margin-top: 2px; letter-spacing: 0; }
   .tk-option .tk-tick { right: 10px; top: 50%; margin-top: -11px; }
-  .tk-drop__done { display: block; width: 100%; min-height: 44px; margin-top: 4px; text-align: center; font-size: var(--tk-t-small); font-weight: 560; border-radius: 11px; }
+  /* once a choice is made only the chosen words travel; the rest is gone at once */
+  .is-closing .tk-drop__scroll { opacity: 0; transition: opacity 0.09s; }
+  .tk-option.is-taken { visibility: hidden; }
+  .tk-drop__done { position: sticky; bottom: 0; display: block; width: 100%; min-height: 44px; margin-top: 4px; text-align: center; font-size: var(--tk-t-small); font-weight: 560; border-radius: 11px; }
 }
 @layer tk.look {
   .tk-beads b { background: var(--tk-light-a); }
@@ -208,7 +228,7 @@
   .tk-drop__skin { background: linear-gradient(180deg, oklch(0.335 0.014 270), oklch(0.27 0.014 270)); box-shadow: inset 0 0 0 1px var(--tk-ring), inset 0 1px 0 var(--tk-top), 0 var(--tk-depth) 0 var(--tk-edge), 0 34px 60px -18px rgba(0, 0, 0, 0.8); }
   .tk-drop__light { background: rgba(238, 240, 246, 0.09); }
   .tk-option .tk-tick { background: var(--tk-on); color: var(--tk-on-ink); }
-  .tk-drop__done { background: rgba(238, 240, 246, 0.07); }
+  .tk-drop__done { background: oklch(0.36 0.014 270); }
 }
 
 /* ---------- the line of light ---------- */
@@ -284,7 +304,10 @@
 @layer tk.base {
   .tk-go { flex: none; }
   .tk-go__face { align-items: center; justify-content: center; gap: 11px; height: 50px; padding: 0 22px; font-size: 15.5px; font-weight: 580; letter-spacing: -0.012em; white-space: nowrap; }
-  .tk-go__say { display: block; position: relative; }
+  .tk-go__roll { position: relative; display: block; overflow-x: clip; }
+  .tk-go__say { display: block; width: max-content; }
+  .tk-go__old { position: absolute; left: 0; top: 0; width: max-content; }
+  .tk-go__face:has(.tk-go__old) { overflow: hidden; }
   .tk-go__dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
 }
 @layer tk.look {

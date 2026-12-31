@@ -46,8 +46,20 @@ const people = {
   ],
 };
 
-// The six things on the Solutions page, and the way out. The ids are also the anchors there
-// and the ?need= in every link that leads here.
+const visits = {
+  label: 'How many visits a month?',
+  choices: [
+    { id: 'under1k', name: 'Under 1,000', say: 'under 1,000 visits a month' },
+    { id: 'to10k', name: '1,000 to 10,000', say: '1,000 to 10,000 visits a month' },
+    { id: 'to100k', name: '10,000 to 100,000', say: '10,000 to 100,000 visits a month' },
+    { id: 'over100k', name: 'Over 100,000', say: 'over 100,000 visits a month' },
+    { id: 'unsure', name: 'Not sure' },
+  ],
+};
+
+// The nine solutions, and the way out. The ids are also the anchors on the Solutions page
+// and the ?need= in every link that leads here. A kind with `tell` is a problem the visitor
+// has: it goes into the message as a sentence of its own.
 export const needs = {
   store: {
     side: 'websites', name: 'Shopify store', say: 'a Shopify store',
@@ -69,11 +81,11 @@ export const needs = {
     ],
   },
   website: {
-    side: 'websites', name: 'Agency or company website', say: 'a website',
+    side: 'websites', name: 'Company website', say: 'a website',
     ask: 'Who is the website for?', size: pages,
     kinds: [
-      { id: 'agency', name: 'An agency', say: 'a website for our agency' },
       { id: 'company', name: 'A company', say: 'a website for our company' },
+      { id: 'agency', name: 'An agency', say: 'a website for our agency' },
       { id: 'personal', name: 'A personal brand', say: 'a website for my personal brand' },
     ],
   },
@@ -81,8 +93,9 @@ export const needs = {
     side: 'tools', name: 'Dashboard or task tracker', say: 'a dashboard or task tracker',
     ask: 'Which one?', size: people,
     kinds: [
-      { id: 'dashboard', name: 'A dashboard', say: 'a dashboard' },
-      { id: 'tracker', name: 'A task tracker', say: 'a task tracker' },
+      { id: 'dashboard', name: 'A dashboard', note: 'Sales, stock and ads on one screen', say: 'a dashboard' },
+      { id: 'reports', name: 'Marketplace reports', note: 'From the files you download', say: 'reports across our marketplaces' },
+      { id: 'tracker', name: 'A task tracker', note: 'Who does what, by when', say: 'a task tracker' },
     ],
   },
   systems: {
@@ -98,21 +111,53 @@ export const needs = {
     side: 'tools', name: 'Automation or AI', say: 'some work automated',
     ask: 'Which kind?', size: people,
     kinds: [
-      { id: 'workflow', name: 'A workflow', note: 'Steps that run by themselves', say: 'a workflow automated' },
-      { id: 'ai', name: 'An AI assistant', note: 'It reads, answers and sorts', say: 'an AI assistant' },
+      { id: 'workflow', name: 'A repeat job', note: 'Reports, reminders, checks', say: 'a repeat job automated' },
+      { id: 'sync', name: 'Two tools in step', note: 'Sheet, store and stock agree', say: 'our tools kept in step' },
+      { id: 'ai', name: 'An AI assistant', note: 'It drafts, you approve', say: 'an AI assistant' },
+    ],
+  },
+  seo: {
+    side: 'marketing', name: 'SEO', say: 'help with SEO',
+    ask: 'What goes wrong now?', size: visits,
+    kinds: [
+      { id: 'missing', name: 'Google does not show us', tell: 'Google does not show us.' },
+      { id: 'name', name: 'Only for our own name', tell: 'We only come up for our own name.' },
+      { id: 'dropped', name: 'We used to come up', tell: 'We used to come up on Google and now we do not.' },
+      { id: 'moving', name: 'We are moving the site', note: 'And want to keep our place', tell: 'We are moving the site and want to keep our place on Google.' },
+    ],
+  },
+  speed: {
+    side: 'marketing', name: 'Speed and checkout', say: 'a faster site and checkout',
+    ask: 'What goes wrong now?', size: visits,
+    kinds: [
+      { id: 'slow', name: 'Slow on phones', tell: 'The site is slow on phones.' },
+      { id: 'cart', name: 'People fill the cart and leave', tell: 'People fill the cart and leave.' },
+      { id: 'checkout', name: 'People stop at checkout', tell: 'People stop at checkout.' },
+      { id: 'apps', name: 'Too many apps', tell: 'The store runs on too many apps.' },
+    ],
+  },
+  conversion: {
+    side: 'marketing', name: 'Conversion tracking', say: 'conversion tracking',
+    ask: 'What goes wrong now?', size: visits,
+    kinds: [
+      { id: 'visits', name: 'Visits, but few orders', tell: 'We get visits but few orders.' },
+      { id: 'match', name: 'The numbers do not match', note: 'Ads say one thing, the store another', tell: 'The ads and the store show different numbers.' },
+      { id: 'blind', name: 'I cannot see where people leave', tell: 'I cannot see where people leave.' },
+      { id: 'none', name: 'Nothing is counted yet', tell: 'Nothing is counted yet.' },
     ],
   },
   other: { side: null, name: 'Something else', say: 'something that is not on your list' },
 };
 
 export const sides = [
-  { id: 'websites', name: 'Websites', for: 'For your customers', needs: ['store', 'landing', 'website'] },
-  { id: 'tools', name: 'Business tools', for: 'For your team', needs: ['dashboard', 'systems', 'automation'] },
+  { id: 'websites', name: 'Stores and websites', for: 'What your customers see', needs: ['store', 'landing', 'website'] },
+  { id: 'tools', name: 'Business software', for: 'What your team works in', needs: ['dashboard', 'systems', 'automation'] },
+  { id: 'marketing', name: 'Marketing engineering', for: 'For a new or existing site', needs: ['seo', 'speed', 'conversion'] },
 ];
 
 // What they have now. The list follows what they need.
 export const today = {
-  label: 'What do you have today?',
+  label: 'What do you have now?',
   websites: [
     { id: 'nothing', name: 'Nothing yet', say: 'we are starting from nothing' },
     { id: 'social', name: 'Instagram or WhatsApp', say: 'we sell through Instagram and WhatsApp' },
@@ -127,6 +172,13 @@ export const today = {
     { id: 'chat', name: 'WhatsApp groups', say: 'we run on WhatsApp groups' },
     { id: 'paper', name: 'Paper and registers', say: 'we run on paper and registers' },
     { id: 'software', name: 'Other software', say: 'we use other software' },
+  ],
+  marketing: [
+    { id: 'shopify', name: 'A Shopify store', say: 'we have a Shopify store' },
+    { id: 'wordpress', name: 'A WordPress site', say: 'we have a WordPress site' },
+    { id: 'another', name: 'Another website', say: 'we have a website' },
+    { id: 'market', name: 'Amazon or Flipkart', say: 'we sell on Amazon or Flipkart' },
+    { id: 'nothing', name: 'Nothing online yet', say: 'we have nothing online yet' },
   ],
 };
 
@@ -145,26 +197,30 @@ export const trade = {
   ],
 };
 
-// What matters most. For websites these are the seven things that come with every one of
-// them, word for word as on the home page, so the question is which to put first.
+// What to put first. For anything customers see, these are the stretches between a search and
+// a paid order, in that order, and what is done on each of them.
+const path = [
+  { id: 'found', name: 'Found on Google', note: 'A page for each thing people search', say: 'being found on Google' },
+  { id: 'fast', name: 'Opens fast', note: 'On old phones and slow data too', say: 'opening fast' },
+  { id: 'find', name: 'Easy to find a product', note: 'Menu, search, filters, compare', say: 'products that are easy to find' },
+  { id: 'buy', name: 'More orders', note: 'Sticky cart, coupons, a short checkout', say: 'more orders' },
+  { id: 'ask', name: 'More enquiries', note: 'WhatsApp button, short forms', say: 'more enquiries' },
+  { id: 'trust', name: 'People trust it', note: 'Reviews, policies, FAQs', say: 'people trusting it' },
+  { id: 'count', name: 'Seeing what works', note: 'Every step counted, first load to checkout', say: 'seeing what works' },
+  { id: 'look', name: 'People stop and look', note: 'Brand, motion, 3D', say: 'a site people stop and look at' },
+];
 export const matters = {
   label: 'What matters most?',
-  websites: [
-    { id: 'rivals', name: 'Competitor analysis', note: 'What rival stores do well, and what they miss' },
-    { id: 'identity', name: 'Brand identity', note: 'Drawn from what you sell' },
-    { id: 'colours', name: 'Colours and materials', note: 'A palette and buttons that feel like the product' },
-    { id: 'motion', name: 'Motion', note: 'It guides the eye and still loads fast' },
-    { id: 'stock', name: 'Products loaded', note: 'Photos, prices and variants in' },
-    { id: 'seo', name: 'SEO', note: 'Pages search engines can read' },
-    { id: 'details', name: 'The details others skip', note: 'Sticky cart, WhatsApp button, coupons', say: 'details like a sticky cart and a WhatsApp button' },
-  ],
+  websites: path,
+  marketing: path,
   tools: [
-    { id: 'typing', name: 'Less copy and paste', note: 'Everything typed once' },
-    { id: 'live', name: 'Live numbers', note: 'The same figure for everyone' },
-    { id: 'mobile', name: 'Easy on a phone', note: 'For people who are not at a desk' },
-    { id: 'access', name: 'Who can see what', note: 'Staff, managers, owners' },
-    { id: 'connect', name: 'Works with our other apps', note: 'The ones you already use' },
-    { id: 'reports', name: 'Clear reports', note: 'What happened, in a few lines' },
+    { id: 'typing', name: 'Nothing typed twice', note: 'Sheets, store and tools kept in step', say: 'nothing typed twice' },
+    { id: 'live', name: 'Live numbers', note: 'The same figure for everyone', say: 'live numbers' },
+    { id: 'files', name: 'Our Excel files come in', note: 'And are checked for mistakes', say: 'our Excel files coming in' },
+    { id: 'access', name: 'Who can see what', note: 'Staff, managers, owners', say: 'who can see what' },
+    { id: 'mobile', name: 'Easy on a phone', note: 'For people who are not at a desk', say: 'easy on a phone' },
+    { id: 'reports', name: 'Clear reports', note: 'What happened and why, in a few lines', say: 'clear reports' },
+    { id: 'connect', name: 'Works with our other apps', note: 'The ones you already use', say: 'working with our other apps' },
   ],
 };
 
@@ -230,7 +286,7 @@ export const words = {
   need: 'What do you need?',
   plan: 'When, and how much?',
   who: 'Where do I reply?',
-  more: 'More than one is fine.',
+  more: 'Pick one or more',
   next: 'Next', skip: 'Skip', back: 'Back', close: 'Close', choose: 'Choose', done: 'Done',
   quick: 'WhatsApp',
   quickLabel: 'Just message Gurdit on WhatsApp',

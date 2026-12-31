@@ -7,27 +7,27 @@ import { needs, words } from './options.js';
 import { message, useLink } from './brief.js';
 import { kit } from './markup.js';
 import { connect } from './fields.js';
-import { Drop } from './controls.js';
+import { Drop, rolling } from './controls.js';
 import { deliver, copy, isDirect, ways } from './deliver.js';
 import { board } from './board.js';
-import { move, pop, shake, arrive, pressable, springs, clock } from './motion.js';
+import { move, pop, shake, arrive, pressable, springs } from './motion.js';
 import { moves } from './moves.js';
 
-const wait = (ms) => new Promise((r) => { setTimeout(r, ms / clock.rate); });
+const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
 // `root` holds the page's form, written into the HTML by the build (or here, if it was not).
 export function contactPage(root, brief, { scene = board, art, springs: own, moves: ownMoves, delivery } = {}) {
   Object.assign(springs, own); Object.assign(moves, ownMoves); if (delivery) Object.assign(ways, delivery);
   if (!root.querySelector('[data-form]')) root.innerHTML = kit('tkp', art).full();
   const $ = (q) => root.querySelector(q), form = $('[data-form]');
-  const go = $('[data-go]'), say = $('[data-say]'), problem = $('[data-problem]'), after = $('[data-step="after"]'), sheet = $('[data-letter]');
+  const go = $('[data-go]'), roll = rolling(go), problem = $('[data-problem]'), after = $('[data-step="after"]'), sheet = $('[data-letter]');
   useLink(brief, location.search);
 
   const order = ['business', 'site', 'name', 'email', 'phone'];
   const fields = connect(root, brief, {
     onEnter(name) { const gap = fields.missing(); if (gap && order.includes(gap.at) && gap.at !== name) fields.slots[gap.at].focus(); else form.requestSubmit(); },
   });
-  pressable(root);
+  pressable(root, moves);
 
   /* ---------- each thing you need brings its own question ---------- */
   const holder = $('[data-kinds]');
@@ -43,7 +43,7 @@ export function contactPage(root, brief, { scene = board, art, springs: own, mov
       const el = t.content.firstElementChild;
       el.dataset.kind = id;
       holder.append(el);
-      const d = (fields.kinds[id] = new Drop(el, { onChange: (v) => brief.set('kind', { ...brief.get('kind'), [id]: v }) }));
+      const d = (fields.kinds[id] = new Drop(el, { onChange: (v) => brief.set('kind', { ...brief.get('kind'), [id]: v }), unfold: (rows) => moves.unfold(rows) }));
       d.set({ label: needs[id].ask, choices: needs[id].kinds, picked: brief.get('kind')[id] || '' });
       if (!now) arrive([el], { y: -14, name: 'land' });
     }
@@ -62,7 +62,7 @@ export function contactPage(root, brief, { scene = board, art, springs: own, mov
   }
 
   /* ---------- the lime button ---------- */
-  let wanted = '', busy = false;
+  let busy = false;
   function label(now) {
     if (busy) return;
     // it is not there until there is something to go on from: the first answer brings it
@@ -70,15 +70,8 @@ export function contactPage(root, brief, { scene = board, art, springs: own, mov
     if (begun !== form.classList.contains('has-need')) { form.classList.toggle('has-need', begun); if (begun && !now) arrive([go], { y: 46, name: 'land' }); }
     const gap = fields.missing(), text = gap ? words.missing[gap.at] : words.send[brief.get('reply')];
     go.classList.toggle('is-ready', !gap);
-    if (text === wanted) return;
-    wanted = text;
-    const face = go.querySelector('[data-face]'), w0 = face.offsetWidth;
-    say.textContent = text;
-    if (now) return;
-    const w1 = face.offsetWidth;
-    say.animate([{ transform: 'translateY(90%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260 / clock.rate, easing: 'cubic-bezier(.3,1.3,.5,1)' });
-    if (w0 !== w1) move(say, { w: w1 }, 'land', { from: { w: w0 }, draw: (_, s) => { face.style.width = `${s.w.x.toFixed(1)}px`; }, done: () => { face.style.width = ''; } });
-    if (!gap) pop(face, 0.06);
+    if (!gap && !now && go.textContent !== text) pop(go.querySelector('[data-face]'), 0.06);
+    roll(text, now);
   }
 
   form.addEventListener('submit', async (e) => {
@@ -96,24 +89,39 @@ export function contactPage(root, brief, { scene = board, art, springs: own, mov
       return;
     }
     busy = true;
-    if (isDirect() && brief.get('reply') !== 'whatsapp') { say.textContent = words.sending; go.classList.add('is-busy'); }
+    if (isDirect() && brief.get('reply') !== 'whatsapp') { roll(words.sending); go.classList.add('is-busy'); }
     const { state, again } = await deliver(brief.all, brief.here);
-    busy = false; go.classList.remove('is-busy'); wanted = ''; label(true);
+    busy = false; go.classList.remove('is-busy'); label(true);
     done(state, again);
     document.dispatchEvent(new CustomEvent('talk:send', { detail: { state } }));
   });
 
-  function done(state, again) {
-    const said = words.after[state], title = after.querySelector('[data-title]');
+  // The slip goes up into the scene, the sun comes up there, and what happens next is written
+  // under it. On a phone the scene comes down to the message for this.
+  async function done(state, again) {
+    const said = words.after[state], title = after.querySelector('[data-title]'), gone = state === 'sent' || state === 'preview';
     title.textContent = said.title;
     after.querySelector('[data-after-text]').textContent = said.text;
     const link = after.querySelector('[data-again]');
     link.hidden = !again;
     if (again) { link.href = again; link.target = state === 'whatsapp' ? '_blank' : '_self'; link.querySelector('[data-face]').textContent = said.again || words.after.mail.again; }
-    after.hidden = false;
+    const was = sheet.getBoundingClientRect().top;
     root.classList.add('is-done');
-    arrive([sheet, ...after.children], { y: 18, gap: 40 });
-    after.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    place();
+    if (at) { const y = was - sheet.getBoundingClientRect().top; if (Math.abs(y) > 1) move(sheet, { y: 0 }, 'land', { from: { y } }); }
+    const side = $('.tk-page__side');
+    side.scrollIntoView({ block: matchMedia('(min-width: 960px)').matches ? 'nearest' : 'start', behavior: 'smooth' });
+    if (gone && at) {
+      await wait(420);
+      const flight = moves.post(sheet, at);
+      await wait(440);
+      live?.sent?.(state);
+      await wait(260);
+      flight.cancel(); sheet.hidden = true;
+    } else if (state !== 'failed') live?.sent?.(state);
+    after.hidden = false;
+    moves.write(title);
+    arrive([...after.children].slice(1), { y: 18, gap: 40, delay: 160 });
     title.focus({ preventScroll: true });
   }
   after.querySelector('[data-copy]').addEventListener('click', async (e) => {
@@ -123,10 +131,10 @@ export function contactPage(root, brief, { scene = board, art, springs: own, mov
   after.querySelector('[data-restart]').addEventListener('click', () => { brief.clear(); scrollTo({ top: 0, behavior: 'smooth' }); });
 
   /* ---------- the scene ---------- */
-  // one of the two places for it is on screen, whichever suits the width of the window
+  // it has two places: among the questions, for a phone, and beside them, over the message
   let live = null, at = null;
   const place = () => {
-    const spot = [...root.querySelectorAll('[data-scene]')].find((el) => el.offsetWidth > 0);
+    const spot = [...root.querySelectorAll('[data-scene]')].filter((el) => el.offsetWidth > 0).pop();
     if (spot === at) return;
     live?.gone(); at = spot;
     live = spot && scene ? scene(spot, brief) : null;
@@ -149,7 +157,7 @@ export function contactPage(root, brief, { scene = board, art, springs: own, mov
 
   brief.on((key) => {
     if (key === 'need' || key === '*') kinds(key === '*');
-    if (key === '*') { after.hidden = true; root.classList.remove('is-done'); }
+    if (key === '*') { after.hidden = true; sheet.hidden = false; root.classList.remove('is-done'); place(); }
     problem.textContent = '';
     label();
   });

@@ -8,20 +8,23 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 
 // `id` keeps the two forms apart if they are ever on one page.
 export function kit(id = 'tk', art = drawings) {
-  const key = (need, wide = false) => `
+  // Each key is drawn twice, off and on, and the lit one is uncovered from under the finger.
+  const key = (need, wide = false) => {
+    const inner = `<span class="tk-key__art" data-art="${need}" aria-hidden="true">${art[need] || ''}</span><span class="tk-key__name">${esc(needs[need].name)}</span>`;
+    return `
     <button type="button" class="tk-key${wide ? ' tk-key--wide' : ''}" data-key="${need}" data-press="0.05" aria-pressed="false">
       <span class="tk-key__face" data-face>
-        <span class="tk-key__art" data-art="${need}" aria-hidden="true">${art[need] || ''}</span>
-        <span class="tk-key__name">${esc(needs[need].name)}</span>
-        <i class="tk-tick" aria-hidden="true"></i>
+        <span class="tk-key__off">${inner}</span>
+        <span class="tk-key__on" aria-hidden="true">${inner}<i class="tk-tick"></i></span>
       </span>
     </button>`;
+  };
 
   const keys = () => `
     <div class="tk-keys" data-keys role="group" aria-labelledby="${id}-need">
       ${sides.map((s) => `
       <div class="tk-keys__side" role="group" aria-labelledby="${id}-${s.id}">
-        <p class="tk-keys__for" id="${id}-${s.id}">${esc(s.for)}</p>
+        <p class="tk-keys__for"><b id="${id}-${s.id}">${esc(s.name)}</b><span>${esc(s.for)}</span></p>
         ${s.needs.map((n) => key(n)).join('')}
       </div>`).join('')}
       ${key('other', true)}
@@ -35,6 +38,7 @@ export function kit(id = 'tk', art = drawings) {
         <i class="tk-pick__thumb" aria-hidden="true"></i>
         ${def.choices.map((c) => `
         <label class="tk-pick__one"><input type="radio" name="${id}-${name}" value="${c.id}"><span>${esc(short && c.short ? c.short : c.name)}</span></label>`).join('')}
+        <div class="tk-pick__lit" aria-hidden="true">${def.choices.map((c) => `<span class="tk-pick__one">${esc(short && c.short ? c.short : c.name)}</span>`).join('')}</div>
       </div>
     </fieldset>`;
 
@@ -110,7 +114,7 @@ export function kit(id = 'tk', art = drawings) {
     </section>`;
 
   const go = (label) => `
-    <button type="submit" class="tk-go" data-go data-press="0.08"><span class="tk-go__face" data-face><span class="tk-go__say" data-say>${esc(label)}</span><i class="tk-go__dot" aria-hidden="true"></i></span></button>`;
+    <button type="submit" class="tk-go" data-go data-press="0.08"><span class="tk-go__face" data-face><span class="tk-go__roll"><span class="tk-go__say" data-say>${esc(label)}</span></span><i class="tk-go__dot" aria-hidden="true"></i></span></button>`;
 
   const icon = {
     whatsapp: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.6 20.4l1.2-4.3a8.4 8.4 0 1 1 3.2 3.1z"/><path d="M9.1 8.3c-.9.5-1 1.7-.4 2.9 1 2.2 2.6 3.7 4.7 4.5 1.1.4 2.2.1 2.6-.8l-2-1.5-1.1.9c-1.2-.5-2.1-1.4-2.7-2.6l.9-1z"/></svg>',
@@ -181,9 +185,9 @@ export function kit(id = 'tk', art = drawings) {
   }
 
   /* ---------- the contact page: the same questions, all in view ---------- */
-  const group = (name, inner, optional) => `
+  const group = (name, inner, more) => `
     <section class="tk-group" data-group="${name}" aria-labelledby="${id}-${name}">
-      <h2 class="tk-group__name" id="${id}-${name}">${esc(page.groups[name])}</h2>${optional ? `<span class="tk-group__more">${page.optional}</span>` : ''}
+      <h2 class="tk-group__name" id="${id}-${name}">${esc(page.groups[name])}</h2>${more ? `<span class="tk-group__more">${more}</span>` : ''}
       ${inner}
     </section>`;
   const full = () => `
@@ -196,9 +200,9 @@ export function kit(id = 'tk', art = drawings) {
         </header>
         <div class="tk-watch">
         <div class="tk-scene tk-scene--in" data-scene aria-hidden="true"></div>
-        ${group('need', `${keys()}<div class="tk-grid" data-kinds></div>`)}
-        ${group('about', `<div class="tk-grid">${slot('business')}${drop('trade', trade.label)}${drop('today', today.label)}${drop('size', needs.store.size.label)}${drop('matters', matters.label, { multi: true })}${slot('site')}</div>`, true)}
-        ${group('plan', `<div class="tk-grid">${drop('when', when.label)}${slider()}</div>`, true)}
+        ${group('need', `${keys()}<div class="tk-grid" data-kinds></div>`, words.more)}
+        ${group('about', `<div class="tk-grid">${slot('business')}${drop('trade', trade.label)}${drop('today', today.label)}${drop('size', needs.store.size.label)}${drop('matters', matters.label, { multi: true })}${slot('site')}</div>`, page.optional)}
+        ${group('plan', `<div class="tk-grid">${drop('when', when.label)}${slider()}</div>`, page.optional)}
         </div>
         ${group('who', `<div class="tk-grid">${slot('name')}${pick('reply', reply)}
           <div class="tk-where" data-where>

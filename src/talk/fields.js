@@ -11,9 +11,9 @@ import { moves } from './moves.js';
 export function connect(root, brief, { onEnter } = {}) {
   const $ = (q) => root.querySelector(q), here = brief.here, c = { drops: {}, slots: {}, picks: {} };
 
-  if ($('[data-keys]')) c.keys = keys($('[data-keys]'), { onToggle: (id) => brief.toggle('need', id) });
+  if ($('[data-keys]')) c.keys = keys($('[data-keys]'), { onToggle: (id) => brief.toggle('need', id), turn: (...a) => moves.turn(...a) });
   for (const el of root.querySelectorAll('[data-pick]')) c.picks[el.dataset.pick] = pick(el, { onChange: (v) => brief.set(el.dataset.pick, v) });
-  for (const el of root.querySelectorAll('[data-drop]')) c.drops[el.dataset.drop] = new Drop(el, { onChange: (v) => brief.set(el.dataset.drop, v) });
+  for (const el of root.querySelectorAll('[data-drop]')) c.drops[el.dataset.drop] = new Drop(el, { onChange: (v) => brief.set(el.dataset.drop, v), unfold: (rows) => moves.unfold(rows) });
   for (const el of root.querySelectorAll('[data-slot]')) {
     const name = el.dataset.slot;
     c.slots[name] = slot(el, { onInput: (v) => brief.set(name, v), onEnter: () => onEnter?.(name) });
@@ -76,7 +76,7 @@ export function connect(root, brief, { onEnter } = {}) {
     else if (key === 'matters') { if (!c.drops.matters?.isOpen) paint.need(); }
     else if (key in paint && !(key === 'budget' || key === 'reply' || key === 'when' || key === 'trade' || key === 'hours')) paint[key]();
     else if (key === 'when') paint.when();
-    else if (key === 'reply') where();
+    else if (key === 'reply') paint.reply();
     c.letter?.show();
   });
   function show(now = true) {

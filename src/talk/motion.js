@@ -13,14 +13,11 @@ export const springs = {
 // How far a thing may squash before it stops looking solid. Text blocks never do.
 export const limits = { small: 0.1, large: 0.05 };
 
-// Tests slow the whole form down with this, so single frames can be looked at.
-export const clock = { rate: 1 };
-
 /* ---------- the loop ---------- */
 const busy = new Set();
 let frame = 0, last = 0;
 function loop(now) {
-  const dt = Math.min(0.05, Math.max(0, now - last) / 1000) * clock.rate;
+  const dt = Math.min(0.05, Math.max(0, now - last) / 1000);
   last = now;
   for (const mover of busy) if (mover.step(dt)) busy.delete(mover);
   frame = busy.size ? requestAnimationFrame(loop) : 0;
@@ -132,15 +129,16 @@ export const squash = (by) => ({ sx: 1 / (1 - by), sy: 1 - by });
 
 // Everything that can be pressed goes down under the finger and comes back with a bounce.
 // The face moves; the edge under it stays, which is what makes it read as a key.
-export function pressable(root) {
+export function pressable(root, { press, release } = {}) {
   let held = null;
   const face = (t) => t.closest?.('[data-press]');
-  const down = (el) => { held = el; el.classList.add('is-down'); const f = el.querySelector('[data-face]') || el; const by = Number(el.dataset.press) || limits.small * 0.6; move(f, { y: depth(el), ...squash(by) }, [0.09, 0]); };
+  const down = (el) => { held = el; el.classList.add('is-down'); const f = el.querySelector('[data-face]') || el; const by = Number(el.dataset.press) || limits.small * 0.6; move(f, { y: depth(el), ...squash(by) }, [0.09, 0]); press?.(el); };
   const up = () => {
     if (!held) return;
     const el = held; held = null;
     el.classList.remove('is-down');
     move(el.querySelector('[data-face]') || el, { y: rest(el), sx: 1, sy: 1 }, 'tap', { push: { sy: 1.6, sx: -1.2 } });
+    release?.(el);
   };
   root.addEventListener('pointerdown', (e) => { if (e.button) return; const el = face(e.target); if (el && !el.disabled) down(el); });
   root.addEventListener('pointerup', up);
@@ -148,7 +146,17 @@ export function pressable(root) {
   root.addEventListener('pointerout', (e) => { if (held && !held.contains(e.relatedTarget)) up(); });
   root.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { const el = face(e.target); if (el && (el === e.target || e.target.matches('[role="combobox"]'))) down(el); } });
   root.addEventListener('keyup', up);
-  root.addEventListener('focusout', up);
+  root.addEventListener('focusout', (e) => { if (held?.contains(e.target)) up(); });
+  // what is lit is lit from where it was touched, and under a mouse the light goes along
+  const light = (e) => {
+    const el = face(e.target);
+    if (!el) return;
+    const r = el.getBoundingClientRect();
+    el.style.setProperty('--at-x', `${(e.clientX - r.left).toFixed(0)}px`);
+    el.style.setProperty('--at-y', `${(e.clientY - r.top).toFixed(0)}px`);
+  };
+  root.addEventListener('pointerdown', light);
+  root.addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse') light(e); }, { passive: true });
 }
 const px = (el, name) => parseFloat(getComputedStyle(el).getPropertyValue(name)) || 0;
 const depth = (el) => px(el, '--tk-press');
@@ -163,6 +171,9 @@ const slide = (el, s) => {
   const thin = Math.max(1 - limits.small * 1.6, Math.min(1.04, 1 - (w / full - 1) * 0.35));
   el.style.width = `${w.toFixed(2)}px`;
   el.style.transform = `translate3d(${a.toFixed(2)}px,0,0) scale(1,${thin.toFixed(4)})`;
+  // the same words in the other colour lie on top, and show only where the thumb is
+  const track = el.parentElement, lit = track.lastElementChild;
+  lit.style.clipPath = `inset(0 ${(track.clientWidth - b).toFixed(2)}px 0 ${a.toFixed(2)}px)`;
 };
 export function slideTo(el, a, b, { now = false } = {}) {
   const at = where(el, 'a');
@@ -210,10 +221,12 @@ export function arrive(els, { x = 0, y = 12, gap = 28, delay = 0, name = 'land' 
   [...els].forEach((el, i) => {
     const at = delay + i * gap;
     move(el, { x: 0, y: 0 }, name, { from: { x, y }, delay: at });
-    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160 / clock.rate, delay: at / clock.rate, fill: 'backwards', easing: 'ease-out' });
+    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: at, fill: 'backwards', easing: 'ease-out' });
   });
 }
-// Something small that has just changed: a value, a tick, a chip.
+// Something small that was not there a moment ago: it comes up from a point.
+export function born(el) { if (el) move(el, { sx: 1, sy: 1 }, 'pop', { from: { sx: 0.3, sy: 0.3 } }); }
+// Something small that has just changed: a value, an amount.
 export function pop(el, by = 0.08) {
   if (!el) return;
   move(el, { sx: 1, sy: 1 }, 'pop', { from: { sx: 1 - by, sy: 1 + by } });

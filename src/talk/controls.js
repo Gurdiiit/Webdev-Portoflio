@@ -1,13 +1,13 @@
 // The controls both forms are made of. Each one takes the HTML from markup.js, makes it
 // work, and says what was chosen; none of them knows about the others or about the brief.
 import { words } from './options.js';
-import { move, put, pop, shake, latch, slideTo, fallTo, grow, halt, arrive, limits } from './motion.js';
+import { move, put, pop, born, shake, latch, slideTo, fallTo, grow, halt, limits } from './motion.js';
 
 const box = (el) => el.getBoundingClientRect();
 const radius = (el) => parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
 
 /* ---------- the keys: any number of them can be on ---------- */
-export function keys(root, { onToggle }) {
+export function keys(root, { onToggle, turn }) {
   const all = [...root.querySelectorAll('[data-key]')];
   root.addEventListener('click', (e) => { const k = e.target.closest('[data-key]'); if (k) onToggle(k.dataset.key, k); });
   return {
@@ -18,8 +18,7 @@ export function keys(root, { onToggle }) {
         if ((k.getAttribute('aria-pressed') === 'true') === on) continue;
         k.setAttribute('aria-pressed', String(on));
         k.classList.toggle('was-pressed', on && !now); // plays the drawing once
-        latch(k);
-        if (on && !now) pop(k.querySelector('.tk-tick'), 0.4);
+        turn(k, on, now);
       }
     },
   };
@@ -28,13 +27,13 @@ export function keys(root, { onToggle }) {
 /* ---------- up to four choices, one thumb ---------- */
 export function pick(root, { onChange }) {
   const track = root.querySelector('.tk-pick__track'), thumb = root.querySelector('.tk-pick__thumb');
-  const ones = [...root.querySelectorAll('.tk-pick__one')], inputs = ones.map((o) => o.querySelector('input'));
+  const ones = [...root.querySelectorAll('label.tk-pick__one')], lit = root.querySelector('.tk-pick__lit').children, inputs = ones.map((o) => o.querySelector('input'));
   const index = () => inputs.findIndex((i) => i.checked);
   let shown = -1;
   const place = (now) => {
     const i = index();
     root.classList.toggle('has-value', i >= 0);
-    ones.forEach((o, n) => o.classList.toggle('is-on', n === i));
+    ones.forEach((o, n) => { o.classList.toggle('is-on', n === i); lit[n].classList.toggle('is-on', n === i); });
     if (i < 0) { shown = -1; return; }
     const a = ones[i].offsetLeft, b = a + ones[i].offsetWidth;
     if (b <= a) return; // not on screen yet; the observer below calls again
@@ -57,7 +56,31 @@ export function pick(root, { onChange }) {
   track.addEventListener('pointerup', end);
   track.addEventListener('pointercancel', end);
   new ResizeObserver(() => place(true)).observe(track);
-  return { set(v) { inputs.forEach((i) => { i.checked = i.value === v; }); place(true); }, focus: () => inputs[Math.max(0, index())].focus() };
+  return { set(v) { if (inputs.every((i) => i.checked === (i.value === v)) && shown === index()) return; inputs.forEach((i) => { i.checked = i.value === v; }); place(true); }, focus: () => inputs[Math.max(0, index())].focus() };
+}
+
+/* ---------- the words on the lime button ---------- */
+// Old ones roll out at the top, new ones in from below, and the button closes up round them.
+export function rolling(go) {
+  const say = go.querySelector('[data-say]'), hold = say.parentElement;
+  const width = (el, s) => { el.style.width = `${s.w.x.toFixed(1)}px`; };
+  return (text, now = false) => {
+    if (say.textContent === text) return;
+    const w0 = hold.offsetWidth, old = say.cloneNode(true);
+    say.textContent = text;
+    hold.style.width = '';
+    if (now) return;
+    const w1 = hold.offsetWidth, wider = w1 > w0;
+    hold.querySelector('.tk-go__old')?.remove();
+    old.className = 'tk-go__old'; old.removeAttribute('data-say'); old.setAttribute('aria-hidden', 'true');
+    hold.append(old);
+    const off = () => old.remove();
+    old.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-130%)', opacity: 0 }], { duration: 150, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }).finished.then(off, off);
+    move(say, { y: 0 }, 'pop', { from: { y: 26 }, delay: 70 });
+    say.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110, delay: 70, fill: 'backwards' });
+    // room for longer words is made before they come, and given up after the old ones have gone
+    if (w0 !== w1) move(hold, { w: w1 }, wider ? 'tap' : 'land', { from: { w: w0 }, delay: wider ? 0 : 90, draw: width, done: () => { hold.style.width = ''; } });
+  };
 }
 
 /* ---------- drop-down ---------- */
@@ -66,12 +89,12 @@ export function pick(root, { onChange }) {
 // the whole time, as a select does, and tells screen readers which choice is under it.
 let opened = null;
 export class Drop {
-  constructor(root, { onChange }) {
-    this.root = root; this.onChange = onChange;
+  constructor(root, { onChange, unfold }) {
+    this.root = root; this.onChange = onChange; this.unfold = unfold;
     this.multi = 'multi' in root.dataset;
     this.label = root.querySelector('.tk-label');
     this.button = root.querySelector('[role="combobox"]');
-    this.lid = root.querySelector('.tk-drop__face');
+    this.lid = root.querySelector('.tk-drop__lid'); this.face = root.querySelector('.tk-drop__face');
     this.value = root.querySelector('[data-value]');
     this.beads = root.querySelector('.tk-beads');
     this.box = root.querySelector('[data-box]');
@@ -142,33 +165,44 @@ export class Drop {
     this.box.hidden = false;
     this.root.classList.add('is-open');
     this.button.setAttribute('aria-expanded', 'true');
-    const w = this.root.offsetWidth, h = this.lid.offsetHeight, c = radius(this.lid), row = this.root.parentElement;
-    // a narrow field opens to the full width of the row it stands in
-    const span = w < 300 && row.clientWidth > w + 20 ? row.clientWidth : w;
-    const l = span > w ? row.getBoundingClientRect().left - box(this.root).left : 0;
-    this.root.style.setProperty('--span', `${span}px`); this.root.style.setProperty('--left', `${l}px`);
-    const full = this.box.offsetHeight;
-    this.shut = { l: -l, t: 0, r: w - l, b: h, c };
-    if (span > w) { this.lean(-l, span - w + l); }
-    this.edge ||= this.shut;
-    halt(this.mover);
-    this.mover = grow(this.edge, { l: 0, t: 0, r: span, b: full, c }, (e) => this.draw(e), { away: 'land' });
-    arrive(this.items, { y: -10, gap: 18, delay: 30 });
+    this.button.focus({ preventScroll: true }); // phones do not do this by themselves
+    this.place();
+    this.unfold(this.items);
     const start = at ?? Math.max(0, this.choices.findIndex((x) => this.has(x.id)));
     this.at = -1;
     this.point(start, true);
-    this.box.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+    this.again = () => this.place();
+    addEventListener('resize', this.again);
     this.outside = (e) => { if (!this.root.contains(e.target)) this.close(); };
     this.away = (e) => { if (e.relatedTarget && !this.root.contains(e.relatedTarget)) this.close(); };
     document.addEventListener('pointerdown', this.outside, true);
     this.root.addEventListener('focusout', this.away);
   }
+  // Where the open list stands. The page never scrolls for it: a field near the foot of the
+  // window opens upwards as far as it has to, and a long list scrolls inside itself.
+  place() {
+    const w = this.root.offsetWidth, h = this.face.offsetHeight, c = radius(this.face), row = this.root.parentElement, f = box(this.root);
+    // a narrow field opens to the full width of the row it stands in
+    const span = w < 300 && row.clientWidth > w + 20 ? row.clientWidth : w, l = span > w ? box(row).left - f.left : 0;
+    this.root.style.setProperty('--span', `${span}px`); this.root.style.setProperty('--left', `${l}px`);
+    const css = getComputedStyle(this.root), room = (name) => parseFloat(css.getPropertyValue(name)) || 0;
+    const top = room('--tk-head') + 8, foot = innerHeight - room('--tk-foot') - 12;
+    this.scroll.style.maxHeight = `${Math.max(160, Math.min(520, foot - top - h))}px`;
+    const full = this.box.offsetHeight, up = f.top - Math.max(top, Math.min(f.top, foot - full));
+    const fresh = !this.edge;
+    this.shut = { l: -l, t: 0, r: w - l, b: h, c };
+    this.edge ||= this.shut;
+    if (fresh && span > w) this.lean(-l, span - w + l);
+    halt(this.mover);
+    this.mover = grow(this.edge, { l: 0, t: -up, r: span, b: full - up, c }, (e) => this.draw(e), { away: 'land' });
+  }
   draw(e) {
     this.edge = e;
     const w = e.r - e.l, h = e.b - e.t;
+    this.lid.style.transform = this.scroll.style.transform = e.t ? `translate3d(0,${e.t.toFixed(2)}px,0)` : '';
     this.skin.style.transform = `translate3d(${e.l.toFixed(2)}px,${e.t.toFixed(2)}px,0)`;
     this.skin.style.width = `${w.toFixed(2)}px`; this.skin.style.height = `${h.toFixed(2)}px`;
-    this.scroll.style.clipPath = `inset(0 ${Math.max(0, this.box.offsetWidth - e.r).toFixed(2)}px ${Math.max(0, this.box.offsetHeight - e.b).toFixed(2)}px ${Math.max(0, e.l).toFixed(2)}px round ${e.c}px)`;
+    this.scroll.style.clipPath = `inset(0 ${Math.max(0, this.box.offsetWidth - e.r).toFixed(2)}px ${Math.max(0, this.box.offsetHeight - h).toFixed(2)}px ${Math.max(0, e.l).toFixed(2)}px round ${e.c}px)`;
   }
   // in a field that widens, the words slide to the new left edge and the beads to the right
   lean(left, right) {
@@ -180,11 +214,12 @@ export class Drop {
     this.isOpen = false;
     if (opened === this) opened = null;
     document.removeEventListener('pointerdown', this.outside, true);
+    removeEventListener('resize', this.again);
     this.root.removeEventListener('focusout', this.away);
     this.button.setAttribute('aria-expanded', 'false');
     this.button.removeAttribute('aria-activedescendant');
     this.root.classList.add('is-closing');
-    const over = () => { this.box.hidden = true; this.root.classList.remove('is-open', 'is-closing'); this.edge = null; if (this.stale) this.build(); };
+    const over = () => { this.box.hidden = true; this.lid.style.transform = this.scroll.style.transform = ''; this.root.classList.remove('is-open', 'is-closing'); this.edge = null; this.ul.querySelector('.is-taken')?.classList.remove('is-taken'); if (this.stale) this.build(); };
     halt(this.mover);
     if (now) return over();
     if (this.shut.l || this.shut.r < this.box.offsetWidth) {
@@ -202,7 +237,8 @@ export class Drop {
     li.classList.add('is-at');
     this.button.setAttribute('aria-activedescendant', li.id);
     fallTo(this.light, li.offsetTop, li.offsetTop + li.offsetHeight, { now });
-    if (!now) li.scrollIntoView({ block: 'nearest' });
+    const t = li.offsetTop, b = t + li.offsetHeight, s = this.scroll, end = s.clientHeight - (this.multi ? 52 : 0);
+    if (t < s.scrollTop) s.scrollTop = t; else if (b > s.scrollTop + end) s.scrollTop = b - end + 6;
   }
   choose(i) {
     const c = this.choices[i], li = this.items[i];
@@ -210,7 +246,7 @@ export class Drop {
     if (this.multi) {
       this.picked = this.has(c.id) ? this.picked.filter((x) => x !== c.id) : [...this.picked, c.id];
       this.mark(); this.say();
-      if (this.has(c.id)) pop(li.querySelector('.tk-tick'), 0.4);
+      if (this.has(c.id)) born(li.querySelector('.tk-tick'));
       this.onChange(this.picked);
       return;
     }
@@ -219,6 +255,7 @@ export class Drop {
     this.picked = c.id;
     this.mark(); this.say(true);
     const to = box(this.value);
+    li.classList.add('is-taken');
     // the chosen words travel from the list up into the field, instead of appearing there
     move(this.value, { x: 0, y: 0 }, 'land', { from: { x: from.left - to.left, y: from.top - to.top } });
     this.close();
@@ -273,6 +310,7 @@ export function slider(root, { onChange }) {
     const grip = s.g ? s.g.x : 0;
     const sx = (1 + fast) * (1 + grip * limits.small), sy = 1 / sx;
     el.style.transform = `translate3d(${s.x.x.toFixed(2)}px,0,0) scale(${sx.toFixed(4)},${sy.toFixed(4)})`;
+    el.style.setProperty('--x', s.x.x.toFixed(1)); // for a bead that rolls
     lit.style.transform = `scaleX(${width ? Math.max(0, Math.min(1, s.x.x / width)).toFixed(4) : 0})`;
   };
   const tell = (text, empty) => {

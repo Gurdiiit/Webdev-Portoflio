@@ -40,16 +40,22 @@ test('the business name is shared with the Work page both ways', () => {
   assert.equal(keep.m.get('brand'), 'Kesari House');
 });
 test('dropping a need drops the answers that hung on it', () => {
-  const b = make({ need: ['store', 'systems'], kind: { store: 'new', systems: 'crm' }, size: 'to200', matters: ['seo'], today: 'social' });
+  const b = make({ need: ['store', 'systems'], kind: { store: 'new', systems: 'crm' }, size: 'to200', matters: ['found'], today: 'social' });
   b.toggle('need', 'store');
   assert.deepEqual(b.get('kind'), { systems: 'crm' });
   assert.equal(b.get('size'), '');
   assert.deepEqual(b.get('matters'), []);
   assert.equal(b.get('today'), '');
 });
-test('website questions win when both sides are wanted', () => {
+test('a problem is told in a sentence of its own', () => {
+  const b = make({ need: ['store', 'seo', 'conversion'], kind: { store: 'move', seo: 'dropped', conversion: 'visits' } });
+  assert.match(text(b), /I need our store moved to Shopify, help with SEO and conversion tracking\.\nWe used to come up on Google and now we do not\. We get visits but few orders\./);
+});
+test('website questions win when more than one group is wanted', () => {
   assert.equal(sideOf({ need: ['systems'] }), 'tools');
   assert.equal(sideOf({ need: ['systems', 'store'] }), 'websites');
+  assert.equal(sideOf({ need: ['seo', 'speed'] }), 'marketing');
+  assert.equal(sideOf({ need: ['seo', 'dashboard'] }), 'websites');
   assert.equal(sideOf({ need: ['other'] }), 'websites');
 });
 
@@ -79,7 +85,7 @@ test('the shortest message', () => {
 test('the fullest message', () => {
   const b = make({
     need: ['store', 'systems'], kind: { store: 'redesign', systems: 'crm' }, size: 'to200', today: 'social', trade: 'fashion',
-    matters: ['stock', 'seo'], when: 'soon', budget: 2, name: 'Asha', business: 'Kesari Sarees', site: 'kesari.in',
+    matters: ['found', 'buy'], when: 'soon', budget: 2, name: 'Asha', business: 'Kesari Sarees', site: 'kesari.in',
     note: 'Before Holi, please.', reply: 'call', phone: '098765 43210', hours: 'evening',
   });
   assert.equal(text(b), [
@@ -87,7 +93,7 @@ test('the fullest message', () => {
     'I need a redesign of our Shopify store and a CRM.',
     'We work in clothing and jewellery, and today we sell through Instagram and WhatsApp.',
     '50 to 200 products.',
-    'What matters most: products loaded and SEO.',
+    'What matters most: being found on Google and more orders.',
     'Timing: in 1 to 2 months. Budget: ₹1.5 to 4 lakh.',
     'Have a look: kesari.in',
     'Before Holi, please.',
@@ -150,7 +156,9 @@ test('months are named across the turn of the year', () => {
   assert.equal(months([3, null], jan), 'April or later');
   assert.equal(months(null), '');
 });
-test('every need belongs to the side that lists it', () => {
+test('every need belongs to the group that lists it, and every group has its own questions', () => {
   for (const s of sides) for (const id of s.needs) assert.equal(needs[id].side, s.id);
+  for (const s of sides) assert.ok(today[s.id].length && matters[s.id].length, s.id);
+  assert.equal(sides.flatMap((s) => s.needs).length, 9);
   assert.equal(list(['a', 'b', 'c']), 'a, b and c');
 });

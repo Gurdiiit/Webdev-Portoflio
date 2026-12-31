@@ -6,13 +6,15 @@ import { needs, when, budget, words } from './options.js';
 import { message } from './brief.js';
 import { kit } from './markup.js';
 import { connect } from './fields.js';
+import { rolling } from './controls.js';
 import { deliver, copy, isDirect } from './deliver.js';
 import { moves } from './moves.js';
-import { move, put, grow, halt, pressable, shake, arrive, clock } from './motion.js';
+import { move, put, grow, halt, pressable, shake, arrive } from './motion.js';
 
 const ORDER = ['need', 'plan', 'who'];
+const FAR = { need: 0.2, plan: 0.55, who: 0.86, after: 1 }; // how much of the rim is lit
 const say = (name, detail) => document.dispatchEvent(new CustomEvent(`talk:${name}`, { detail }));
-const wait = (ms) => new Promise((r) => { setTimeout(r, ms / clock.rate); });
+const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const round = (el) => Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, el.offsetHeight / 2);
 
 let one = null;
@@ -29,11 +31,12 @@ class Sheet {
     document.body.append(el);
     const $ = (this.$ = (q) => el.querySelector(q));
     this.skin = $('[data-skin]'); this.form = $('[data-form]'); this.top = $('[data-top]'); this.steps = $('[data-steps]'); this.foot = $('[data-foot]');
-    this.go = $('[data-go]'); this.face = this.go.querySelector('[data-face]'); this.words = $('[data-say]');
+    this.go = $('[data-go]'); this.roll = rolling(this.go);
     this.problem = $('[data-problem]');
     this.fields = connect(el, brief, { onEnter: () => this.next() });
-    this.at = 'need'; this.trail = [];
-    pressable(el);
+    this.at = 'need'; this.greet = '';
+    this.wide = 0; this.lit = 0; // how wide the window is now, and how much of its rim is lit
+    pressable(el, moves);
 
     this.form.addEventListener('submit', (e) => { e.preventDefault(); this.next(); });
     $('[data-back]').addEventListener('click', () => this.back());
@@ -45,6 +48,10 @@ class Sheet {
       const f = e.currentTarget.querySelector('[data-face]');
       if (await copy(message(brief.all, brief.here))) { f.textContent = words.copied; await wait(1600); f.textContent = words.copy; }
     });
+    // the full page takes this window's place in the history, so Back leads past it
+    $('[data-all]').addEventListener('click', (e) => { if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return; e.preventDefault(); location.replace(e.currentTarget.href); });
+    // a page that comes back from the browser's memory comes back with the window shut
+    addEventListener('pagehide', () => { if (this.isOpen) { removeEventListener('popstate', this.onPop); this.pushed = false; this.gone(); } });
     $('[data-restart]').addEventListener('click', () => { brief.clear(); this.to('need', -1); });
     brief.on(() => { if (!this.isOpen) return; this.problem.textContent = ''; this.label(); });
     new ResizeObserver(() => { if (this.isOpen && !this.moving) this.fit(); }).observe(this.form);
@@ -53,37 +60,43 @@ class Sheet {
 
   /* ---------- opening and closing ---------- */
   open(from, { need, href } = {}) {
-    if (this.isOpen) return;
+    if (this.isOpen || this.closing) return;
     this.from = from || null;
     this.isOpen = true;
     const all = this.$('[data-all]');
     if (href) all.href = href;
     // what the pressed thing already said is not asked again
     this.at = need ? 'plan' : 'need';
-    this.trail = [];
+    this.greet = from?.dataset.greet || '';
     this.lock(true);
     this.el.showModal();
     this.show(this.at);
     this.fields.show(true);
-    this.chips();
-    const box = this.el.getBoundingClientRect(), f = from?.getBoundingClientRect();
+    const f = from?.getBoundingClientRect();
+    // what was pressed is the first answer, and is seen to become it
+    this.chips(need && f ? new Map(this.brief.get('need').map((id) => [id, f])) : null);
+    const box = this.el.getBoundingClientRect();
     const start = f && f.width && f.bottom > 0 && f.top < innerHeight
       ? { l: f.left - box.left, t: f.top - box.top, r: f.right - box.left, b: f.bottom - box.top, c: round(from) }
       : { l: box.width * 0.2, t: box.height, r: box.width * 0.8, b: box.height + 40, c: 20 };
     this.start = start;
     // pressed the lime button itself: that same button stays, and its words roll over
     const lime = from?.matches('[data-talk]');
-    this.words.textContent = lime ? from.textContent.trim() : this.saying();
-    this.go.style.visibility = '';
-    if (from) from.classList.add('is-away');
+    this.roll(lime ? from.textContent.trim() : this.saying(), true);
+    if (from) from.classList.add('tk-away');
     this.el.classList.add('is-on');
     this.moving = true;
     halt(this.mover);
     this.mover = grow(start, this.full(), (e) => this.draw(e, true), { away: 'land', done: () => { this.moving = false; this.form.style.clipPath = ''; this.fit(); } });
-    this.fill(true);
-    arrive([this.top], { y: 14, delay: 60 });
-    moves.enter(this.step(), 0.6);
-    if (lime) this.label(); else arrive([this.go], { y: 20, delay: 80, name: 'pop' });
+    this.fill(FAR[this.at], true);
+    this.fly();
+    this.top.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 60, fill: 'backwards' });
+    moves.enter(this.step(), 0.5);
+    if (lime) {
+      const g = this.go.getBoundingClientRect();
+      move(this.go, { x: 0, y: 0 }, 'land', { from: { x: f.right - g.right, y: f.bottom - g.bottom } });
+      this.label();
+    } else arrive([this.go], { y: 20, delay: 80, name: 'pop' });
     arrive([all], { y: 8, delay: 160 });
     this.focus();
     try { history.pushState({ talk: true }, ''); this.pushed = true; } catch { this.pushed = false; }
@@ -93,7 +106,7 @@ class Sheet {
   }
   async close() {
     if (!this.isOpen) return;
-    this.isOpen = false;
+    this.isOpen = false; this.closing = true;
     removeEventListener('popstate', this.onPop);
     if (this.pushed) { this.pushed = false; history.back(); }
     for (const d of Object.values(this.fields.drops)) d.close(true);
@@ -104,18 +117,28 @@ class Sheet {
     this.el.classList.remove('is-on');
     this.el.classList.add('is-going');
     const lime = from?.matches('[data-talk]');
-    if (lime) this.roll(from.textContent.trim());
+    if (lime) {
+      const g = this.go.getBoundingClientRect();
+      if (seen) move(this.go, { x: f.right - g.right, y: f.bottom - g.bottom }, 'tap');
+      this.roll(from.textContent.trim());
+    }
+    this.fill(0);
     this.moving = true;
     halt(this.mover);
     say('close', { started: this.brief.get('need').length > 0, done: this.at === 'after' });
-    await new Promise((done) => { this.mover = grow(this.edge, end, (e) => this.draw(e, true), { away: [0.34, 0.16], done }); setTimeout(done, 420 / clock.rate); });
-    this.moving = false;
-    this.el.classList.remove('is-going');
+    await new Promise((done) => { this.mover = grow(this.edge, end, (e) => this.draw(e, true), { away: [0.34, 0.16], done }); setTimeout(done, 420); });
+    this.gone();
+    from?.focus?.({ preventScroll: true });
+  }
+  gone() {
+    this.isOpen = this.closing = this.moving = this.changing = false;
+    halt(this.mover);
+    this.el.classList.remove('is-on', 'is-going');
     this.el.close();
     this.form.style.clipPath = '';
-    from?.classList.remove('is-away');
+    put(this.go, { x: 0, y: 0 });
+    this.from?.classList.remove('tk-away');
     this.lock(false);
-    from?.focus?.({ preventScroll: true });
   }
   lock(on) {
     const html = document.documentElement, bar = innerWidth - html.clientWidth;
@@ -125,29 +148,30 @@ class Sheet {
 
   /* ---------- the window's own shape ---------- */
   full() { return { l: 0, t: 0, r: this.el.clientWidth, b: this.form.offsetHeight, c: parseFloat(getComputedStyle(this.el).getPropertyValue('--tk-r-panel')) || 28 }; }
-  draw(e, clip) {
+  // `cut` is true while it is opening or closing: then the window is smaller than what is in it
+  draw(e, cut) {
     this.edge = e;
-    const w = Math.max(0, e.r - e.l), h = Math.max(0, e.b - e.t), s = this.skin.style;
+    const w = Math.max(0, e.r - e.l), h = Math.max(0, e.b - e.t), c = Math.min(e.c, h / 2), s = this.skin.style;
     s.transform = `translate3d(${e.l.toFixed(2)}px,${e.t.toFixed(2)}px,0)`;
-    s.width = `${w.toFixed(2)}px`; s.height = `${h.toFixed(2)}px`; s.borderRadius = `${Math.min(e.c, h / 2).toFixed(2)}px`;
-    if (clip) {
-      const W = this.form.offsetWidth, H = this.form.offsetHeight;
-      this.form.style.clipPath = `inset(${Math.max(-40, e.t).toFixed(1)}px ${Math.max(-40, W - e.r).toFixed(1)}px ${Math.max(-40, H - e.b).toFixed(1)}px ${Math.max(-40, e.l).toFixed(1)}px round ${Math.min(e.c, h / 2).toFixed(1)}px)`;
-    }
+    s.width = `${w.toFixed(2)}px`; s.height = `${h.toFixed(2)}px`; s.borderRadius = `${c.toFixed(2)}px`;
+    this.wide = w; this.glow();
+    // everything inside hangs from the top left corner and goes where it goes
+    put(this.top, { x: e.l, y: e.t }); put(this.steps, { x: e.l, y: e.t });
+    this.steps.style.clipPath = e.t > 0 ? `inset(-60px -40px ${e.t.toFixed(1)}px -40px)` : '';
+    if (!cut) return;
+    const W = this.form.offsetWidth, H = this.form.offsetHeight, side = (v) => `${Math.max(-40, v).toFixed(1)}px`;
+    this.form.style.clipPath = `inset(${side(e.t)} ${side(W - e.r)} ${side(H - e.b)} ${side(e.l)} round ${c.toFixed(1)}px)`;
   }
-  fit() { halt(this.mover); this.draw(this.full()); put(this.top, { y: 0 }); put(this.steps, { y: 0 }); this.steps.style.clipPath = ''; }
-  // the window stands on its foot, so a taller or shorter step moves its top edge, and
-  // whatever hangs from that edge goes with it
+  fit() { halt(this.mover); this.draw(this.full()); this.steps.style.overflow = ''; }
+  // the window stands on its foot, so a taller or shorter step moves its top edge
   settle(before) {
     const to = this.full(), by = to.b - before;
     if (Math.abs(by) < 1) return this.fit();
     this.moving = true;
     halt(this.mover);
-    this.mover = grow({ ...to, t: by }, to, (e) => {
-      this.draw(e);
-      put(this.top, { y: e.t }); put(this.steps, { y: e.t });
-      this.steps.style.clipPath = e.t > 0 ? `inset(-60px -40px ${e.t.toFixed(1)}px -40px)` : '';
-    }, { away: 'land', done: () => { this.moving = false; this.fit(); } });
+    // answers fly in from outside the step's own box, so nothing is cut off on the way
+    if (this.steps.scrollHeight <= this.steps.clientHeight + 1) this.steps.style.overflow = 'visible';
+    this.mover = grow({ ...to, t: by }, to, (e) => this.draw(e), { away: 'land', done: () => { this.moving = false; this.fit(); } });
   }
 
   /* ---------- the steps ---------- */
@@ -157,6 +181,7 @@ class Sheet {
     this.at = name;
     const i = ORDER.indexOf(name);
     this.el.dataset.at = name;
+    if (name === 'plan') this.step().querySelector('[data-title]').textContent = this.greet ? `${this.greet}. ${words.plan}` : words.plan;
     this.$('[data-back]').hidden = i < 1;
     this.$('[data-count]').textContent = i < 0 ? '' : words.step(i + 1, ORDER.length);
     this.el.setAttribute('aria-labelledby', this.step().getAttribute('aria-labelledby'));
@@ -168,17 +193,19 @@ class Sheet {
     if (this.changing || name === this.at) return;
     this.changing = true;
     const before = this.form.offsetHeight, old = this.step(), rects = this.sources();
-    this.fill(false, name);
+    this.fill(FAR[name]);
     const out = moves.leave(old, way);
     await (out?.finished || Promise.resolve()).catch(() => {});
+    if (!this.isOpen) return;
     this.show(name);
     out?.cancel?.();
     this.fields.show(true);
     this.chips(way > 0 ? rects : null);
     this.settle(before);
+    this.fly();
     moves.enter(this.step(), way);
     this.label();
-    if (name === 'plan') setTimeout(() => this.fields.budget?.hint(), 700 / clock.rate);
+    if (name === 'plan') setTimeout(() => this.fields.budget?.hint(), 700);
     this.changing = false;
     this.focus();
     say('step', { step: name });
@@ -226,6 +253,7 @@ class Sheet {
     for (const chip of this.el.querySelectorAll('[data-step]:not([hidden]) [data-chip]')) at.set(chip.dataset.chip, rect(chip));
     return at;
   }
+  fly() { this.flying?.(); this.flying = null; }
   chips(from) {
     const list = this.step().querySelector('[data-sofar]');
     if (!list) return;
@@ -244,20 +272,19 @@ class Sheet {
       chip.append(face); li.append(chip);
       return li;
     }));
-    [...list.children].forEach((li, i) => { if (from) moves.carry(li, from.get(out[i][0]), i); });
+    if (from) this.flying = () => [...list.children].forEach((li, i) => moves.carry(li, from.get(out[i][0]), i));
   }
 
   /* ---------- the rim: the window's top edge measures how far along it is ---------- */
-  fill(instant, name = this.at) {
-    const f = { need: 0.2, plan: 0.55, who: 0.86, after: 1 }[name], rim = this.$('[data-rim]');
-    const draw = (el, s) => {
-      const half = (el.clientWidth / 2) * s.f.x;
-      el.children[0].style.transform = `translate3d(${(-half).toFixed(1)}px,0,0)`;
-      el.children[1].style.transform = `translate3d(${half.toFixed(1)}px,0,0)`;
-      el.style.setProperty('--fill', s.f.x.toFixed(4));
-    };
-    if (instant) move(rim, { f }, 'travel', { from: { f: 0 }, delay: 120, draw });
-    else move(rim, { f }, 'travel', { draw });
+  fill(to = FAR[this.at], fresh) {
+    move(this.$('[data-rim]'), { f: to }, to ? 'travel' : [0.24, 0], { ...(fresh && { from: { f: 0 }, delay: 100 }), draw: (_, s) => { this.lit = s.f.x; this.glow(); } });
+  }
+  glow() {
+    const rim = this.$('[data-rim]'), half = Math.max(0, (this.wide - 60) / 2) * this.lit;
+    rim.children[0].style.transform = `translate3d(${(-half).toFixed(1)}px,0,0)`;
+    rim.children[1].style.transform = `translate3d(${half.toFixed(1)}px,0,0)`;
+    rim.style.setProperty('--fill', this.lit.toFixed(4));
+    rim.style.opacity = Math.max(0, Math.min(1, this.lit * 14)).toFixed(2);
   }
 
   /* ---------- the words on the lime button ---------- */
@@ -269,24 +296,6 @@ class Sheet {
     return words.next;
   }
   label() { if (!this.sending) this.roll(this.saying()); }
-  roll(text) {
-    if (this.wanted === text && this.words.textContent === text) return;
-    this.wanted = text;
-    if (this.words.textContent === text) return;
-    const w0 = this.face.offsetWidth, old = this.words.cloneNode(true);
-    old.className = 'tk-go__old'; old.setAttribute('aria-hidden', 'true');
-    this.words.textContent = text;
-    this.face.style.width = '';
-    const w1 = this.face.offsetWidth;
-    this.words.after(old);
-    const t = { duration: 260 / clock.rate, easing: 'cubic-bezier(.3,1.3,.5,1)' };
-    old.animate([{ transform: 'translateY(0)', opacity: 1 }, { transform: 'translateY(-110%)', opacity: 0 }], { ...t, fill: 'forwards' }).finished.then(() => old.remove(), () => old.remove());
-    this.words.animate([{ transform: 'translateY(110%)', opacity: 0 }, { transform: 'none', opacity: 1 }], t);
-    if (w0 !== w1) {
-      const wide = (el, s) => { el.style.width = `${s.w.x.toFixed(1)}px`; };
-      move(this.words.parentElement, { w: w1 }, 'land', { from: { w: w0 }, draw: (el, s) => wide(this.face, s), done: () => { this.face.style.width = ''; } });
-    }
-  }
 
   /* ---------- the keyboard ---------- */
   focus() {

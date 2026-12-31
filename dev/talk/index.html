@@ -3,20 +3,29 @@
 <head>
   <meta charset="utf-8">
   <title>Contact form stand</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#141518">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <meta name="theme-color" content="#0d0e12">
   <link rel="stylesheet" href="./stand.css">
 </head>
 <body>
-  <header class="s-nav"><a href="#top" class="s-name">Daybreak Labs</a><nav><a href="#work">Work</a><a href="#solutions">Solutions</a><a href="#about">About</a></nav></header>
+  <!-- A stand-in for the rest of the site, only to try the contact form on, in any look:
+       index.html?look=both-sides. Not part of the site. -->
+  <header class="s-nav"><a href="./index.html" class="s-name" data-stay>Daybreak Labs</a><nav><a href="#work">Work</a><a href="#solutions">Solutions</a><a href="#about">About</a></nav></header>
   <main id="top">
     <section class="s-hero">
-      <h1>Websites that sell. Business tools that save hours.</h1>
+      <h1 data-line>Websites that sell. Business tools that save hours.</h1>
       <p>Designed and built start to finish.</p>
     </section>
-    <section class="s-end tk" id="talk-here"></section>
+    <section class="s-end">
+      <h2>What do you need?</h2>
+      <div class="s-keys">
+        <a href="/contact/?need=store" data-greet="New orders">Shopify store</a><a href="/contact/?need=dashboard">Dashboard or task tracker</a>
+        <a href="/contact/?need=landing">Landing page</a><a href="/contact/?need=systems&amp;kind=crm">CRM</a>
+      </div>
+      <p><a href="./contact.html" data-stay>The contact page</a></p>
+    </section>
   </main>
-  <a class="tk tk-go s-talk" data-talk data-press="0.08" href="/contact/"><span class="tk-go__face" data-face><span class="tk-go__say">Let's talk</span><i class="tk-go__dot" aria-hidden="true"></i></span></a>
+  <a class="tk tk-go s-talk" data-talk data-press="0.08" href="/contact/"><span class="tk-go__face" data-face><span class="tk-go__roll"><span class="tk-go__say">Let's talk</span></span><i class="tk-go__dot" aria-hidden="true"></i></span></a>
   <script type="module" src="./stand.js"></script>
 </body>
 </html>

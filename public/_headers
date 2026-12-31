@@ -1,6 +1,6 @@
 # Read by Cloudflare when it serves the site. Other hosts ignore it.
 
-# Search engines are asked not to list the site while its name is still a working one.
+# Search engines are asked not to list the site until its owner says it is ready for that.
 # To let them in, delete the X-Robots-Tag line. Link previews in chats work either way.
 /*
   X-Robots-Tag: noindex

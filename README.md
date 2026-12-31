@@ -1,4 +1,4 @@
-# Webdev-Portoflio
+# Daybreak Labs
 
 Gurdit Singh's portfolio site.
 
@@ -25,6 +25,7 @@ The group version is set up for Cloudflare Pages, on its free plan:
 
 | Setting | Value |
 | --- | --- |
+| Project name | `daybreaklabs` |
 | Production branch | `main` |
 | Framework preset | None |
 | Build command | `npm run build:group` |
@@ -32,7 +33,7 @@ The group version is set up for Cloudflare Pages, on its free plan:
 
 No environment variables are needed. The Node version comes from `.nvmrc`. `public/_headers`
 holds the security headers and the caching, and asks search engines not to list the site
-until its name is final. Once the site has its own domain, set `SITE_URL` to it so link
+until that line is removed. Once the site has its own domain, set `SITE_URL` to it so link
 previews use it. On the live site the accent colour panel is hidden; add `?options` to the
 address to see it.
 

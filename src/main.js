@@ -97,7 +97,7 @@ const state = {
   // where the boards live: the whole stage, then beside the statement
   full: null, narrow: null,
   // the first screen: the button in the sky, the big name, the words under it, the horizon
-  sky: { x: 0, y: 0, w: 0, h: 0 }, mark: { big: 100, small: 20, x: 0, y: 0, em: 5 }, ledeY: 0, restY: 0, restSag: 0,
+  sky: { x: 0, y: 0, w: 0, h: 0 }, mark: { big: 100, small: 20, x: 0, y: 0, em: 5, lead: 0 }, ledeY: 0, restY: 0, restSag: 0,
   // the opening, in order: the line bows into the horizon (open), the button comes up from
   // behind it (moon), the light reaches it (lit), falls over the name (name), then the
   // words (words) and the caption (cap)
@@ -187,7 +187,7 @@ function place() {
   const room = state.ledeY - under - (mobile ? 22 : 14);
   M.small = mobile ? 17 : 20;
   M.big = Math.max(M.small, Math.min((W - 2 * g) / M.em, room / 0.92));
-  M.x = g + (W - 2 * g - M.em * M.big) / 2;
+  M.x = (W - M.em * M.big) / 2 - M.lead * M.big;
   M.y = under + (mobile ? 0 : (room - M.big * 0.92) / 2);
   put(els.mark, 'fontSize', px(M.big));
   const air = state.restY - navH;
@@ -234,14 +234,18 @@ function place() {
   });
 }
 
-// The name is set as wide as the page, so its width per unit of type size is read once
-// for each typeface it is shown in.
+// The name is set as wide as the page, from the first stroke of its first letter to the
+// last of its last, so its edges line up with the words below. Both are read once for each
+// typeface it is shown in: how wide the drawn letters are, and the bare space before them,
+// per unit of type size.
 function fitName() {
-  const was = els.mark.style.letterSpacing;
-  els.mark.style.letterSpacing = '';
-  const size = parseFloat(getComputedStyle(els.mark).fontSize) || 100;
-  state.mark.em = Math.max(1, els.mark.offsetWidth / size);
-  els.mark.style.letterSpacing = was;
+  const css = getComputedStyle(els.mark), size = 200;
+  const pen = document.createElement('canvas').getContext('2d');
+  pen.font = `${css.fontWeight} ${size}px ${css.fontFamily}`;
+  const name = els.mark.textContent.trim(), ink = pen.measureText(name);
+  const tight = -0.05 * (name.length - 1); // the letter spacing it opens with, see frame()
+  state.mark.lead = -ink.actualBoundingBoxLeft / size;
+  state.mark.em = Math.max(1, (ink.actualBoundingBoxRight + ink.actualBoundingBoxLeft) / size + tight);
 }
 
 function measure() {

@@ -278,9 +278,8 @@ What changed:
   theme are removed (`src/glow.js` is deleted). The aura behind the parts is removed. The
   round 3 text above describes the switch and the light theme as they were; it is left as
   history.
-- **Name.** The site carries a working name, "Parts Dept.", as a placeholder until he picks.
-  The candidates on his card are Parts Dept., Purza, Shopfitter and Kit of Parts; domains and
-  trademarks are not checked. His own name appears only in About and Contact.
+- **Name.** Daybreak Labs, chosen by him on 31 December 2026 (address `daybreaklabs`). It
+  replaces the working name "Parts Dept.". His own name appears only in About and Contact.
 - **The top.** There is no card or panel around the pile. One line of light does four jobs.
   As the loader it is a short measure in the middle of the screen. Its two points of light
   travel apart as files arrive, with a "Loading 000" count. At open it bows into a moonlit

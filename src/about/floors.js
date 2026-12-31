@@ -2,10 +2,12 @@
 // turn; the visitor scrolls past like walking down the stairs. The page itself is plain: every
 // word is in the HTML, nothing is pinned, and a room that is skipped is simply finished.
 import { now, squash } from './spring.js';
+import { shell } from './shell.js';
 import { onBrand, wireBrand } from './common.js';
 import { Hand } from './hand.js';
 import { ROOMS, pop } from './rooms.js';
 
+const { talk } = shell('heavy');
 const house = document.querySelector('[data-house]');
 const $ = (s, el = house) => el.querySelector(s);
 const $$ = (s, el = house) => [...el.querySelectorAll(s)];
@@ -14,7 +16,6 @@ house.classList.add('is-live');
 
 const hand = new Hand($('[data-hand]'), house);
 const you = new Hand($('[data-you]'), house);
-const talk = document.querySelector('[data-talk]');
 
 /* ---------- rooms ---------- */
 const rooms = $$('[data-room]').map((el) => {
@@ -152,12 +153,12 @@ async function handOver() {
 /* ---------- the last word ---------- */
 // The hand ends on the lime button, and stays with it for as long as the empty plot is in view.
 async function last() {
-  const at = () => hand.go(talk, 0.01, 0.42);
+  const at = () => hand.go(talk.el, 0.01, 0.42);
   hand.hold = 1;
   hand.el.classList.add('is-last');
   await at();
   if (now.fast) return;
-  hand.click(); squash(talk, 0.1);
+  hand.click(); talk.knock(4);
   hand.stay = at;
 }
 addEventListener('scroll', () => { if (hand.stay && rooms.find((r) => r.id === 'plot').seen > 0) hand.stay(); if (you.holds) trail(); }, { passive: true });

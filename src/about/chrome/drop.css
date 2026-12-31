@@ -1,0 +1,18 @@
+/* Header, menu and footer for "One drop": soft gel. A key is a round, satin piece that gives
+   under the finger; the sheet the menu opens on is one big one. */
+:root {
+  --raised2: #2b2f3d; --text: #f4f1f6; --quiet: rgba(244, 241, 246, .62);
+  --top: 76px; --edge: clamp(18px, 3.2vw, 48px); --r: 22px; --body: var(--sans); --wide: var(--sans);
+  --panel-bg: #20232e; --panel-r: 34px; --panel-ring: rgba(255, 255, 255, .07);
+  --talk-side: clamp(16px, 3vw, 44px); --talk-foot: max(16px, calc(env(safe-area-inset-bottom, 0px) + 8px));
+}
+.top { transition: transform var(--land); } .top.is-away:not(.has-menu) { transform: translateY(-100%); transition: transform .2s ease-in; }
+.top__link { color: var(--soft); transition: color .16s; } .top__link:hover, .is-open > .top__link, .top__link[aria-current] { color: var(--text); }
+.top::before { content: ''; position: absolute; inset: 0 0 auto; height: 180%; pointer-events: none; opacity: 0; transition: opacity .3s; background: linear-gradient(#14161df2, #14161db0 45%, #14161d00); z-index: -1; } .top.is-solid::before, .top.has-menu::before, .top.has-sheet::before { opacity: 1; }
+.mm-in { padding: 30px; }
+.mm-item { display: block; } .mm-item .face { display: block; padding: 13px 18px 15px; border-radius: 22px; background: linear-gradient(#2f3342, #282b38); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .13), inset 0 -5px 10px -6px rgba(0, 0, 0, .45); transition: scale var(--pop), background-color .16s; }
+@media (hover: hover) { .mm-item:hover .face { scale: 1.03; background: linear-gradient(#3a3f52, #303445); } .mm-job:hover .face { scale: 1.03; } }
+.mm-item:active .face { scale: .97; transition-duration: .08s, .08s; }
+.mm-pic .face, .mm-job .face { display: block; overflow: hidden; border-radius: 24px; background: #101218; } .mm-job .face { border-radius: 20px; transition: scale var(--pop); } .mm-pic img, .mm-job img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; }
+.sheet { opacity: 0; transition: opacity .16s; } .sheet.is-in { opacity: 1; } .sheet__group { margin-top: 10px; } .sheet__group > button .face { display: block; padding: 17px 22px 19px; border-radius: 30px; background: linear-gradient(#2f3342, #282b38); box-shadow: inset 0 1px 0 rgba(255, 255, 255, .13), inset 0 -5px 10px -6px rgba(0, 0, 0, .45); font-size: 20px; font-weight: 640; letter-spacing: -.035em; } .sheet__list { padding: 0 22px; }
+@media (max-width: 860px) { :root { --top: 62px; } }

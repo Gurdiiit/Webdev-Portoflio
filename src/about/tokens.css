@@ -25,6 +25,6 @@
   --t-title: clamp(24px, 2.2vw, 34px);
   --t-item: clamp(20px, 1.7vw, 26px);
   --t-read: clamp(17px, 1.25vw, 20px); --t-small: 14px; --t-button: 13px; --t-label: 12px;
-  --e: 24px; --g: 24px; --nav: 72px;
+  --e: 24px; --g: 24px; --nav: var(--top);
 }
-@media (max-width: 760px) { :root { --e: 20px; --g: 12px; --nav: 58px; } }
+@media (max-width: 760px) { :root { --e: 20px; --g: 12px; } }

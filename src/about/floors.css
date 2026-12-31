@@ -1,6 +1,7 @@
 /* Version "Every floor", for the First light direction. The page is one tall picture: a building
    in a dark city, one person at the desk in the lobby, a room for every kind of work, the street
    at daybreak and the software below ground. It scrolls like any page; nothing is pinned. */
+@import './chrome/light.css';
 @font-face { font-family: 'DL Wide'; src: url('../assets/fonts/dl-wide.woff2') format('woff2-variations'); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: 'DL Text'; src: url('../assets/fonts/dl-text.woff2') format('woff2-variations'); font-weight: 400 600; font-display: swap; }
 :root {
@@ -310,7 +311,8 @@ h1, h2 { font-family: var(--wide); font-weight: 560; letter-spacing: -0.03em; li
 .ask__say { position: relative; z-index: 2; }
 .ask h2 { font-size: var(--t-head); }
 .ask .read { margin-top: 14px; }
-.ask__go { margin-top: 24px; }
+.ask__go { display: flex; gap: 12px; margin-top: 26px; }
+.ask__go > * { height: 56px; }
 .ask__links { margin-top: 22px; display: flex; flex-wrap: wrap; gap: 4px 22px; color: var(--soft); }
 .ask__links a { display: inline-block; padding: 8px 0; }
 .ask .win { margin: 34px calc(var(--e) * -1) 0; }

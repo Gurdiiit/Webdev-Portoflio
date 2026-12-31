@@ -3,7 +3,8 @@
 // Everything is kept in pixels of the page, and so is the canvas it is drawn on, so the light
 // and the words on it can never slide apart while a phone scrolls.
 import { SPRINGS, Spring } from '../spring.js';
-import { now, spring, squash, mix } from './spring.js';
+import { now, mix } from './spring.js';
+import { shell } from './shell.js';
 import { brand, onBrand, wireBrand } from './common.js';
 import { DAWN, Gel, MOST } from './gel.js';
 import { Letters } from './letters.js';
@@ -12,6 +13,7 @@ import { SCENES, address } from './scenes.js';
 // how a drop moves: [seconds, bounce]
 Object.assign(SPRINGS, { drop: [0.5, 0.42], squeeze: [0.2, 0.2], dash: [0.2, 0.25], plunge: [0.2, 0.05], swell: [0.66, 0.38], sunrise: [0.95, 0.34], rise: [0.6, 0.36], shut: [0.26, 0.05] });
 
+const { talk } = shell('soft');
 const html = document.documentElement, $ = (q) => document.querySelector(q);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const LIME = [0.824, 1, 0.227];
@@ -128,6 +130,8 @@ const drop = {
     if (n === this.at) return;
     const from = this.s, s = stages[n], down = n > this.at;
     this.at = n; this.s = null; this.to = s;
+    // on the last fall the button goes: this drop is about to become it
+    if (n || this.awake) { this.wake(); delete this.toTalk; bodies.forEach((b) => { if (b.flight) { b.flight = null; b.on = 0; } }); talk.hold(s.id === 'name' ? 'away' : '', { who: 'drop' }); }
     if (from) this.rest(from);
     stages.forEach((o) => { if (o.letters) o.letters.waiting = false; });
     if (down || !s.seen) s.scene.begin?.(s);
@@ -279,6 +283,7 @@ const drop = {
     this.clock = (this.clock || 0) + dt;
     if (this.legs.length) this.fly(dt);
     else if (this.s) { this.t += dt; if (!this.s.own) this.play(false); }
+    if (!this.awake && !bodies[15].flight && this.s?.id === 'me' && this.t > 1.1) this.greet();
     if (this.toTalk !== undefined && this.s?.id === 'name') { this.toTalk -= dt; if (this.toTalk < 0) { delete this.toTalk; this.last(); } }
     const b0 = bodies[0], p = this.pointer;
     bodies.forEach((b, i) => {
@@ -292,17 +297,21 @@ const drop = {
     });
   },
 
-  // The last jump of the page: a piece of the light turns lime and falls into the button.
-  last() {
-    const t = $('[data-talk]'), a = t.getBoundingClientRect(), b = bodies[1], from = bodies[0];
-    const x = from.x.x + from.w.x * 0.3, y = from.y.x;
+  // A piece of the light jumps out of `i`, turns lime on its way, and is the button where it lands.
+  become(i, x, y, up, done) {
+    const d = dock.getBoundingClientRect(), seen = d.top > 20 && d.bottom < innerHeight - 20, a = seen ? d : talk.el.getBoundingClientRect();
+    const b = bodies[i], size = R * 1.7, way = hop(x, y, a.left + a.width / 2, a.top + a.height / 2 + scrollY, up, 0.62);
     b.put(x, y, R, R); b.on = 1; b.soft = R; b.goal = null;
-    b.flight = { t: 0, y0: scrollY, hop: hop(x, y, a.left + a.width / 2, a.top + a.height / 2 + scrollY, 90, 0.62), end: () => { t.classList.add('is-full'); squash(t, 0.2); } };
+    b.flight = { t: 0, y0: scrollY, hop: way, end: () => done({ x: a.left + a.width / 2, y: a.top + a.height / 2, size, fall: way.at(way.T)[3] }) };
   },
+  last() { const b = bodies[0]; this.become(1, b.x.x + b.w.x * 0.3, b.y.x, 90, (out) => talk.hold('', { who: 'drop', out })); },
+  // The same at the start of the page: the first thing the light does is let go of the button.
+  greet() { const b = bodies[0]; this.become(15, b.x.x + b.w.x * 0.32, b.y.x + b.h.x * 0.3, 70, (out) => this.wake(out)); },
+  wake(out) { if (!this.awake) { this.awake = true; talk.enter(out); } },
 };
 
 // ------------------------------------------------------------------ the canvas goes along in steps
-const canvas = $('[data-gel]'), gel = new Gel(canvas);
+const dock = $('[data-talk-dock]'), canvas = $('[data-gel]'), gel = new Gel(canvas);
 let anchor = 0, tall = 0;
 if (!gel.gl) html.classList.add('no-gel');
 function follow(force) {
@@ -362,7 +371,7 @@ Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]).th
   size(); stages.slice(1).forEach((s) => s.scene.begin && !s.own && (now.fast = true, s.scene.begin(s), now.fast = false));
   started = true;
   const n = reading();
-  if (n) drop.go(n, 'now'); else { drop.ball = { x: stages[0].x + stages[0].w * 0.4, y: -R * 3, vx: 0, vy: 0 }; drop.go(0); }
+  if (n) { if (n === stages.length - 1) talk.hold('away', { who: 'drop' }); drop.wake(); drop.go(n, 'now'); } else { drop.ball = { x: stages[0].x + stages[0].w * 0.4, y: -R * 3, vx: 0, vy: 0 }; drop.go(0); }
 });
 addEventListener('resize', () => { if (innerWidth === width) return; width = innerWidth; size(); if (drop.s) { drop.pour(last(drop.s), 0); } });
 addEventListener('load', () => { size(); if (drop.s) drop.pour(last(drop.s), 0); });

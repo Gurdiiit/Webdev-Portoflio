@@ -1,6 +1,5 @@
 // What every version of the About page shares: the visitor's business name, kept for the
-// Work page and the contact form too, and the lime button's press.
-import { squash } from './spring.js';
+// Work page and the contact form too.
 
 const KEY = 'brand';
 const read = () => { try { return sessionStorage.getItem(KEY) || ''; } catch { return ''; } };
@@ -30,8 +29,3 @@ export function wireBrand(root = document) {
     onBrand((n) => { if (document.activeElement !== el) el.value = n; });
   });
 }
-
-document.addEventListener('pointerdown', (e) => {
-  const b = e.target.closest('.talk, .quiet');
-  if (b) squash(b, 0.09);
-});

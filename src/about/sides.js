@@ -5,9 +5,11 @@ import { lettersReady, loaded } from './pen.js';
 import * as pictures from './pictures.js';
 import { brand, onBrand, wireBrand } from './common.js';
 import { spring, squash } from './spring.js';
+import { shell } from './shell.js';
 
+const { talk } = shell('light');
 const root = document.querySelector('[data-sides]'), canvas = root.querySelector('[data-discs]'), spill = root.querySelector('[data-spill]');
-const turn = root.querySelector('[data-turn]'), turnSay = root.querySelector('[data-turn-say]'), talk = document.querySelector('[data-talk]');
+const turn = root.querySelector('[data-turn]'), turnSay = root.querySelector('[data-turn-say]');
 const says = [...root.querySelectorAll('[data-show]')].map((el) => { const [name, side] = el.dataset.show.split('.'); return { el, name, side, coin: el.querySelector('.coin') }; });
 
 // How far the night has gone at every step, and where the sun stands behind the wall.
@@ -38,7 +40,7 @@ function up(i, x, y, way = 1) {
   const twin = turned ? says.findIndex((o) => o.name === s.name && o.side === shown) : i;
   says.forEach((o, k) => o.el.classList.toggle('is-on', k === (twin < 0 ? i : twin)));
   document.querySelectorAll('.coin').forEach((c) => { if (c === s.coin || c.hasAttribute('data-coin')) spring(c, (v) => ({ transform: `rotateX(${(shown === 'front' ? 360 : 180) * v + (shown === 'front' ? 180 : 0) * (1 - v)}deg)` }), 'land'); });
-  if (s.name === 'name') setTimeout(() => { if (says[at] === s) squash(talk, 0.16); }, side ? 2050 : 2250);
+  if (s.name === 'name') setTimeout(() => { if (says[at] === s) talk.knock(4); }, side ? 2050 : 2250);
 }
 
 // Which words is the reader on? The ones at the reading line, or the nearest to it.

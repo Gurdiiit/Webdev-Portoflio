@@ -204,13 +204,13 @@ export const SCENES = {
   tools: {
     mouth: [50, 2],
     trays: P({ 0: [50, 8.5, 100, 15] }),
-    html: `<div class="sheet">${['Order', 'Name', 'Item', 'Stock', 'Status', '104', 'Asha', 'Clock', '3', 'Packed?', '105', 'Ravi', 'Table', '1', '', '106', 'Meena', 'Frame', '', 'Call back', '107', 'Dev', 'Frame', '4', 'Sent??', '', '', '', '', '', '', '', '', '', ''].map((t) => `<i>${t}</i>`).join('')}</div><b class="hours">hours</b>
+    html: `<div class="cells">${['Order', 'Name', 'Item', 'Stock', 'Status', '104', 'Asha', 'Clock', '3', 'Packed?', '105', 'Ravi', 'Table', '1', '', '106', 'Meena', 'Frame', '', 'Call back', '107', 'Dev', 'Frame', '4', 'Sent??', '', '', '', '', '', '', '', '', '', ''].map((t) => `<i>${t}</i>`).join('')}</div><b class="hours">hours</b>
       ${[['Orders', 0, 19.4, ''], ['Stock', 51, 19.4, ''], ['Tasks', 0, 46.5, ['Pack the order', 'Send the invoice'].map((t, i) => `<p style="top:${u(12 + i * 6.6)}"><i>${ICON.tick}</i>${t}</p>`).join('')], ['Follow-ups', 51, 46.5, '']].map(([t, x, y, more]) => `<div class="tile" style="left:${u(x)};top:${u(y)}"><b>${t}</b>${more}</div>`).join('')}`,
-    begin({ $, $$ }) { $('.sheet').style.transform = ''; $('.sheet').style.opacity = 1; $('.hours').style.opacity = 0; $$('.tile').forEach((t) => { t.style.opacity = 0; }); $$('.tile p i').forEach((t) => { t.style.transform = 'scale(0)'; }); },
+    begin({ $, $$ }) { $('.cells').style.transform = ''; $('.cells').style.opacity = 1; $('.hours').style.opacity = 0; $$('.tile').forEach((t) => { t.style.opacity = 0; }); $$('.tile p i').forEach((t) => { t.style.transform = 'scale(0)'; }); },
     labels: [[0, '60 hours for the weekly reports', 'on--mid', 0, long], [0, '5', 'on--five', 0, [short, board]], [9, 'Packed today', 'on--tiny'], [10, 'How was it?', 'on--tiny']],
     beats: [
       [0, P({ 0: [50, 5, 22, 10] }, { kind: 'squeeze' })],
-      [0.02, ({ $ }) => spring($('.sheet'), (x) => ({ transform: `scaleY(${Math.max(0, mix(1, 0.06, x))})`, opacity: x < 0.98 ? 1 : 0 }), 'shut')],
+      [0.02, ({ $ }) => spring($('.cells'), (x) => ({ transform: `scaleY(${Math.max(0, mix(1, 0.06, x))})`, opacity: x < 0.98 ? 1 : 0 }), 'shut')],
       [0.14, long],
       [1.35, short],
       [1.55, ({ $ }) => spring($('.hours'), (x) => ({ opacity: seen(x), transform: `translateX(${mix(1.1, 0, x)}em)` }), 'land')],

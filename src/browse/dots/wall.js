@@ -5,7 +5,7 @@ import { every, clamp } from '../springs.js';
 
 const VS = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }';
 const FS = `precision highp float;
-uniform sampler2D A, B; uniform vec2 R, sA, sB, at, ptr; uniform float cell, T, dir, peek, rad, keepA, keepB, spread, tA, tB;
+uniform sampler2D A, B; uniform vec2 R, sA, sB, at, ptr; uniform float cell, T, dir, peek, rad, keepA, keepB, spread, tA, tB, glass;
 vec2 uv(vec2 p, vec2 s, float t){ return vec2((p.x/R.x - .5)*s.x + .5, t + (1. - p.y/R.y)*s.y*(1. - t)); }
 float hash(vec2 p){ return fract(sin(dot(p, vec2(41.31, 289.17)))*43758.5453); }
 vec3 dawn(vec2 p){ float x = clamp(p.x/R.x*.72 + p.y/R.y*.28, 0., 1.)*3.;
@@ -35,21 +35,29 @@ void main(){
   float rim = smoothstep(r*.66, r*.98, d)*form; k += rim*(q.y > 0. ? .16 : -.14)*abs(q.y)*2.4;
   float open = abs(si)*form;
   vec3 hole = mix(vec3(.030, .033, .043), dawn(p), open*open*.92);
-  gl_FragColor = vec4(mix(hole, k, m), 1.);
+  if (glass < .5 || back) { gl_FragColor = vec4(mix(hole, k, m), 1.); return; }
+  // Glass: the front is the page itself, seen through the discs until each one starts to turn.
+  // Then it is steel, so nothing on the page has to be copied to be turned over.
+  float st = smoothstep(.02, .42, abs(si)); vec3 steel = vec3(.40, .43, .55)*(.66 + .5*tilt) + vec3(1., .93, .86)*pow(max(0., tilt), 6.)*.4*abs(co);
+  float v = rim*(q.y > 0. ? .16 : -.14)*abs(q.y)*2.4*(1. - st);
+  float al = mix(1., st + (1. - st)*abs(v), m);
+  gl_FragColor = vec4(mix(hole, steel*st + max(v, 0.), m), al);
 }`;
 
-export function wall(host, { cell = 9, spread = 0.5 } = {}) {
+/** Stands for whatever the page shows under the wall. Only for a wall made with glass: true. */
+export const PAGE = { page: true, w: 16, h: 10 };
+export function wall(host, { cell = 9, spread = 0.5, speed = 1, glass = false } = {}) {
   const cv = document.createElement('canvas'); cv.className = 'wall'; cv.setAttribute('aria-hidden', 'true'); host.append(cv);
   const keep = /[?&]film\b/.test(location.search);
-  const gl = cv.getContext('webgl', { alpha: false, antialias: false, depth: false, preserveDrawingBuffer: keep });
+  const gl = cv.getContext('webgl', { alpha: glass, antialias: false, depth: false, preserveDrawingBuffer: keep });
   if (!gl) return null;
   const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error(gl.getShaderInfoLog(o)); return o; };
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const at = {}; for (const n of ['A', 'B', 'R', 'sA', 'sB', 'at', 'ptr', 'cell', 'T', 'dir', 'peek', 'rad', 'keepA', 'keepB', 'spread', 'tA', 'tB']) at[n] = gl.getUniformLocation(pr, n);
+  const at = {}; for (const n of ['A', 'B', 'R', 'sA', 'sB', 'at', 'ptr', 'cell', 'T', 'dir', 'peek', 'rad', 'keepA', 'keepB', 'spread', 'tA', 'tB', 'glass']) at[n] = gl.getUniformLocation(pr, n);
   gl.uniform1i(at.A, 0); gl.uniform1i(at.B, 1);
 
-  let D = 1, W = 0, H = 0, a = null, b = null, T = -1, stop = null, from = [0, 0], dir = 1;
+  let D = 1, W = 0, H = 0, a = null, b = null, T = -1, stop = null, from = [0, 0], dir = 1, reach = spread;
   const ptr = { x: 0, y: 0, k: 0 };
   const make = () => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [k, v] of [[gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE], [gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR]]) gl.texParameteri(gl.TEXTURE_2D, k, v); return t; };
   const fill = (o, src, w, h) => { gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, o.t); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, src); o.w = w; o.h = h; return o; };
@@ -70,10 +78,10 @@ export function wall(host, { cell = 9, spread = 0.5 } = {}) {
   function draw() {
     if (!a || !W) return; const q = b || a;
     gl.viewport(0, 0, cv.width, cv.height);
-    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.t); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, q.t);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.page ? q.t || null : a.t); gl.uniform1f(at.glass, a.page ? 1 : 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, q.t);
     gl.uniform2f(at.R, cv.width, cv.height); gl.uniform2f(at.sA, ...scale(a)); gl.uniform2f(at.sB, ...scale(q));
     gl.uniform1f(at.tA, a.trim || 0); gl.uniform1f(at.tB, q.trim || 0); gl.uniform1f(at.keepA, a.keep || 0); gl.uniform1f(at.keepB, q.keep || 0);
-    gl.uniform2f(at.at, from[0] * D, cv.height - from[1] * D); gl.uniform1f(at.cell, cell * D); gl.uniform1f(at.T, T); gl.uniform1f(at.dir, dir); gl.uniform1f(at.spread, spread);
+    gl.uniform2f(at.at, from[0] * D, cv.height - from[1] * D); gl.uniform1f(at.cell, cell * D); gl.uniform1f(at.T, T); gl.uniform1f(at.dir, dir); gl.uniform1f(at.spread, reach);
     gl.uniform2f(at.ptr, ptr.x * D, cv.height - ptr.y * D); gl.uniform1f(at.peek, ptr.k); gl.uniform1f(at.rad, Math.min(W, H) * 0.3 * D);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
@@ -83,6 +91,8 @@ export function wall(host, { cell = 9, spread = 0.5 } = {}) {
   return {
     el: cv, picture, sheet, size, draw, ptr, show,
     get turning() { return !!stop; },
+    /** the picture that is on its way in */
+    get coming() { return stop ? b : null; },
     /** lay a picture on the front, whole */
     lay(o) { a = o; b = null; T = -1; draw(); show(true); },
     /** what the pointer uncovers */
@@ -91,11 +101,11 @@ export function wall(host, { cell = 9, spread = 0.5 } = {}) {
      * Turn the wall over from one picture to another, starting at a place in the window.
      * way: 1 to the back, -1 to the front again. done() comes when the last disc has closed.
      */
-    turn(o1, o2, x, y, way, done) {
-      if (stop) stop();
+    turn(o1, o2, x, y, way, done, wide = spread) {
+      if (stop) stop(); reach = wide;
       a = o1; b = o2; from = [x, y]; dir = way; T = -0.13; draw(); show(true);
-      const far = Math.max(Math.hypot(x, y), Math.hypot(W - x, y), Math.hypot(x, H - y), Math.hypot(W - x, H - y)) / Math.hypot(W, H), end = far * spread + (o2.keep ? 1.1 : 0.8);
-      const off = every((dt) => { T = Math.min(end, T + dt); draw(); if (T >= end) { off(); stop = null; a = o2; b = null; T = -1; if (done) done(); } });
+      const far = Math.max(Math.hypot(x, y), Math.hypot(W - x, y), Math.hypot(x, H - y), Math.hypot(W - x, H - y)) / Math.hypot(W, H), end = far * reach + (o2.keep ? 1.1 : 0.8);
+      const off = every((dt) => { T = Math.min(end, T + dt * speed); draw(); if (T >= end) { off(); stop = null; a = o2; b = null; T = -1; if (done) done(); } });
       stop = () => { off(); stop = null; };
     },
     clampTo: (x, y) => [clamp(x, 0, W), clamp(y, 0, H)],

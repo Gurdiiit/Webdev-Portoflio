@@ -114,14 +114,14 @@ export function talkButton(host) {
   };
 }
 
-/** Send a small copy of something along an arc into the lime button. */
-export function toss(from, talk, id, { colour } = {}) {
+/** Send a small copy of something along an arc into the lime button, or into to() where that stands in for it. */
+export function toss(from, talk, id, { colour, to } = {}) {
   const a = from.getBoundingClientRect(), dot = make('<i class="toss" aria-hidden="true"></i>');
   if (colour) dot.style.background = colour;
   document.body.append(dot);
   const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, lift = Math.min(180, 60 + Math.abs(x0 - innerWidth) * 0.12);
   const s = new Spring(0, { response: 0.62, damp: 1 }, (t, v) => {
-    const b = talk.el.getBoundingClientRect(), x1 = b.left + b.width / 2, y1 = b.top + b.height / 2;
+    const b = (to ? to() : talk.el).getBoundingClientRect(), x1 = b.left + b.width / 2, y1 = b.top + b.height / 2;
     const x = lerp(x0, x1, t), y = lerp(y0, y1, t) - Math.sin(Math.PI * clamp(t)) * lift, st = clamp(v * 0.16, 0, 0.5);
     dot.style.transform = `translate3d(${x.toFixed(1)}px,${y.toFixed(1)}px,0) scale(${(1 + st).toFixed(3)},${(1 - st * 0.6).toFixed(3)})`;
     if (t > 0.965 && dot.isConnected) { dot.remove(); talk.take(id); }

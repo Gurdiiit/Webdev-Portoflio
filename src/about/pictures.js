@@ -115,7 +115,7 @@ export const code = {
     return t < 3.9;
   },
   back(p, t) {
-    const list = p.big ? ['cart.add(item)', 'cart.stick(bar)', 'menu.open("hair")', 'search("oak desk")', 'filter(size, price)', 'compare(a, b, c)', 'coupon.apply(code)', 'wishlist.save(item)', 'pincode.check(pin)', 'enquiry.send(form)', 'chat.answer(faq)'] : ['cart.add()', 'menu.open()', 'search()', 'compare()', 'coupon()', 'wishlist()', 'pincode()'];
+    const list = p.big ? ['cart.add(item)', 'cart.stick(bar)', 'menu.open("hair")', 'search("oak desk")', 'filter(size, price)', 'compare(a, b, c)', 'coupon.apply(code)', 'wishlist.save(item)', 'kit.add(gift_box)', 'enquiry.send(form)', 'chat.answer(faq)'] : ['cart.add()', 'menu.open()', 'search()', 'compare()', 'coupon()', 'wishlist()', 'kits()'];
     let left = Math.floor((t - 0.75) * (p.big ? 95 : 42));
     p.list(list, p.big ? 7 : 9.2, (line, y, h, i) => {
       if (left <= 0) return;

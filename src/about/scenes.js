@@ -59,7 +59,7 @@ export const SCENES = {
     mouth: [50, 9], late: true,
     html: RIVALS.map(([t, x, y, w]) => `<b class="rival" style="left:${u(x)};top:${u(y)};width:${u(w)}">${t}</b>`).join(''),
     begin: ({ $$ }) => $$('.rival').forEach((r) => { r.style.transform = ''; }),
-    labels: [[0, "The maker's story", 'on--big']],
+    labels: [[0, 'The maker’s story', 'on--big']],
     beats: [
       // in between the two on top
       [0, P({ 0: [49, 25, 12, 25, 6] }, { kind: 'squeeze' })],

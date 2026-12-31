@@ -14,6 +14,20 @@ export const PAGE = {
   end: 'Want one like this?', next: 'Next project', back: 'All work', enter: 'Go in',
 };
 
+// The dashboard's page has its own order: the result, the demo in the visitor's hands, what it
+// saves, how it was made, and the same first line for five other trades (words: daybreak.words.js).
+export const DASH = {
+  line: 'The morning report writes itself before the first meeting.', hint: 'The numbers in this demo are made up.', saves: 'What it saves you',
+  list: [
+    ['Planning on half the numbers', 'If a channel has not sent its file, the page says so and marks the days that are missing.'],
+    ['Guessing why sales fell', 'Press a product that dropped and it gives the reason, such as ads that ran out or two best sellers out of stock.'],
+    ['Writing the Monday report', 'The week is already written up when you open it, with the figures behind every line.']],
+  hop: ['dashboards', 'about yours'], // what the lime button says once the demo, or a morning, has been tried
+};
+
+// How tall a first screen is by itself, where it is shorter than the window: it is drawn larger to fill it.
+export const TALL = { 'woodizm-studio': 686 };
+
 export const PIECES = {
   'khadi-india': {
     bar: { key: 'sticky-cart', wide: true, how: 'It waits until the button on the page has gone, and both keep the same count.' },

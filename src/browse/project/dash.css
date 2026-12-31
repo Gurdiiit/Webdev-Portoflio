@@ -1,0 +1,7 @@
+/* The dashboard's page: room between the blocks, and “What it saves you”. The look of the blocks
+   themselves is in src/sites/looks.css. */
+.dash > * + * { margin-top: 112px; }
+.dash__saves h2 { margin: 0 0 26px; } .dash__saves ul { display: grid; gap: 24px; }
+.dash__saves li { padding-top: 18px; border-top: 1px solid rgba(255, 255, 255, .16); } .dash__saves h3 { font: 580 20px/1.25 var(--wide, var(--sans)); letter-spacing: -.02em; text-wrap: balance; } .dash__saves p { margin-top: 9px; font-size: 17px; line-height: 1.45; color: var(--soft, #aeb5c9); text-wrap: pretty; }
+.dash[data-look="one-drop"] .dash__saves li { padding: 20px 22px 24px; border: 0; border-radius: 24px; background: rgba(255, 255, 255, .06); }
+@media (min-width: 900px) { .dash > * + * { margin-top: 180px; } .dash__saves h2 { margin-bottom: 44px; } .dash__saves ul { grid-template-columns: repeat(3, 1fr); gap: 32px; } .dash[data-look="one-drop"] .dash__saves ul { gap: 14px; } .dash__saves h3 { font-size: 24px; } .dash__saves p { font-size: 18px; } }

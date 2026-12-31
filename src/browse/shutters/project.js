@@ -6,7 +6,7 @@ import { drawing, after, clamp, FEEL } from '../springs.js';
 import { make, esc, $, $$, watch, onWidth, isPhone, touch } from '../kit.js';
 import { shell } from '../shell.js';
 import { PAGE as T } from '../project/words.js';
-import { pages, behind, rest, aside } from '../project/core.js';
+import { pages, behind, dashboard, rest, aside } from '../project/core.js';
 import { stand } from '../project/stand.js';
 import { shutter } from './shutter.js';
 import { sky } from './sky.js';
@@ -32,23 +32,23 @@ function draw(a, how) {
   document.documentElement.style.setProperty('--tint', w.tint); document.documentElement.style.setProperty('--deep', w.deep);
   page.innerHTML = `<article class="pj" data-talk-word="${a.word}" data-talk-href="${esc(a.talk)}">
     <section class="step"><div class="step__pin">
-      <header class="step__say"><p class="step__kind"><b class="sr">${esc(w.client)}</b><span>${esc(w.trade)}</span><span>${esc(w.kind)}</span></p><h1>${esc(w.line)}</h1><a class="step__talk" data-talk-dock data-pinned data-until="0.06" href="${esc(a.talk)}">Let’s talk</a></header>
+      <header class="step__say"><p class="step__kind"><b class="sr">${esc(w.client)}</b><span>${esc(w.trade)}</span><span>${esc(w.kind)}</span></p><h1>${esc(a.line)}</h1><a class="step__talk" data-talk-dock data-pinned data-until="0.06" href="${esc(a.talk)}">Let’s talk</a></header>
       <div class="step__cam">
         ${[a.prev, a.next].map((p, i) => `<a class="front step__next step__next--${i}" href="#${p.id}" style="--tint:${p.tint}" aria-label="${T[i ? 'next' : 'back']}: ${esc(p.client)}" tabindex="-1"></a>`).join('')}
         ${front('step__front')}
         <i class="step__spill"></i>
-        <p class="step__hint">${T.hint}</p>
+        <p class="step__hint">${a.hint}</p>
       </div>
       <button class="step__go" type="button" aria-label="${T.enter}"></button>
     </div></section>
     <div class="inside">
       ${a.pieces.length ? `<section class="built"><h2>${T.built}</h2>${a.pieces.map(bay).join('')}</section>` : ''}
       ${a.more.length ? `<section class="more"><h2>${T.also}</h2><div class="more__keys" role="group" aria-label="${T.also}">${a.more.map((m, i) => `<button class="feat" type="button" aria-pressed="${!i}"><span class="feat__in"><b>${esc(m.name)}</b><i></i></span></button>`).join('')}</div>${front('more__front')}<p class="more__line"></p><p class="more__rest">${esc(rest(a))}</p></section>` : ''}
-      <section class="why"></section>
+      <section class="${a.dash ? 'day' : 'why'}"></section>
     </div>
     <section class="way" style="--tint:${a.next.tint}">
       <div class="way__say"><h2>${T.end}</h2><a class="way__talk" data-talk-dock data-before="" href="${esc(a.talk)}">Let’s talk</a></div>
-      <a class="way__next" href="#${a.next.id}"><span class="way__label">${T.next}</span><span class="front"></span><span class="way__client"><b>${esc(a.next.client)}</b>${esc(a.next.trade)}</span></a>
+      <a class="way__next" href="#${a.next.id}"><span class="way__label"><b>${T.next}</b><span class="sr">: ${esc(a.next.client)}</span>${esc(a.next.trade)}</span><span class="front"></span></a>
     </section></article>`;
 
   // ---------- the street, and the step inside ----------
@@ -99,7 +99,7 @@ function draw(a, how) {
   }
   const fitIn = () => fronts.forEach((s) => s.fit(signs()));
   document.fonts.ready.then(fitIn);
-  off.push(behind($('.why', page), a, 'first-light'));
+  off.push(a.dash ? dashboard($('.day', page), a, 'first-light', talk) : behind($('.why', page), a, 'first-light'));
 
   // ---------- the lime button steps aside while a working piece is under it ----------
   off.push(aside($$('.bay .front, .more__front', page), talk));

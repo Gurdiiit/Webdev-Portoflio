@@ -2,20 +2,21 @@
 // known about it, and the way from one project to the next without loading a page.
 import { WORK, SOLUTIONS, project, talkTo } from '../content.js';
 import { DETAIL } from '../detail.js';
-import { make } from '../kit.js';
+import { make, isPhone } from '../kit.js';
+import { after } from '../springs.js';
 import { tell } from '../shell.js';
-import { PIECES, MORE, REST, HEAD, PAGE } from './words.js';
+import { PIECES, MORE, REST, HEAD, PAGE, DASH, TALL } from './words.js';
 
-const DASH = 'daybreak-dashboard', N = WORK.length;
+const DAY = 'daybreak-dashboard', N = WORK.length;
 
 /** Everything a project page needs to know about one project. */
 export function about(id) {
   const w = project(id), i = WORK.indexOf(w);
   return {
-    id, w, i, dash: id === DASH,
+    id, w, i, dash: id === DAY, line: id === DAY ? DASH.line : w.line, hint: id === DAY ? DASH.hint : PAGE.hint,
     prev: WORK[(i + N - 1) % N], next: WORK[(i + 1) % N],
-    first: id === DASH ? { mini: 'daybreak' } : { key: 'first-banner' },
-    pieces: w.built.map((b) => ({ ...b, scene: b.id, ...PIECES[id]?.[b.id] })),
+    first: id === DAY ? { mini: 'daybreak' } : { key: 'first-banner', tall: TALL[id] },
+    pieces: id === DAY ? [] : w.built.map((b) => ({ ...b, scene: b.id, ...PIECES[id]?.[b.id] })),
     more: MORE[id] || [], rest: REST[id] || [],
     talk: talkTo({ need: w.need, kind: w.needKind, from: id }), word: SOLUTIONS.find((s) => s.id === w.need).talk,
   };
@@ -52,6 +53,29 @@ export function behind(host, a, look) {
     off = createBehind(box.firstElementChild, words, { title: PAGE.behind, pictures });
   })();
   return () => { dead = true; off?.destroy(); };
+}
+
+/** The dashboard's own page: the blocks its thread made, in the order they were made for. */
+export function dashboard(host, a, look, talk) {
+  let off = [], dead = false;
+  const box = make(`<div class="dash" data-look="${look}">
+    <section class="dash__hours"></section><section class="dash__tour"></section>
+    <section class="dash__saves"><h2>${DASH.saves}</h2><ul>${DASH.list.map(([t, l]) => `<li><h3>${t}</h3><p>${l}</p></li>`).join('')}</ul></section>
+    <section class="dash__behind"></section><section class="dash__morning"></section></div>`);
+  host.append(box);
+  const $ = (s) => box.querySelector(s);
+  (async () => {
+    const [{ default: words }, { createHours }, { createTour }, { createMorning }] = await Promise.all([import('../../sites/daybreak.words.js'), import('../../sites/hours.js'), import('../../sites/tour.js'), import('../../sites/morning.js'), import('../../sites/looks.css'), import('./dash.css')]);
+    if (dead) return;
+    off = [createHours($('.dash__hours'), words.result), createTour($('.dash__tour'), words), createMorning($('.dash__morning'), words.mornings)];
+  })();
+  off.push({ destroy: behind($('.dash__behind'), a, look) });
+  // the lime button makes room while the demo is in the visitor's hands, and hops when they have finished
+  const on = (type, f) => box.addEventListener(type, f);
+  on('tour-hand', ({ detail }) => talk.hold(detail && isPhone() ? 'away' : ''));
+  on('tour-done', () => { talk.hold(''); after(1.1, () => talk.hop({ word: DASH.hop[0] })); });
+  on('morning-done', () => after(0.9, () => talk.hop({ word: DASH.hop[1] })));
+  return () => { dead = true; off.forEach((o) => o.destroy()); };
 }
 
 /** “And search, wishlist and policy pages.” */

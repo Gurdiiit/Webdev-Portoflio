@@ -43,10 +43,11 @@ const LETTERS = {
   9: [.98, [[1, .54], [0, .54, R], [0, 0, R], [1, 0, R], [1, 1, R], [0, 1]]],
   '&': [1.1, [[1, .55], [1, 1, R], [0, 1, R], [0, .46, R], [.8, .46, R], [.8, 0, R], [.1, 0, R], [.1, .3]]],
   '-': [.6, [[0, .5], [1, .5]]], "'": [.24, [[.5, 0], [.5, .3]]], '.': [.26, [[.5, .86], [.5, 1]]], ' ': [.42],
+  '?': [.94, [[0, .27], [0, 0, R], [1, 0, R], [1, .46, R], [.5, .46], [.5, .7]], [[.5, .86], [.5, 1]]],
 };
 const glyph = (c) => LETTERS[c] || LETTERS['-'];
 /** Only what the typeface can write, in capitals. Accents fall back to their plain letter. */
-export const spell = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9&\-'. ]/g, '');
+export const spell = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9&\-'.? ]/g, '');
 
 /** Widths and places of the letters of a word across w, keeping the word's own rhythm. */
 export function setWord(word, x, w, gap = 0.12) {

@@ -45,6 +45,8 @@ export function advance(dt) {
   for (const f of ticks) f(dt, clock.now);
   if (dirty.size) { const list = [...dirty]; dirty.clear(); for (const o of list) o.draw(clock.now, dt); }
 }
+/** Draw what is waiting now instead of on the next frame: for things that must be right the first time they are seen. */
+export function flush() { const list = [...dirty]; dirty.clear(); for (const o of list) o.draw(clock.now, 0); }
 // Between two steps the page gets a moment to run whatever was waiting on the clock.
 if (clock.manual) window.__step = async (ms, n = 1) => { for (let i = 0; i < n; i++) { advance(ms / 1000 / n); for (let k = 0; k < 6; k++) await null; } };
 

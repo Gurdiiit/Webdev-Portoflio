@@ -77,7 +77,7 @@ export function springy(el, { deep = 0.07, wide = 0.035, sink = 0 } = {}) {
 // Its words follow what is on screen. Solutions dropped into it are counted, and it carries
 // them to the contact page. It is his own sticky cart, doing what a sticky cart does.
 export function talkButton(host) {
-  const el = make(`<a class="talk" data-talk href="${talkTo()}"><span class="talk__in"><span class="talk__words"><span class="talk__a">Let's talk</span><i class="talk__b"></i></span><b class="talk__n" aria-hidden="true"></b></span></a>`);
+  const el = make(`<a class="talk" data-talk href="${talkTo()}"><span class="talk__in"><span class="talk__words"><span class="talk__a">Let’s talk</span><i class="talk__b"></i></span><b class="talk__n" aria-hidden="true"></b></span></a>`);
   host.append(el);
   const inn = $('.talk__in', el), words = $('.talk__words', el), a = $('.talk__a', el), b = $('.talk__b', el), n = $('.talk__n', el);
   const list = []; let about = null, topic = '';
@@ -92,7 +92,7 @@ export function talkButton(host) {
   const squash = d.spring(0, FEEL.release), press = d.spring(0, FEEL.press), width = d.spring(0, FEEL.pop), show = d.spring(0, FEEL.settle), pop = d.spring(0, FEEL.pop);
   width.rest = 0.05;
   const measure = () => { const w = a.offsetWidth + (topic ? b.offsetWidth : 0) + (list.length ? n.offsetWidth + 10 : 0); return Math.ceil(w) + 2 * parseFloat(getComputedStyle(inn).paddingLeft); };
-  const link = () => { el.href = list.length ? talkTo({ need: list }) : talkTo(about || {}); el.setAttribute('aria-label', `Let's talk${topic}${list.length ? `, ${list.length} on your list` : ''}`); };
+  const link = () => { el.href = list.length ? talkTo({ need: list }) : talkTo(about || {}); el.setAttribute('aria-label', `Let’s talk${topic}${list.length ? `, ${list.length} on your list` : ''}`); };
   let first = true;
   const fit = () => { const w = measure(); if (first) { width.set(w); first = false; } else width.go(w); link(); };
   el.addEventListener('pointerdown', () => press.go(1, FEEL.press));
@@ -100,7 +100,7 @@ export function talkButton(host) {
   document.fonts.ready.then(fit); fit();
   return {
     el, list,
-    /** what the button is about right now: { need, kind, from }, and the word after "Let's talk" */
+    /** what the button is about right now: { need, kind, from }, and the word after "Let’s talk" */
     say(word, what) {
       about = what || null; const t = word ? ` ${word}` : '';
       if (t === topic) return link();

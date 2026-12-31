@@ -15,8 +15,10 @@ const PAPER = '#eef0f8';
  * wrap: the tall section that is scrolled. stage: the screen inside it that stays put.
  * rows: [{ id, word, label, win, say }]: win and say are elements shown while a row has the room.
  * Scrolling hands the room from row to row, and pressing a word goes straight to it.
+ * head: a line that stands above a row while no row has the room. lit: false when the page
+ * itself decides which words carry the dawn.
  */
-export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62 }) {
+export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62, lit = true }) {
   const cv = make('<canvas class="words" aria-hidden="true"></canvas>'), cx = cv.getContext('2d');
   stage.prepend(cv);
   const N = rows.length, C = touch ? 9 : 13, d = drawing(draw);
@@ -30,7 +32,8 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
     link.addEventListener('click', (e) => { e.preventDefault(); if (focus !== r) go(r); if (me.press) me.press(); });
     if (!touch) { link.addEventListener('pointerenter', () => { hover = r; place(); }); link.addEventListener('pointerleave', () => { if (hover === r) { hover = -1; place(); } }); }
     link.addEventListener('pointerdown', (e) => { const u = e.clientX / innerWidth * (C - 1); me.cols.forEach((s, c) => s.kick(-Math.max(0, 1 - Math.abs(c - u) / 3) * (phone ? 260 : 420))); });
-    const me = { ...o, r, link, pn, text: spell(o.word), cols: Array.from({ length: C }, () => { const s = d.spring(0, PULL); s.rest = 0.05; return s; }), open: d.spring(0, PUSH), pop: d.spring(1, FEEL.pop), glow: d.spring(0, FEEL.settle), give: d.spring(0, PULL), sayH: 0, held: false };
+    const me = { ...o, r, link, pn, text: spell(o.word), cols: Array.from({ length: C }, () => { const s = d.spring(0, PULL); s.rest = 0.05; return s; }), open: d.spring(0, PUSH), pop: d.spring(1, FEEL.pop), glow: d.spring(0, FEEL.settle), give: d.spring(0, PULL), air: d.spring(0, PULL), sayH: 0, held: false };
+    if (o.head) stage.append(o.head);
     return me;
   });
 
@@ -38,18 +41,18 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
   // Neighbours keep more than rows further off, so the words close up towards the edges.
   function plan(f) {
     const inView = f < 0 ? S - Math.max(0, stage.getBoundingClientRect().top) : S;
-    const top = phone ? 10 : 14, lime = phone ? 80 : 0;
+    const top = phone ? 10 : 14, lime = phone ? 80 : 92;
     if (f < 0) {
-      const all = Math.max(120, inView - top - (phone ? 14 : 20) - gap * (N - 1)), one = all / N;
+      const air = rows.map((o) => (o.head ? (phone ? 20 : 28) : 0)), all = Math.max(120, inView - top - (phone ? 14 : 20) - gap * (N - 1) - air.reduce((a, b) => a + b, 0)), one = all / N;
       const h = rows.map((_, r) => (hover < 0 ? one : r === hover ? one * 1.5 : (all - one * 1.5) / (N - 1)));
-      return { top, all, h };
+      return { top, all, h, air };
     }
     const near = phone ? [30, 21, 15, 12, 10, 9, 9, 9, 9] : [58, 42, 31, 24, 20, 18, 17, 16, 16], k = phone ? clamp(S / 760, 0.72, 1.12) : clamp(S / 900, 0.72, 1.2);
     const h = rows.map((_, r) => (r === f ? 0 : near[Math.abs(r - f) - 1] * k * (r === hover ? 1.35 : 1)));
     let below = 0; for (let r = f + 1; r < N; r++) below += h[r] + gap;
     const foot = Math.max(phone ? 12 : 20, lime - below), all = S - top - foot - gap * (N - 1);
     h[f] = all - h.reduce((a, b) => a + b, 0);
-    return { top, all, h };
+    return { top, all, h, air: rows.map(() => 0) };
   }
   /** the picture and the words of a row, once its room is known */
   function dress(o, room) {
@@ -75,7 +78,7 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
     const from = place.x ?? 0.5; let y = G.top;
     const box = talk ? talk.el.getBoundingClientRect() : null, st = stage.getBoundingClientRect(), b0 = box ? box.top - Math.min(0, st.top) - Math.max(0, st.top) - 8 : 1e9;
     R.forEach((o, r) => {
-      const h = G.h[r];
+      const h = G.h[r]; if (now) o.air.set(G.air[r]); else o.air.go(G.air[r]); y += G.air[r];
       o.cols.forEach((s, c) => { if (now) s.set(h); else if (focus < 0 || place.late === undefined) s.go(h, PULL); else { const t = Math.abs(c / (C - 1) - from) * 0.16; t < 0.01 ? s.go(h, PULL) : after(t, () => G && s.go(G.h[r], PULL)); } });
       // words that reach the lime button make room for it
       const hit = box && r !== focus && y + h > b0 && y < b0 + box.height + 16;
@@ -97,13 +100,16 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
     if (!W || !G) return;
     cx.setTransform(D, 0, 0, D, 0, 0); cx.clearRect(0, 0, W, S);
     const mid = heights(0.5); let ym = G.top;
+    let airs = 0;
     R.forEach((o, r) => {
+      const air = o.air.x; airs += air; ym += air;
+      if (o.head) { const v = clamp(air / (G.air[r] || (phone ? 20 : 28))); o.head.style.transform = `translate3d(0,${(ym - (phone ? 19 : 25)).toFixed(2)}px,0)`; o.head.style.opacity = (v * v * clamp(o.pop.x)).toFixed(3); }
       const x = o.open.x, ww = Math.max(60, W - Math.max(o.give.x, phone || !o.winW ? 0 : x * (o.winW + 32)));
       const list = setWord(o.text, 0, ww), lw = list.reduce((s, b) => s + b.w, 0) / (list.length || 1);
       const [sv] = weight(lw, 1, { most: phone ? 26 : 56 }), cut = x * (o.push ? o.push + gap : 0), pop = o.pop.x, glow = clamp(o.glow.x);
       let dawn = null; if (glow > 0.005) { dawn = cx.createLinearGradient(0, 0, ww, 0); DAWN.forEach((c, i) => dawn.addColorStop(i / (DAWN.length - 1), c)); }
       for (const b of list) {
-        const hs = heights((b.x + b.w / 2) / W); let y = G.top; for (let i = 0; i < r; i++) y += hs[i] + gap;
+        const hs = heights((b.x + b.w / 2) / W); let y = G.top + airs; for (let i = 0; i < r; i++) y += hs[i] + gap;
         const full = Math.max(4, hs[r] - cut), h = full * pop; y += full - h;
         const sh = Math.min(sv * 0.9, h * 0.205);
         if (glow < 0.995) { cx.strokeStyle = PAPER; drawLetter(cx, b.c, b.x, y, b.w, h, sv, sh); }
@@ -132,12 +138,12 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
   let settle = null;
   function give(r, x) {
     if (r === focus) return; const was = focus; focus = r;
-    if (was >= 0) { R[was].open.go(0, GONE); R[was].glow.go(0); }
+    if (was >= 0) { R[was].open.go(0, GONE); if (lit) R[was].glow.go(0); }
     place.late = true; place.x = x ?? 0.5; place();
     stage.dataset.on = r;
     R.forEach((o, i) => { o.link.setAttribute('aria-expanded', i === r); o.pn.inert = i !== r; });
     if (settle) settle(); settle = null;
-    if (r >= 0) { R[r].glow.go(1); settle = after(was >= 0 ? 0.2 : 0.26, () => { settle = null; if (focus === r) { dress(R[r], G.h[r]); R[r].open.go(1, PUSH); onFocus(r); } }); } else onFocus(-1);
+    if (r >= 0) { if (lit) R[r].glow.go(1); settle = after(was >= 0 ? 0.2 : 0.26, () => { settle = null; if (focus === r) { dress(R[r], G.h[r]); R[r].open.go(1, PUSH); onFocus(r); } }); } else onFocus(-1);
   }
   const stepPx = () => S * step, top = () => wrap.getBoundingClientRect().top;
   function look() {

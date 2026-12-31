@@ -1,12 +1,12 @@
 // The stage a sample stands on. A sample is a small working piece of one solution: it opens
 // broken, gets fixed, and then a finger shows what to do with it. The visitor's first touch
 // takes over, and from there it is theirs. Drawn 360 wide and scaled to its window.
-import { after, FEEL } from '../springs.js';
+import { after, flush, FEEL } from '../springs.js';
 import { make } from '../kit.js';
 import { puppet, WIDE } from '../parts/kit.js';
 import './samples.css';
 
-const STOP = Symbol('stop');
+const STOP = Symbol('stop'), LOW = 218; // a window flatter than this gets a smaller sample instead of a cut one
 
 /**
  * piece: { html, ready(c), fix(c, now), play(c) }. skin: shutters, elastic or dots.
@@ -17,9 +17,9 @@ export function stand(host, piece, { skin, label = '', onFix, onTake } = {}) {
   const el = make(`<div class="sm sm--${skin}" data-piece="${piece.id}" role="group" aria-label="${label}"><div class="sm__s"></div><i class="sm__f" aria-hidden="true"></i></div>`);
   const s = el.firstElementChild, tip = el.lastElementChild;
   host.append(el);
-  let k = 1, fixed = false, taken = false, run = 0;
+  let k = 1, left = 0, fixed = false, taken = false, run = 0;
   const pups = new Map(), waits = new Set(), jobs = new Set();
-  const fit = () => { const w = el.clientWidth, h = el.clientHeight; if (!w) return; k = w / WIDE; c.h = h / k; s.style.cssText = `--h:${c.h.toFixed(1)}px;transform:scale(${k.toFixed(5)})`; if (piece.fit) piece.fit(c); };
+  const fit = () => { const w = el.clientWidth, h = el.clientHeight; if (!w) return; k = Math.min(w / WIDE, h / LOW); left = (w - WIDE * k) / 2; c.h = h / k; s.style.cssText = `--h:${c.h.toFixed(1)}px;left:${left.toFixed(1)}px;transform:scale(${k.toFixed(5)})`; if (piece.fit) piece.fit(c); };
   const get = (q) => (typeof q === 'string' ? s.querySelector(q) : q);
   const c = {
     h: 225, s, $: get, $$: (q) => [...s.querySelectorAll(q)],
@@ -33,7 +33,7 @@ export function stand(host, piece, { skin, label = '', onFix, onTake } = {}) {
     /** where the middle of something is, in the sample's own pixels */
     at(q, ox = 0.5, oy = 0.5) { const a = s.getBoundingClientRect(), b = get(q).getBoundingClientRect(); return { x: (b.left - a.left + b.width * ox) / k, y: (b.top - a.top + b.height * oy) / k }; },
     get k() { return k; },
-    async point(q, t = 0.45, ox, oy) { const p = c.at(q, ox, oy); finger.to({ x: p.x * k, y: p.y * k, o: 1 }, { response: Math.max(0.3, t), damp: 0.9 }); await c.wait(t); },
+    async point(q, t = 0.45, ox, oy) { const p = c.at(q, ox, oy); finger.to({ x: left + p.x * k, y: p.y * k, o: 1 }, { response: Math.max(0.3, t), damp: 0.9 }); await c.wait(t); },
     /** the finger goes there and presses, and the same thing happens as when a visitor does */
     async tap(q, { t = 0.45, ox, oy } = {}) { const e = get(q); await c.point(e, t, ox, oy); finger.to({ s: 0.74 }, 'press'); down(e); await c.wait(0.1); finger.to({ s: 1 }, 'release'); up(e); e.click(); await c.wait(0.14); },
     async type(q, text, each = 0.055) { const e = get(q); for (let i = 1; i <= text.length; i++) { e.value = text.slice(0, i); e.dispatchEvent(new Event('input', { bubbles: true })); await c.wait(each); } },
@@ -60,6 +60,7 @@ export function stand(host, piece, { skin, label = '', onFix, onTake } = {}) {
     for (const off of [...jobs]) off(); jobs.clear(); pups.clear(); fixed = false; el.classList.remove('is-fixed');
     s.innerHTML = piece.html; fit(); finger.set({ x: WIDE * 0.7 * k, y: (c.h + 40) * k, o: 0 });
     if (piece.ready) piece.ready(c);
+    flush();
   }
   const ro = new ResizeObserver(fit); ro.observe(el);
   fit(); build();
@@ -67,7 +68,7 @@ export function stand(host, piece, { skin, label = '', onFix, onTake } = {}) {
     el, c, piece,
     get fixed() { return fixed; }, get taken() { return taken; },
     /** put it right. now: without the show */
-    fix(now) { if (fixed) return; fixed = true; el.classList.add('is-fixed'); piece.fix(c, now); if (onFix) onFix(); },
+    fix(now) { if (fixed) return; fixed = true; el.classList.add('is-fixed'); piece.fix(c, now); if (now) flush(); if (onFix) onFix(); },
     /** back to how it was */
     undo() { quiet(); taken = false; build(); },
     /** the finger plays with it once, unless the visitor already has */

@@ -32,6 +32,7 @@ page.innerHTML = `
   <div class="town">${T.groups.map((g) => `
     <section class="block" aria-label="${esc(g.name)}"><header class="block__sign"><h2>${esc(g.name)}</h2><p>${esc(g.line)}</p></header>${SOLUTIONS.filter((s) => s.group === g.id).map(unit).join('')}</section>`).join('')}
   </div>
+  <p class="first">${T.first}</p>
   <section class="after"><p>${T.other.title} ${T.other.text}</p><a href="${talkTo({ need: 'other' })}">${T.other.link}</a></section>`;
 
 const { talk } = shell('solutions');
@@ -64,7 +65,7 @@ const fit = (u, big) => u.sh.fit({ hold: big ? sign() : 1 });
 const sign = () => (isPhone() ? 88 : 52);
 
 // ---------- one of them grows, the rest make room ----------
-const others = () => [$('.bar'), $('.top'), ...$$('.block__sign'), ...units.map((u) => u.el), $('.after'), $('.foot')];
+const others = () => [$('.bar'), $('.top'), ...$$('.block__sign'), ...units.map((u) => u.el), $('.first'), $('.after'), $('.foot')];
 const box = (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
 let list = [], grow = null, shrink = null;
 const d = drawing(() => {

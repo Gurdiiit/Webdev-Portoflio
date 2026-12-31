@@ -1,0 +1,99 @@
+/* The five small pictures of daybreak.pictures.js. Colours are the dashboard's own. */
+.behind__picture { --blue: #4468f2; --deep: #263f9c; --lime: #c8f23c; --amber: #ff9a4a; font-family: 'Geist', var(--sans, system-ui, sans-serif); }
+.behind__picture i, .behind__picture b, .behind__picture small { font-style: normal; }
+.behind__picture svg { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* ---------- five screens ---------- */
+.dp-fan { position: absolute; left: 4%; right: 4%; top: 78px; bottom: 0; }
+.dp-win { position: absolute; left: calc(var(--i) * 16.4%); top: calc(max(var(--i) - 2, 2 - var(--i)) * 7px); width: 34.4%; aspect-ratio: 16 / 10.4; opacity: 0; translate: 0 60%; rotate: calc((var(--i) - 2) * 1.5deg); transform-origin: 50% 100%; transition: translate 0.55s var(--behind-spring); }
+.is-in .dp-win { opacity: 1; translate: none; transition: opacity 0.2s calc(var(--i) * 0.07s), translate 0.7s calc(var(--i) * 0.07s) var(--behind-spring); }
+.dp-win > div { position: absolute; inset: 0; overflow: hidden; border-radius: 10px; background: var(--w-bg); box-shadow: 0 0 0 1px var(--w-edge), 0 18px 30px -16px rgba(0, 0, 0, 0.8); transform-origin: 50% 100%; }
+.dp-win { --w-bg: #0c1122; --w-edge: rgba(255, 255, 255, 0.13); --w-rail: #0a0d19; --w-card: #1a2036; --w-ink: #e6eaf8; --w-soft: #4d5677; --w-days: #2f458f; --w-deep: #263f9c; }
+.is-light .dp-win { --w-bg: #f5f6fc; --w-edge: rgba(20, 28, 70, 0.16); --w-rail: #e4e7f5; --w-card: #fff; --w-ink: #1c2340; --w-soft: #b7bfd9; --w-days: #a9baff; --w-deep: #8ba3ff; }
+.dp-win > div, .dp-win i { transition: background-color 0.3s calc(var(--i, 0) * 0.07s); }
+.dp-win i { position: absolute; border-radius: 2px; }
+.dp-win .dp-rail { background: var(--w-rail); border-radius: 0; } .dp-win .dp-ink { background: var(--w-ink); } .dp-win .dp-soft { background: var(--w-soft); } .dp-win .dp-card { background: var(--w-card); border-radius: 5px; }
+.dp-win .dp-blue { background: #4468f2; } .dp-win .dp-deep { background: var(--w-deep); } .dp-win .dp-amber { background: #ff9a4a; } .dp-win .dp-lime { background: #c8f23c; } .dp-win .dp-white { background: #fff; } .dp-win .dp-pale { background: rgba(255, 255, 255, 0.5); }
+.dp-win .dp-sky { border-radius: 6px; background: radial-gradient(60% 90% at 100% 100%, #ff9a4a, rgba(226, 96, 154, 0.5) 56%, transparent), linear-gradient(163deg, #0b1158, #1a35c4 46%, #5b43cf 82%, #a8437f 108%); }
+.dp-win .dp-sun { border-radius: 50%; background: #fff; box-shadow: 0 0 12px 4px rgba(255, 214, 170, 0.75); }
+.dp-win .dp-days { background-color: var(--w-days); -webkit-mask: repeating-linear-gradient(90deg, #000 0 5.6%, transparent 5.6% 7.27%); mask: repeating-linear-gradient(90deg, #000 0 5.6%, transparent 5.6% 7.27%); }
+.dp-win .dp-late { background-color: #f9667a; -webkit-mask: repeating-linear-gradient(90deg, #000 0 25.5%, transparent 25.5% 33.1%); mask: repeating-linear-gradient(90deg, #000 0 25.5%, transparent 25.5% 33.1%); }
+@media (hover: hover) { .is-in .dp-win:hover { translate: 0 -9%; transition: translate 0.45s var(--behind-spring); } }
+/* the switch: its knob is a moon, and the sun when it is light */
+.dp-switch { position: absolute; right: 20px; top: 18px; width: 68px; height: 38px; padding: 0; border: 0; border-radius: 19px; background: #232a45; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); cursor: pointer; transition: background 0.3s, scale 0.4s var(--behind-spring); -webkit-tap-highlight-color: transparent; }
+.dp-switch:active { scale: 1.04 0.88; transition-duration: 0.09s; }
+.dp-switch::before { content: ''; position: absolute; inset: -6px; }
+.dp-switch i { position: absolute; left: 5px; top: 5px; width: 28px; height: 28px; border-radius: 50%; overflow: hidden; background: #e9ecff; transition: translate 0.5s var(--behind-spring), background 0.3s; }
+.dp-switch i::after { content: ''; position: absolute; left: 9px; top: -4px; width: 26px; height: 26px; border-radius: 50%; background: #232a45; transition: translate 0.4s var(--behind-spring), background 0.3s; }
+.is-light .dp-switch { background: #ffc58c; } .is-light .dp-switch i { translate: 30px 0; background: #fff; } .is-light .dp-switch i::after { translate: 26px -14px; background: #ffc58c; }
+
+/* ---------- one filter ---------- */
+.dp-chips, .dp-tabs { position: absolute; left: 20px; right: 20px; top: 18px; display: flex; gap: 6px; align-items: center; }
+.dp-sum { position: absolute; left: 24px; top: 76px; font: 640 38px/1 'Geist', var(--sans, sans-serif) !important; letter-spacing: -0.045em; font-variant-numeric: tabular-nums; }
+.dp-sum b { font-weight: inherit; } .dp-sum small { margin-left: 5px; font-size: 18px; font-weight: 560; letter-spacing: 0; }
+.dp-bars { position: absolute; left: 24px; right: 24px; bottom: 22px; display: flex; align-items: flex-end; gap: 4.4%; --tall: 104px; }
+.dp-bars li { position: relative; flex: 1; text-align: center; }
+.dp-bars li > div { height: var(--tall); overflow: hidden; border-radius: 0 0 4px 4px; }
+.dp-bars li i { display: block; height: 130%; border-radius: 7px 7px 0 0; background: linear-gradient(#5b7bff, #3b5be0 60%); translate: 0 calc((1 - var(--v)) * var(--tall)); transition: translate 0.6s calc(var(--i) * 0.035s) var(--behind-spring); }
+.dp-bars li b { position: absolute; left: 0; right: 0; top: -20px; font-size: 14px; font-weight: 560; line-height: 1; font-variant-numeric: tabular-nums; translate: 0 calc((1 - var(--v)) * var(--tall)); transition: translate 0.6s calc(var(--i) * 0.035s) var(--behind-spring); }
+.dp-bars li span { display: block; margin-top: 8px; font-size: 13px; line-height: 1; color: var(--behind-ink-2); }
+
+/* ---------- no blank screens ---------- */
+.dp-tabs span { margin-left: auto; padding-right: 4px; font-size: 14px; color: var(--behind-ink-2); }
+.dp-page { position: absolute; left: 20px; right: 20px; top: 74px; bottom: 8px; }
+.dp-page:not([hidden]) { display: grid; align-content: start; gap: 10px; }
+.dp-page p { font-family: 'Geist', var(--sans, sans-serif); }
+.dp-page .dp-big { justify-self: start; font: 640 34px/1.1 'Geist', var(--sans, sans-serif); letter-spacing: -0.04em; }
+.dp-page .dp-up { justify-self: start; font: 560 15px/1.3 'Geist', var(--sans, sans-serif); color: #7fe0a3; }
+.dp-spark { width: 100%; height: 50px; overflow: visible; }
+.dp-page .dp-spark { stroke: #7c9fff; stroke-width: 2.6; vector-effect: non-scaling-stroke; }
+.dp-spark path { vector-effect: non-scaling-stroke; }
+.dp-page .dp-row { display: grid; grid-template-columns: 62px 1fr 62px; align-items: center; gap: 12px; min-height: 32px; font: 520 15px/1 'Geist', var(--sans, sans-serif); }
+.dp-row i { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.09); overflow: hidden; } .dp-row u { display: block; height: 100%; border-radius: inherit; background: var(--blue); transform: scaleX(var(--v)); transform-origin: 0 50%; }
+.dp-row b { justify-self: end; font-weight: 560; } .is-low u { background: var(--amber); } .is-low b { color: #ffb27d; }
+/* while it loads, everything is a plain bar where it is going to be, and light passes over */
+.dp-page.is-loading > * { position: relative; overflow: hidden; color: transparent; border-radius: 8px; background: rgba(255, 255, 255, 0.09); }
+.dp-page.is-loading .dp-big { width: 150px; } .dp-page.is-loading .dp-up { width: 74px; }
+.dp-page.is-loading > * > *, .dp-page.is-loading .dp-spark path { visibility: hidden; }
+.dp-page.is-loading::after { content: ''; position: absolute; inset: 0; background: linear-gradient(100deg, transparent 30%, rgba(255, 255, 255, 0.12) 50%, transparent 70%); animation: dp-pass 0.95s linear infinite; }
+.dp-page.is-loading { overflow: hidden; }
+@keyframes dp-pass { from { transform: translateX(-100%); } to { transform: translateX(100%); } }
+.dp-page.is-ready > * { animation: dp-up 0.5s var(--behind-spring) both; }
+.dp-page.is-ready > :nth-child(2) { animation-delay: 0.05s; } .dp-page.is-ready > :nth-child(3) { animation-delay: 0.1s; }
+@keyframes dp-up { from { opacity: 0; transform: translateY(10px) scale(0.98, 0.9); } }
+
+/* ---------- made for a thumb ---------- */
+.dp-nine { position: absolute; left: 50%; top: 20px; translate: -50% 0; display: grid; grid-template-columns: repeat(3, 58px); gap: 9px 14px; }
+.dp-nine button { position: relative; width: 58px; height: 58px; padding: 0; border: 0; background: none; color: #fff; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.dp-nine button::before { content: ''; position: absolute; inset: 0; border-radius: 50%; border: 1.5px dashed rgba(255, 255, 255, 0.24); transition: opacity 0.2s; }
+.dp-nine button::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: var(--behind-round, 18px); background: linear-gradient(#5b7bff, #3a59dd); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3); scale: 0.32; transition: scale 0.5s var(--behind-spring); }
+.dp-nine button { z-index: 0; }
+.dp-nine svg { width: 24px; height: 24px; display: block; margin: auto; scale: 0.34; transition: scale 0.5s var(--behind-spring); }
+.dp-nine .is-big::before { opacity: 0; } .dp-nine .is-big::after, .dp-nine .is-big svg { scale: 1; }
+.dp-thumb { position: absolute; left: 0; top: 0; width: 50px; height: 50px; margin: -25px 0 0 -25px; border-radius: 50%; background: rgba(255, 255, 255, 0.34); box-shadow: 0 0 0 1.5px rgba(255, 255, 255, 0.7); opacity: 0; pointer-events: none; transition: translate 0.15s cubic-bezier(0.4, 0, 0.3, 1), opacity 0.2s; }
+.dp-thumb.is-on { opacity: 1; }
+
+/* ---------- a test copy first ---------- */
+.dp-track { position: absolute; left: 16px; right: 16px; top: 34px; height: 170px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; display: grid; grid-template-columns: 0.55fr repeat(4, 1fr); -webkit-tap-highlight-color: transparent; }
+.dp-track::before { content: ''; position: absolute; left: 0; right: 0; top: 112px; height: 2px; border-radius: 1px; background: rgba(255, 255, 255, 0.14); }
+.dp-gate { position: relative; grid-column: calc(var(--i) + 2); display: grid; justify-items: center; align-content: start; }
+.dp-gate i { position: relative; display: block; width: 46px; height: 36px; margin-top: 6px; border-radius: 12px; background: rgba(255, 255, 255, 0.07); box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.12); color: transparent; transition: background 0.2s, color 0.2s; }
+.dp-gate svg { position: absolute; inset: 6px 11px; width: 24px; height: 24px; stroke-width: 3 !important; }
+.dp-gate svg + svg { opacity: 0; }
+.dp-gate.is-good i { background: var(--lime); color: #1a2700; animation: dp-bump 0.42s both; }
+.dp-gate.is-bad i { background: #f9667a; color: #fff; animation: dp-shake 0.42s both; } .dp-gate.is-bad svg { opacity: 0; } .dp-gate.is-bad svg + svg { opacity: 1; }
+@keyframes dp-bump { 0% { transform: none; } 30% { transform: scale(1.18, 0.82); } 62% { transform: scale(0.95, 1.07); } 100% { transform: none; } }
+@keyframes dp-shake { 0%, 100% { transform: none; } 20% { transform: translateX(-6px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-3px); } }
+.dp-gate small { position: absolute; top: 126px; font-size: 14px; font-weight: 520; line-height: 1; color: var(--behind-ink-2); white-space: nowrap; }
+/* the pilot: a place in the ground that lights once the change is in it */
+.dp-gate:nth-of-type(4) i { width: 54px; height: 54px; margin-top: 59px; border-radius: 14px; background: rgba(255, 255, 255, 0.04); box-shadow: inset 0 0 0 1.5px rgba(255, 255, 255, 0.2); }
+.dp-gate:nth-of-type(4) i::after { content: ''; position: absolute; inset: -60%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 170, 110, 0.6), transparent); opacity: 0; transition: opacity 0.4s; }
+.is-out .dp-gate:nth-of-type(4) i::after { opacity: 1; } .is-out .dp-gate:nth-of-type(4) small { color: #ffbd8a; }
+.dp-change { position: absolute; left: -17px; top: 77px; width: 34px; height: 34px; border-radius: 9px; background: #fff; box-shadow: inset 0 -5px 8px -4px rgba(60, 70, 140, 0.4); transform-origin: 50% 100%; transition: background 0.25s; }
+.dp-change.is-off { background: #ffc58c; } .is-out .dp-change { background: #ffcf9a; }
+
+@container behind (max-width: 899.9px) {
+  .dp-fan { top: 84px; } .dp-win { width: 46%; left: calc(var(--i) * 13.5%); }
+  .dp-chips { gap: 5px; left: 14px; right: 14px; } .dp-chips .behind__key { padding: 0 11px; font-size: 14px; }
+  .dp-bars { --tall: 78px; } .dp-sum { top: 72px; left: 20px; font-size: 34px !important; }
+}

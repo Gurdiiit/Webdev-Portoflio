@@ -6,6 +6,9 @@ import '../../src/style.css';
 import '../../src/sites/looks.css';
 import words from '../../src/sites/daybreak.words.js';
 import { createTour } from '../../src/sites/tour.js';
+import { createHours } from '../../src/sites/hours.js';
+import { createBehind } from '../../src/sites/behind.js';
+import * as pictures from '../../src/sites/daybreak.pictures.js';
 import { createMorning } from '../../src/sites/morning.js';
 
 const root = document.documentElement, looks = [...document.querySelectorAll('[data-look-is]')];
@@ -23,6 +26,8 @@ const asked = () => { const look = location.hash.slice(1); wear(GROUND[look] ? l
 asked(); addEventListener('hashchange', asked);
 
 createTour(document.querySelector('#tour'), words);
+createHours(document.querySelector('#hours'), words.result);
+createBehind(document.querySelector('#behind'), words.behind, { pictures });
 createMorning(document.querySelector('#morning'), words.mornings);
 
 // the one main button: it hops when something has been done, and says what it was

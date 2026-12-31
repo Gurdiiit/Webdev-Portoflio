@@ -1,0 +1,54 @@
+/* How a project was made (behind.js). It measures itself, not the window. */
+.behind {
+  /* what a look may change */
+  --behind-ink: var(--ink, #eef0f6);
+  --behind-ink-2: color-mix(in srgb, var(--behind-ink) 68%, transparent);
+  --behind-label: 560 15px/1.3 var(--sans, system-ui, sans-serif);
+  --behind-text: 400 clamp(18px, 1.7cqw, 21px)/1.45 var(--sans, system-ui, sans-serif);
+  --behind-head: 600 clamp(19px, 1.7cqw, 22px)/1.25 var(--sans, system-ui, sans-serif);
+  --behind-small: 400 16px/1.45 var(--sans, system-ui, sans-serif);
+  --behind-tile: #12151f; --behind-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.07);
+  --behind-radius: 22px;
+  --behind-key: rgba(255, 255, 255, 0.09); --behind-key-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.1); --behind-key-radius: 999px;
+  --behind-key-on: #fff; --behind-key-on-ink: #0d1323;
+  --behind-press: 1.08 0.8;
+  --behind-spring: cubic-bezier(0.3, 1.5, 0.5, 1);
+  --behind-bleed: 0px;                       /* the page's side margin, so the row of tiles can run off a phone's edge */
+  container: behind / inline-size;
+  color: var(--behind-ink);
+}
+.behind :is(h2, h3, h4, p, ul, li) { margin: 0; padding: 0; list-style: none; }
+.behind :where(.behind__title) { font-size: clamp(32px, 4.6cqw, 62px); line-height: 1.05; }
+.behind__in { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: clamp(28px, 3.4cqw, 48px) clamp(16px, 1.7cqw, 24px); margin-top: clamp(28px, 3.4cqw, 48px); }
+.behind__part { grid-column: span 4; display: grid; gap: 10px; align-content: start; padding-top: 18px; border-top: 1px solid color-mix(in srgb, var(--behind-ink) 16%, transparent); }
+.behind__part h3 { font: var(--behind-label); color: var(--behind-ink-2); }
+.behind__part p { font: var(--behind-text); text-wrap: pretty; }
+.has-tiles :is(.behind__job, .behind__how) { grid-column: span 6; }
+.has-tiles :is(.behind__made, .behind__result) { grid-column: 1 / -1; }
+.behind__made ul { display: flex; flex-wrap: wrap; gap: 6px 18px; font: var(--behind-text); }
+
+.behind__tiles { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; gap: clamp(16px, 1.7cqw, 24px); }
+.behind__tile { grid-column: span 4; display: flex; flex-direction: column; border-radius: var(--behind-radius); background: var(--behind-tile); box-shadow: var(--behind-edge); overflow: hidden; overflow: clip; }
+.behind__tile:nth-child(1) { grid-column: span 7; } .behind__tile:nth-child(2) { grid-column: span 5; }
+.behind__picture { position: relative; height: 230px; }
+.behind__tile:nth-child(-n + 2) .behind__picture { height: 290px; }
+.behind__say { padding: 6px 24px 26px; }
+.behind__say h4 { font: var(--behind-head); letter-spacing: -0.015em; }
+.behind__say p { margin-top: 6px; font: var(--behind-small); color: var(--behind-ink-2); text-wrap: pretty; }
+.is-plain .behind__picture { display: none; } .is-plain .behind__say { padding-top: 24px; }
+
+/* keys inside the pictures, in the look's own shape */
+.behind__key { height: 40px; padding: 0 15px; border: 0; border-radius: var(--behind-key-radius); background: var(--behind-key); box-shadow: var(--behind-key-edge); color: inherit; font: var(--behind-small); font-size: 15px; font-weight: 560; line-height: 1; white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent; transition: scale 0.4s var(--behind-spring), background 0.2s, color 0.2s; }
+.behind__key:active { scale: var(--behind-press); transition-duration: 0.09s; }
+.behind__key[aria-checked='true'], .behind__key[aria-selected='true'] { background: var(--behind-key-on); color: var(--behind-key-on-ink); }
+
+@container behind (max-width: 899.9px) {
+  .behind__part, .has-tiles .behind__part { grid-column: 1 / -1; }
+  .behind__in { gap: 26px 16px; }
+  /* a row to swipe, with the next one showing at the edge */
+  .behind__tiles { display: flex; gap: 12px; margin: 0 calc(var(--behind-bleed) * -1); padding: 0 var(--behind-bleed) !important; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding: 0 var(--behind-bleed); scrollbar-width: none; }
+  .behind__tiles::-webkit-scrollbar { display: none; }
+  .behind__tile { flex: none; width: min(82%, 380px); scroll-snap-align: start; scroll-snap-stop: always; }
+  .behind__tile .behind__picture, .behind__tile:nth-child(-n + 2) .behind__picture { height: 250px; }
+  .behind__say { padding: 4px 20px 22px; }
+}

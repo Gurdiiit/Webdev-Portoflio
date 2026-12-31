@@ -44,7 +44,7 @@ export const scene = {
   frag: `
 uniform vec4 uDrop,uPill,uBowl,uString; uniform float uSplit,uNeck,uLift;
 const vec3 GROUND=vec3(.0784,.0863,.1137);
-vec3 ramp(float t){t=clamp(t,0.,.9999)*4.;const vec3 c[5]=vec3[5](vec3(.60,.72,1.),vec3(.745,.70,1.),vec3(.93,.70,.96),vec3(1.,.735,.81),vec3(1.,.85,.68));int i=int(t);float f=fract(t);return mix(c[i],c[min(i+1,4)],f);}
+vec3 ramp(float t){t=clamp(t,0.,.9999)*4.;const vec3 c[5]=vec3[5](vec3(.62,.735,1.),vec3(.80,.755,1.),vec3(1.,.765,.835),vec3(1.,.80,.755),vec3(1.,.88,.73));int i=int(t);float f=fract(t);return mix(c[i],c[min(i+1,4)],f);}
 float ball(vec2 p){vec2 q=(p-uDrop.xy)/uDrop.zw;return (length(q)-8.)*min(uDrop.z,uDrop.w);}
 vec2 bend(vec2 p,vec4 k,float x){return vec2((p.x-x-k.x)/k.z+x,(p.y-16.-k.y)/k.w+16.);}
 float pill(vec2 p){p=bend(p,uPill,1.5);return (length(p-vec2(1.5,clamp(p.y,1.5,14.5)))-1.5)*min(uPill.z,uPill.w);}
@@ -87,18 +87,19 @@ void main(){
     float flow=.05*sin(t*.7+p.y*.25)+.06*(mist(p*.16+t*.10)-.5);
     vec3 base=ramp(axis+n.x*.07+n.y*.10+flow);
     float lit=dot(n,normalize(vec3(-.42,-.70,.58)));
-    vec3 deep=base*mix(vec3(1.),base,.85)*vec3(.80,.77,.94);
+    vec3 deep=base*mix(vec3(1.),base,.7)*vec3(.80,.78,.90);
     vec3 cc=mix(deep,base,smoothstep(-.45,.75,lit));
     cc+=base*.07*smoothstep(.2,1.,lit);
     // light that has come through it, gathered on the far side
     float thru=clamp(dot(n,normalize(vec3(.40,.66,.50))),0.,1.);
-    cc+=ramp(axis+.22)*pow(thru,3.)*.34;
+    cc+=ramp(axis+.22)*pow(thru,3.)*.24;
     // the edge turned to the sky, and the window it reflects
     float edge=pow(1.-n.z,2.6);
     cc+=vec3(.93,.95,1.)*edge*smoothstep(-.25,.7,lit)*mix(.55,.36,uSplit);
     float win=dot(n,normalize(vec3(-.36,-.60,.715)));
     cc+=vec3(1.)*(.62*smoothstep(.962,.988,win)+.16*smoothstep(.80,.99,win));
     float win2=dot(n,normalize(vec3(.46,.62,.63)));cc+=vec3(1.,.95,.9)*.16*smoothstep(.965,.99,win2);
+    cc=mix(cc,1.-exp(-cc*1.55),smoothstep(.75,1.25,max(cc.r,max(cc.g,cc.b)))*.6);
     col=mix(col,min(cc,vec3(1.)),cov);
   }
   frag=vec4(finish(col,px),1.);

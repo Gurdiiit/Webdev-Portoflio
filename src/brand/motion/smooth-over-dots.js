@@ -118,6 +118,9 @@ void main(){
   if(k==2){float set=uRest*(1.-smoothstep(.9,1.,abs(s)))*step(c,-.98);disc=mix(disc,dawn,set);}
   float show=one?uIn:1.-uAlone;
   float cov=(1.-smoothstep(-aa,aa,body))*show*(k==1?1.-smoothstep(.02,.45,uMelt):1.);
+  // at rest the wall steps back: calm behind the menu, the name and the edges
+  float calm=mix(1.,mix(.30,1.,exp(-dot(dc,dc)*.0060))*mix(.45,1.,smoothstep(.02,.16,v.y)*smoothstep(.02,.20,1.-v.y)),uRest*(k==0?1.:0.)*step(.92,c));
+  disc=mix(GROUND,disc,calm);
   col=mix(col,disc,cov);
   // the smooth half: its discs swell into each other and stop at the curve of the D
   float D=letterD(p),top=max(D,p.y-7.88);

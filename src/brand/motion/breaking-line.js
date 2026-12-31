@@ -21,7 +21,7 @@ export const scene = {
         uReach: mix(-40, 40, inOut(span(t, 0.05, T.line))),
         uSlope: [0.75 * swing + hand - (live.wide || 0) * 0.12, 0.92 * swing + hand + (live.wide || 0) * 0.16],
         uGap: open * (1 + (live.wide || 0) * 0.5),
-        uFlash: flash + (live.wide || 0) * 0.35,
+        uFlash: flash + (live.wide || 0) * 0.16,
         uLit: out(span(b, 0.03, 1.15), 2) * 19,
         uBeam: smooth(span(b, 0, 0.5)),
         uRim: smooth(span(t, 0.1, 0.8)),
@@ -66,11 +66,14 @@ void main(){
   vec2 door=vec2(4.,10.5)+dir*8.6,r=p-door;float rl=length(r)+.001,ang=atan(dot(r,vec2(-dir.y,dir.x)),dot(r,dir));
   float air=.72+.62*mist(p*.42-dir*uTime*.42)*smoothstep(0.,5.,far);
   float fan=exp(-ang*ang/.10)*smoothstep(-.2,.8,far),wide=exp(-ang*ang/.62)*smoothstep(-.4,1.6,far);
-  vec3 sky=mix(mix(PALE,DAWN,smoothstep(0.,6.,rl)),mix(DEEP,HAZE,smoothstep(11.,26.,rl)),smoothstep(4.,17.,rl));
+  vec3 sky=mix(mix(vec3(1.,.86,.70),DAWN,smoothstep(0.,5.,rl)),mix(DEEP,HAZE,smoothstep(11.,26.,rl)),smoothstep(4.,17.,rl));
   float strong=uBeam*(1.+2.2*uFlash);
-  col+=sky*beamR*strong*air*(.50*exp(-far*.055)+.62*exp(-far*.42));
-  col+=sky*fan*strong*air*.17*exp(-rl*.050);
-  col+=mix(DAWN,HAZE,smoothstep(2.,20.,rl))*wide*strong*.085*exp(-rl*.040);
+  vec3 dawn=sky*beamR*strong*air*(.50*exp(-far*.055)+.80*exp(-far*.40));
+  dawn+=sky*fan*strong*air*.17*exp(-rl*.050);
+  dawn+=mix(DAWN,HAZE,smoothstep(2.,20.,rl))*wide*strong*.085*exp(-rl*.040);
+  // bright light keeps its colour instead of burning out to white
+  float top=max(dawn.r,max(dawn.g,dawn.b));dawn*=top>.55?(.55+.42*(1.-exp((.55-top)/.42)))/top:1.;
+  col+=dawn;
   col+=DEEP*beamL*uBeam*.35*exp(-far*.5)*(1.-bend);
   // the blocks: dark with a moonlit edge, then the light crosses them
   float ds=-wall,front=1.-smoothstep(uLit-3.2,uLit,ds);

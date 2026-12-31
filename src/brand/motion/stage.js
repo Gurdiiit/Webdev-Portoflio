@@ -18,7 +18,7 @@ vec3 finish(vec3 c,vec2 px){return c+(hash(px+fract(uTime)*61.)-.5)/200.;}
 export class Stage {
   // canvas: where to draw. scene: { frag, end, look(t, live) → uniforms, letters?(t) }
   constructor(canvas, scene, { sharp = 2, auto = true } = {}) {
-    Object.assign(this, { canvas, scene, sharp });
+    Object.assign(this, { canvas, scene, sharp, rate: 1, pace: { n: 0, sum: 0, was: 0, from: sharp } });
     this.t = this.top = 0; this.live = { x: 0, y: 0, on: 0, down: 0, now: 0 };
     const film = new URLSearchParams(location.search).has('film');
     const gl = this.gl = canvas.getContext('webgl2', { alpha: false, antialias: false, depth: false, powerPreference: 'high-performance', preserveDrawingBuffer: film });
@@ -90,12 +90,22 @@ export class Stage {
     if (this.going || this.dead || !this.gl) return; this.going = true; this.last = 0;
     const step = (now) => {
       if (!this.going) return;
-      const dt = this.last ? Math.min(0.05, (now - this.last) / 1000) : 0; this.last = now;
+      const real = this.last ? (now - this.last) / 1000 : 0, dt = Math.min(0.05, real) * this.rate; this.last = now;
       if (this.back) { const r = this.back; r.k = Math.min(1, r.k + dt / r.s); this.t = r.a + (r.b - r.a) * r.k * r.k * (3 - 2 * r.k); if (r.k === 1) this.back = null; } else if (this.played) this.t += dt;
       this.live.now = this.t; this.top = Math.max(this.top || 0, this.t);
-      this.scene.feel?.(dt, this.live, this.frame()); this.draw(); this.id = requestAnimationFrame(step);
+      this.scene.feel?.(dt, this.live, this.frame()); this.draw(); this.ease(real); this.id = requestAnimationFrame(step);
     };
     this.id = requestAnimationFrame(step);
+  }
+  // when frames keep coming late, draw a little less sharply. If that does not help, the phone is
+  // saving battery and not struggling, so put the sharpness back and leave it alone.
+  ease(real) {
+    if (!real || real > 0.25 || this.settled) return;
+    const p = this.pace; p.n++; p.sum += real; if (p.n < 30) return;
+    const mean = p.sum / p.n; p.n = p.sum = 0;
+    if (p.was && mean > p.was * 0.85) { this.sharp = p.from; this.settled = true; this.size(); return; }
+    p.was = 0;
+    if (mean > 1 / 50 && this.ratio > 1) { p.was = mean; p.from = this.sharp; this.sharp = Math.max(1, this.ratio - 0.4); this.size(); }
   }
   stop() { this.going = false; cancelAnimationFrame(this.id); }
   end() { this.stop(); this.sizer?.disconnect(); this.eye?.disconnect(); this.gl?.getExtension('WEBGL_lose_context')?.loseContext(); }

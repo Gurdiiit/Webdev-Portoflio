@@ -1,4 +1,5 @@
 import { defineConfig } from 'vite';
+import { talkForm } from './src/talk/build.js';
 
 // Set by Cloudflare while it builds; empty on a computer of ours.
 const env = process.env;
@@ -39,7 +40,7 @@ export default defineConfig(({ mode }) => ({
   base: './',
   // __LIVE__: the version visitors get, without the panel for trying accent colours
   define: { __GROUP__: mode === 'group', __LIVE__: LIVE },
-  plugins: [linkPreview],
+  plugins: [talkForm, linkPreview],
   build: {
     outDir: mode === 'group' ? 'dist-group' : 'dist',
     target: 'es2022',
@@ -47,7 +48,7 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 900,
     rollupOptions: {
       // khadi.html is the Khadi India hero as its own page; the Khadi mini site frames it
-      input: { main: 'index.html', khadi: 'khadi.html', lost: '404.html' },
+      input: { main: 'index.html', khadi: 'khadi.html', lost: '404.html', contact: 'contact/index.html' },
     },
   },
 }));

@@ -1,0 +1,84 @@
+/* The window the short form opens in. On a phone it stands at the foot of the screen, where
+   the thumb is; on a computer it stands in the corner the lime button lives in. */
+@layer tk.base, tk.look;
+
+.tk-lock { overflow: hidden; }
+.is-away { visibility: hidden; }
+
+@layer tk.base {
+  .tk-sheet {
+    position: fixed; inset: auto 8px calc(8px + max(var(--kb, 0px), env(safe-area-inset-bottom, 0px))) 8px;
+    width: auto; max-width: 480px; height: auto; max-height: none; margin: 0 auto; padding: 0; border: 0;
+    background: none; color: var(--tk-ink); overflow: visible;
+    overscroll-behavior: contain;
+  }
+  .tk-sheet::backdrop { background: none; }
+  .tk-veil { position: fixed; inset: -100px; opacity: 0; transition: opacity 0.28s; }
+  .is-on > .tk-veil { opacity: 1; }
+  .tk-sheet__skin { position: absolute; left: 0; top: 0; will-change: transform, width, height; }
+  .tk-sheet__form { position: relative; display: flex; flex-direction: column; max-height: calc(100vh - 24px - var(--kb, 0px)); max-height: calc(100dvh - 24px - var(--kb, 0px)); }
+  .tk-sheet__form > * { transition: opacity 0.12s; }
+  .is-going .tk-sheet__form > :not(.tk-sheet__foot), .is-going .tk-all { opacity: 0; }
+
+  .tk-sheet__top { flex: none; display: flex; align-items: flex-start; gap: 8px; padding: 12px 12px 0 16px; }
+  .tk-sheet__count { flex: 1; align-self: center; padding-bottom: 3px; font-size: var(--tk-t-label); color: var(--tk-soft); font-variant-numeric: tabular-nums; }
+  .tk-sheet__steps { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 10px 16px 18px; scrollbar-width: none; }
+  .tk-sheet__steps::-webkit-scrollbar { display: none; }
+  .tk-step > .tk-title { margin-bottom: 14px; }
+  .tk-stack { display: grid; gap: 14px; }
+  .tk-stack > * { min-width: 0; }
+  .tk-where:not(:has(> :not([hidden]))) { display: none; }
+  .tk-carried { padding: 0 2px; font-size: var(--tk-t-small); color: var(--tk-soft); }
+
+  .tk-sofar { display: flex; flex-wrap: wrap; gap: 6px; margin: -4px 0 16px; }
+  .tk-sofar:empty { display: none; }
+  .tk-chip { position: relative; display: block; padding-bottom: 2px !important; border-radius: 999px; --tk-press: 1.5px; }
+  .tk-chip::before { content: ''; position: absolute; inset: 2px 0 0; border-radius: inherit; }
+  .tk-chip::after { content: ''; position: absolute; inset: -5px -2px; }
+  .tk-chip > [data-face] { position: relative; display: block; padding: 5px 12px 6px; border-radius: inherit; font-size: 13.5px; line-height: 1.2; font-weight: 540; letter-spacing: -0.012em; white-space: nowrap; }
+
+  .tk-sheet__foot { flex: none; position: relative; display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; padding: 0 12px 12px 18px; min-height: 67px; }
+  .tk-sheet__foot > .tk-go { margin-left: auto; }
+  .tk-all { align-self: center; padding: 12px 0; font-size: var(--tk-t-small); color: var(--tk-soft); text-decoration: underline; text-decoration-color: rgba(238, 240, 246, 0.24); text-underline-offset: 4px; white-space: nowrap; }
+  .tk-problem { flex: 1; align-self: center; font-size: var(--tk-t-small); line-height: 1.25; color: var(--tk-wrong); }
+  .tk-problem:empty { display: none; }
+  .tk-problem:not(:empty) + .tk-all { display: none; }
+  .tk-go__face { overflow: hidden; }
+  .tk-go__say { white-space: nowrap; }
+  .tk-go__old { position: absolute; left: 22px; white-space: nowrap; }
+  .is-busy .tk-go__dot { animation: tk-busy 0.7s ease-in-out infinite alternate; }
+
+  .tk-after__text { color: var(--tk-soft); margin-top: -6px; max-width: 34ch; }
+  .tk-after__more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
+  /* the rim */
+  .tk-rim { position: absolute; left: 30px; right: 30px; top: 0; height: 0; pointer-events: none; }
+  .tk-rim::before { content: ''; position: absolute; left: 0; right: 0; top: -0.75px; height: 1.5px; transform: scaleX(var(--fill, 0)); }
+  .tk-rim b { position: absolute; left: 50%; top: 0; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; }
+
+  /* typing on a phone: only what is being filled in, and the button */
+  .is-typing .tk-letter, .is-typing .tk-sofar { display: none; }
+
+  @media (min-width: 760px) {
+    .tk-sheet { inset: auto 24px 24px auto; width: 464px; margin: 0; }
+  }
+  /* a short window: the keys lie down */
+  @media (max-height: 700px) {
+    .tk-sheet { --tk-t-title: 25px; }
+    .tk-sheet .tk-key:not(.tk-key--wide) .tk-key__face { min-height: 66px; flex-direction: row-reverse; align-items: center; padding: 10px 12px 10px 14px; }
+    .tk-sheet .tk-key:not(.tk-key--wide) .tk-key__art, .tk-sheet .tk-key:not(.tk-key--wide) .tk-key__art svg { height: 24px; }
+    .tk-sheet .tk-key:not(.tk-key--wide) .tk-tick { display: none; }
+    .tk-sheet .tk-key__name { --tk-t-name: 14.5px; }
+  }
+  @keyframes tk-busy { from { transform: translateX(-3px) scale(0.8); } to { transform: translateX(3px) scale(1.15); } }
+}
+@layer tk.look {
+  .tk-veil { background: var(--tk-veil); }
+  .tk-sheet__skin { background: var(--tk-panel); box-shadow: inset 0 0 0 1px var(--tk-ring), var(--tk-shade); }
+  .tk-rim::before { background: linear-gradient(90deg, var(--tk-light-a), #fff 50%, var(--tk-light-b)); box-shadow: 0 0 16px 2px color-mix(in srgb, var(--tk-light-a) 50%, transparent), 0 6px 30px 4px color-mix(in srgb, var(--tk-light-a) 16%, transparent); }
+  .tk-rim b { background: #fff; box-shadow: 0 0 9px 2px var(--tk-light-a); }
+  .tk-rim b + b { box-shadow: 0 0 9px 2px var(--tk-light-b); }
+  .tk-chip { color: var(--tk-on-ink); }
+  .tk-chip::before { background: var(--tk-on-edge); }
+  .tk-chip > [data-face] { background: var(--tk-on); }
+}

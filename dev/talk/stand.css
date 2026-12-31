@@ -1,0 +1,14 @@
+/* A stand-in for the rest of the site, only to try the contact form on. Not part of it. */
+@import '../../src/talk/talk.css';
+@font-face { font-family: 'Geist'; src: url('../../src/assets/fonts/geist-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
+:root { color-scheme: dark; --ground: oklch(0.19 0.01 270); }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--ground); color: #eef0f6; font-family: 'Geist', system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
+.s-nav { position: sticky; top: 0; z-index: 5; display: flex; justify-content: space-between; align-items: center; height: 58px; padding: 0 20px; font-size: 15px; letter-spacing: -0.01em; }
+.s-nav a { color: inherit; text-decoration: none; } .s-nav nav { display: flex; gap: 18px; } .s-nav nav a { color: rgba(238,240,246,.64); }
+.s-hero { min-height: 82svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 20px 110px; background: radial-gradient(120% 60% at 50% 46%, rgba(205,214,255,.2), rgba(255,225,204,.07) 44%, transparent 62%); }
+.s-hero h1 { margin: 0; max-width: 12ch; font-size: clamp(44px, 5.6vw, 88px); line-height: .98; letter-spacing: -.045em; font-weight: 520; }
+.s-hero p { margin: 18px 0 0; color: rgba(238,240,246,.64); font-size: 17px; }
+.s-end { padding: 80px 20px 140px; }
+.s-talk { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); z-index: 6; text-decoration: none; }

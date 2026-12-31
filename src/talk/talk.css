@@ -1,0 +1,329 @@
+/* The contact form. Two layers: tk.base is how things are laid out and what each state
+   means, tk.look is one look for it (Moonlight). A design gives the form its own look by
+   setting the --tk-* values below on .tk, or by writing plain rules, which always win over
+   both layers. See README.md. */
+@layer tk.base, tk.look;
+
+/* how far the dots a line is written with have grown (see "writing", at the end) */
+@property --tk-dot { syntax: '<number>'; inherits: false; initial-value: 1; }
+@property --tk-ink-at { syntax: '<percentage>'; inherits: false; initial-value: 130%; }
+
+@layer tk.look {
+  .tk {
+    /* words */
+    --tk-font: var(--sans, 'Geist', system-ui, sans-serif);
+    --tk-t-title: 28px; --tk-t-value: 17px; --tk-t-name: 15.5px; --tk-t-label: 13px; --tk-t-small: 14px;
+    --tk-ink: #eef0f6;
+    --tk-soft: rgba(238, 240, 246, 0.64);
+    --tk-faint: rgba(238, 240, 246, 0.36);
+    /* the window the short form lives in */
+    --tk-panel: linear-gradient(180deg, oklch(0.235 0.013 270), oklch(0.195 0.012 270) 60%);
+    --tk-ring: rgba(238, 240, 246, 0.1);
+    --tk-shade: 0 40px 90px -30px rgba(0, 0, 0, 0.8), 0 8px 30px -8px rgba(0, 0, 0, 0.5);
+    --tk-veil: rgba(8, 9, 13, 0.76);
+    /* something raised: its face, the edge you see under it, the light along its top */
+    --tk-face: linear-gradient(180deg, oklch(0.335 0.014 270), oklch(0.285 0.014 270));
+    --tk-top: rgba(255, 255, 255, 0.16);
+    --tk-edge: oklch(0.165 0.012 270);
+    --tk-under: 0 12px 18px -12px rgba(0, 0, 0, 0.85);
+    --tk-depth: 5px; --tk-press: 4px; --tk-latched: 3px;
+    /* the same thing, on */
+    --tk-on: linear-gradient(180deg, #fafbff, #dde4fa);
+    --tk-on-ink: #10131c;
+    --tk-on-soft: rgba(16, 19, 28, 0.6);
+    --tk-on-edge: #8f9bc6;
+    --tk-on-top: #fff;
+    /* something sunk in, waiting to be filled */
+    --tk-well: rgba(0, 0, 0, 0.28);
+    --tk-well-ring: rgba(238, 240, 246, 0.1);
+    /* the line of light and its two ends */
+    --tk-light-a: #cdd6ff; --tk-light-b: #ffe1cc;
+    /* the one loud button */
+    --tk-go: linear-gradient(180deg, #dcff5c, #c9f72c); --tk-go-ink: #11140a; --tk-go-edge: #7d9c12;
+    --tk-go-glow: rgba(210, 255, 58, 0.3);
+    --tk-wrong: #ffb59a;
+    --tk-focus: #d2ff3a;
+    /* the slip the message is written on */
+    --tk-paper: linear-gradient(180deg, #fbfcff, #e6ebfb); --tk-paper-ink: #151824; --tk-paper-soft: rgba(21, 24, 36, 0.58); --tk-paper-edge: #a3aed3;
+    /* corners */
+    --tk-r-panel: 30px; --tk-r-key: 18px; --tk-r-field: 16px; --tk-r-go: 999px;
+  }
+}
+
+/* ---------- ground rules ---------- */
+@layer tk.base {
+  .tk { color: var(--tk-ink); font-family: var(--tk-font); font-size: var(--tk-t-value); line-height: 1.35; -webkit-font-smoothing: antialiased; -webkit-tap-highlight-color: transparent; }
+  .tk *, .tk *::before, .tk *::after { box-sizing: border-box; }
+  .tk [hidden] { display: none !important; }
+  .tk :where(h1, h2, h3, p, ul, fieldset, legend) { margin: 0; padding: 0; border: 0; min-width: 0; list-style: none; }
+  .tk :where(button, input, textarea) { font: inherit; color: inherit; letter-spacing: inherit; }
+  .tk :where(button) { appearance: none; border: 0; background: none; padding: 0; margin: 0; cursor: pointer; text-align: left; touch-action: manipulation; }
+  .tk :where(a) { color: inherit; text-decoration: none; }
+  .tk :focus-visible { outline: 2px solid var(--tk-focus); outline-offset: 3px; }
+  .tk [data-title]:focus { outline: none; }
+  .tk [data-press] { cursor: pointer; user-select: none; -webkit-user-select: none; }
+  .tk [data-face] { will-change: transform; }
+  .tk-label { display: block; font-size: var(--tk-t-label); line-height: 1.3; color: var(--tk-soft); letter-spacing: -0.003em; }
+  .tk-title { font-size: var(--tk-t-title); font-weight: 520; line-height: 1.08; letter-spacing: -0.034em; text-wrap: balance; }
+}
+
+/* ---------- raised things ---------- */
+/* The edge stays where it is and the face moves on top of it, so nothing but a transform
+   changes while something is pressed. */
+@layer tk.base {
+  .tk-key, .tk-drop__lid, .tk-go, .tk-small, .tk-round, .tk-quick { position: relative; display: block; padding-bottom: var(--tk-depth); border-radius: var(--r); }
+  .tk-key::before, .tk-drop__lid::before, .tk-go::before, .tk-small::before, .tk-round::before, .tk-quick::before {
+    content: ''; position: absolute; inset: var(--tk-depth) 0 0; border-radius: inherit;
+  }
+  .tk-key__face, .tk-drop__face, .tk-go__face, .tk-small > [data-face], .tk-round > [data-face], .tk-quick > [data-face] { position: relative; display: flex; border-radius: inherit; transform-origin: 50% 100%; }
+  .tk-key { --r: var(--tk-r-key); }
+  .tk-drop__lid { --r: var(--tk-r-field); }
+  .tk-go { --r: var(--tk-r-go); }
+  .tk-small, .tk-round, .tk-quick { --r: 999px; --tk-depth: 3px; --tk-press: 2.5px; --tk-latched: 2px; }
+}
+@layer tk.look {
+  .tk-key::before, .tk-drop__lid::before, .tk-small::before, .tk-round::before, .tk-quick::before { background: var(--tk-edge); box-shadow: inset 0 0 0 1px var(--tk-ring), var(--tk-under); transition: background-color 0.2s; }
+  .tk-key__face, .tk-drop__face, .tk-small > [data-face], .tk-round > [data-face], .tk-quick > [data-face] {
+    background: var(--tk-face);
+    box-shadow: inset 0 0 0 1px var(--tk-ring), inset 0 1px 0 var(--tk-top);
+  }
+  /* on: the whole face turns to moonlight. The light one is laid over the dark one and only
+     its opacity changes. */
+  .tk-key__face::before, .tk-small > [data-face]::before {
+    content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0;
+    background: var(--tk-on); box-shadow: inset 0 1px 0 var(--tk-on-top), inset 0 -1px 0 rgba(143, 155, 198, 0.35);
+    transition: opacity 0.16s ease-out;
+  }
+  [aria-pressed='true'] > .tk-key__face::before, [aria-pressed='true'] > [data-face]::before { opacity: 1; }
+  .tk-key[aria-pressed='true']::before, .tk-small[aria-pressed='true']::before { background: var(--tk-on-edge); }
+  .tk-key[aria-pressed='true'], .tk-small[aria-pressed='true'] { color: var(--tk-on-ink); }
+}
+
+/* ---------- the seven keys ---------- */
+@layer tk.base {
+  .tk-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tk-keys__side { display: grid; gap: 8px; align-content: start; }
+  .tk-keys__for { font-size: var(--tk-t-label); color: var(--tk-soft); padding: 0 2px 2px; }
+  .tk-key { width: 100%; }
+  .tk-key__face { flex-direction: column; justify-content: space-between; gap: 10px; min-height: 106px; padding: 13px 14px 13px; }
+  .tk-key__face > * { position: relative; }
+  .tk-key__art { height: 36px; margin-left: -2px; color: var(--tk-light-a); transition: color 0.16s; }
+  .tk-key__art svg { display: block; height: 36px; width: auto; overflow: visible; }
+  .tk svg .f { fill: currentColor; stroke: none; }
+  .tk svg .s { fill: color-mix(in srgb, currentColor 18%, transparent); }
+  .tk svg .k { stroke-width: 2; }
+  .tk-key__name { font-size: var(--tk-t-name); font-weight: 540; line-height: 1.16; letter-spacing: -0.012em; text-wrap: balance; }
+  .tk-key--wide { grid-column: 1 / -1; }
+  .tk-key--wide .tk-key__face { flex-direction: row; justify-content: flex-start; align-items: center; min-height: 52px; padding: 0 16px 0 12px; gap: 8px; }
+  .tk-key--wide .tk-key__art, .tk-key--wide .tk-key__art svg { height: 24px; }
+  .tk-key[aria-pressed='true'] .tk-key__art { color: var(--tk-on-ink); }
+  /* each drawing plays once as its key goes on: out, a little too far, and back */
+  .was-pressed .tk-key__art :is(.m1, .m2, .m3, .m4) { animation: 0.55s cubic-bezier(0.37, 0, 0.63, 1) both; transform-box: fill-box; }
+  .was-pressed [data-art='store'] .m1 { animation-name: tk-swing; transform-origin: 50% 100%; }
+  .was-pressed [data-art='store'] .m2 { animation-name: tk-smile; transform-origin: 50% 0; animation-delay: 0.05s; }
+  .was-pressed [data-art='landing'] .m1 { animation-name: tk-click; transform-origin: 50% 50%; }
+  .was-pressed [data-art='website'] .m1 { animation-name: tk-swap-a; }
+  .was-pressed [data-art='website'] .m2 { animation-name: tk-swap-b; }
+  .was-pressed [data-art='website'] .m3 { animation-name: tk-swap-b; animation-delay: 0.05s; }
+  .was-pressed [data-art='dashboard'] :is(.m1, .m2, .m3, .m4) { animation-name: tk-rise; transform-origin: 50% 100%; }
+  .was-pressed [data-art='dashboard'] .m2 { animation-delay: 0.04s; } .was-pressed [data-art='dashboard'] .m3 { animation-delay: 0.08s; } .was-pressed [data-art='dashboard'] .m4 { animation-delay: 0.12s; }
+  .was-pressed [data-art='systems'] .m1 { animation: tk-hand 0.8s cubic-bezier(0.45, 0, 0.3, 1) both; }
+  .was-pressed [data-art='automation'] .m1 { animation: tk-run 0.8s cubic-bezier(0.5, 0, 0.3, 1) both; }
+  .was-pressed [data-art='other'] .m1 { animation: tk-spin 0.6s cubic-bezier(0.3, 1.3, 0.5, 1) both; transform-origin: 50% 50%; }
+  @keyframes tk-swing { 25% { transform: rotate(-16deg); } 52% { transform: rotate(11deg); } 78% { transform: rotate(-4deg); } }
+  @keyframes tk-smile { 30% { transform: scaleY(0.4); } 62% { transform: scaleY(1.24); } }
+  @keyframes tk-click { 28% { transform: scale(1.1, 0.62); } 58% { transform: scale(0.94, 1.14); } 80% { transform: scale(1.02, 0.97); } }
+  @keyframes tk-swap-a { 40%, 60% { transform: translateX(17px) scale(1.06, 0.95); } }
+  @keyframes tk-swap-b { 40%, 60% { transform: translateX(-17px) scale(1.06, 0.95); } }
+  @keyframes tk-rise { 0% { transform: scaleY(0.1); } 45% { transform: scaleY(1.16); } 72% { transform: scaleY(0.95); } }
+  @keyframes tk-hand { 0%, 10% { transform: none; } 38%, 52% { transform: translate(14.5px, 6px) rotate(6deg); } 84%, 100% { transform: translate(29px, 0); opacity: 1; } }
+  @keyframes tk-run { 0%, 8% { transform: none; } 40%, 50% { transform: translateX(14.75px); } 86%, 100% { transform: translateX(29.5px); } }
+  @keyframes tk-spin { from { transform: rotate(-120deg) scale(0.7); } }
+
+  /* the tick is drawn, and in a list where the order counts it holds a number instead */
+  .tk-tick { position: absolute; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font: 600 12px/1 var(--tk-font); font-style: normal; opacity: 0; }
+  .tk-key > .tk-key__face > .tk-tick { position: absolute; top: 11px; right: 11px; }
+  .tk-key--wide > .tk-key__face > .tk-tick { top: 50%; margin-top: -11px; right: 14px; }
+  .tk-tick:empty::after { content: ''; width: 9px; height: 5px; margin-top: -2px; border: solid currentColor; border-width: 0 0 1.8px 1.8px; transform: rotate(-45deg); }
+  [aria-pressed='true'] .tk-tick, [aria-selected='true'] .tk-tick { opacity: 1; }
+}
+@layer tk.look {
+  .tk-tick { background: var(--tk-on-ink); color: #f4f6ff; }
+}
+
+/* ---------- one of a few, with a thumb that slides ---------- */
+@layer tk.base {
+  .tk-pick { position: relative; }
+  .tk-months { position: absolute; right: 2px; top: 0; font-size: var(--tk-t-label); line-height: 1.3; }
+  .tk-pick__track { position: relative; display: grid; grid-template-columns: repeat(var(--n), 1fr); margin-top: 8px; border-radius: var(--tk-r-field); padding: 4px; touch-action: pan-y; }
+  .tk-pick__thumb { position: absolute; left: 0; top: 4px; bottom: calc(4px + 3px); width: 0; border-radius: calc(var(--tk-r-field) - 4px); opacity: 0; will-change: transform, width; }
+  .has-value > .tk-pick__track > .tk-pick__thumb { opacity: 1; }
+  .tk-pick__one { position: relative; display: grid; place-items: center; min-height: 48px; padding: 4px 6px 7px; font-size: var(--tk-t-small); font-weight: 520; line-height: 1.12; letter-spacing: -0.012em; text-align: center; text-wrap: balance; cursor: pointer; user-select: none; -webkit-user-select: none; transition: color 0.16s; }
+  .tk-pick__one input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+  .tk-pick__one:has(:focus-visible) { outline: 2px solid var(--tk-focus); outline-offset: -2px; border-radius: calc(var(--tk-r-field) - 4px); }
+}
+@layer tk.look {
+  .tk-pick__track { background: var(--tk-well); box-shadow: inset 0 0 0 1px var(--tk-well-ring), inset 0 2px 5px rgba(0, 0, 0, 0.35); }
+  .tk-pick__thumb { background: var(--tk-on); box-shadow: 0 3px 0 var(--tk-on-edge), 0 8px 14px -6px rgba(0, 0, 0, 0.7), inset 0 1px 0 var(--tk-on-top); }
+  .tk-pick__one.is-on { color: var(--tk-on-ink); }
+}
+
+/* ---------- drop-down ---------- */
+@layer tk.base {
+  .tk-drop { position: relative; }
+  .tk-drop__face { min-height: 62px; flex-direction: column; }
+  .tk-drop__face .tk-label { position: absolute; z-index: 1; left: 16px; right: 44px; top: 10px; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tk-drop__button { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: space-between; gap: 10px; padding: 0 16px 10px; border-radius: inherit; }
+  .tk-drop__value { display: block; min-width: 0; padding: 1px 0; font-weight: 500; letter-spacing: -0.014em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tk-drop__value.is-empty { color: var(--tk-faint); }
+  .tk-drop.is-closing .tk-drop__value, .tk-drop.is-open .tk-drop__value { overflow: visible; }
+  /* two points of light, one above the other; they part when the list opens */
+  .tk-beads { flex: none; position: relative; width: 8px; height: 16px; margin-bottom: 4px; align-self: flex-end; }
+  .tk-beads b { position: absolute; left: 1px; width: 6px; height: 6px; border-radius: 50%; transition: transform 0.28s cubic-bezier(0.3, 1.5, 0.5, 1); }
+  .tk-beads b:first-child { top: 1px; } .tk-beads b:last-child { bottom: 1px; }
+  .is-open > .tk-drop__lid .tk-beads b:first-child { transform: translateY(-3px); }
+  .is-open > .tk-drop__lid .tk-beads b:last-child { transform: translateY(3px); }
+  .is-closing > .tk-drop__lid .tk-beads b { transform: none; }
+
+  .tk-drop.is-open { z-index: 30; }
+  .tk-drop__box { position: absolute; left: var(--left, 0); width: var(--span, 100%); top: 0; z-index: 1; padding-top: 62px; scroll-margin: 84px 0 96px; }
+  .tk-drop__skin { position: absolute; left: 0; top: 0; border-radius: var(--tk-r-field); will-change: width, height; }
+  .is-open > .tk-drop__lid { z-index: 2; pointer-events: none; width: var(--span, 100%); margin-left: var(--left, 0); }
+  .is-open > .tk-drop__lid .tk-drop__button { pointer-events: auto; }
+  .is-open > .tk-drop__lid::before { opacity: 0; }
+  .tk-drop__scroll { position: relative; max-height: min(60vh, 470px); overflow-y: auto; overscroll-behavior: contain; padding: 0 6px 8px; scrollbar-width: none; }
+  .tk-drop__scroll::-webkit-scrollbar { display: none; }
+  .tk-drop__light { position: absolute; left: 6px; right: 6px; top: 0; height: 0; border-radius: 11px; will-change: transform, height; }
+  .tk-drop__list { position: relative; }
+  .tk-option { position: relative; display: grid; align-content: center; min-height: 46px; padding: 8px 44px 8px 10px; border-radius: 11px; cursor: pointer; line-height: 1.2; letter-spacing: -0.014em; }
+  .tk-option__name { justify-self: start; font-weight: 500; }
+  .tk-option small { font-size: var(--tk-t-label); color: var(--tk-soft); margin-top: 2px; letter-spacing: 0; }
+  .tk-option .tk-tick { right: 10px; top: 50%; margin-top: -11px; }
+  .tk-drop__done { display: block; width: 100%; min-height: 44px; margin-top: 4px; text-align: center; font-size: var(--tk-t-small); font-weight: 560; border-radius: 11px; }
+}
+@layer tk.look {
+  .tk-beads b { background: var(--tk-light-a); }
+  .is-open > .tk-drop__lid .tk-beads b { box-shadow: 0 0 8px 2px color-mix(in srgb, var(--tk-light-a) 60%, transparent); }
+  .is-open > .tk-drop__lid .tk-drop__face { background: none; box-shadow: none; }
+  .tk-drop__skin { background: linear-gradient(180deg, oklch(0.335 0.014 270), oklch(0.27 0.014 270)); box-shadow: inset 0 0 0 1px var(--tk-ring), inset 0 1px 0 var(--tk-top), 0 var(--tk-depth) 0 var(--tk-edge), 0 34px 60px -18px rgba(0, 0, 0, 0.8); }
+  .tk-drop__light { background: rgba(238, 240, 246, 0.09); }
+  .tk-option .tk-tick { background: var(--tk-on); color: var(--tk-on-ink); }
+  .tk-drop__done { background: rgba(238, 240, 246, 0.07); }
+}
+
+/* ---------- the line of light ---------- */
+/* Under a text field it starts where the field was touched and runs to both ends. */
+@layer tk.base {
+  .tk-ray { position: absolute; left: 14px; right: 14px; bottom: 0; height: 1.5px; border-radius: 2px; pointer-events: none; transform: scaleX(0); transform-origin: var(--from, 50%) 50%; opacity: 0; transition: transform 0.42s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.2s; }
+  .tk-slot:focus-within .tk-ray, .tk-drop__skin .tk-ray { transform: none; opacity: 1; }
+}
+@layer tk.look {
+  .tk-ray { background: linear-gradient(90deg, var(--tk-light-a), #fff 50%, var(--tk-light-b)); box-shadow: 0 0 14px 1px color-mix(in srgb, var(--tk-light-a) 55%, transparent); }
+}
+
+/* ---------- text fields ---------- */
+@layer tk.base {
+  .tk-slot { position: relative; min-height: 62px; border-radius: var(--tk-r-field); cursor: text; }
+  .tk-slot .tk-label { position: absolute; left: 16px; right: 16px; top: 10px; pointer-events: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .tk-slot__input { display: block; width: 100%; min-height: 62px; padding: 28px 16px 9px; margin: 0; border: 0; border-radius: inherit; background: transparent; outline: none !important; font-weight: 500; line-height: 1.35; letter-spacing: -0.014em; caret-color: var(--tk-focus); }
+  .tk-slot__input::placeholder { color: var(--tk-faint); opacity: 1; font-weight: 400; }
+  textarea.tk-slot__input { resize: none; overflow: hidden; }
+  .tk-slot__dial { position: absolute; left: 16px; top: 28px; line-height: 1.35; font-weight: 500; color: var(--tk-soft); font-variant-numeric: tabular-nums; }
+  .tk-slot.has-dial .tk-slot__input { padding-left: calc(16px + var(--dial, 3ch) + 8px); }
+  .tk-slot:not(.has-dial) .tk-slot__dial { display: none; }
+  .tk-slot__end { position: absolute; right: 8px; top: 50%; height: 32px; margin-top: -16px; padding: 0 12px; border-radius: 999px; font-size: var(--tk-t-label); font-weight: 520; }
+  .tk-slot__end::after { content: ''; position: absolute; inset: -8px; }
+  .tk-slot__why { display: none; padding: 0 16px 10px; font-size: var(--tk-t-label); line-height: 1.3; color: var(--tk-wrong); }
+  .tk-slot.is-wrong .tk-slot__why { display: block; }
+  .tk-starters { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 12px 12px; }
+  /* what the browser fills in keeps the field's own colours */
+  .tk-slot__input:autofill, .tk-slot__input:-webkit-autofill { -webkit-text-fill-color: var(--tk-ink); transition: background-color 100000s 0s; }
+}
+@layer tk.look {
+  .tk-slot { background: var(--tk-well); box-shadow: inset 0 0 0 1px var(--tk-well-ring), inset 0 2px 5px rgba(0, 0, 0, 0.35); transition: box-shadow 0.2s; }
+  .tk-slot:focus-within { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tk-light-a) 34%, transparent), inset 0 2px 5px rgba(0, 0, 0, 0.35); }
+  .tk-slot.is-wrong { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--tk-wrong) 60%, transparent), inset 0 2px 5px rgba(0, 0, 0, 0.35); }
+  .tk-slot__end { background: rgba(238, 240, 246, 0.1); box-shadow: inset 0 0 0 1px var(--tk-ring); }
+}
+
+/* ---------- the budget ---------- */
+@layer tk.base {
+  .tk-budget__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .tk-budget__value { display: block; margin-top: 2px; font-size: 26px; font-weight: 520; line-height: 1.15; letter-spacing: -0.032em; transform-origin: 0 60%; }
+  .tk-budget__value.is-empty { color: var(--tk-faint); }
+  .tk-budget__rail { position: relative; height: 52px; margin-top: 2px; touch-action: pan-y; cursor: grab; --bead: 34px; }
+  .is-held > .tk-budget__rail { cursor: grabbing; }
+  .tk-budget__line, .tk-budget__lit { position: absolute; left: calc(var(--bead) / 2); right: calc(var(--bead) / 2); top: 50%; height: 2px; margin-top: -1px; border-radius: 2px; }
+  .tk-budget__lit { transform-origin: 0 50%; transform: scaleX(0); }
+  .tk-budget__stop { position: absolute; top: 50%; left: calc(var(--bead) / 2 + (100% - var(--bead)) * var(--at) / 3); width: 1.5px; height: 12px; margin: -6px 0 0 -0.75px; border-radius: 1px; transition: height 0.2s, margin 0.2s; }
+  .tk-budget__bead { position: absolute; left: 0; top: 50%; width: var(--bead); height: 28px; margin-top: -15px; border-radius: 999px; will-change: transform; }
+  .tk-budget__rail input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+  .tk-budget__rail:has(:focus-visible) { outline: 2px solid var(--tk-focus); outline-offset: 2px; border-radius: 14px; }
+}
+@layer tk.look {
+  .tk-budget__line { background: rgba(238, 240, 246, 0.18); }
+  .tk-budget__lit { background: linear-gradient(90deg, var(--tk-light-a), #fff); box-shadow: 0 0 12px 1px color-mix(in srgb, var(--tk-light-a) 60%, transparent); }
+  .tk-budget__stop { background: rgba(238, 240, 246, 0.34); }
+  .tk-budget__stop.is-lit { background: #fff; }
+  .tk-budget__bead { background: var(--tk-on); box-shadow: 0 3px 0 var(--tk-on-edge), 0 10px 16px -6px rgba(0, 0, 0, 0.8), inset 0 1px 0 var(--tk-on-top); }
+  .tk-budget:not(.has-value) .tk-budget__bead, .tk-budget.is-unsure .tk-budget__bead { filter: brightness(0.72); }
+}
+
+/* ---------- small buttons ---------- */
+@layer tk.base {
+  .tk-small { display: inline-block; vertical-align: top; }
+  .tk-small > [data-face] { align-items: center; justify-content: center; gap: 8px; min-height: 34px; padding: 0 14px; font-size: var(--tk-t-small); font-weight: 500; letter-spacing: -0.008em; white-space: nowrap; }
+  .tk-small > [data-face] > *, .tk-small > [data-face] { z-index: 0; }
+  .tk-small > [data-face]::before { z-index: -1; }
+  .tk-small::after, .tk-round::after, .tk-quick::after { content: ''; position: absolute; inset: -4px 0; } /* 44px to press */
+  .tk-round > [data-face] { width: 40px; height: 40px; align-items: center; justify-content: center; }
+  .tk-quick > [data-face] { height: 40px; align-items: center; gap: 7px; padding: 0 14px 0 11px; font-size: var(--tk-t-small); font-weight: 520; letter-spacing: -0.01em; }
+}
+
+/* ---------- the lime button ---------- */
+@layer tk.base {
+  .tk-go { flex: none; }
+  .tk-go__face { align-items: center; justify-content: center; gap: 11px; height: 50px; padding: 0 22px; font-size: 15.5px; font-weight: 580; letter-spacing: -0.012em; white-space: nowrap; }
+  .tk-go__say { display: block; position: relative; }
+  .tk-go__dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+}
+@layer tk.look {
+  .tk-go { color: var(--tk-go-ink); }
+  .tk-go::before { background: var(--tk-go-edge); box-shadow: 0 14px 34px -10px var(--tk-go-glow); }
+  .tk-go__face { background: var(--tk-go); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.7), inset 0 -1px 0 rgba(125, 156, 18, 0.35); }
+}
+
+/* ---------- the message ---------- */
+@layer tk.base {
+  .tk-letter { position: relative; padding: 14px 16px 16px; border-radius: var(--tk-r-field); }
+  .tk-letter__top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 6px; }
+  .tk-letter .tk-label { font-weight: 400; }
+  .tk-letter__edit { position: relative; font-size: var(--tk-t-label); }
+  .tk-letter__edit::after { content: ''; position: absolute; inset: -14px -12px; }
+  .tk-letter__text, .tk-letter__own { font-size: 15.5px; line-height: 1.42; letter-spacing: -0.011em; }
+  .tk-letter__text p { overflow-wrap: anywhere; }
+  .tk-letter__text p + p { margin-top: 3px; }
+  .tk-letter__own { display: block; width: 100%; padding: 0; border: 0; background: none; resize: none; outline: none; font-size: 16px; }
+}
+@layer tk.look {
+  .tk-letter { background: var(--tk-paper); color: var(--tk-paper-ink); box-shadow: 0 var(--tk-depth) 0 var(--tk-paper-edge), 0 24px 40px -18px rgba(0, 0, 0, 0.8), inset 0 1px 0 #fff; }
+  .tk-letter .tk-label, .tk-letter__edit, .tk-letter__text .is-hint { color: var(--tk-paper-soft); }
+  .tk-letter__edit { text-decoration: underline; text-decoration-color: rgba(21, 24, 36, 0.25); text-underline-offset: 3px; }
+}
+
+/* ---------- writing ---------- */
+/* A new line comes up as a field of dots that grow until they are letters, from the first
+   word to the last. It is a mask on that one line, for a third of a second. */
+@layer tk.base {
+  .is-writing {
+    --cell: 3px;
+    -webkit-mask-image: linear-gradient(90deg, #000 calc(var(--tk-ink-at) - 34%), transparent calc(var(--tk-ink-at) - 12%)), radial-gradient(circle at center, #000 calc(var(--tk-dot) * var(--cell) * 0.72), transparent calc(var(--tk-dot) * var(--cell) * 0.72 + 0.5px)), linear-gradient(90deg, #000 calc(var(--tk-ink-at) - 12%), transparent var(--tk-ink-at));
+    mask-image: linear-gradient(90deg, #000 calc(var(--tk-ink-at) - 34%), transparent calc(var(--tk-ink-at) - 12%)), radial-gradient(circle at center, #000 calc(var(--tk-dot) * var(--cell) * 0.72), transparent calc(var(--tk-dot) * var(--cell) * 0.72 + 0.5px)), linear-gradient(90deg, #000 calc(var(--tk-ink-at) - 12%), transparent var(--tk-ink-at));
+    -webkit-mask-size: 100% 100%, var(--cell) var(--cell), 100% 100%;
+    mask-size: 100% 100%, var(--cell) var(--cell), 100% 100%;
+    -webkit-mask-composite: source-over, source-in;
+    mask-composite: add, intersect;
+    animation: tk-write 0.42s cubic-bezier(0.3, 0.1, 0.4, 1) both;
+  }
+  @keyframes tk-write { from { --tk-ink-at: 0%; --tk-dot: 0.45; } to { --tk-ink-at: 135%; --tk-dot: 0.7; } }
+}

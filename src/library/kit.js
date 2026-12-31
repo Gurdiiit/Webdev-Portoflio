@@ -167,3 +167,48 @@ export const slides = (c, track, onChange) => {
   onChange?.(0);
   return { go, get i() { return i; }, n };
 };
+// A form that points at the mistake, beside the field it is in. A field is checked when it is
+// left, and again with every key once it is wrong, so the message goes the moment it is right.
+// `rules`: { name: (value) => what is wrong, or '' }. Each field stands in a [data-f] with a [data-err].
+export const fields = (c, form, rules, onDone) => {
+  const box = c.$(form), all = [...box.querySelectorAll('[name]')], value = (el) => (el.type === 'checkbox' ? el.checked : el.value.trim());
+  const check = (el, quiet) => {
+    const say = rules[el.name]?.(value(el)) || '', f = el.closest('[data-f]');
+    f.classList.toggle('has', !!value(el));
+    f.classList.toggle('is-ok', !say && !!value(el));
+    if (quiet) return !say;
+    f.classList.toggle('is-bad', !!say); el.setAttribute('aria-invalid', !!say);
+    if (say) f.querySelector('[data-err]').textContent = say;
+    return !say;
+  };
+  all.forEach((el, i) => { const err = el.closest('[data-f]').querySelector('[data-err]'); if (!err) return; err.id = `err-${i}`; el.setAttribute('aria-describedby', err.id); });
+  c.on(box, 'focusout', (e) => { if (e.target.name && value(e.target)) check(e.target); });
+  c.on(box, 'input', (e) => { if (!e.target.name) return; check(e.target, !e.target.closest('.is-bad') && e.target.type !== 'checkbox'); c.hold(all.some(value)); });
+  c.on(box, 'submit', (e) => {
+    e.preventDefault();
+    const bad = all.filter((el) => !check(el));
+    bad.forEach((el) => again(el.closest('[data-f]'), 'nudge'));
+    if (bad.length) bad[0].focus({ preventScroll: true }); else onDone?.(Object.fromEntries(all.map((el) => [el.name, value(el)])));
+  });
+  return { check: () => all.forEach((el) => check(el)), all };
+};
+// A message sheet that comes up from the bottom with the words writing
+// themselves, and writes only what changed when the choice above it does.
+export const writes = (c, words, choice) => {
+  const say = c.$('.say'), p = say.querySelector('p'), send = c.$('.send');
+  let y = 1, stop = null, up = false, at = '';
+  const put = (t) => { y = t; say.style.transform = `translateY(${(t * 105).toFixed(2)}%)`; say.style.visibility = t < 0.995 ? 'visible' : 'hidden'; };
+  const type = (to) => {
+    p._stop?.();
+    let same = 0; while (same < at.length && at[same] === to[same]) same++;
+    const from = same, t0 = performance.now();
+    if (c.calm) { p.textContent = at = to; return; }
+    p._stop = c.frame(() => { const n = Math.min(to.length, from + Math.floor((performance.now() - t0) / 17)); p.textContent = at = to.slice(0, n); if (n === to.length) p._stop(); });
+  };
+  const go = (on) => { up = on; stop?.(); stop = c.glide(on ? 'land' : 'tap', y, on ? 0 : 1, put, () => { stop = null; }); if (on) c.after(180, () => type(words())); else { at = ''; c.after(260, () => { if (!up) p.textContent = ''; }); } };
+  c.press(choice, (b) => { c.$$(choice).forEach((o) => o.setAttribute('aria-pressed', o === b)); if (up) type(words()); });
+  c.press('[data-open]', () => (up ? type(words()) : go(true)));
+  c.press('[data-shut]', () => { go(false); c.$('[data-open]').focus({ preventScroll: true }); });
+  if (c.calm) { put(0); up = true; type(words()); }
+  c.demo(async (d) => { await d.tap('[data-open]'); await d.wait(2200); await d.tap(c.$$(choice)[2]); await d.wait(1400); await d.over(send, 500); });
+};

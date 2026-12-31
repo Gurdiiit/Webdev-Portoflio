@@ -6,7 +6,7 @@ const DIMS = [['Lens', '51 mm'], ['Bridge', '22 mm'], ['Temple', '140 mm'], ['Sh
 const ASK = [
   ['How prescription ordering works', '<p>Start with the frame. Lenses are configured separately, with clear choices and an itemized review. The standard purchase is for the frame only.</p>'],
   ['Details &amp; dimensions', `<dl>${DIMS.map(([t, v]) => `<div><dt>${t}</dt><dd>${v}</dd></div>`).join('')}</dl>`],
-  ['Request home testing', '<p>Ask for an eye test at home. The shop answers with a time.</p><button class="ask" data-note="Opens the request form">Send a request</button>'],
+  ['Request home testing', '<p>Ask for it here, on the page of the frame, before you order.</p><button class="ask" data-note="Opens the request form">Send a request</button>'],
 ];
 export default {
   store,

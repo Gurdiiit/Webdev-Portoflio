@@ -2,7 +2,7 @@
    "@container stage (min-width: 750px)" is what "@media (min-width: 750px)" was, 100cqw is
    its width and 100cqh its height. */
 :host { all: initial; display: block; position: absolute; inset: 0; }
-.in {
+.lb-room {
   position: absolute; inset: 0; overflow: hidden; overflow: clip;
   container: stage / size; contain: layout paint style;
   font: 400 16px/1.5 system-ui, sans-serif; color: #14161a; text-align: left;

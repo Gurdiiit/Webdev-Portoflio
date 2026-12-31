@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="en" data-look="{look}">
+<head>
+  <meta charset="utf-8">
+  <title>{name}: the contact page</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="theme-color" content="{ground}">
+  <link rel="stylesheet" href="../page.css">
+  <link rel="stylesheet" href="../../../../src/talk/page.css">
+</head>
+<body>
+  <!-- Written by vite.config.js from contact.html. -->
+  <header class="top"><a href="./index.html" class="top__logo" aria-label="Daybreak Labs">{logo}</a><a href="./index.html">Short form</a></header>
+  <main class="tk tk-contact" data-talk-page>
+    <!--talk:full-->
+    <!--talk:next-->
+  </main>
+  <script type="module">
+    import look from '../../../../src/talk/looks/{look}.page.js';
+    import { contact } from '../contact.js';
+    contact(look);
+  </script>
+</body>
+</html>

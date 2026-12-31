@@ -291,7 +291,7 @@ export const words = {
   plan: 'When, and how much?',
   who: 'Where do I reply?',
   more: 'Pick one or more',
-  next: 'Next', skip: 'Skip', back: 'Back', close: 'Close', empty: 'Not chosen yet',
+  next: 'Next', skip: 'Skip', back: 'Back', close: 'Close', unset: 'Not chosen yet',
   choose: 'Choose', done: 'Done',
   quick: 'WhatsApp',
   quickLabel: 'Just message Gurdit on WhatsApp',
@@ -329,7 +329,8 @@ export const words = {
     mail: { title: 'Your mail app has your message.', text: 'Press send there and it reaches me.', again: 'Open the email again' },
     sent: { title: 'Got it. Thank you.', text: 'Your message is in my inbox. I will reply where you asked.' },
     failed: { title: 'That did not go through.', text: 'Nothing is lost. Send the same message another way.', again: 'Open it in your mail app' },
-    preview: { title: 'This is where it goes.', text: 'A preview, so nothing was sent. On the live site this message would be in my inbox now.' },
+    // only in a preview of the site, where sending is switched off
+    preview: { title: 'This is where it goes.', text: 'A preview, so nothing was sent. On the site, this message is on its way to me now.', app: 'A preview, so nothing was sent. On the site, WhatsApp opens now with this message in it.', again: 'Open it in WhatsApp' },
     restart: 'Start again',
   },
 };

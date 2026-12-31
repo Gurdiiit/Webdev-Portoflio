@@ -2,11 +2,12 @@
 // written in it. A message to be answered by email or by a call goes through the visitor's
 // own mail app, or, once a service is set up for it, straight from the page.
 import { message, subject, routes, number } from './brief.js';
+import { words } from './options.js';
 
 // kind: 'apps'       nothing is sent by the page (how the site works today)
 //       'web3forms'  { key }  the free service at web3forms.com, sent from the browser
 //       'post'       { url }  any address of our own that takes the same fields as JSON
-//       'preview'    pretends, and says so
+//       'preview'    sends nothing and opens nothing, and says so
 export const ways = { kind: 'apps' };
 export const isDirect = () => ways.kind !== 'apps';
 
@@ -26,9 +27,9 @@ const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 // sent there, 'sent' is really sent, 'failed' is not. Never says sent without knowing.
 export async function deliver(b, here) {
   const to = routes(b, here);
+  if (ways.kind === 'preview') { await wait(b.reply === 'whatsapp' ? 0 : 700); return { state: 'preview', ...(b.reply === 'whatsapp' && { again: to.whatsapp, text: words.after.preview.app }) }; }
   if (b.reply === 'whatsapp') { follow(to.whatsapp, true); return { state: 'whatsapp', again: to.whatsapp }; }
   if (ways.kind === 'apps') { follow(to.mail); return { state: 'mail', again: to.mail }; }
-  if (ways.kind === 'preview') { await wait(700); return { state: 'preview' }; }
   const fields = {
     subject: subject(b), name: b.name.trim(), message: message(b, here),
     ...(b.email.trim() && { email: b.email.trim(), replyto: b.email.trim() }),

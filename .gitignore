@@ -2,3 +2,7 @@ node_modules
 dist
 dist-group
 .DS_Store
+dist-talk
+dev/talk/preview/first-light
+dev/talk/preview/both-sides
+dev/talk/preview/one-drop

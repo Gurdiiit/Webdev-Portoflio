@@ -91,21 +91,21 @@ export function contactPage(root, { scene, art, springs: own, moves: ownMoves, d
     }
     busy = true;
     if (isDirect() && brief.get('reply') !== 'whatsapp') { roll(words.sending); go.classList.add('is-busy'); }
-    const { state, again } = await deliver(brief.all, brief.here);
+    const { state, again, text } = await deliver(brief.all, brief.here);
     busy = false; go.classList.remove('is-busy'); label(true);
-    done(state, again);
+    done(state, again, text);
     document.dispatchEvent(new CustomEvent('talk:send', { detail: { state } }));
   });
 
   // The slip goes up into the scene, the sun comes up there, and what happens next is written
   // under it. On a phone the scene comes down to the message for this.
-  async function done(state, again) {
+  async function done(state, again, text) {
     const said = words.after[state], title = after.querySelector('[data-title]'), gone = state === 'sent' || state === 'preview';
     title.textContent = said.title;
-    after.querySelector('[data-after-text]').textContent = said.text;
+    after.querySelector('[data-after-text]').textContent = text || said.text;
     const link = after.querySelector('[data-again]');
     link.hidden = !again;
-    if (again) { link.href = again; link.target = state === 'whatsapp' ? '_blank' : '_self'; link.querySelector('[data-face]').textContent = said.again || words.after.mail.again; }
+    if (again) { link.href = again; link.target = again.startsWith('http') ? '_blank' : '_self'; link.querySelector('[data-face]').textContent = said.again || words.after.mail.again; }
     const was = sheet.getBoundingClientRect().top;
     root.classList.add('is-done');
     place();

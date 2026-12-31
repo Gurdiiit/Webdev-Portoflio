@@ -269,15 +269,15 @@ class Sheet {
     this.sending = true;
     const direct = isDirect() && this.brief.get('reply') !== 'whatsapp';
     if (direct) { this.roll(words.sending); this.go.classList.add('is-busy'); }
-    const { state, again } = await deliver(this.brief.all, this.brief.here);
+    const { state, again, text } = await deliver(this.brief.all, this.brief.here);
     this.sending = false; this.go.classList.remove('is-busy');
     this.state = state;
     const said = words.after[state];
     this.$('#tks-after').textContent = said.title;
-    this.$('[data-after-text]').textContent = said.text;
+    this.$('[data-after-text]').textContent = text || said.text;
     const link = this.$('[data-again]');
     link.hidden = !again;
-    if (again) { link.href = again; link.target = state === 'whatsapp' ? '_blank' : '_self'; link.querySelector('[data-face]').textContent = said.again || words.after.mail.again; }
+    if (again) { link.href = again; link.target = again.startsWith('http') ? '_blank' : '_self'; link.querySelector('[data-face]').textContent = said.again || words.after.mail.again; }
     this.$('[data-restart]').hidden = state !== 'sent' && state !== 'preview';
     say('send', { state });
     await this.to('after');

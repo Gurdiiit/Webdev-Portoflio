@@ -23,7 +23,7 @@ export async function openTalk(from, search = '') { (await prepare()).open(from,
 const there = () => document.querySelector('[data-talk-page]');
 const link = (t) => {
   const a = t.closest?.('a[href]');
-  if (!a || !/\/contact\/?($|[?#])/.test(a.href) || there()) return null;
+  if (!a || !/\/contact(\/|\.html|\/index\.html)?($|[?#])/.test(a.href) || there()) return null;
   return 'talk' in a.dataset || /[?&](need|side)=/.test(a.href) ? a : null;
 };
 // Long after the first picture, and only when the browser is idle. Not for visitors who asked

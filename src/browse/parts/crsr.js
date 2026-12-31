@@ -42,19 +42,19 @@ export const search = {
 };
 
 const PICKS = [['Material', 'Carbide'], ['Size', '060204'], ['Grade', 'LF6018']];
-const GRID = 10, KEEP = 3;
+const GRID = 15, KEEP = 3; // three rows of five where the window is as high as it is wide, two where it is not
 export const filter = {
   html: `<div class="cr-panel">${PICKS.map(([n], i) => `<span class="cr-pick" data-pick="${i}"><small>${n}</small><b data-v="${i}">All</b></span>`).join('')}</div>
     ${Array.from({ length: GRID }, (_, i) => `<div class="cr-tile${i === KEEP ? ' is-it' : ''}" data-tile="${i}">${i === KEEP ? `<img src="${deskar}" alt="">` : icon(i)}</div>`).join('')}
     <p class="cr-name" data-name><b>DESKAR SPMG 060204 TG LF6018</b><span>The one that fits.</span></p>`,
   ready(c) {
-    const s = Math.min(1, (c.h - 84) / 138);
-    c.k = s;
-    for (let i = 0; i < GRID; i++) c.p(`[data-tile="${i}"]`, { x: 14 + (i % 5) * 67.5, y: 74 + Math.floor(i / 5) * 70 * s, s });
+    const rows = c.h > 300 ? 3 : 2, s = Math.min(1, (c.h - 84) / (68 * rows)); c.k = s; c.n = rows * 5;
+    for (let i = c.n; i < GRID; i++) c.$(`[data-tile="${i}"]`).style.display = 'none';
+    for (let i = 0; i < c.n; i++) c.p(`[data-tile="${i}"]`, { x: 14 + (i % 5) * 67.5, y: 74 + Math.floor(i / 5) * 70 * s, s });
     c.p('[data-name]', { o: 0, y: 14 });
   },
   async run(c) {
-    const goes = [[0, 4, 6, 9], [1, 5, 8], [2, 7]], s = c.k; let left = [...Array(GRID).keys()];
+    const goes = [[0, 4, 6, 9, 11, 14], [1, 5, 8, 12], [2, 7, 10, 13]].map((l) => l.filter((i) => i < c.n)), s = c.k; let left = [...Array(c.n).keys()];
     for (let n = 0; n < 3; n++) {
       await c.tap(`[data-pick="${n}"]`, () => { c.$(`[data-pick="${n}"]`).classList.add('is-on'); c.say(`[data-v="${n}"]`, PICKS[n][1]); }, { t: 0.42 });
       goes[n].forEach((i) => c.p(`[data-tile="${i}"]`).to({ sx: 0, sy: 0, o: 0 }, { response: 0.28, damp: 1 }));

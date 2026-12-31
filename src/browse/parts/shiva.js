@@ -69,6 +69,7 @@ export const shape = {
 
 const ROWS = [['54 mm', 'Lens', '56 mm', 1], ['17 mm', 'Bridge', '17 mm', 0], ['140 mm', 'Temple', '140 mm', 0], ['Cat eye', 'Shape', 'Rectangle', 1]];
 export const compare = {
+  min: 226,
   html: `<div class="sh-vs" data-l><div class="sh-white"><img src="${burberry}" alt=""></div><b>Burberry</b><span>2431</span></div>
     <div class="sh-vs is-r" data-r><div class="sh-white"><img src="${zv}" alt=""></div><b>Prada</b><span>18ZV</span></div>
     <ul class="sh-rows">${ROWS.map(([a, n, b, diff], i) => `<li data-row="${i}" class="${diff ? 'is-diff' : ''}"><b>${a}</b><span>${n}</span><b>${b}</b></li>`).join('')}</ul>`,

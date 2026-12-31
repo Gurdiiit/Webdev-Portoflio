@@ -17,8 +17,10 @@ const PAPER = '#eef0f8';
  * Scrolling hands the room from row to row, and pressing a word goes straight to it.
  * head: a line that stands above a row while no row has the room. lit: false when the page
  * itself decides which words carry the dawn.
+ * over: the picture comes up under the word on a computer too, with the words beside it.
+ * near: how tall the rows around the one with the room stay, on a phone and on a computer.
  */
-export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62, lit = true }) {
+export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62, lit = true, over = false, near: thin = null, strip = null }) {
   const cv = make('<canvas class="words" aria-hidden="true"></canvas>'), cx = cv.getContext('2d');
   stage.prepend(cv);
   const N = rows.length, C = touch ? 9 : 13, d = drawing(draw);
@@ -47,8 +49,8 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
       const h = rows.map((_, r) => (hover < 0 ? one : r === hover ? one * 1.5 : (all - one * 1.5) / (N - 1)));
       return { top, all, h, air };
     }
-    const near = phone ? [30, 21, 15, 12, 10, 9, 9, 9, 9] : [58, 42, 31, 24, 20, 18, 17, 16, 16], k = phone ? clamp(S / 760, 0.72, 1.12) : clamp(S / 900, 0.72, 1.2);
-    const h = rows.map((_, r) => (r === f ? 0 : near[Math.abs(r - f) - 1] * k * (r === hover ? 1.35 : 1)));
+    const near = thin ? thin[phone ? 0 : 1] : phone ? [30, 21, 15, 12, 10, 9, 9, 9, 9] : [58, 42, 31, 24, 20, 18, 17, 16, 16], k = phone ? clamp(S / 760, 0.72, 1.12) : clamp(S / 900, 0.72, 1.2);
+    const h = rows.map((_, r) => (r === f ? 0 : near[Math.min(near.length, Math.abs(r - f)) - 1] * k * (r === hover ? 1.35 : 1)));
     let below = 0; for (let r = f + 1; r < N; r++) below += h[r] + gap;
     const foot = Math.max(phone ? 12 : 20, lime - below), all = S - top - foot - gap * (N - 1);
     h[f] = all - h.reduce((a, b) => a + b, 0);
@@ -59,9 +61,14 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
     const { win, say } = o; o.room = room;
     if (phone) {
       const w = W; if (say) { say.style.width = `${w}px`; o.sayH = say.offsetHeight; } else o.sayH = 0;
-      o.winW = w; o.winH = win ? Math.max(120, Math.min(o.tall ? 1e4 : w * 0.625, room - o.sayH - (say ? 10 : 0) - (S < 640 ? 42 : 56) - gap)) : 0;
+      o.winW = w; o.winH = win ? Math.max(120, Math.min(o.tall ? 1e4 : w * (o.ratio || 0.625), room - o.sayH - (say ? 10 : 0) - (strip ? strip[0] : S < 640 ? 42 : 56) - gap)) : 0;
       if (win) { win.style.width = `${w}px`; win.style.height = `${o.winH}px`; }
       o.push = o.winH + (win && say ? 10 : 0) + o.sayH;
+    } else if (over && win) {
+      const side = say ? Math.min(310, W * 0.215) : 0;
+      o.winH = Math.max(200, room - (strip ? strip[1] : 92) - gap); o.winW = W - (side ? side + 32 : 0); o.side = side;
+      win.style.width = `${o.winW}px`; win.style.height = `${o.winH}px`;
+      if (say) { say.style.width = `${side}px`; o.sayH = say.offsetHeight; } o.push = o.winH;
     } else {
       o.winH = win ? Math.min(room, W * 0.655 * 0.625) : 0; o.winW = win ? (o.wide || Math.round(o.winH / 0.625)) : 0;
       if (win) { win.style.width = `${o.winW}px`; win.style.height = `${o.winH}px`; }
@@ -84,7 +91,7 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
       const hit = box && r !== focus && y + h > b0 && y < b0 + box.height + 16;
       o.give.go(hit ? box.width + (innerWidth - box.right) - (innerWidth - W) / 2 + 12 : 0); if (now) o.give.set(o.give.to);
       const wordH = r === focus ? Math.max(24, h - (o.push ? o.push + gap : 0)) : h;
-      o.link.style.top = `${y - gap / 2}px`; o.link.style.height = `${wordH + gap}px`; o.link.style.width = r === focus && !phone && o.win ? `${W - o.winW - 32}px` : '100%';
+      o.link.style.top = `${y - gap / 2}px`; o.link.style.height = `${wordH + gap}px`; o.link.style.width = r === focus && !phone && !over && o.win ? `${W - o.winW - 32}px` : '100%';
       y += h + gap;
     });
     place.late = undefined;
@@ -104,7 +111,7 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
     R.forEach((o, r) => {
       const air = o.air.x; airs += air; ym += air;
       if (o.head) { const v = clamp(air / (G.air[r] || (phone ? 20 : 28))); o.head.style.transform = `translate3d(0,${(ym - (phone ? 19 : 25)).toFixed(2)}px,0)`; o.head.style.opacity = (v * v * clamp(o.pop.x)).toFixed(3); }
-      const x = o.open.x, ww = Math.max(60, W - Math.max(o.give.x, phone || !o.winW ? 0 : x * (o.winW + 32)));
+      const x = o.open.x, ww = Math.max(60, W - Math.max(o.give.x, phone || over || !o.winW ? 0 : x * (o.winW + 32)));
       const list = setWord(o.text, 0, ww), lw = list.reduce((s, b) => s + b.w, 0) / (list.length || 1);
       const [sv] = weight(lw, 1, { most: phone ? 26 : 56 }), cut = x * (o.push ? o.push + gap : 0), pop = o.pop.x, glow = clamp(o.glow.x);
       let dawn = null; if (glow > 0.005) { dawn = cx.createLinearGradient(0, 0, ww, 0); DAWN.forEach((c, i) => dawn.addColorStop(i / (DAWN.length - 1), c)); }
@@ -117,7 +124,7 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
       }
       // what the row holds comes in from its edge and shoves the word
       const on = x > 0.004;
-      if (on !== o.held) { o.held = on; o.pn.style.visibility = on ? 'visible' : 'hidden'; }
+      if (on !== o.held) { o.held = on; o.pn.style.visibility = on ? 'visible' : 'hidden'; o.pn.style.opacity = on ? 1 : 0; }
       if (on) {
         o.pn.style.transform = `translate3d(0,${(ym - 60 + (mid[r] - o.room)).toFixed(2)}px,0)`;
         const bottom = o.room + 60;
@@ -125,6 +132,10 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
           const t = bottom - x * o.push;
           if (o.win) o.win.style.transform = `translate3d(0,${t.toFixed(2)}px,0)`;
           if (o.say) o.say.style.transform = `translate3d(0,${(t + o.winH + (o.win ? 10 : 0)).toFixed(2)}px,0)`;
+        } else if (over && o.win) {
+          const t = bottom - x * o.push;
+          o.win.style.transform = `translate3d(0,${t.toFixed(2)}px,0)`;
+          if (o.say) o.say.style.transform = `translate3d(${o.winW + 32}px,${(t + 6 + (1 - x) * 60).toFixed(2)}px,0)`;
         } else {
           if (o.win) o.win.style.transform = `translate3d(${(W - x * o.winW + (1 - x) * 40).toFixed(2)}px,${(60 + (o.room - o.winH)).toFixed(2)}px,0)`;
           if (o.say) o.say.style.transform = `translate3d(0,${(bottom - x * o.sayH).toFixed(2)}px,0)`;
@@ -153,7 +164,8 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
     if (f !== focus) give(f); else if (f < 0) place();
   }
   let idle = 0;
-  addEventListener('scroll', () => { look(); if (lock >= 0) { clearTimeout(idle); idle = setTimeout(() => { lock = -1; look(); }, 140); } }, { passive: true });
+  const scrolled = () => { look(); if (lock >= 0) { clearTimeout(idle); idle = setTimeout(() => { lock = -1; look(); }, 140); } };
+  addEventListener('scroll', scrolled, { passive: true });
   function go(r) { lock = r; give(r); scrollTo({ top: scrollY + top() + (r + 0.62) * stepPx(), behavior: 'smooth' }); clearTimeout(idle); idle = setTimeout(() => { lock = -1; look(); }, 1200); }
 
   function size() {
@@ -162,8 +174,8 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
     wrap.style.height = `${Math.round(S + stepPx() * (N + 0.12))}px`;
     place(true); d.ask();
   }
-  onWidth(size);
-  addEventListener('resize', () => place()); // the bars of a phone's browser move the lime button
+  const off = onWidth(size), moved = () => place();
+  addEventListener('resize', moved); // the bars of a phone's browser move the lime button
   size();
   return {
     rows: R, go, place, size, get focus() { return focus; },
@@ -176,6 +188,9 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
       const o = R[r]; o.open.go(0, { response: 0.26, damp: 0.9 }); this.say(r, word); if (o.off) o.off();
       o.off = after(0.27, () => { swap(); o.off = after(0.16, () => { o.off = null; if (focus === r) o.open.go(1, PUSH); }); });
     },
+    /** give a row the size it is going to have, so that what is put into it finds its room */
+    ready(r) { const o = R[r]; if (!W || !o || r === focus || o.held) return; dress(o, plan(r).h[r]); o.pn.style.opacity = 0; if (o.win) o.win.style.transform = `translate3d(0,${o.room + 60}px,0)`; },
     ask: d.ask,
+    remove() { off(); removeEventListener('scroll', scrolled); removeEventListener('resize', moved); clearTimeout(idle); W = 0; },
   };
 }

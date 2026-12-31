@@ -16,8 +16,9 @@ const groundOf = (id) => PROJECTS.find((p) => p.id === id)?.ground || '#101218';
  * host: the window. w: the project (content.js).
  * set(piece): { key, phone, zoom } from the library, { scene } from parts/, { mini } for the dashboard.
  * ready(): settles once something is there to be seen, or after a moment and a half.
+ * hand: the page puts it up (now) and takes it down (away) itself.
  */
-export function stand(host, w, first) {
+export function stand(host, w, first, { hand = false } = {}) {
   const el = make('<div class="stand"></div>'); host.append(el);
   let p = null, near = false, seen = false, turn = 0, scene = null, mini = null, up = false, wait = [];
   const key = () => { const k = isPhone() && p.phone ? p.phone : p.key; return k && known(`${w.id}/${k}`) ? `${w.id}/${k}` : ''; };
@@ -64,10 +65,12 @@ export function stand(host, w, first) {
     },
     /** put it up now, whether it can be seen yet or not */
     now() { near = seen = true; put(); return o; },
+    /** take it down, unless somebody is in the middle of it */
+    away() { near = seen = false; if (up && !inUse(el)) clear(); },
     ready: (most = 1.5) => new Promise((ok) => { if (up) return ok(); wait.push(ok); after(most, ok); }),
     destroy() { close.disconnect(); far.disconnect(); look.disconnect(); clear(); el.remove(); },
   };
   if (first) o.set(first);
-  close.observe(el); far.observe(el); look.observe(el);
+  if (!hand) { close.observe(el); far.observe(el); look.observe(el); }
   return o;
 }

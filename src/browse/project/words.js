@@ -7,6 +7,7 @@
 // wide: it is a whole page and wants the full width. how: one line on the way it works, never
 // saying again what the gain on the Work page says.
 // MORE: further elements to open, one at a time. zoom: a small thing, shown larger.
+// low: on a phone it needs no more height than this many times its width.
 // REST: what is in it besides, in words.
 export const PAGE = {
   hint: 'Its first screen, working. Press anything.', hintFilm: 'Its first screen. Press the buttons further down.',
@@ -43,7 +44,7 @@ export const PIECES = {
     whatsapp: { key: 'floating-tray', how: 'It shares a small tray with the chat and the way back to the top.' },
   },
   'chothu-ram-sant-ram': {
-    search: { key: 'search', how: 'It looks through names and codes at once and marks the part that matched.' },
+    search: { key: 'search', zoom: 1.25, low: 1.12, how: 'It looks through names and codes at once and marks the part that matched.' },
     filter: { how: 'Family and brand come first. The specs then leave only the tools that fit.' },
     tray: { key: 'one-enquiry', wide: true, how: 'Each tool keeps its code and its quantity, and the buyer types their details once.' },
   },

@@ -11,7 +11,7 @@ const NAMES = { x: 0, y: 0, sx: 1, sy: 1, r: 0, o: 1 };
 
 /** One element with a spring for each way it can move: x, y, sx, sy, r (degrees), o. */
 export function puppet(el, from = {}) {
-  const s = {};
+  const s = {}; if (from.s) from = { sx: from.s, sy: from.s, ...from };
   const d = drawing(() => {
     const r = s.r.x, a = s.sx.x, b = s.sy.x;
     el.style.transform = `translate3d(${s.x.x.toFixed(2)}px,${s.y.x.toFixed(2)}px,0)${r ? ` rotate(${r.toFixed(2)}deg)` : ''}${a !== 1 || b !== 1 ? ` scale(${a.toFixed(4)},${b.toFixed(4)})` : ''}`;
@@ -47,8 +47,9 @@ export function play(host, scene, skin, { loop = true, ready, onEnd } = {}) {
   const cut = new Set(), pups = new Map();
   const fit = () => {
     const w = el.clientWidth, h = el.clientHeight; if (!w) return;
-    k = w / WIDE; c.h = h / k;
-    s.style.cssText = `--h:${c.h.toFixed(1)}px;transform:scale(${k.toFixed(5)})`;
+    // a window too low for the scene shows it whole and smaller, in the middle
+    k = Math.min(w / WIDE, h / (scene.min || 170)); c.h = h / k;
+    s.style.cssText = `--h:${c.h.toFixed(1)}px;left:${((w - WIDE * k) / 2).toFixed(1)}px;transform:scale(${k.toFixed(5)})`;
   };
   const c = {
     h: 225, s,
@@ -85,7 +86,7 @@ export function play(host, scene, skin, { loop = true, ready, onEnd } = {}) {
     if (scene.ready) scene.ready(c);
   };
   const ro = new ResizeObserver(fit); ro.observe(el);
-  fit(); build();
+  fit(); s.classList.toggle('is-tall', c.h > 300); build();
   if (ready) ready(c);
   (async () => {
     try {

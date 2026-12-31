@@ -45,6 +45,7 @@ const LETTERS = {
   '-': [.6, [[0, .5], [1, .5]]], "'": [.24, [[.5, 0], [.5, .3]]], '.': [.26, [[.5, .86], [.5, 1]]], ' ': [.42],
   '?': [.94, [[0, .27], [0, 0, R], [1, 0, R], [1, .46, R], [.5, .46], [.5, .7]], [[.5, .86], [.5, 1]]],
 };
+const LONE = "I.'"; // one stroke fills the whole letter, so it may be as heavy as its neighbours'
 const glyph = (c) => LETTERS[c] || LETTERS['-'];
 /** Only what the typeface can write, in capitals. Accents fall back to their plain letter. */
 export const spell = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace(/[^A-Z0-9&\-'.? ]/g, '');
@@ -65,7 +66,7 @@ export const weight = (w, h, { heavy = 0.31, most = 60, level = 0.9 } = {}) => {
 /** Draw one letter in the box x, y, w, h. sv and sh are the upright and level stroke weights. */
 export function drawLetter(ctx, c, x, y, w, h, sv, sh) {
   const g = glyph(c); if (g.length < 2 || h < 1 || w < 1) return;
-  sh = Math.max(0.6, Math.min(sh, h * 0.24)); sv = Math.max(0.6, Math.min(sv, w * 0.42));
+  sh = Math.max(0.6, Math.min(sh, h * 0.24)); sv = Math.max(0.6, Math.min(sv, w * (LONE.includes(c) ? 0.94 : 0.42)));
   // drawn in a space squeezed so that one line width gives both weights
   const q = sh / sv, X = (u) => x + sv / 2 + u * (w - sv), Y = (v) => (y + sh / 2 + v * (h - sh)) / q;
   ctx.save();

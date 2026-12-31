@@ -25,6 +25,17 @@
   font-family: 'Geist', system-ui, sans-serif;
   background: radial-gradient(420px 260px at 96% 0, rgba(106, 79, 224, 0.2), transparent 70%), radial-gradient(420px 240px at 20% 104%, rgba(36, 68, 224, 0.13), transparent 70%), #090d1a;
 }
+/* iPhones draw springs made of many points on the page's own thread, where they stutter while
+   anything else happens. On touch the same four springs are plain curves, which the phone
+   draws by itself. (WebKit bug 312407; put the full springs back for touch once it is fixed.) */
+@media (pointer: coarse) {
+  .db {
+    --pop: cubic-bezier(0.3, 1.5, 0.5, 1);
+    --soft: cubic-bezier(0.25, 1.18, 0.4, 1);
+    --jelly: cubic-bezier(0.3, 1.9, 0.5, 1);
+    --firm: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
+}
 .db h3 { font: 650 28px/1 var(--head); letter-spacing: -0.02em; white-space: nowrap; }
 .db-page { position: absolute; inset: 0; opacity: 0; transition: opacity 0.18s; }
 .at-home .db-home, .at-map .db-map, .at-files .db-files { opacity: 1; transition-duration: 0.25s; }

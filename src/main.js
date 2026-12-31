@@ -7,6 +7,8 @@ import { createProjects } from './pages.js';
 import { createStudy } from './study.js';
 import { createBrief } from './contact.js';
 import { light } from './light.js';
+import { createTalk } from './talk-button.js';
+import { createPress } from './press.js';
 import { PROJECTS } from './projects.js';
 import khadiTile from './pages/img/khadi-tile.webp?url';
 
@@ -36,7 +38,6 @@ const els = {
   skyCap: $('[data-sky-cap]'),
   flats: $$('.flat'),
   blank: $('[data-blank]'),
-  talk: $('[data-nav-talk]'),
   navGlow: $('[data-nav-glow]'),
   statement: $('[data-statement]'),
   tiles: $('[data-tiles]'),
@@ -203,7 +204,8 @@ function place() {
   const M = state.mark, sky = state.sky;
   state.restY = Math.round(H * (mobile ? 0.5 : 0.56));
   state.restSag = H * (mobile ? 0.026 : 0.045);
-  state.ledeY = H - (mobile ? 20 : 30) - els.lede.offsetHeight;
+  state.ledeY = H - (mobile ? 22 : 30) - els.lede.offsetHeight;
+  put(els.lede, 'top', px(state.ledeY));
   const under = state.restY + H * (mobile ? 0.03 : 0.022);
   const room = state.ledeY - under - (mobile ? 22 : 14);
   M.small = 17;
@@ -253,6 +255,7 @@ function place() {
     tk.a.style.transform = `translate3d(-${x}px, 0, 0)`;
     tk.b.style.transform = `translate3d(${x}px, 0, 0)`;
   });
+  talk.update();
 }
 
 // The name is set as wide as the page, from the first stroke of its first letter to the
@@ -450,7 +453,7 @@ function tick(dt) {
   // a phone has no clear side for it to climb, so it goes dark on the way past the boards
   put(els.mark, 'opacity', mobile ? (1 - smooth(0.3, 0.44, dockRaw) + smooth(0.8, 0.94, dockRaw)).toFixed(3) : '1');
   const wordsO = state.words * (1 - smooth(0, 0.3, dockRaw));
-  put(els.lede, 'transform', `translate3d(0, ${(state.ledeY - d * 60 + (1 - state.words) * 18).toFixed(2)}px, 0)`);
+  put(els.lede, 'transform', `translate3d(0, ${((1 - state.words) * 18 - d * 60).toFixed(2)}px, 0)`);
   put(els.lede, 'opacity', wordsO.toFixed(3));
   put(els.lede, 'visibility', wordsO < 0.02 ? 'hidden' : 'visible');
   // the button's caption and its press area belong to the first screen only
@@ -465,11 +468,6 @@ function tick(dt) {
   }
   // the bar of glass arrives with the line, not before it
   put(els.nav, '--bar', smooth(0.5, 1, dockRaw).toFixed(3));
-  // the lime button moves from beside the words into the header
-  const talkO = smooth(0.5, 1, d);
-  put(els.talk, 'opacity', talkO.toFixed(3));
-  put(els.talk, 'visibility', talkO < 0.02 ? 'hidden' : 'visible');
-
   document.body.classList.toggle('is-docked', dockRaw > 0.9);
 
   els.statement.classList.toggle('is-on', state.opened && !mobile && s > beat.say);
@@ -616,6 +614,7 @@ function openTop() {
     .to(state, { name: 1, duration: 1.1, ease: 'power1.inOut' }, 1.4)
     .to(state, { words: 1, duration: 0.8, ease: 'power3.out' }, 2.05)
     .add(() => document.body.classList.add('is-settled'), 2.2)
+    .add(() => talk.enter(), 2.25)
     .to(state, { cap: 1, duration: 0.7, ease: 'none' }, 2.5)
     .add(bringKhadi);
   // the loose group bursts open over the horizon as the light behind it comes up
@@ -698,10 +697,21 @@ document.addEventListener('click', (e) => {
   if (target === null) return;
   e.preventDefault();
   setMenu(false);
+  // from a project page: the page behind it goes to the place first, then the project fades off it
+  if (projects.current && !a.closest('[data-project]')) {
+    window.scrollTo({ top: target.getBoundingClientRect().top + window.scrollY, behavior: 'instant' });
+    projects.leave();
+    return;
+  }
   if (lenis) lenis.scrollTo(target, { duration: 0.9 });
   else if (target === 0) window.scrollTo({ top: 0, behavior: 'smooth' });
   else target.scrollIntoView({ behavior: 'smooth' });
 });
+
+// "Let's talk" goes with the visitor: beside the first words, then in the corner, then out of
+// the way of the form. And everything that can be pressed gives a little.
+const talk = createTalk({ href: '#contact', header: () => state.navH });
+createPress();
 
 // project pages
 const projects = createProjects({
@@ -738,6 +748,7 @@ const projects = createProjects({
   // while a project page covers the home page, the home page rests
   onToggle: (open, id) => {
     state.covered = open;
+    talk.hold(open ? 'corner' : ''); // it stays in the corner of a project page too
     if (lenis) { if (open) lenis.stop(); else lenis.start(); }
     // back on the home page the keyboard picks up at the card it left from
     const it = !open && items.find((x) => x.id === id);
@@ -779,7 +790,7 @@ for (const it of items) {
 // everything below the hero is lit as it is reached
 light($$('.work__head > *, .card__meta, .grid__label, .reference, .about > :not(ol), .steps li, .parts > :not(ul), .parts__list li, .contact__intro > *, .brief'));
 
-// one lime thing per screen: while the contact section shows its own button, the header's goes quiet
+// the panel for trying accents makes room for the contact form
 new IntersectionObserver(([en]) => root.classList.toggle('is-at-contact', en.isIntersecting), { threshold: 0.25 }).observe($('#contact'));
 
 // accent study switch: the one colour on the page, worn live so it can be judged in place.
@@ -897,5 +908,5 @@ async function boot() {
   state.ready = true;
 }
 
-window.__gs = { state, frame, tick, items, projects, get stage() { return stage; }, get lenis() { return lenis; } };
+window.__gs = { state, frame, tick, items, projects, talk, get stage() { return stage; }, get lenis() { return lenis; } };
 boot();

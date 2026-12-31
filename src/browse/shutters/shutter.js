@@ -17,11 +17,11 @@ export function shutter(front, { word = '', onLight } = {}) {
   const roll = make(`<div class="roll" aria-hidden="true"><i class="roll__slats"></i><b class="roll__word">${esc(word)}</b><i class="roll__shade"></i><i class="roll__bar"></i></div>`);
   front.append(roll);
   const text = roll.querySelector('.roll__word');
-  let up = 100, sign = 50, size = {}, off = null;
+  let up = 100, sign = 50, size = {}, off = null, drop = 0;
   const d = drawing(() => {
     // below the floor there is nowhere to go, so the slats bunch up instead
     const y = Math.max(0, x.x), bunch = x.x < 0 ? x.x * 0.9 : 0, pull = clamp(x.v * 0.01, -0.04, 0.04);
-    roll.style.transform = `translate3d(0,${(-y * up).toFixed(2)}px,0) scaleY(${(1 + bunch + pull).toFixed(4)})`;
+    roll.style.transform = `translate3d(0,${(-y * up - drop).toFixed(2)}px,0) scaleY(${(1 + bunch + pull).toFixed(4)})`;
     text.style.transform = hop.x === 1 ? '' : `scale(${(2 - hop.x).toFixed(3)},${Math.max(0, hop.x).toFixed(3)})`;
     const light = clamp(x.x);
     front.style.setProperty('--open', light.toFixed(3));
@@ -48,6 +48,8 @@ export function shutter(front, { word = '', onLight } = {}) {
       return o;
     },
     get sign() { return sign; },
+    /** hold the sheet this far above the floor: the window is taller than what shows of it */
+    hang(v) { drop = v; d.ask(); return o; },
     leak(v = 0.035) { x.go(v, LEAK); return o; },
     open() { x.go(1, ROLL); return o; },
     close() { x.go(0, DROP); return o; },

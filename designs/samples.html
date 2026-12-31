@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Samples</title>
+<style>body{margin:0;background:#22242c;color:#ddd;font:13px system-ui}main{display:grid;grid-template-columns:repeat(var(--n,3),1fr);gap:12px;padding:12px}figure{margin:0}figcaption{padding:4px 0}.w{position:relative;border-radius:10px;overflow:hidden;aspect-ratio:var(--ar,16/10)}</style></head>
+<body><main></main>
+<script type="module">
+import '../src/browse/kit.css'; import '../src/browse/shutters/shutters.css'; import '../src/browse/elastic/elastic.css'; import '../src/browse/dots/dots.css';
+import { SOLUTIONS } from '../src/browse/content.js'; import { sample } from '../src/browse/samples/index.js'; import '../src/browse/springs.js';
+const q = new URLSearchParams(location.search), skin = q.get('skin') || 'shutters', only = (q.get('only') || '').split(',').filter(Boolean), mode = q.get('mode') || 'fixed', main = document.querySelector('main');
+document.body.style.background = '#22242c'; main.style.setProperty('--n', q.get('n') || 3); if (q.get('ar')) main.style.setProperty('--ar', q.get('ar'));
+await Promise.all(['640 16px "Mona Sans"', '640 16px "Mona Wide"', '600 16px Onest', '600 16px Geist', '700 16px Doto'].map((f) => document.fonts.load(f)));
+window.__s = {};
+for (const s of SOLUTIONS.filter((s) => !only.length || only.includes(s.id))) {
+  const f = document.createElement('figure'); f.innerHTML = `<div class="w" style="--tint:${s.tint}"></div><figcaption>${s.name}</figcaption>`; main.append(f);
+  const o = await sample(f.firstChild, s.id, { skin }); window.__s[s.id] = o;
+  if (mode === 'fixed') o.fix(true); if (mode === 'show') { o.c.later(0.8, () => { o.fix(); o.demo(0.9); }); }
+}
+window.__ready = true;
+</script></body></html>

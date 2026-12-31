@@ -1,7 +1,8 @@
 // Every word on the Work and Solutions pages, in one place and free of any one look. The
 // three designs all read from here. The features come from the shared list of what we do
 // (/mnt/project-files/v2/content/what-we-do.md). Each one was seen working in the project it
-// is named under. Nothing here states whether a project is live, and no result is claimed.
+// is named under. Nothing here states whether a project is live. The one result on the whole
+// site is the dashboard's, word for word as Gurdit approved it.
 import khadiD from '../pages/img/khadi-desktop-product.webp';
 import khadiP from '../pages/img/khadi-phone-home.webp';
 import shivaD from './img/shiva-desktop-product.webp';
@@ -42,12 +43,12 @@ export const WORK = [
     also: ['Mega menu by herb', 'Search', 'Wishlist', 'Pincode check', 'Policy pages'],
     tint: '#e9a21b', deep: '#1a3c27', wide: khadiD, tall: khadiP, ...film('khadi'), need: 'store', needKind: 'new' },
   { id: 'daybreak-dashboard', key: 'daybreak', at: '0%', trade: 'Sales dashboard', word: 'Sales', client: 'Daybreak Dashboard', kind: 'Software',
-    line: 'The morning report writes itself before the first meeting.',
+    line: 'Weekly reports went from 60 hours to 5.',
     built: [
       { id: 'sentence', name: 'The day in a sentence', gain: 'What happened and why, in words.' },
       { id: 'why', name: 'Why it moved', gain: 'Press a number that fell and it tells you the reason.' },
       { id: 'missing', name: 'Missing files', gain: 'It spots the gap before anyone trusts the total.' }],
-    also: ['Every channel on one map', 'Weekly goal', 'Drop a file in', 'Phone layout'], note: 'The numbers here are made up.',
+    also: ['Every channel on one map', 'Weekly goal', 'Drop a file in', 'Phone layout'], note: 'The numbers in this demo are made up.',
     tint: '#ff9a4a', deep: '#1a35c4', wide: daybreakD, tall: daybreakP, ...film('daybreak'), need: 'dashboard', needKind: 'dashboard' },
   { id: 'shiva-opticals', key: 'shiva', at: '21%', trade: 'Eyewear store', word: 'Eyewear', client: 'Shiva Opticals', kind: 'Shopify',
     line: 'Out of 520 frames, the exact one they picked is the one in the cart.',
@@ -73,7 +74,7 @@ export const WORK = [
       { id: 'tray', name: 'One enquiry', gain: 'Buyers collect a list and send it once.' }],
     also: ['Compare', 'WhatsApp button', 'Menu by family and brand', 'Form consent and policies'],
     tint: '#e2583f', deep: '#1d292f', wide: crsrD, tall: crsrP, ...film('crsr'), need: 'store', needKind: 'new' },
-  { id: 'woodizm-studio', key: 'woodizm', at: '36%', trade: 'Home and decor store', word: 'Decor', client: 'Woodizm Studio', kind: 'Shopify',
+  { id: 'woodizm-studio', key: 'woodizm', at: '36%', trade: 'Home and decor store', word: 'Decor', client: 'Woodizm Studio', kind: 'Store design',
     line: 'The old store’s 27 products came across with their photos and prices.',
     built: [
       { id: 'moved', name: 'Products moved over', gain: 'Nobody types the catalogue in again.' },
@@ -117,7 +118,7 @@ export const SOLUTIONS = [
   { id: 'dashboard', group: 'tool', name: 'Dashboards and task trackers', short: 'Dashboard', talk: 'dashboards', pain: 'Every report starts with five files.',
     line: 'Sales, stock and open tasks on one screen, fed by your own files.',
     gets: ['The day in one sentence, with the reason', 'Every channel on one screen', 'Missing files spotted', 'An alert when a number passes its limit', 'Tasks with a name and a date'],
-    proof: ['daybreak-dashboard'], kinds: [['dashboard', 'A dashboard'], ['tracker', 'A task tracker']], before: 'Files', after: 'Answer', tint: '#6d8bff' },
+    proof: ['daybreak-dashboard'], result: 'Weekly reports went from 60 hours to 5.', kinds: [['dashboard', 'A dashboard'], ['tracker', 'A task tracker']], before: 'Files', after: 'Answer', tint: '#6d8bff' },
   { id: 'systems', group: 'tool', name: 'CRM, ERP and HRMS', short: 'CRM or ERP', talk: 'systems', pain: 'Nobody remembers who promised the customer what.',
     line: 'Customers, orders, stock, leave and pay in one system, set up around your team.',
     gets: ['Customers, enquiries and follow-ups', 'Orders, stock, purchases and money', 'Staff, attendance, leave and pay', 'Owners, managers and staff each see their part', 'Your Excel files brought in and checked', 'Backups, and updates that can be undone'],

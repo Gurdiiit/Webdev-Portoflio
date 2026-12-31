@@ -26,8 +26,14 @@
      once; colour changes have their own. The opening keeps a slower one for itself. */
   --arrive: 0.45s; --settle: 0.3s; --glide: 0.6s; --press: 0.09s; --tint: 0.25s; --opening: 0.7s;
   --out: cubic-bezier(0.16, 1, 0.3, 1);
-  --spring: cubic-bezier(0.3, 1.5, 0.5, 1);
   --soon: cubic-bezier(0.2, 0.6, 0.2, 1);
+  /* the springs of src/spring.js, a time and a curve in one: `transition: scale var(--pop)`.
+     For place, size and turn only. Colour, light and opacity keep to the speeds above. */
+  --tap: 0.21s cubic-bezier(0.397, 0.645, 0.132, 1.393);
+  --pop: 0.336s cubic-bezier(0.355, 0.494, 0.145, 1.366);
+  --land: 0.441s cubic-bezier(0.3, 0.331, 0.167, 1.282);
+  --turn: 0.483s cubic-bezier(0.265, 0.245, 0.181, 1.185);
+  --travel: 0.578s cubic-bezier(0.265, 0.245, 0.181, 1.185);
   /* ten sizes of text, and nothing in between: the site's name (set to the width of the page
      by main.js), a project's name (pages.css), and these eight */
   --t-head: clamp(44px, 5.6vw, 88px); /* section headings */
@@ -121,18 +127,14 @@ body { counter-reset: section; }
   letter-spacing: 0.04em;
   text-transform: uppercase;
   white-space: nowrap;
-  transition: transform var(--settle) var(--out), background-color var(--tint), color var(--tint), box-shadow var(--settle) var(--out);
+  transition: background-color var(--tint), color var(--tint), box-shadow var(--settle) var(--out);
 }
-.pill:active { transform: translateY(2px); transition-duration: var(--press); }
 /* the buttons that matter: lime, with its own halo */
 .pill--ink {
   background: var(--pill); color: var(--pill-ink);
   box-shadow: inset 0 0 0 1px var(--lime-ring), inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 10px 30px -12px var(--lime-glow);
 }
 .pill--ink:hover { box-shadow: inset 0 0 0 1px var(--lime-ring), inset 0 1px 0 rgba(255, 255, 255, 0.55), 0 14px 44px -8px var(--lime-glow), 0 0 0 5px color-mix(in srgb, var(--lime) 14%, transparent); }
-/* one lime per screen: at the contact section the header's button turns to glass */
-.pill--ink[data-nav-talk] { transition: background var(--settle) var(--out), color var(--settle) var(--out), box-shadow var(--settle) var(--out); }
-.is-at-contact .pill--ink[data-nav-talk] { background: var(--pill-soft); color: var(--ink); box-shadow: inset 0 0 0 1px var(--ring), inset 0 -10px 14px -9px var(--glow-b); }
 /* everything else: glass, lit from below by the glow */
 .pill--soft {
   background: var(--pill-soft); color: var(--ink);
@@ -140,10 +142,10 @@ body { counter-reset: section; }
   backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
 }
 .pill--soft:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glow) 46%, var(--ring)), inset 0 -12px 16px -8px var(--glow-a), 0 0 34px -10px var(--glow-a); }
-.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; transition: transform var(--settle) var(--out); }
+.dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; transition: transform var(--pop); }
 .pill--ink .dot { background: var(--mark); }
 .pill:hover .dot { transform: scale(1.8); }
-.dots { width: 14px; height: 6px; background: radial-gradient(circle at 3px 3px, currentColor 3px, transparent 3.5px), radial-gradient(circle at 11px 3px, currentColor 3px, transparent 3.5px); transition: transform var(--settle) var(--out); }
+.dots { width: 14px; height: 6px; background: radial-gradient(circle at 3px 3px, currentColor 3px, transparent 3.5px), radial-gradient(circle at 11px 3px, currentColor 3px, transparent 3.5px); transition: transform var(--turn); }
 .pill:hover .dots { transform: rotate(90deg); }
 
 /* ---------- navigation ---------- */
@@ -262,9 +264,10 @@ body { counter-reset: section; }
   box-shadow: inset 0 0 0 1px var(--ring), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px -20px var(--shade), 0 0 80px -30px var(--glow-a);
   display: grid;
   transform-origin: 85% 0;
-  transition: opacity var(--tint), transform var(--settle) var(--out);
+  transition: opacity 0.12s, transform var(--pop);
 }
-.menu[hidden] { display: grid; opacity: 0; transform: scale(0.9) translateY(-8px); pointer-events: none; visibility: hidden; transition: opacity var(--tint), transform var(--settle) var(--out), visibility 0s 0.4s; }
+/* it drops out of its button, and is drawn back into it */
+.menu[hidden] { display: grid; opacity: 0; transform: translateY(-14px) scale(0.86, 0.62); pointer-events: none; visibility: hidden; transition: opacity 0.14s, transform 0.16s ease-in, visibility 0s 0.16s; }
 .menu a { padding: 10px 13px; border-radius: 13px; font-size: var(--t-item); font-weight: 520; letter-spacing: -0.02em; transition: background-color var(--tint); }
 .menu a:hover { background: var(--pill-soft); }
 
@@ -310,7 +313,7 @@ body { counter-reset: section; }
   position: absolute;
   left: var(--g); right: var(--g); bottom: 0;
   height: var(--foot, 60px);
-  display: flex; align-items: center; justify-content: center;
+  display: flex; align-items: center; justify-content: flex-end;
   font-family: var(--mono); font-size: var(--t-label); letter-spacing: 0.08em; text-transform: uppercase;
   color: var(--soft);
   opacity: 0;
@@ -328,16 +331,17 @@ body { counter-reset: section; }
 .link::after { content: ''; width: 22px; height: 1px; background: currentColor; transition: width var(--settle) var(--out); }
 .link:hover::after { width: 40px; }
 
-/* the first screen's words: what this is on the left, the one action on the right */
+/* the first screen's words: what this is, and the one action beside it. From there the button
+   goes along to the bottom right corner (talk-button.js) */
 .lede {
   position: fixed; z-index: 3;
   left: var(--e); right: var(--e); top: 0;
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 24px;
+  display: flex; align-items: flex-end; gap: 40px;
   opacity: 0; visibility: hidden;
 }
 .lede p { max-width: 25em; font-size: var(--t-read); line-height: 1.45; letter-spacing: -0.01em; color: var(--ink); }
 .lede p span { color: var(--soft); }
-.pill--mid { height: 48px; padding: 0 22px; gap: 12px; }
+.pill--mid { height: 50px; padding: 0 22px; gap: 12px; }
 
 /* captions under the boards */
 .board-cap { position: absolute; left: 0; top: 0; z-index: 2; display: flex; justify-content: center; align-items: baseline; gap: 10px; white-space: nowrap; margin: 0; opacity: 0; pointer-events: none; text-align: center; will-change: transform, opacity; }
@@ -441,7 +445,7 @@ body { counter-reset: section; }
 .card.is-live .card__window { opacity: 1; translate: none; }
 .card.is-live .card__media:hover .card__window { translate: 0 -4px; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.18), 0 36px 60px -28px rgba(0, 0, 0, 0.8), 0 0 80px -30px var(--glow-a); }
 /* with 3D the window is the far side of the board that lands here, and turns into view with it */
-.gl .card__window { translate: none; scale: var(--sx, 0) 1; transition: translate var(--settle) var(--out), box-shadow var(--settle); }
+.gl .card__window { translate: none; scale: var(--sx, 0) 1; transition: translate var(--land), box-shadow var(--settle); }
 /* the frame's words arrive as the site turns into view */
 .card__top, .card__foot { opacity: 0; transition: opacity 0.35s, color var(--tint); }
 .card.is-live .card__top, .card.is-live .card__foot { opacity: 1; }
@@ -457,9 +461,9 @@ body { counter-reset: section; }
   pointer-events: none;
   opacity: 0; scale: 0.6;
   transform: translate3d(var(--cx, -100px), var(--cy, -100px), 0);
-  transition: opacity var(--tint), scale var(--settle) var(--out);
+  transition: opacity 0.12s, scale 0.16s ease-in;
 }
-.chip.is-on { opacity: 1; scale: 1; }
+.chip.is-on { opacity: 1; scale: 1; transition: opacity 0.12s, scale var(--pop); }
 @media (pointer: coarse) { .chip { display: none; } }
 .card__meta { display: flex; justify-content: space-between; gap: 24px; padding: 20px var(--in) 0; }
 .card__meta h3 { font-size: var(--t-title); font-weight: 540; letter-spacing: -0.03em; line-height: 1.1; }
@@ -539,7 +543,6 @@ body { counter-reset: section; }
     --sec: 84px; --to-h: 14px; --to-p: 16px; --to-next: 32px;
   }
   .pill { height: 36px; padding: 0 14px; gap: 8px; }
-  .nav .pill--ink { display: none; }
   .lede { flex-direction: column; align-items: stretch; gap: 20px; }
   .lede p { max-width: 21em; }
   .lede .pill { height: 50px; justify-content: center; }
@@ -572,6 +575,13 @@ body { counter-reset: section; }
   /* a link to a section brings its label to the same place under the header, not behind it */
   .work, .about, .parts { scroll-margin-top: calc(var(--nav) + 26px - var(--sec)); }
   .contact { scroll-margin-top: calc(var(--nav) - 22px); }
+}
+/* a small tablet held upright: a button as wide as the page would shout */
+@media (min-width: 560px) and (max-width: 759px) { .lede .pill { width: 300px; } }
+/* a small phone held sideways: words and button in one row, as on a computer */
+@media (max-width: 759px) and (max-height: 480px) {
+  .lede { flex-direction: row; align-items: flex-end; gap: 32px; }
+  .lede .pill { width: auto; padding: 0 24px; }
 }
 
 /* ---------- the work's heading, on a phone ---------- */

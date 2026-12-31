@@ -12,7 +12,7 @@ export function shell(page, { talk = true } = {}) {
   const links = NAV.map(([p, name]) => `<a href="${to(p)}"${here(p)}>${name}</a>`).join('');
   document.body.prepend(make(`<header class="bar"><a class="bar__name" href="./index.html">Daybreak Labs</a><nav aria-label="Pages">${links}</nav></header>`));
   document.body.append(make(`<footer class="foot"><p>Daybreak Labs. Software, web development and marketing engineering.</p>
-    <nav aria-label="More">${links}<a href="${talkTo()}">Contact</a><a href="https://www.linkedin.com/in/gurdit-s-444726118">LinkedIn</a><a href="https://github.com/Gurdiiit">GitHub</a></nav></footer>`));
+    <nav aria-label="More">${links}<a href="${talkTo()}">Contact</a><a href="https://www.linkedin.com/in/gurdit-s-444726118">LinkedIn</a><a href="https://github.com/Gurdiiit">GitHub</a><a href="/contact/#privacy">Privacy</a></nav></footer>`));
   if (page !== 'project') tell(`${look}-${page}`);
   return { talk: talk ? talkButton(document.body) : null };
 }
@@ -30,8 +30,11 @@ addEventListener('click', (e) => {
   const a = e.target.closest?.('a[href]'); if (!a || e.defaultPrevented) return;
   const h = a.getAttribute('href');
   if (h === './index.html' && parent !== window) { e.preventDefault(); return; }
+  const work = h.match(/^\/work\/([\w-]+)\/$/); // a project's own page, in the same look
+  if (work) { e.preventDefault(); location.href = `./${document.documentElement.dataset.look}-project.html#${work[1]}`; return; }
   if (!/^\/(contact|elements|about)\//.test(h)) return;
   e.preventDefault();
+  if (h === '/contact/#privacy') return say('Opens “Your details” on the contact page.');
   if (!h.startsWith('/contact/')) return say(`${a.textContent.trim()} is its own page and joins later.`);
   const need = (new URLSearchParams(h.split('?')[1]).get('need') || '').split(',').map((id) => SOLUTIONS.find((s) => s.id === id)?.name).filter(Boolean);
   say(need.length ? `Opens the contact form with ${need.map((n) => `“${n}”`).join(', ')} already chosen.` : 'Opens the contact form.');

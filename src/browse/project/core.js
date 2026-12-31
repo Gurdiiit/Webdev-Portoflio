@@ -5,6 +5,7 @@ import { DETAIL } from '../detail.js';
 import { make, isPhone } from '../kit.js';
 import { after } from '../springs.js';
 import { tell } from '../shell.js';
+import { known } from '../../library/stage.js';
 import { PIECES, MORE, REST, HEAD, PAGE, DASH } from './words.js';
 
 const DAY = 'daybreak-dashboard', N = WORK.length;
@@ -16,7 +17,7 @@ export function about(id) {
     id, w, i, dash: id === DAY, line: id === DAY ? DASH.line : w.line, hint: id === DAY ? DASH.hint : PAGE.hint,
     prev: WORK[(i + N - 1) % N], next: WORK[(i + 1) % N],
     first: id === DAY ? { mini: 'daybreak', ratio: 1.25 } : { key: 'first-banner' }, // ratio: the shape of its phone film
-    pieces: id === DAY ? [] : w.built.map((b) => ({ ...b, scene: b.id, ...PIECES[id]?.[b.id] })),
+    pieces: id === DAY ? [] : w.built.map((b) => { const p = { ...b, scene: b.id, ...PIECES[id]?.[b.id] }; return { ...p, drawn: !(p.key && known(`${id}/${p.key}`)) }; }), // drawn: a scene of ours, not the site itself
     more: MORE[id] || [], rest: REST[id] || [],
     talk: talkTo({ need: w.need, kind: w.needKind, from: id }), word: isPhone() ? '' : SOLUTIONS.find((s) => s.id === w.need).talk, // on a phone the button stays small
   };

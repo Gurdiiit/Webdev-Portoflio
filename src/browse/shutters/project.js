@@ -25,7 +25,7 @@ const STRIP = () => (isPhone() ? 84 : 92); // what stays free under the site whe
 const signs = () => (isPhone() ? { max: 30, pad: 14, hold: 50 } : { max: 58, pad: 22, hold: 84 });
 
 const front = (cls = '') => `<div class="front ${cls}"><div class="front__in"></div><div class="front__dim"></div></div>`;
-const bay = (b, i) => `<section class="bay${b.wide ? ' bay--wide' : ''}${i % 2 ? ' is-right' : ''}">${front()}<div class="bay__say"><h3 class="sr">${esc(b.name)}</h3><p class="bay__gain">${esc(b.gain)}</p><p class="bay__how">${esc(b.how)}</p></div></section>`;
+const bay = (b) => `<section class="bay${b.wide ? ' bay--wide' : ''}${b.drawn ? ' bay--drawn' : ''}">${front()}<div class="bay__say"><h3 class="sr">${esc(b.name)}</h3><p class="bay__gain">${esc(b.gain)}</p><p class="bay__how">${esc(b.how)}</p></div></section>`;
 
 function draw(a, how) {
   const { w } = a, off = [];
@@ -47,7 +47,7 @@ function draw(a, how) {
       <section class="${a.dash ? 'day' : 'why'}"></section>
     </div>
     <section class="way" style="--tint:${a.next.tint}">
-      <div class="way__say"><h2>${T.end}</h2><a class="way__talk" data-talk-dock data-before="" href="${esc(a.talk)}">Let’s talk</a></div>
+      <div class="way__say"><h2>${T.end}</h2><a class="way__talk" data-talk-dock data-before="" href="${esc(a.talk)}">Let’s talk</a><a class="way__all" href="./shutters-work.html">${T.back}</a></div>
       <a class="way__next" href="#${a.next.id}"><span class="way__label"><b>${T.next}</b><span class="sr">: ${esc(a.next.client)}</span>${esc(a.next.trade)}</span><span class="front"></span></a>
     </section></article>`;
 

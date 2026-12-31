@@ -2,6 +2,7 @@
 // works, so a question can be reworded, added or dropped in this file alone.
 //
 //   name   what the visitor reads
+//   short  the same name where there is little room: on a key, in a switch
 //   say    how the same answer reads inside the message, which is written for them
 //   note   a second, quieter line under a choice
 
@@ -81,11 +82,11 @@ export const needs = {
     ],
   },
   website: {
-    side: 'websites', name: 'Company website', say: 'a website',
+    side: 'websites', name: 'Agency or company website', short: 'Agency or company site', say: 'a website',
     ask: 'Who is the website for?', size: pages,
     kinds: [
-      { id: 'company', name: 'A company', say: 'a website for our company' },
       { id: 'agency', name: 'An agency', say: 'a website for our agency' },
+      { id: 'company', name: 'A company', say: 'a website for our company' },
       { id: 'personal', name: 'A personal brand', say: 'a website for my personal brand' },
     ],
   },
@@ -152,7 +153,7 @@ export const needs = {
 export const sides = [
   { id: 'websites', name: 'Stores and websites', for: 'What your customers see', needs: ['store', 'landing', 'website'] },
   { id: 'tools', name: 'Business software', for: 'What your team works in', needs: ['dashboard', 'systems', 'automation'] },
-  { id: 'marketing', name: 'Marketing engineering', for: 'For a new or existing site', needs: ['seo', 'speed', 'conversion'] },
+  { id: 'marketing', name: 'Marketing engineering', for: 'For a new site or the one you have', needs: ['seo', 'speed', 'conversion'] },
 ];
 
 // What they have now. The list follows what they need.
@@ -189,12 +190,15 @@ export const trade = {
     { id: 'food', name: 'Food and restaurants', say: 'food and restaurants' },
     { id: 'home', name: 'Home and furniture', say: 'home and furniture' },
     { id: 'beauty', name: 'Beauty and health', say: 'beauty and health' },
+    { id: 'retail', name: 'Another kind of store', say: 'retail' },
     { id: 'supply', name: 'Factory or wholesale', say: 'manufacturing and wholesale' },
     { id: 'services', name: 'Agency or services', say: 'services' },
     { id: 'property', name: 'Property and building', say: 'property and building' },
     { id: 'teach', name: 'School or training', say: 'teaching and training' },
     { id: 'another', name: 'Something else' },
   ],
+  // names other pages use for the same answers, so a link can say ?trade=clinic
+  aka: { clinic: 'beauty', restaurant: 'food', wholesaler: 'supply', agency: 'services', shop: 'retail', store: 'retail' },
 };
 
 // What to put first. For anything customers see, these are the stretches between a search and
@@ -336,12 +340,12 @@ export const page = {
   groups: { need: 'What do you need?', about: 'A little about it', plan: 'When, and how much?', who: 'Where do I reply?' },
   optional: 'Optional',
   direct: 'Or skip the form',
-  // his own way of working, in his own words from "How a project runs"
+  // how he works, from "How a project runs"
   next: {
     title: 'What happens next',
     steps: [
-      { name: 'I find the pain points', text: 'What your current setup costs you. I start there.' },
-      { name: 'I study the competition', text: 'How the best of your kind look and work, so yours is planned to beat them.' },
+      { name: "I find what's costing you", text: 'Slow pages, lost enquiries, hours of typing. I start there.' },
+      { name: 'I study your rivals', text: 'What they do well and what they miss, so yours is planned to beat them.' },
       { name: 'You see it early', text: 'You approve the direction as soon as a preview is ready.' },
     ],
   },

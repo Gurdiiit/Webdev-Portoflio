@@ -10,7 +10,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').repl
 export function kit(id = 'tk', art = drawings) {
   // Each key is drawn twice, off and on, and the lit one is uncovered from under the finger.
   const key = (need, wide = false) => {
-    const inner = `<span class="tk-key__art" data-art="${need}" aria-hidden="true">${art[need] || ''}</span><span class="tk-key__name">${esc(needs[need].name)}</span>`;
+    const inner = `<span class="tk-key__art" data-art="${need}" aria-hidden="true">${art[need] || ''}</span><span class="tk-key__name">${esc(needs[need].short || needs[need].name)}</span>`;
     return `
     <button type="button" class="tk-key${wide ? ' tk-key--wide' : ''}" data-key="${need}" data-press="0.05" aria-pressed="false">
       <span class="tk-key__face" data-face>
@@ -23,7 +23,7 @@ export function kit(id = 'tk', art = drawings) {
   const keys = () => `
     <div class="tk-keys" data-keys role="group" aria-labelledby="${id}-need">
       ${sides.map((s) => `
-      <div class="tk-keys__side" role="group" aria-labelledby="${id}-${s.id}">
+      <div class="tk-keys__side" data-side="${s.id}" role="group" aria-labelledby="${id}-${s.id}">
         <p class="tk-keys__for"><b id="${id}-${s.id}">${esc(s.name)}</b><span>${esc(s.for)}</span></p>
         ${s.needs.map((n) => key(n)).join('')}
       </div>`).join('')}

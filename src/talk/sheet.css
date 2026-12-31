@@ -45,8 +45,6 @@
   .tk-problem:not(:empty) + .tk-all { display: none; }
   .is-busy .tk-go__dot { animation: tk-busy 0.7s ease-in-out infinite alternate; }
 
-  .tk-after__text { color: var(--tk-soft); margin-top: -6px; max-width: 34ch; }
-  .tk-after__more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
 
   /* the rim */
   .tk-rim { position: absolute; left: 30px; right: 30px; top: 0; height: 0; pointer-events: none; }

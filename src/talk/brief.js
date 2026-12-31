@@ -1,7 +1,7 @@
 // The one set of answers behind both forms. The short form and the contact page read and
 // write the same brief, so whatever was answered in one is already there in the other. It
 // lives in this tab only and is gone when the tab closes.
-import { person, needs, today, trade, matters, when, budget, hours } from './options.js';
+import { person, needs, sides, today, trade, matters, when, budget, hours } from './options.js';
 import { place } from './place.js';
 
 const KEPT = 'talk';
@@ -69,7 +69,9 @@ export function sideOf({ need }) {
 }
 export const sizeOf = ({ need }) => needs[need.find((id) => needs[id]?.size)]?.size || null;
 
-// Links from the rest of the site: /contact/?need=store&kind=redesign&from=khadi-india.
+// Links from the rest of the site: /contact/?need=store&kind=redesign&from=khadi-india, or
+// /contact/?side=tools, which chooses nothing and puts that group of keys first.
+// &trade=food fills in what they do.
 // Anything not on the list is ignored, so an address can't put words in the form.
 export function readLink(search) {
   const q = new URLSearchParams(search);
@@ -80,14 +82,17 @@ export function readLink(search) {
     if (k) kind[id] = k.id;
   }
   const from = /^[a-z0-9-]{1,40}$/.test(q.get('from') || '') ? q.get('from') : '';
-  return { need, kind, from };
+  const side = sides.some((s) => s.id === q.get('side')) ? q.get('side') : '';
+  const said = q.get('trade') || '', line = Object.hasOwn(trade.aka, said) ? trade.aka[said] : said;
+  return { need, kind, from, side, trade: trade.choices.some((c) => c.id === line) ? line : '' };
 }
 export function useLink(brief, search) {
-  const { need, kind, from } = readLink(search);
+  const { need, kind, from, side, trade: line } = readLink(search);
   if (need.length) brief.set('need', need);
   if (Object.keys(kind).length) brief.set('kind', { ...brief.get('kind'), ...kind });
   if (from) brief.set('from', from);
-  return need.length > 0;
+  if (line) brief.set('trade', line);
+  return { need: need.length > 0, side };
 }
 
 /* ---------- what is still missing ---------- */

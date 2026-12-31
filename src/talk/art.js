@@ -31,6 +31,7 @@ export const trades = {
   food: svg('<path class="s" d="M8 19h32c0 8-6 13-11.5 14h-9C14 32 8 27 8 19z"/><path d="M4.5 19h39M18.5 12c-2-2.5 2-4 0-7M26 12c-2-2.5 2-4 0-7"/>', 48, 40),
   home: svg('<path class="s" d="M15 5h18v15H15z"/><path class="s" d="M11 20h26v6.5H11z"/><path d="M14 26.5V36M34 26.5V36M11 20v-5M37 20v-5"/>', 48, 40),
   beauty: svg('<path class="s" d="M16 17h16v16.5a2.5 2.5 0 0 1-2.5 2.5h-11a2.5 2.5 0 0 1-2.5-2.5z"/><path class="s" d="M20 17V9.5L28 6v11z"/><path d="M16 24h16"/>', 48, 40),
+  retail: svg('<path class="s" d="M9 18v17h30V18"/><path class="s" d="M10 6h28l4 9a4.500 4.500 0 0 1-9 0 4.500 4.500 0 0 1-9 0 4.500 4.500 0 0 1-9 0 4.500 4.500 0 0 1-9 0z"/><path d="M27 35V25h7v10M14 25h8v5h-8z"/>', 48, 40),
   supply: svg('<path class="s" d="M6 35V18l10 6v-6l10 6v-6l10 6V8h6v27z"/><path d="M14 30h3M22 30h3M30 30h3"/>', 48, 40),
   services: svg('<rect class="s" x="7" y="12" width="34" height="22" rx="4"/><path d="M18 12V8.5A2.5 2.5 0 0 1 20.5 6h7A2.5 2.5 0 0 1 30 8.5V12M7 21.5h34M24 19.5v4"/>', 48, 40),
   property: svg('<path class="s" d="M10 35V12l14-7 14 7v23z"/><path d="M20 35v-8h8v8M17.5 18h3M27.5 18h3"/>', 48, 40),

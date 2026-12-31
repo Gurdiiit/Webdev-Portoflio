@@ -59,7 +59,7 @@ class Sheet {
   }
 
   /* ---------- opening and closing ---------- */
-  open(from, { need, href } = {}) {
+  open(from, { need, side, href } = {}) {
     if (this.isOpen || this.closing) return;
     this.from = from || null;
     this.isOpen = true;
@@ -71,6 +71,7 @@ class Sheet {
     this.lock(true);
     this.el.showModal();
     this.show(this.at);
+    this.fields.lead(side, 620);
     this.fields.show(true);
     const f = from?.getBoundingClientRect();
     // what was pressed is the first answer, and is seen to become it

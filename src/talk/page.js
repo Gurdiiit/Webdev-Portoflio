@@ -21,7 +21,7 @@ export function contactPage(root, brief, { scene = board, art, springs: own, mov
   if (!root.querySelector('[data-form]')) root.innerHTML = kit('tkp', art).full();
   const $ = (q) => root.querySelector(q), form = $('[data-form]');
   const go = $('[data-go]'), roll = rolling(go), problem = $('[data-problem]'), after = $('[data-step="after"]'), sheet = $('[data-letter]');
-  useLink(brief, location.search);
+  const link = useLink(brief, location.search);
 
   const order = ['business', 'site', 'name', 'email', 'phone'];
   const fields = connect(root, brief, {
@@ -110,7 +110,8 @@ export function contactPage(root, brief, { scene = board, art, springs: own, mov
     place();
     if (at) { const y = was - sheet.getBoundingClientRect().top; if (Math.abs(y) > 1) move(sheet, { y: 0 }, 'land', { from: { y } }); }
     const side = $('.tk-page__side');
-    side.scrollIntoView({ block: matchMedia('(min-width: 960px)').matches ? 'nearest' : 'start', behavior: 'smooth' });
+    const bring = () => side.scrollIntoView({ block: matchMedia('(min-width: 960px)').matches ? 'nearest' : 'start', behavior: 'smooth' });
+    bring();
     if (gone && at) {
       await wait(420);
       const flight = moves.post(sheet, at);
@@ -120,6 +121,7 @@ export function contactPage(root, brief, { scene = board, art, springs: own, mov
       flight.cancel(); sheet.hidden = true;
     } else if (state !== 'failed') live?.sent?.(state);
     after.hidden = false;
+    bring(); // again, as the page has just changed its length
     moves.write(title);
     arrive([...after.children].slice(1), { y: 18, gap: 40, delay: 160 });
     title.focus({ preventScroll: true });
@@ -163,5 +165,6 @@ export function contactPage(root, brief, { scene = board, art, springs: own, mov
   });
   kinds(true);
   label(true);
+  if (link.side && !link.need) fields.lead(link.side, 500);
   return { fields };
 }

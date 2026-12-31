@@ -107,7 +107,7 @@
   .tk-keys__side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .tk-keys__for { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 0 2px !important; font-size: var(--tk-t-label); color: var(--tk-soft); white-space: nowrap; }
   .tk-keys__for b { font-weight: 560; color: var(--tk-ink); }
-  .tk-keys__for span { overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 409px) { .tk-keys__for span { display: none; } }
   .tk-key { width: 100%; display: grid; }
   .tk-key > .tk-key__face { display: grid; min-height: 94px; }
   .tk-key__face > * { position: relative; grid-area: 1 / 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; min-width: 0; padding: 11px 10px 11px 12px; border-radius: inherit; }
@@ -268,6 +268,9 @@
 
 /* ---------- the budget ---------- */
 @layer tk.base {
+  .tk-after__text { color: var(--tk-soft); margin-top: 6px !important; max-width: 38ch; text-wrap: pretty; }
+  .tk-after__more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+
   .tk-budget__top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .tk-budget__value { display: block; margin-top: 2px; font-size: 26px; font-weight: 520; line-height: 1.15; letter-spacing: -0.032em; transform-origin: 0 60%; }
   .tk-budget__value.is-empty { color: var(--tk-faint); }

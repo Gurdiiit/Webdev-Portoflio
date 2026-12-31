@@ -4,8 +4,9 @@
 //
 //   <a data-talk href="/contact/">Let's talk</a>
 //   <a href="/contact/?need=store&from=khadi-india">Let's talk about a store like this</a>
+//   <a href="/contact/?side=tools">Business software</a>
 //
-// A plain link to /contact/ without data-talk or ?need= stays a plain link.
+// A plain link to /contact/ without data-talk, ?need= or ?side= stays a plain link.
 import { createBrief, useLink } from './brief.js';
 
 export const brief = createBrief();
@@ -22,15 +23,15 @@ const load = () => (code ||= Promise.all([import('./sheet.js'), import('./motion
 export function setup(more) { Object.assign(options, more); }
 
 export async function openTalk(from, search = '') {
-  const need = useLink(brief, search);
+  const { need, side } = useLink(brief, search);
   const { openSheet } = await load();
-  openSheet(from, { brief, need, art: options.art, href: from?.href?.split('?')[0] });
+  openSheet(from, { brief, need, side, art: options.art, href: from?.href?.split('?')[0] });
 }
 
 const link = (t) => {
   const a = t.closest?.('a[href]');
   if (!a || !/\/contact\/?($|[?#])/.test(a.href)) return null;
-  return 'talk' in a.dataset || /[?&]need=/.test(a.href) ? a : null;
+  return 'talk' in a.dataset || /[?&](need|side)=/.test(a.href) ? a : null;
 };
 document.addEventListener('pointerover', (e) => { if (link(e.target)) load(); }, { passive: true });
 document.addEventListener('pointerdown', (e) => { if (link(e.target)) load(); }, { passive: true });

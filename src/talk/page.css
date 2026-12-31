@@ -43,6 +43,7 @@
   .tk-scene--side { display: none; }
   .is-typing .tk-scene--in { position: relative; top: 0; }
   /* once it is sent the scene stands over the message, and what is above it is put away */
+  .is-done { overflow-anchor: none; }
   .is-done .tk-scene--side { display: block; }
   .is-done .tk-scene--in { visibility: hidden; }
   .tk-page__side { scroll-margin-top: calc(var(--tk-head) + 8px); }

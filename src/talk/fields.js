@@ -1,11 +1,12 @@
 // Joins the controls to the brief. Both forms call this on their own HTML; whatever
 // controls are there are found and wired, and an answer given in one place shows
 // everywhere it is asked.
-import { today, trade, matters, when, budget, hours, words } from './options.js';
+import { sides, today, trade, matters, when, budget, hours, words } from './options.js';
 import { letter, sideOf, sizeOf, missing } from './brief.js';
 import { months } from './place.js';
 import { keys, pick, slider, slot, letterView, Drop } from './controls.js';
 import { isDirect } from './deliver.js';
+import { pop } from './motion.js';
 import { moves } from './moves.js';
 
 export function connect(root, brief, { onEnter } = {}) {
@@ -94,6 +95,12 @@ export function connect(root, brief, { onEnter } = {}) {
     else if (gap.at === 'reply') { if (focus) c.picks.reply?.focus(); }
     else if (gap.at === 'need' && focus) c.keys?.all[0].focus();
     return words.problem[gap.why];
+  };
+  // a link can ask for one group of keys: it goes to the top, and its keys nod one by one
+  c.lead = (side, wait = 0) => {
+    const box = $('[data-keys]');
+    for (const s of [...sides].sort((a, b) => (a.id === side) - (b.id === side) || sides.indexOf(b) - sides.indexOf(a))) box.prepend(box.querySelector(`[data-side="${s.id}"]`));
+    if (side) box.firstElementChild.querySelectorAll('[data-face]').forEach((el, i) => setTimeout(() => pop(el, 0.05), wait + i * 80));
   };
   c.show = show;
   c.gone = heard;

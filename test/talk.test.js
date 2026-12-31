@@ -10,17 +10,31 @@ const make = (over = {}, keep = drawer()) => { const b = createBrief({ here: ind
 const text = (b) => message(b.all, b.here);
 
 test('a link fills in the need, the kind and the project it came from', () => {
-  assert.deepEqual(readLink('?need=systems&kind=crm'), { need: ['systems'], kind: { systems: 'crm' }, from: '' });
-  assert.deepEqual(readLink('?need=store&from=khadi-india'), { need: ['store'], kind: {}, from: 'khadi-india' });
+  assert.deepEqual(readLink('?need=systems&kind=crm'), { need: ['systems'], kind: { systems: 'crm' }, from: '', side: '', trade: '' });
+  assert.deepEqual(readLink('?need=store&from=khadi-india'), { need: ['store'], kind: {}, from: 'khadi-india', side: '', trade: '' });
 });
 test('a link with anything unknown in it is ignored', () => {
-  assert.deepEqual(readLink('?need=free-money&kind=x&from=<b>hi</b>'), { need: [], kind: {}, from: '' });
-  assert.deepEqual(readLink('?need=__proto__,constructor,store&kind=erp'), { need: ['store'], kind: {}, from: '' });
+  assert.deepEqual(readLink('?need=free-money&kind=x&from=<b>hi</b>'), { need: [], kind: {}, from: '', side: '', trade: '' });
+  assert.deepEqual(readLink('?need=__proto__,constructor,store&kind=erp'), { need: ['store'], kind: {}, from: '', side: '', trade: '' });
 });
 test('a link without a need leaves earlier answers alone', () => {
   const b = make({ need: ['store'] });
-  assert.equal(useLink(b, '?from=tanjore'), false);
+  assert.equal(useLink(b, '?from=tanjore').need, false);
   assert.deepEqual(b.get('need'), ['store']);
+});
+test('a link can ask for a group without choosing anything', () => {
+  const b = make();
+  assert.deepEqual(useLink(b, '?side=marketing'), { need: false, side: 'marketing' });
+  assert.deepEqual(b.get('need'), []);
+  assert.equal(readLink('?side=toString').side, '');
+});
+test('a link can say what the visitor does, in our names or in plain ones', () => {
+  const b = make();
+  useLink(b, '?need=dashboard&trade=clinic');
+  assert.equal(b.get('trade'), 'beauty');
+  assert.match(text(b), /We work in beauty and health/);
+  assert.equal(readLink('?trade=food').trade, 'food');
+  for (const odd of ['constructor', '__proto__', 'casino', '']) assert.equal(readLink(`?trade=${odd}`).trade, '');
 });
 test('answers are kept for the tab and come back', () => {
   const keep = drawer();

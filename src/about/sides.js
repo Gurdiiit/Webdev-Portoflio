@@ -7,7 +7,10 @@ import { brand, onBrand, wireBrand } from './common.js';
 import { spring, squash } from './spring.js';
 import { shell } from './shell.js';
 
-const { talk } = shell('light');
+const beside = () => getComputedStyle(document.documentElement).getPropertyValue('--side').trim() === '1';
+let side = beside(), wall;
+// on a phone the wall hangs under the header, so there the header stays
+const { talk } = shell('light', () => !side);
 const root = document.querySelector('[data-sides]'), canvas = root.querySelector('[data-discs]'), spill = root.querySelector('[data-spill]');
 const turn = root.querySelector('[data-turn]'), turnSay = root.querySelector('[data-turn-say]');
 const says = [...root.querySelectorAll('[data-show]')].map((el) => { const [name, side] = el.dataset.show.split('.'); return { el, name, side, coin: el.querySelector('.coin') }; });
@@ -17,13 +20,11 @@ const LIGHT = { me: [0.1, 0.8, 1.2], gap: [0.14, 0.7, 1.16], feel: [0.2, 0.6, 1.
 const face = (name, side) => { const p = pictures[name]; return (p[`${side}Face`] ||= { draw: (pen, t) => p[side](pen, t), back: side === 'back', sky: !!p.sky && side === 'front' }); };
 const over = (side) => (side === 'front' ? 'back' : 'front');
 
-const beside = () => getComputedStyle(document.documentElement).getPropertyValue('--side').trim() === '1';
-let side = beside(), wall;
 function fit() {
   side = beside();
   const h = canvas.clientHeight || 400;
   wall.pitch = side ? Math.min(6, Math.max(3.8, h / 92)) : Math.min(5, Math.max(3.6, h / 74));
-  wall.fade = side ? [22, 9, 0] : [0, 0, 8];
+  wall.fade = side ? [22, 9, 8] : [0, 0, 8];
   wall.room = side ? [26, h > 560 ? 17 : 12, 6, 12] : [3, 3, 3, 8];
   wall.resize();
 }
@@ -40,17 +41,17 @@ function up(i, x, y, way = 1) {
   const twin = turned ? says.findIndex((o) => o.name === s.name && o.side === shown) : i;
   says.forEach((o, k) => o.el.classList.toggle('is-on', k === (twin < 0 ? i : twin)));
   document.querySelectorAll('.coin').forEach((c) => { if (c === s.coin || c.hasAttribute('data-coin')) spring(c, (v) => ({ transform: `rotateX(${(shown === 'front' ? 360 : 180) * v + (shown === 'front' ? 180 : 0) * (1 - v)}deg)` }), 'land'); });
-  if (s.name === 'name') setTimeout(() => { if (says[at] === s) talk.knock(4); }, side ? 2050 : 2250);
+  if (s.name === 'name') setTimeout(() => { if (says[at] === s) talk.knock(4); }, side ? 2300 : 2420);
 }
 
 // Which words is the reader on? The ones at the reading line, or the nearest to it.
 let line = 0;
 function measure() {
-  const vh = window.innerHeight, under = side ? 0 : canvas.getBoundingClientRect().bottom;
+  const vh = window.innerHeight, under = side ? 0 : parseFloat(getComputedStyle(canvas.parentElement).top) + canvas.clientHeight;
   line = side ? vh * 0.5 : under + (vh - under) * 0.4;
   for (const s of says) { const r = s.el.getBoundingClientRect(); s.top = r.top + scrollY; s.end = r.bottom + scrollY; }
 }
-let before = scrollY, queued = false;
+let before = scrollY, queued = false, first = true;
 function read() {
   queued = false;
   const y = scrollY + line, down = scrollY >= before; before = scrollY;
@@ -59,6 +60,7 @@ function read() {
   if (best === at) return;
   at = best; turned = false;
   const r = says[at].el.getBoundingClientRect();
+  if (first) { first = false; up(at, 1, 1); return; } // out of the corner where the lime disc has just turned over
   // the turn starts at the words: beside the wall, or under it
   up(at, side ? 0 : 0.5, side ? Math.min(1, Math.max(0, (r.top + r.height / 2) / window.innerHeight)) : down ? 1 : 0, down ? 1 : -1);
 }
@@ -106,11 +108,14 @@ addEventListener('resize', () => { if (innerWidth !== was || side) { was = inner
 new ResizeObserver(measure).observe(root.querySelector('.words'));
 new IntersectionObserver((es) => wall.rest(!es[0].isIntersecting)).observe(canvas);
 
-// Bare metal in the dark first; then the morning comes up behind it and the portrait turns over,
-// from the corner where the button waits.
-wall.show({ draw() {}, back: true }); wall.wind = 1;
+// Bare metal in the dark first. One disc in the corner turns over to its lime side and becomes the
+// button, and from there the turning runs over the wall: the morning comes up and the portrait is
+// there.
+wall.show({ draw() {}, back: true }, { x: 3, y: 3, seconds: -1 }); wall.wind = 1; // it hangs like that already, nothing turns
 Promise.race([Promise.all([lettersReady, loaded]), new Promise((r) => setTimeout(r, 1500))]).then(() => {
   before = scrollY; measure();
-  requestAnimationFrame(() => setTimeout(() => { read(); }, 120));
+  const c = talk.el.getBoundingClientRect();
+  setTimeout(() => talk.enter({ x: c.left + c.width / 2, y: c.top + c.height / 2, size: 52, turn: true }), 60);
+  setTimeout(read, 240);
 });
 lettersReady.then(() => { measure(); wall.again(); });

@@ -363,7 +363,8 @@ export const name = {
     lines.slice(0, n).forEach((line, i) => p.say(line, 0, y + i * h, 73, h, shop ? lit(line.length) : '#5a6180', { k }));
     // a place to type, and the customer on the way to the button
     if (Math.floor(t * 1.8) % 2 === 0) p.box(p.end, y + (n - 0.5) * h - (3.5 * k) / p.u, (k * 1.6) / p.u, (7 * k) / p.u, INK);
-    if (t < 2.4) p.me(...go(t, [[0.5, 36, -10], [1.1, 36, y - 4], [1.5, 60, y - 4], [2.3, 76, 90]]), 3);
+    const low = y + n * h + 2.5;
+    if (t < 2.4) p.me(...go(t, p.big ? [[0.5, 64, -12], [1.2, 64, low], [2.2, -20, low]] : [[0.5, 64, -10], [1.2, 64, low], [1.8, 18, low], [2.3, 18, 92]]), 3); // round the words, and off towards it
     return true;
   },
 };

@@ -11,8 +11,9 @@ import '../talk-looks.css';
 const LOOKS = { heavy: 'breaking-line', light: 'smooth-over-dots', soft: 'two-soft-shapes' };
 const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 
-// Call it before anything is made with a spring.
-export function shell(hand) {
+// Call it before anything is made with a spring. `stays()` says when the header keeps its place on
+// the way down, for a page that has something hanging under it.
+export function shell(hand, stays = () => false) {
   feel(hand);
   createPress();
   const top = document.querySelector('[data-top]'), sheet = document.getElementById('sheet');
@@ -27,7 +28,7 @@ export function shell(hand) {
   let last = scrollY;
   addEventListener('scroll', () => {
     const y = scrollY; if (Math.abs(y - last) < 6) return;
-    top.classList.toggle('is-away', y > last && y > innerHeight * 0.6); top.classList.toggle('is-solid', y > 40); last = y;
+    top.classList.toggle('is-away', y > last && y > innerHeight * 0.6 && !stays()); top.classList.toggle('is-solid', y > 40); last = y;
   }, { passive: true });
 
   // The button leaves while a phone's keyboard is up. With a mouse there is none, and at the end

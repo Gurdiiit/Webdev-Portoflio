@@ -223,13 +223,13 @@ export const ELEMENTS = [
 
   /* ---------- buying ---------- */
   {
-    id: 'sticky-cart', group: 'buying', name: 'Sticky cart', lay: 'wide', tall: [620, 620], show: false,
+    id: 'sticky-cart', group: 'buying', name: 'Sticky cart', lay: 'wide', tall: [600, 620],
     does: 'Price and buy button stay in reach, however far the customer reads.',
     also: 'sticky add to cart, buy bar, fixed bar',
     in: ['khadi-india', 'shiva-opticals'],
   },
   {
-    id: 'cart-drawer', group: 'buying', name: 'Cart drawer', lay: 'wide', tall: [640, 640], show: false,
+    id: 'cart-drawer', group: 'buying', name: 'Cart drawer', lay: 'wide', tall: [640, 640],
     does: 'The cart opens over the page, so nobody loses their place.',
     also: 'side cart, mini cart, bag, basket, checkout',
     in: ['khadi-india', 'shiva-opticals', 'woodizm-studio'],
@@ -261,7 +261,7 @@ export const ELEMENTS = [
 
   /* ---------- asking first ---------- */
   {
-    id: 'one-enquiry', group: 'asking', name: 'One enquiry for many products', lay: 'wide', tall: [660, 640], show: false,
+    id: 'one-enquiry', group: 'asking', name: 'One enquiry for many products', lay: 'wide', tall: [660, 640],
     does: 'Collect ten products, send one message.',
     also: 'quote, enquiry tray, b2b, wholesale, rfq',
     in: ['chothu-ram-sant-ram'],
@@ -287,16 +287,16 @@ export const ELEMENTS = [
 
   /* ---------- always in reach ---------- */
   {
-    id: 'floating-tray', group: 'reach', name: 'Floating tray', lay: 'cards', tall: [420, 440], show: false,
+    id: 'floating-tray', group: 'reach', name: 'Floating tray', lay: 'cards', tall: [420, 440],
     does: 'Cart, wishlist and WhatsApp follow the thumb down the page.',
     also: 'dock, bottom bar, tab bar, floating button',
     in: ['khadi-india', 'shiva-opticals', 'tanjore', 'chothu-ram-sant-ram'],
   },
   {
-    id: 'back-to-top', group: 'reach', name: 'Back to the top', lay: 'cards', tall: [420, 440], show: false,
+    id: 'back-to-top', group: 'reach', name: 'Back to the top', lay: 'cards', tall: [420, 440],
     does: 'Shows how far down the page a customer is, and one press goes back up.',
     also: 'scroll, progress, reading ring',
-    in: ['khadi-india', 'shiva-opticals', 'tanjore'],
+    in: ['khadi-india', 'shiva-opticals'],
   },
 
   /* ---------- materials and drawings ---------- */

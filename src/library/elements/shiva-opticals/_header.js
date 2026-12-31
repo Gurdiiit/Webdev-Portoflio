@@ -11,6 +11,7 @@ export const header = ({ after = '' } = {}) => html`<header class="island glass"
 
 export const headerCss = css`
 .strip { position: absolute; left: 0; right: 0; top: 0; height: 36px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; background: #1b4a49; font-size: 12.5px; font-weight: 500; }
+.sv:not(.is-day) .island { background: linear-gradient(115deg, #29494af8, #153133fa 40%, #1b3a3bf8); }
 .island { position: absolute; z-index: 10; left: 16px; right: 16px; top: 48px; height: 104px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; border-radius: 30px; transition: height .38s var(--e), border-radius .38s var(--e); }
 .island::after { content: ''; position: absolute; inset: 0; z-index: -1; border-radius: inherit; background: linear-gradient(115deg, #ffffff18, transparent 34%, transparent 76%, #d4bb8a0b); box-shadow: inset 0 1px #ffffff21; }
 .island .brand { display: block; width: 236px; height: 40px; transition: width .38s var(--e), height .38s var(--e); }

@@ -23,7 +23,7 @@ const FPS = 60, STEP = 1000 / FPS, DPR = 1.75, W = 640, H = 400; // 1120 x 700, 
 const LIMIT = 100 * FPS; // a round is never longer than this
 // Whole pages that are filmed for the library (src/library), where a phone gets the film too.
 const WHOLE = {
-  'khadi-parcel': { page: 'khadi.html', w: 336, h: 600, out: 'src/library/films', ready: "!!(window.__hd && window.__hd.phase) && document.fonts.status === 'loaded'", before: 11, start: "document.querySelector('.hd-replay').click()", secs: 12.6 },
+  'khadi-parcel': { page: 'khadi.html', w: 376, h: 680, out: 'src/library/films', ready: "!!(window.__hd && window.__hd.phase) && document.fonts.status === 'loaded'", before: 11, start: "document.querySelector('.hd-replay').click()", secs: 12.6 },
 };
 // how hard each is pressed: Khadi's cloth fills the whole frame, and its grain hides it well
 const PRESS = { khadi: 30, 'khadi-parcel': 31 };

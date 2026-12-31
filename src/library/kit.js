@@ -58,3 +58,96 @@ export const loose = (c, el, { turn = 0.05, reach = 70 } = {}) => {
     end() { const a = x, b = y; stop = c.glide('land', 1, 0, (t) => { x = a * t; y = b * t; put(); }); },
   });
 };
+
+// How many: every picker [data-by="1"], every number [data-n] and every total [data-sum] on the
+// stage follow one count, so the bar at the foot and the button on the page always agree.
+export const counter = (c, { price = 0, write = rupees, most = 12, pop = 'pops', onChange } = {}) => {
+  let n = 1;
+  const set = (goal) => {
+    const to = clamp(goal, 1, most), was = n;
+    if (to === was) return;
+    n = to;
+    for (const el of c.$$('[data-n]')) { el.textContent = n; again(el, pop); }
+    for (const el of c.$$('[data-sum]')) roll(c, el, was * price, n * price, write);
+    onChange?.(n);
+  };
+  c.press('[data-by]', (b) => { if (!b.closest('[data-line]')) set(n + +b.dataset.by); });
+  return { get n() { return n; }, set };
+};
+// A button that says it worked, and goes back to what it said.
+export const says = (c, b, text, { at = 'b', ms = 1400, cls = 'is-in' } = {}) => {
+  const t = b.querySelector(at);
+  b._was ??= t.innerHTML;
+  t.textContent = text; b.classList.add(cls);
+  b._back?.(); b._back = c.after(ms, () => { t.innerHTML = b._was; b._was = null; b.classList.remove(cls); });
+};
+
+// A panel that slides in over the page from the right: const d = drawer(c, '.cart-p', '.scrim').
+// A finger can push it back out, Escape and the dark part close it, and the focus goes back to
+// the button that opened it.
+export const drawer = (c, panel, scrim, { from = 'right', onOpen, onShut } = {}) => {
+  const el = c.$(panel), veil = c.$(scrim), way = from === 'right' ? 1 : -1;
+  let t = 0, stop = null, up = false, opener = null;
+  const put = (x) => {
+    t = x;
+    el.style.transform = x >= 1 ? 'none' : `translate3d(${(way * (1 - x) * 103).toFixed(2)}%,0,0)`;
+    el.style.visibility = x > 0.002 ? 'visible' : 'hidden';
+    veil.style.opacity = clamp(x).toFixed(3); veil.style.visibility = x > 0.02 ? 'visible' : 'hidden';
+  };
+  const go = (to, kind, done) => { stop?.(); stop = c.glide(kind, t, to, put, () => { stop = null; done?.(); }); };
+  const open = () => { if (up) return; up = true; opener = c.root.activeElement; el.removeAttribute('inert'); go(1, 'land'); onOpen?.(); };
+  const shut = () => {
+    if (!up) return;
+    up = false;
+    const inside = el.contains(c.root.activeElement);
+    el.toggleAttribute('inert', true); go(0, 'tap');
+    if (inside && opener?.isConnected) opener.focus({ preventScroll: true });
+    onShut?.();
+  };
+  c.press(scrim, shut); c.press('[data-shut]', shut);
+  c.on(c.root, 'keydown', (e) => { if (e.key === 'Escape') shut(); });
+  c.drag(el, {
+    start: (e) => (up && !e.target.closest('input, textarea, [data-stay]') ? stop?.() : false),
+    move(m) { put(1 - Math.max(0, (way * m.x) / el.offsetWidth)); },
+    end(m) { if (!m.moved) { if (up && t < 1) go(1, 'land'); return; } if (way * m.x > el.offsetWidth * 0.3 || way * m.vx > 0.5) shut(); else go(1, 'land'); },
+  });
+  put(0); el.toggleAttribute('inert', true);
+  return { open, shut, get up() { return up; } };
+};
+
+// What is in the cart. draw(id, n) gives a line's html, with [data-line="id"] on its outside,
+// [data-by] on its buttons, [data-out] on "remove", and [data-n] and [data-cost] where the
+// numbers go. onChange(count, total) hears about every change.
+export const basket = (c, box, { draw, price, write = rupees, pop = 'pops', onChange }) => {
+  const rows = new Map(), list = c.$(box);
+  let was = 0;
+  const tell = () => {
+    let count = 0, total = 0;
+    for (const [id, r] of rows) { count += r.n; total += r.n * price(id); }
+    onChange(count, total, was); was = total;
+  };
+  const set = (id, to) => {
+    const r = rows.get(id);
+    if (to < 1) {
+      rows.delete(id); r.el.toggleAttribute('inert', true);
+      const h = r.el.offsetHeight; r.el.style.overflow = 'hidden';
+      c.glide('tap', 1, 0, (t) => { r.el.style.height = `${Math.max(0, h * t).toFixed(1)}px`; r.el.style.opacity = clamp(t * 1.6 - 0.6).toFixed(2); }, () => r.el.remove());
+    } else {
+      const n = r.el.querySelector('[data-n]'), cost = r.el.querySelector('[data-cost]');
+      if (cost) roll(c, cost, r.n * price(id), to * price(id), write);
+      r.n = to; n.textContent = to; again(n, pop);
+    }
+    tell();
+  };
+  const add = (id, n = 1, quiet) => {
+    if (rows.has(id)) { set(id, rows.get(id).n + n); return; }
+    list.insertAdjacentHTML('afterbegin', `<div class="fold-in" data-line="${id}">${draw(id, n)}</div>`);
+    const el = list.firstElementChild;
+    rows.set(id, { n, el });
+    if (!quiet) { const h = el.offsetHeight; el.style.overflow = 'hidden'; c.glide('land', 0, 1, (t) => { el.style.height = `${(h * Math.max(0, t)).toFixed(1)}px`; el.style.opacity = clamp(t * 1.4).toFixed(2); }, () => { el.style.height = el.style.overflow = ''; }); }
+    tell();
+  };
+  c.press('[data-line] [data-by]', (b) => { const id = b.closest('[data-line]').dataset.line; if (rows.has(id)) set(id, rows.get(id).n + +b.dataset.by); });
+  c.press('[data-out]', (b) => { const id = b.closest('[data-line]').dataset.line; if (rows.has(id)) set(id, 0); });
+  return { add, set, has: (id) => rows.has(id), get size() { return rows.size; } };
+};

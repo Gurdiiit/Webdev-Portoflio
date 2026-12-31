@@ -143,12 +143,13 @@ function context(act, host, root) {
     },
     // c.pass('.page', (y, t) => ...): a page on the stage that moves as the visitor scrolls past
     // it. y is how many pixels it has gone, t how far down it is, 0 to 1. Returns { to(y) },
-    // for an element that moves the page itself, such as "back to top".
+    // for an element that moves the page itself, such as "back to top". limit is how far it may
+    // go: a number, or a function that works it out for the width it has.
     pass(selector, fn, limit = Infinity) {
       const page = c.$(selector);
       let far = 0, t = 0, shift = 0, y = 0, stop = null;
       const put = (at) => { y = Math.min(far, Math.max(0, at)); page.style.transform = `translate3d(0,${-y.toFixed(1)}px,0)`; fn?.(y, far ? y / far : 0); };
-      c.size(() => { far = Math.min(limit, Math.max(0, page.offsetHeight - host.offsetHeight)); put(t * far + shift); });
+      c.size(() => { far = Math.min(typeof limit === 'function' ? limit() : limit, Math.max(0, page.offsetHeight - host.offsetHeight)); put(t * far + shift); });
       c.travel((x) => { t = x; if (!stop) put(t * far + shift); });
       return {
         get y() { return y; },

@@ -5,7 +5,7 @@ import { ic, sw } from './_store.js';
 const KIND = { Hair: 'Shampoo', Skin: 'Cream' };
 export const card = (p, i = 0) => html`<article class="pc" data-card="${p.id}">${sw}<div class="pc-img"><i class="ph" style="background-image:url(${pic(p.pic)})"></i><span class="tag">${sw}Best seller</span><span class="seal">SLS and paraben free</span></div>
 <div class="pc-specs"><span>${p.size}</span><span>${KIND[p.for]}</span><span>${p.herbs[0]}</span></div><h4 class="pc-title hf">${p.name}</h4>
-<div class="pc-buy"><div class="pc-price"><strong>${rupees(p.price)}</strong><span>MRP, all taxes in</span></div><button class="ib" aria-label="Save for later" aria-pressed="false" data-heart>${sw}${ic('heart')}</button><button class="btn btn-haldi btn-sm" data-add="${i}"><span class="face">${sw}${ic('bag', 18)}<b>Add</b></span></button></div></article>`;
+<div class="pc-buy"><div class="pc-price"><strong>${rupees(p.price)}</strong><span>MRP, taxes in</span></div><button class="ib" aria-label="Save for later" aria-pressed="false" data-heart>${sw}${ic('heart')}</button><button class="btn btn-haldi btn-sm" data-add="${i}"><span class="face">${sw}${ic('bag', 18)}<b>Add</b></span></button></div></article>`;
 export const cardCss = css`
 .pc { height: 428px; } .pc-title { margin-top: 14px; }
 .pc .tag { left: 10px; top: 10px; } .pc .seal { position: absolute; z-index: 2; right: 8px; top: 8px; width: 62px; height: 62px; font-size: 7.6px; }

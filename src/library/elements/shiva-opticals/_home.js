@@ -42,7 +42,7 @@ export const homeCss = css`
 @container stage (max-width: 749px) {
   .hero { height: auto; padding: 8px 16px 26px; }
   .copy { position: static; width: auto; } .copy h4 { font-size: 46px; max-width: 5em; } .copy > p { margin: 12px 0 18px; font-size: 15px; } .find { margin: 16px 0 18px; } .near { width: auto; }
-  .shot { position: relative; inset: auto; height: 250px; margin-top: 18px; border-radius: 22px; }
+  .shot { position: relative; inset: auto; height: 250px; margin-top: 18px; border-radius: 22px; } .shot img { inset: auto -4% auto auto; top: 50%; width: 188%; height: auto; min-height: 108%; translate: 0 -50%; }
   .mood { padding: 26px 16px 0; } .mood h4 { font-size: 32px; text-align: left; } .shapes { grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 18px; } .shp svg:first-child { width: 100%; height: auto; }
   .shelf { grid-template-columns: 1fr 1fr; gap: 10px; padding: 22px 16px 120px; }
 }

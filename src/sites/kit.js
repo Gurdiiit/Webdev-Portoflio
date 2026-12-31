@@ -63,11 +63,14 @@ export function createMini(host, site, { tall = false, from = 0 } = {}) {
   const cursor = stage.lastElementChild;
   if (tall) cursor.style.transform = `translate3d(${size.w / 2}px, ${size.h + 60}px, 0)`;
   const waiters = [];
+  let share = 0; // how much of it can be seen, 0 to 1
   const ctx = {
     id: site.id, host, stage,
     $: (s) => stage.querySelector(s),
     $$: (s) => [...stage.querySelectorAll(s)],
-    t: 0, k: 1, alive: true, inView: false, grid: !!host.closest('.card'),
+    t: 0, k: 1, alive: true, grid: !!host.closest('.card'),
+    // it plays while a good part of it can be seen; in the visitor's hands, while any of it can
+    get inView() { return share >= (this.yours ? 0.02 : 0.3); },
     cur: { x: size.w / 2, y: size.h + 60, fx: size.w / 2, fy: size.h + 60, tx: size.w / 2, ty: size.h + 60, t0: 0, dur: 0 },
   };
   // A demo cut into scenes says which one is on, so words outside the window can follow it.
@@ -86,7 +89,7 @@ export function createMini(host, site, { tall = false, from = 0 } = {}) {
   const ro = new ResizeObserver(fit);
   ro.observe(host);
   fit();
-  const io = new IntersectionObserver(([en]) => { ctx.inView = en.isIntersecting; }, { threshold: 0.3 });
+  const io = new IntersectionObserver((list) => { share = list.at(-1).intersectionRatio; }, { threshold: [0, 0.02, 0.3] });
   io.observe(host);
 
   ctx.wait = (s) => new Promise((res, rej) => { waiters.push({ at: ctx.t + s, res, rej }); });

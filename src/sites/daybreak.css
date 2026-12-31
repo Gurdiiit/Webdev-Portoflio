@@ -2,7 +2,8 @@
    sentence, opens to the whole window for the brief, and folds into a chip in the corner on
    every other page. The sun rides on it and stands for the week's goal.
    Nothing here is masked, filtered or resized while it moves: only opacity, translate, scale
-   and rotate. The phone shape is the same page laid out again, at the end of this file. */
+   and rotate. Never put `transform` in a rule that has one of those three: the build folds
+   them together, and then a later `translate: none` no longer takes it back. The phone shape is the same page laid out again, at the end of this file. */
 @font-face { font-family: 'Bricolage Daybreak'; src: url('../assets/fonts/bricolage-grotesque-daybreak.woff2') format('woff2'); font-weight: 650; font-display: swap; }
 
 .m-daybreak { background: #090d1a; }
@@ -24,6 +25,17 @@
   color: var(--ink);
   font-family: 'Geist', system-ui, sans-serif;
   background: radial-gradient(420px 260px at 96% 0, rgba(106, 79, 224, 0.2), transparent 70%), radial-gradient(420px 240px at 20% 104%, rgba(36, 68, 224, 0.13), transparent 70%), #090d1a;
+}
+/* iPhones draw springs made of many points on the page's own thread, where they stutter while
+   anything else happens. On touch the same four springs are plain curves, which the phone
+   draws by itself. (WebKit bug 312407; put the full springs back for touch once it is fixed.) */
+@media (pointer: coarse) {
+  .db {
+    --pop: cubic-bezier(0.3, 1.5, 0.5, 1);
+    --soft: cubic-bezier(0.25, 1.18, 0.4, 1);
+    --jelly: cubic-bezier(0.3, 1.9, 0.5, 1);
+    --firm: cubic-bezier(0.2, 0.8, 0.3, 1);
+  }
 }
 .db h3 { font: 650 28px/1 var(--head); letter-spacing: -0.02em; white-space: nowrap; }
 .db-page { position: absolute; inset: 0; opacity: 0; transition: opacity 0.18s; }
@@ -280,7 +292,7 @@
 }
 .is-all-in .db-bit { opacity: 0; }
 
-.db-toast { position: absolute; z-index: 18; left: 50%; bottom: 38px; display: flex; align-items: center; gap: 11px; height: 54px; padding: 0 22px 0 12px; margin-left: 23px; border-radius: 27px; background: #fff; color: #0d1323; font-size: 20px; font-weight: 600; letter-spacing: -0.015em; line-height: 1; white-space: nowrap; box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.7); opacity: 0; transform: translateX(-50%); translate: 0 70px; scale: 0.6 1.3; transition: opacity 0.15s, translate 0.25s, scale 0.25s; }
+.db-toast { position: absolute; z-index: 18; left: 46px; right: 0; bottom: 38px; width: max-content; margin: 0 auto; display: flex; align-items: center; gap: 11px; height: 54px; padding: 0 22px 0 12px; border-radius: 27px; background: #fff; color: #0d1323; font-size: 20px; font-weight: 600; letter-spacing: -0.015em; line-height: 1; white-space: nowrap; box-shadow: 0 24px 50px -12px rgba(0, 0, 0, 0.7); opacity: 0; translate: 0 70px; scale: 0.6 1.3; transition: opacity 0.15s, translate 0.25s, scale 0.25s; }
 .db-toast svg { padding: 5px; width: 31px; height: 31px; border-radius: 50%; background: var(--lime); color: #1a2700; }
 .is-toast .db-toast { opacity: 1; translate: none; scale: 1; transition: opacity 0.1s, translate 0.8s var(--pop), scale 0.9s var(--jelly); }
 
@@ -381,7 +393,7 @@
 .is-tall .db-dropzone { left: 10px; right: 10px; top: 312px; height: 122px; }
 .is-tall .db-file { left: -20px; top: -34px; width: 160px; height: 56px; transform-origin: 50% 50%; }
 .is-tall .db-file b { left: 50px; font-size: 18px; line-height: 56px; } .is-tall .db-file::before { top: 14px; left: 14px; }
-.is-tall .db-toast { bottom: 88px; margin-left: 0; font-size: 19px; }
+.is-tall .db-toast { left: 0; bottom: 88px; font-size: 19px; }
 .is-tall.is-yours .db-close { right: 18px; top: 22px; }
 .is-tall.is-yours .db-panel .db-chip { margin: 0 auto 0 12px; }
 .is-tall.is-yours .db-dropzone { right: 178px; }

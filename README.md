@@ -7,7 +7,8 @@ from the same code: a loose group of real components from five client sites that
 pushed around, or a single button that turns over into each shop's material. Scrolling sets
 the parts onto five boards, one per project; the boards stack, drop, and each one turns over
 into its project card. Every card carries a live miniature of the site, built in HTML from
-the site's own parts. A card opens a page for that project.
+the site's own parts. Phones and tablets are shown a film of it instead. A card opens a page
+for that project.
 
 ## Run it
 
@@ -47,6 +48,10 @@ address to see it.
   `stage.js` ties them to one renderer.
 - `src/sites/`: the five live miniatures. One file and one stylesheet per site, `kit.js`
   for the shared stage and the scripted demo, `img/` for their textures and photos.
+  `film.js` plays the recordings in `films/` on touch screens: five live pages take more
+  memory than an iPhone gives one page, and Safari closes a page that takes more. After
+  changing a miniature, record it again with `node tools/film-minis.mjs <name>` (needs
+  ffmpeg and Chrome's headless shell, see the top of that file).
 - `src/projects.js`, `src/pages.js`, `src/pages.css`: the project pages and their content.
 - `src/glow.css`: the look. Graphite ground, moonlight glow, lime on one thing per screen.
 - `src/study.js`: a small panel for trying three accent colours, until one is chosen.

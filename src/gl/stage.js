@@ -50,10 +50,12 @@ export function createStage({ canvas, items, assets }) {
     frame(dt, f, draw = true) {
       hero.update(dt, f);
       for (let i = 0; i < f.tiles.length; i++) if (f.tiles[i]) f.tiles[i].flip = hero.flips[i];
-      if (!draw) return;
+      const on = f.horizon.on || hero.shows(f);
+      if (!draw || !on) return on;
       renderer.clear();
       horizon.render(f.horizon);
       hero.render(f);
+      return true;
     },
   };
   return stage;

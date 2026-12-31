@@ -9,7 +9,7 @@
 body { min-height: 100vh; min-height: 100svh; display: grid; place-items: center; padding: 24px; background: #141518; color: #f1f3fb; font: 400 17px/1.5 'Geist', system-ui, sans-serif; text-align: center; }
 main { width: min(100%, 560px); display: grid; justify-items: center; gap: 18px; }
 i { width: 100%; height: 2px; margin-bottom: 38px; border-radius: 2px; background: linear-gradient(90deg, transparent, #cdd6ff 22%, #fff 50%, #ffe1cc 78%, transparent); box-shadow: 0 -10px 44px 2px rgba(205, 214, 255, 0.28); }
-h1 { font-size: clamp(34px, 7vw, 60px); font-weight: 500; line-height: 1.04; letter-spacing: -0.035em; }
-p { color: #a9adbb; }
-a { margin-top: 14px; padding: 13px 22px; border-radius: 999px; background: #d2ff3a; color: #14160c; font-weight: 500; text-decoration: none; }
+h1 { font-size: clamp(32px, 3.9vw, 64px); font-weight: 500; line-height: 1.08; letter-spacing: -0.035em; text-wrap: balance; }
+p { color: #a9adbb; text-wrap: pretty; }
+a { margin-top: 14px; padding: 13px 22px; border-radius: 999px; background: #d2ff3a; color: #14160c; font-size: 13px; font-weight: 500; text-decoration: none; }
 a:focus-visible { outline: 2px solid #cdd6ff; outline-offset: 4px; }

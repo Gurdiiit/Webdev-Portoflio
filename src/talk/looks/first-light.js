@@ -8,7 +8,7 @@ import { moves } from '../moves.js';
 
 export default {
   name: 'first-light',
-  springs: { tap: [0.18, 0.12], pop: [0.3, 0.18], land: [0.42, 0.14], turn: [0.4, 0.12], travel: [0.5, 0.12] },
+  springs: { tap: [0.21, 0.2], pop: [0.34, 0.2], land: [0.46, 0.15], turn: [0.48, 0.1], travel: [0.58, 0.1] },
   scene: plot,
   moves: {
     turn(key) { latch(key); },

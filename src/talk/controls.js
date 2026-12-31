@@ -1,7 +1,7 @@
 // The controls both forms are made of. Each one takes the HTML from markup.js, makes it
 // work, and says what was chosen; none of them knows about the others or about the brief.
 import { words } from './options.js';
-import { move, put, pop, born, shake, latch, slideTo, fallTo, grow, halt, limits } from './motion.js';
+import { move, put, pop, born, shake, latch, slideTo, fallTo, grow, halt, limits, fade } from './motion.js';
 
 const box = (el) => el.getBoundingClientRect();
 const radius = (el) => parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0;
@@ -77,7 +77,7 @@ export function rolling(go) {
     const off = () => old.remove();
     old.animate([{ transform: 'none', opacity: 1 }, { transform: 'translateY(-130%)', opacity: 0 }], { duration: 150, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' }).finished.then(off, off);
     move(say, { y: 0 }, 'pop', { from: { y: 26 }, delay: 70 });
-    say.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 110, delay: 70, fill: 'backwards' });
+    fade(say, 110, 70);
     // room for longer words is made before they come, and given up after the old ones have gone
     if (w0 !== w1) move(hold, { w: w1 }, wider ? 'tap' : 'land', { from: { w: w0 }, delay: wider ? 0 : 90, draw: width, done: () => { hold.style.width = ''; } });
   };

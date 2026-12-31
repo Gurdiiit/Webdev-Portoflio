@@ -40,7 +40,7 @@
     --tk-light-a: #cdd6ff; --tk-light-b: #ffe1cc;
     /* the one loud button */
     --tk-go: linear-gradient(180deg, #dcff5c, #c9f72c); --tk-go-ink: #11140a; --tk-go-edge: #7d9c12;
-    --tk-go-glow: rgba(210, 255, 58, 0.3);
+    --tk-go-glow: rgba(210, 255, 58, 0.3); --tk-go-h: 50px; --tk-go-pad: 22px; --tk-go-type: 580 15.5px/1.2 var(--tk-font, inherit);
     --tk-wrong: #ffb59a;
     --tk-focus: #d2ff3a;
     /* the slip the message is written on */
@@ -307,12 +307,12 @@
 /* ---------- the lime button ---------- */
 @layer tk.base {
   .tk-go { flex: none; }
-  .tk-go__face { align-items: center; justify-content: center; gap: 11px; height: 50px; padding: 0 22px; font-size: 15.5px; font-weight: 580; letter-spacing: -0.012em; white-space: nowrap; }
+  .tk-go__face { align-items: center; justify-content: center; gap: 11px; height: var(--tk-go-h); padding: 0 var(--tk-go-pad); font: var(--tk-go-type); letter-spacing: -0.012em; white-space: nowrap; }
   .tk-go__roll { position: relative; display: block; overflow-x: clip; }
   .tk-go__say { display: block; width: max-content; }
   .tk-go__old { position: absolute; left: 0; top: 0; width: max-content; }
   .tk-go__face:has(.tk-go__old) { overflow: hidden; }
-  .tk-go__dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .tk-go__dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; }
 }
 @layer tk.look {
   .tk-go { color: var(--tk-go-ink); }

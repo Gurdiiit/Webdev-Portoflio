@@ -3,7 +3,7 @@
 @layer tk.base, tk.look;
 
 .tk-lock { overflow: hidden; }
-.tk-away { visibility: hidden; }
+.tk-away { visibility: hidden !important; }
 
 @layer tk.base {
   .tk-sheet {

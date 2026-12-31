@@ -19,13 +19,14 @@ const load = () => (code ||= Promise.all([import('./sheet.js'), import('./motion
   return sheet;
 }));
 
-// What a design may change: { springs, moves, art, delivery }. Call it once, before use.
+// What a design may change: { springs, moves, art, delivery }, and the site's travelling button
+// if it has one: { button: createTalk(…) }. Call it once, before use.
 export function setup(more) { Object.assign(options, more); }
 
 export async function openTalk(from, search = '') {
   const { need, side } = useLink(brief, search);
   const { openSheet } = await load();
-  openSheet(from, { brief, need, side, art: options.art, href: from?.href?.split('?')[0] });
+  openSheet(from, { brief, need, side, art: options.art, button: options.button, href: from?.href?.split('?')[0] });
 }
 
 const link = (t) => {

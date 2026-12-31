@@ -9,14 +9,13 @@ import { kit } from './markup.js';
 import { connect } from './fields.js';
 import { Drop, rolling } from './controls.js';
 import { deliver, copy, isDirect, ways } from './deliver.js';
-import { board } from './board.js';
 import { move, pop, shake, arrive, pressable, springs } from './motion.js';
 import { moves } from './moves.js';
 
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
 // `root` holds the page's form, written into the HTML by the build (or here, if it was not).
-export function contactPage(root, brief, { scene = board, art, springs: own, moves: ownMoves, delivery } = {}) {
+export function contactPage(root, brief, { scene, art, springs: own, moves: ownMoves, delivery } = {}) {
   Object.assign(springs, own); Object.assign(moves, ownMoves); if (delivery) Object.assign(ways, delivery);
   if (!root.querySelector('[data-form]')) root.innerHTML = kit('tkp', art).full();
   const $ = (q) => root.querySelector(q), form = $('[data-form]');
@@ -135,11 +134,12 @@ export function contactPage(root, brief, { scene = board, art, springs: own, mov
   /* ---------- the scene ---------- */
   // it has two places: among the questions, for a phone, and beside them, over the message
   let live = null, at = null;
+  if (!scene) for (const el of root.querySelectorAll('[data-scene]')) el.hidden = true;
   const place = () => {
     const spot = [...root.querySelectorAll('[data-scene]')].filter((el) => el.offsetWidth > 0).pop();
     if (spot === at) return;
     live?.gone(); at = spot;
-    live = spot && scene ? scene(spot, brief) : null;
+    live = spot ? scene(spot, brief) : null;
   };
   place();
   matchMedia('(min-width: 960px)').addEventListener('change', place);

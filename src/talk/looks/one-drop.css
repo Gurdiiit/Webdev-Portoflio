@@ -16,7 +16,7 @@
   --tk-on: radial-gradient(120% 120% at 50% -10%, #fff, #eeeaff 52%, #ffdfe0); --tk-on-ink: #1d1a2b; --tk-on-soft: rgba(29, 26, 43, 0.62); --tk-on-edge: #a490c0; --tk-on-top: #fff;
   --tk-well: #101218; --tk-well-ring: rgba(214, 218, 255, 0.08);
   --tk-light-a: #a9c2ff; --tk-light-b: #ffc79c;
-  --tk-go: radial-gradient(110% 120% at 50% -14%, #f3ffb8, #d8ff4e 46%, #c3f321); --tk-go-edge: #86a713; --tk-go-glow: rgba(210, 255, 58, 0.26);
+  --tk-go: radial-gradient(110% 120% at 50% -14%, #f3ffb8, #d8ff4e 46%, #c3f321); --tk-go-edge: #86a713; --tk-go-glow: rgba(210, 255, 58, 0.26); --tk-go-h: 52px; --tk-go-pad: 26px; --tk-go-type: 600 16.5px/1.2 'Onest', sans-serif;
   --tk-paper: radial-gradient(130% 130% at 20% -10%, #fff, #f1edff 58%, #ffe7e2); --tk-paper-ink: #1d1a2b; --tk-paper-soft: rgba(29, 26, 43, 0.58); --tk-paper-edge: #a797c4;
   --tk-r-panel: 32px; --tk-r-key: 22px; --tk-r-field: 22px; --tk-r-go: 999px;
   --daybreak: linear-gradient(100deg, #8fa9ff, #c39ff6 34%, #ff9ebd 64%, #ffc07f);
@@ -36,7 +36,7 @@
 .tk-key[aria-pressed='true'] .tk-key__face::before { background: radial-gradient(50% 100% at 50% 0, rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0)); }
 .tk-key .tk-tick { background: #1b200a; color: #e6ff8a; }
 .tk-go__face { box-shadow: inset 0 2px 1px -0.5px #fff, inset 0 -10px 14px -9px rgba(98, 130, 0, 0.5); }
-.tk-go__face::before { background: linear-gradient(180deg, rgba(255, 255, 255, 0.8), rgba(255, 255, 255, 0)); left: 16px; right: 16px; top: 3px; height: 14px; }
+.tk-go__face::before { background: linear-gradient(180deg, rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0)); left: 16px; right: 16px; top: 3px; height: 13px; }
 
 /* the switch: a bead of light gel in a groove */
 .tk-pick__track { border-radius: 26px; }
@@ -96,3 +96,4 @@
 
 @media (max-height: 710px) { .tk-sheet { --tk-t-title: 25px; --tk-r-key: 19px; } }
 @media (max-width: 400px) { .tk { --tk-t-name: 13.5px; } }
+.tk-go:not(.is-busy) .tk-go__dot { display: none; }

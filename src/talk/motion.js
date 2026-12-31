@@ -124,20 +124,23 @@ export const halt = (m) => { if (m) busy.delete(m); };
 export function stop(el) { const m = movers.get(el); if (m) { busy.delete(m); movers.delete(el); el.style.transform = ''; } }
 
 /* ---------- squash and stretch ---------- */
-// Flatter means wider by the same measure, so a thing keeps its bulk.
-export const squash = (by) => ({ sx: 1 / (1 - by), sy: 1 - by });
+// Flatter means wider by as many pixels, so a thing keeps its bulk and a long one never runs
+// into its neighbour. `shape` is its height over its width.
+export const squash = (by, shape = 1) => ({ sx: 1 / (1 - by * Math.min(1, shape)), sy: 1 - by });
+export const shape = (el) => el.offsetHeight / (el.offsetWidth || 1);
 
 // Everything that can be pressed goes down under the finger and comes back with a bounce.
 // The face moves; the edge under it stays, which is what makes it read as a key.
 export function pressable(root, { press, release } = {}) {
   let held = null;
   const face = (t) => t.closest?.('[data-press]');
-  const down = (el) => { held = el; el.classList.add('is-down'); const f = el.querySelector('[data-face]') || el; const by = Number(el.dataset.press) || limits.small * 0.6; move(f, { y: depth(el), ...squash(by) }, [0.09, 0]); press?.(el); };
+  const down = (el) => { held = el; el.classList.add('is-down'); const f = el.querySelector('[data-face]') || el; const by = Number(el.dataset.press) || limits.small * 0.6; move(f, { y: depth(el), ...squash(by, shape(f)) }, [0.09, 0]); press?.(el); };
   const up = () => {
     if (!held) return;
     const el = held; held = null;
     el.classList.remove('is-down');
-    move(el.querySelector('[data-face]') || el, { y: rest(el), sx: 1, sy: 1 }, 'tap', { push: { sy: 1.6, sx: -1.2 } });
+    const f = el.querySelector('[data-face]') || el;
+    move(f, { y: rest(el), sx: 1, sy: 1 }, 'tap', { push: { sy: 1.6, sx: -1.4 * Math.min(1, shape(f)) } });
     release?.(el);
   };
   root.addEventListener('pointerdown', (e) => { if (e.button) return; const el = face(e.target); if (el && !el.disabled) down(el); });
@@ -216,12 +219,21 @@ export function grow(from, to, draw, { away = 'land', done } = {}) {
   return m;
 }
 
+// Comes up out of nothing. Written here and not handed to the browser as an animation of its
+// own: iPhones show such a thing where it will end for a few frames before it begins.
+const fades = new WeakMap();
+export function fade(el, ms = 160, delay = 0) {
+  halt(fades.get(el));
+  let t = -delay;
+  const f = { step(dt) { t += dt * 1000; const p = Math.min(1, Math.max(0, t / ms)); el.style.opacity = p < 1 ? (p * (2 - p)).toFixed(3) : ''; return p >= 1; } };
+  fades.set(el, f); el.style.opacity = '0'; wake(f);
+}
 // A list of things coming in one after another. Position springs; light only fades.
 export function arrive(els, { x = 0, y = 12, gap = 28, delay = 0, name = 'land' } = {}) {
   [...els].forEach((el, i) => {
     const at = delay + i * gap;
     move(el, { x: 0, y: 0 }, name, { from: { x, y }, delay: at });
-    el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: at, fill: 'backwards', easing: 'ease-out' });
+    fade(el, 160, at);
   });
 }
 // Something small that was not there a moment ago: it comes up from a point.
@@ -229,7 +241,7 @@ export function born(el) { if (el) move(el, { sx: 1, sy: 1 }, 'pop', { from: { s
 // Something small that has just changed: a value, an amount.
 export function pop(el, by = 0.08) {
   if (!el) return;
-  move(el, { sx: 1, sy: 1 }, 'pop', { from: { sx: 1 - by, sy: 1 + by } });
+  move(el, { sx: 1, sy: 1 }, 'pop', { from: { sx: 1 - by * Math.min(1, shape(el)), sy: 1 + by } });
 }
 // No: a short shake, for an answer that is still missing.
 export function shake(el) { move(el, { x: 0 }, [0.28, 0.72], { from: { x: 0 }, push: { x: 420 } }); }

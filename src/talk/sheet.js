@@ -9,12 +9,13 @@ import { connect } from './fields.js';
 import { rolling } from './controls.js';
 import { deliver, copy, isDirect } from './deliver.js';
 import { moves } from './moves.js';
-import { move, put, grow, halt, pressable, shake, arrive } from './motion.js';
+import { move, put, grow, halt, pressable, shake, arrive, fade } from './motion.js';
 
 const ORDER = ['need', 'plan', 'who'];
 const FAR = { need: 0.2, plan: 0.55, who: 0.86, after: 1 }; // how much of the rim is lit
 const say = (name, detail) => document.dispatchEvent(new CustomEvent(`talk:${name}`, { detail }));
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
+const wording = (el) => (el.getAttribute('aria-label') || el.textContent).trim();
 const round = (el) => Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, el.offsetHeight / 2);
 
 let one = null;
@@ -59,9 +60,10 @@ class Sheet {
   }
 
   /* ---------- opening and closing ---------- */
-  open(from, { need, side, href } = {}) {
+  // `button` is the site's own travelling button, if it has one: { el, rect(), hold(), moving }
+  open(from, { need, side, href, button } = {}) {
     if (this.isOpen || this.closing) return;
-    this.from = from || null;
+    this.from = from || null; this.button = button || null;
     this.isOpen = true;
     const all = this.$('[data-all]');
     if (href) all.href = href;
@@ -73,7 +75,7 @@ class Sheet {
     this.show(this.at);
     this.fields.lead(side, 620);
     this.fields.show(true);
-    const f = from?.getBoundingClientRect();
+    const f = this.spot();
     // what was pressed is the first answer, and is seen to become it
     this.chips(need && f ? new Map(this.brief.get('need').map((id) => [id, f])) : null);
     const box = this.el.getBoundingClientRect();
@@ -83,15 +85,16 @@ class Sheet {
     this.start = start;
     // pressed the lime button itself: that same button stays, and its words roll over
     const lime = from?.matches('[data-talk]');
-    this.roll(lime ? from.textContent.trim() : this.saying(), true);
+    this.roll(lime ? wording(from) : this.saying(), true);
     if (from) from.classList.add('tk-away');
+    this.button?.hold('away');
     this.el.classList.add('is-on');
     this.moving = true;
     halt(this.mover);
     this.mover = grow(start, this.full(), (e) => this.draw(e, true), { away: 'land', done: () => { this.moving = false; this.form.style.clipPath = ''; this.fit(); } });
     this.fill(FAR[this.at], true);
     this.fly();
-    this.top.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 60, fill: 'backwards' });
+    fade(this.top, 160, 60);
     moves.enter(this.step(), 0.5);
     if (lime) {
       const g = this.go.getBoundingClientRect();
@@ -112,7 +115,8 @@ class Sheet {
     if (this.pushed) { this.pushed = false; history.back(); }
     for (const d of Object.values(this.fields.drops)) d.close(true);
     document.activeElement?.blur?.();
-    const from = this.from, f = from?.getBoundingClientRect(), box = this.el.getBoundingClientRect();
+    this.button?.hold(''); // back to its place, unseen until this window has become it
+    const from = this.from, f = this.spot(true), box = this.el.getBoundingClientRect();
     const seen = f && f.width && f.bottom > 0 && f.top < innerHeight;
     const end = seen ? { l: f.left - box.left, t: f.top - box.top, r: f.right - box.left, b: f.bottom - box.top, c: round(from) } : this.start;
     this.el.classList.remove('is-on');
@@ -121,13 +125,14 @@ class Sheet {
     if (lime) {
       const g = this.go.getBoundingClientRect();
       if (seen) move(this.go, { x: f.right - g.right, y: f.bottom - g.bottom }, 'tap');
-      this.roll(from.textContent.trim());
+      this.roll(wording(from));
     }
     this.fill(0);
     this.moving = true;
     halt(this.mover);
     say('close', { started: this.brief.get('need').length > 0, done: this.at === 'after' });
     await new Promise((done) => { this.mover = grow(this.edge, end, (e) => this.draw(e, true), { away: [0.34, 0.16], done }); setTimeout(done, 420); });
+    if (lime) for (let i = 0; i < 24 && this.button?.moving; i++) await new Promise(requestAnimationFrame);
     this.gone();
     from?.focus?.({ preventScroll: true });
   }
@@ -140,6 +145,15 @@ class Sheet {
     put(this.go, { x: 0, y: 0 });
     this.from?.classList.remove('tk-away');
     this.lock(false);
+  }
+  // The box of what was pressed. A button that travels may be drawn somewhere else than where
+  // it is laid out; when it has to be gone back to, its place of rest is what counts.
+  spot(rest) {
+    const el = this.from; if (!el) return null;
+    if (this.button?.el !== el) return el.getBoundingClientRect();
+    if (!rest) { const b = this.button.rect(); return new DOMRect(b.left, b.top, b.width, b.height); }
+    const b = el.getBoundingClientRect(), up = parseFloat(getComputedStyle(el).getPropertyValue('--talk-lift')) || 0;
+    return new DOMRect(b.left, b.top - up, b.width, b.height + up);
   }
   lock(on) {
     const html = document.documentElement, bar = innerWidth - html.clientWidth;

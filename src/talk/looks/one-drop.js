@@ -2,7 +2,7 @@
 // the pieces next to it give way, and everything swings back. The softest of the three, with
 // the most bounce.
 import './one-drop.css';
-import { move, arrive, latch, squash } from '../motion.js';
+import { move, arrive, fade, latch, squash, shape } from '../motion.js';
 import { drop } from './drop.js';
 
 const jelly = [0.5, 0.52];
@@ -22,7 +22,7 @@ function around(el, each) {
 
 export default {
   name: 'one-drop',
-  springs: { tap: [0.3, 0.48], pop: [0.4, 0.46], land: [0.5, 0.38], turn: jelly, travel: [0.6, 0.3] },
+  springs: { tap: [0.24, 0.5], pop: [0.36, 0.46], land: [0.48, 0.42], turn: jelly, travel: [0.6, 0.34] },
   scene: drop,
   moves: {
     turn(key, on, now) {
@@ -34,7 +34,7 @@ export default {
     press(el) { around(el, (f, x, y, near) => move(f, { x: x * near * 9, sx: 1 - near * 0.05 }, [0.12, 0])); },
     release(el) { around(el, (f, x, y, near) => move(f, { x: 0, sx: 1 }, jelly, { push: { x: x * near * -90 } })); },
     // each choice swings in from above, the ones further down a little later
-    unfold(rows) { [...rows].forEach((row, i) => { move(row, { y: 0, sy: 1 }, [0.46, 0.42], { from: { y: -22 - i * 5, sy: 1 }, delay: 20 + i * 20 }); row.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 120, delay: 20 + i * 20, fill: 'backwards' }); }); },
+    unfold(rows) { [...rows].forEach((row, i) => { move(row, { y: 0, sy: 1 }, [0.46, 0.42], { from: { y: -22 - i * 5, sy: 1 }, delay: 20 + i * 20 }); fade(row, 120, 20 + i * 20); }); },
     // a heading comes up word by word
     write(el) {
       if (!el.closest('[data-title], .tk-title') && !el.matches('[data-title]')) { arrive([el], { y: 10, name: 'pop' }); return; }
@@ -49,7 +49,7 @@ export default {
     },
     // the slip is taken in: it narrows to a thread and goes up into the drop
     post(slip, spot) {
-      const a = slip.getBoundingClientRect(), b = spot.getBoundingClientRect(), y = b.top + b.height * 0.55 - (a.top + a.height / 2), by = squash(0.12);
+      const a = slip.getBoundingClientRect(), b = spot.getBoundingClientRect(), y = b.top + b.height * 0.55 - (a.top + a.height / 2), by = squash(0.12, shape(slip));
       return slip.animate([
         { transform: 'none', borderRadius: '24px', easing: 'cubic-bezier(.4,0,.6,1)' },
         { transform: `translateY(12px) scale(${by.sx}, ${by.sy})`, borderRadius: '40px', offset: 0.24, easing: 'cubic-bezier(.5,0,.8,.5)' },

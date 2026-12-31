@@ -17,7 +17,7 @@ const side = (key) => (key.getAttribute('aria-pressed') === 'true' ? 180 : 0);
 
 export default {
   name: 'both-sides',
-  springs: { tap: [0.18, 0.3], pop: [0.28, 0.36], land: [0.38, 0.26], turn: flutter, travel: [0.48, 0.2] },
+  springs: { tap: [0.17, 0.42], pop: [0.27, 0.4], land: [0.36, 0.3], turn: flutter, travel: [0.46, 0.2] },
   scene: wall,
   moves: {
     turn(key, on, now) {

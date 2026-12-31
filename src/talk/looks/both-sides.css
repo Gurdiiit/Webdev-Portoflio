@@ -13,9 +13,10 @@
   --tk-on: linear-gradient(180deg, #fbf9f6, #dcd7d2); --tk-on-ink: #16151a; --tk-on-soft: rgba(22, 21, 26, 0.6); --tk-on-edge: #8b8580; --tk-on-top: #fff;
   --tk-well: rgba(0, 0, 0, 0.34); --tk-well-ring: rgba(220, 224, 244, 0.1);
   --tk-light-a: #b3a2ff; --tk-light-b: #ffb995;
-  --tk-go: linear-gradient(180deg, #dcff5c, #c9f72c); --tk-go-edge: #7d9c12; --tk-go-glow: rgba(210, 255, 58, 0.22);
+  /* the site's own Let's talk button (src/talk-looks.css), so the one can become the other */
+  --tk-go: linear-gradient(#dbff61, #d2ff3a 46%, #c1eb35); --tk-go-edge: #8fae2b; --tk-go-glow: rgba(210, 255, 58, 0.22); --tk-go-h: 52px; --tk-go-pad: 24px; --tk-go-type: 560 16px/1.2 'Geist', sans-serif;
   --tk-paper: linear-gradient(180deg, #fbf9f6, #e9e4df); --tk-paper-ink: #1a191e; --tk-paper-soft: rgba(26, 25, 30, 0.6); --tk-paper-edge: #97918b;
-  --tk-r-panel: 6px; --tk-r-key: 4px; --tk-r-field: 4px; --tk-r-go: 4px;
+  --tk-r-panel: 6px; --tk-r-key: 4px; --tk-r-field: 4px; --tk-r-go: 26px;
 }
 /* the smallest print is made of dots, like everything else on the wall */
 .tk-sheet__count, .tk-group__more, .tk-months { font-family: var(--tk-dots); font-variation-settings: 'ROND' 100; font-weight: 900; font-size: 14.5px; letter-spacing: 0; color: rgba(242, 241, 244, 0.8); }
@@ -70,7 +71,8 @@
 .tk-beads b { background: #e9e8f2; }
 .tk-slot__end { border-radius: 3px; }
 .tk-small, .tk-quick { --r: 4px; } .tk-chip { border-radius: 4px; }
-.tk-go { --tk-press: 3px; }
+.tk-go { --tk-press: 1px; --tk-depth: 0px; }
+.tk-go__face { box-shadow: inset 0 0 0 1px #8fae2b, inset 0 1.5px 0 #f1ffc4; }
 .tk-go__dot { width: 9px; height: 9px; }
 
 /* the rim is a row of dots that light up from the middle */

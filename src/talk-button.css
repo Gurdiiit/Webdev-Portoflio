@@ -32,7 +32,7 @@
    after four seconds */
 .talk:not(.is-made) { display: flex; align-items: center; padding: 0 var(--talk-pad); background: var(--talk-bg); animation: talk-late 1ms 4s both; }
 @keyframes talk-late { from { visibility: hidden; } to { visibility: visible; } }
-.talk.is-made { visibility: hidden; }
+.talk.is-made { visibility: hidden; left: auto; top: auto; }
 .talk.is-in { visibility: visible; }
 .talk.is-away { pointer-events: none; }
 .talk:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }

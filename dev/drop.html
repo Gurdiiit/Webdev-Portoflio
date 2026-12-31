@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>Gel on a bench</title>
+<style>html,body{margin:0;background:#14161d;overflow:hidden}canvas{position:absolute;left:0;top:0}#g{width:100vw;height:100vh}</style></head><body><canvas id="b"></canvas><canvas id="g"></canvas>
+<script type="module">
+import { Gel } from '/src/v2/drop/index.js'; import { Bed } from '/src/v2/drop/bed.js';
+const W=innerWidth,H=innerHeight,phone=W<700,g=new Gel(document.getElementById('g'),{phone}),bed=new Bed(document.getElementById('b'),phone?['WHAT DO','YOU WANT','TO WAKE','UP TO?']:['WHAT DO YOU WANT','TO WAKE UP TO?']);
+bed.stroke={most:60,level:.9};const e=phone?18:40;bed.measure({x:e,y:phone?124:150,w:W-2*e,high:phone?52:122,gap:phone?8:14,flat:phone?6:11,top:0,tall:phone?420:460,wide:W});
+bed.stand(1);for(let i=0;i<240;i++)bed.step(1/60);
+g.sky=[0,80,W,330];const R=phone?40:64,X=phone?230:640;
+const load={x:X,reach:R*1.45,deep:R*.95};for(let i=0;i<240;i++)bed.step(1/60,load);
+const y=bed.surface(X,true)-R*.92;const d=g.piece({ball:1,x:X,y,w:R*1.05,h:R*.95,bev:R,dawn:1,clear:1,glow:1,melt:0});
+bed.draw([X,y,.9]);
+const q=document.createElement('canvas');q.width=q.height=256;const k=q.getContext('2d');const P=R*3;k.drawImage(bed.canvas,(X-P/2)*bed.ratio,(y-P/2)*bed.ratio,P*bed.ratio,P*bed.ratio,0,0,256,256);g.behind(q,X-P/2,y-P/2,P,P);
+// keys and trays
+const y1=phone?430:480;[['dawn',{dawn:1,glow:.5}],['light',{light:1}],['dark',{}],['dark',{}]].forEach(([n,o],i)=>g.piece({x:phone?100+(i%2)*190:170+i*285,y:y1+(phone?(i>>1)*64:0),w:phone?88:135,h:phone?26:33,r:26,bev:13,...o}));
+g.piece({x:phone?110:300,y:phone?640:640,w:phone?90:220,h:phone?70:80,r:26,bev:16,layer:0});g.piece({x:phone?80:200,y:phone?640:640,w:phone?46:70,h:phone?46:56,r:18,bev:10,light:1,layer:1});g.piece({x:phone?160:400,y:phone?670:670,w:phone?34:80,h:phone?18:22,r:22,bev:11,dawn:1,glow:.4,layer:1});
+g.piece({ball:1,x:phone?260:700,y:640,w:30,h:30,bev:30,dawn:1,clear:1,glow:.6,melt:30});g.piece({ball:1,x:phone?305:752,y:655,w:16,h:16,bev:16,dawn:1,clear:1,glow:.6,melt:30});g.piece({ball:1,x:phone?345:860,y:640,w:44,h:20,turn:.4,bev:24,dawn:1,clear:1,glow:.6,melt:30});
+g.piece({ball:1,x:phone?345:980,y:phone?700:640,w:34,h:34,bev:34,light:1,clear:0,glow:0,melt:0});
+g.draw();window.ready=1;window.gel=g;window.bed=bed;
+</script></body></html>

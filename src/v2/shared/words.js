@@ -1,5 +1,5 @@
 // The words of version 2, ready to import. One file for all three versions.
-// Made from home.md (draft 8) and shared.md (draft 4) and checked against them line by line.
+// Made from home.md (draft 9) and shared.md (draft 5) and checked against them line by line.
 // Change the order freely. For another wording, ask the content thread: the same words are on
 // the Work, Solutions and Contact pages. Visible text uses curly quotes, so check that the
 // fonts you ship contain ’ “ ” and ·.
@@ -89,6 +89,8 @@ export const ENDING = {
 export const SMALL = {
   project: { open: 'Open project', back: 'Back to Work', end: 'Want one like this?', next: 'Next project', play: 'Play', pause: 'Pause' },
   missing: { title: 'This page isn’t here.', line: 'The address may be mistyped, or the page has moved.', home: 'Back to the start', work: 'See the work' },
+  // send: quiet, beside the form’s Send. link: last in the footer, to /contact/#privacy, where title and text stand.
+  privacy: { send: 'Nothing is sent until you press Send.', link: 'Privacy', at: '/contact/#privacy', title: 'Your details', text: 'What you type stays in this tab until you press Send. Then it comes to me through your own WhatsApp or mail app, and I use it to answer you and plan the work. The site sets no cookies. Want a message deleted? Tell me.' },
   home: 'Daybreak Labs, home', tab: 'opens in a new tab', // for screen readers
 };
 
@@ -98,8 +100,8 @@ export const PAGES = {
   solutions: { at: '/solutions/', title: 'Solutions: stores, software, SEO and speed · Daybreak Labs', line: 'Shopify stores, landing pages, websites, dashboards, CRM, ERP, HRMS, automation, SEO, speed and tracking. Find the problem that sounds like yours.' },
   work: { at: '/work/', title: 'Work: five websites and a sales dashboard · Daybreak Labs', line: 'A herbal store, an eyewear store, a restaurant, an industrial catalogue, a decor store and a sales dashboard. Open any of them and press things.' },
   elements: { at: '/elements/', title: 'Elements: menus, carts, filters and buttons · Daybreak Labs', line: 'Sticky carts, mega menus, filters, cart drawers and enquiry trays from five projects. Press them, and see what each one does for a store’s customers.' },
-  contact: { at: '/contact/', title: 'Contact · Daybreak Labs', line: 'Tell us what you need in three short steps, or message Gurdit on WhatsApp.' },
-  'khadi-india': { at: '/work/khadi-india/', title: 'Khadi India, herbal and beauty store · Daybreak Labs', line: 'A Shopify store with a menu by herb and need, quick add, a cart with coupons and a buy bar that follows the shopper down the page.' },
+  contact: { at: '/contact/', title: 'Contact · Daybreak Labs', line: 'Tell Gurdit what you need: a store, a website, business software, SEO or speed. Three answers are enough, and your message writes itself.' },
+  'khadi-india': { at: '/work/khadi-india/', title: 'Khadi India, herbal and beauty store · Daybreak Labs', line: 'A Shopify store with a menu by herb and need, quick add, a cart that opens over the page and a buy bar that follows the shopper down.' },
   'daybreak-dashboard': { at: '/work/daybreak-dashboard/', title: 'Daybreak Dashboard, sales dashboard · Daybreak Labs', line: 'Every sales channel on one screen, the day in one sentence and the reason a number moved. Weekly reports went from 60 hours to 5.' },
   'shiva-opticals': { at: '/work/shiva-opticals/', title: 'Shiva Opticals, eyewear store · Daybreak Labs', line: '520 frames to browse by shape and compare side by side. The exact colour stays with the shopper from the list to the cart.' },
   tanjore: { at: '/work/tanjore/', title: 'Tanjore, restaurant website · Daybreak Labs', line: 'A WordPress website with a menu you can search, a chat that answers from the café’s own FAQs, and forms for catering and franchise.' },

@@ -13,7 +13,7 @@ export default () => `${header({ mark: logo, name: '' })}
     <div class="open" data-open-words>
       <h1 data-title><span>${title[0]}</span> <span>${title[1]}</span></h1>
       <p class="open__small">${small}</p>
-      <a class="open__talk" href="/contact/" data-talk-dock data-pinned data-until="0.09">Let's talk</a>
+      <a class="open__talk" href="/contact/" data-talk-dock data-pinned data-until="0.09">Let’s talk</a>
     </div>
     <a class="cue" href="#work" data-cue>See the work</a>
     <div class="stops" data-stops aria-label="From search to dashboard">

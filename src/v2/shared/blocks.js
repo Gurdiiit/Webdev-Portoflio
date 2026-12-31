@@ -1,7 +1,7 @@
 // The parts of a page every direction has: header with its menu, work, solutions, ending and
 // footer. Written out as plain HTML when the site is built, so search engines and a slow phone
 // get the words without waiting for any script. Each direction dresses them in its own CSS.
-import { GROUPS, SOLUTIONS, PROJECTS, ENDING, HEADS, MENU, LINKS, NAME } from './words.js';
+import { GROUPS, SOLUTIONS, PROJECTS, ENDING, HEADS, MENU, LINKS, NAME, SMALL } from './words.js';
 
 const pic = (p, small = false) => `src="/src/v2/city/plates/${p.plate}${small ? '-s' : ''}.webp" width="${small ? 960 : 1600}" height="${small ? 600 : 1000}"`;
 export const talk = (extra = '') => `<a class="talk" href="/contact/" data-talk ${extra}><span class="talk__face"><b>Let’s talk</b></span></a>`;
@@ -62,6 +62,6 @@ export const ending = (which) => `<section class="end" id="end" aria-labelledby=
 
 export const footer = () => `<footer class="foot">
   <nav aria-label="Pages"><a href="/solutions/">Solutions</a><a href="/work/">Work</a><a href="/elements/">Elements</a><a href="/about/">About</a><a href="/contact/">Contact</a></nav>
-  <nav aria-label="Elsewhere"><a href="/contact/#whatsapp">WhatsApp</a><a href="/contact/#email">Email</a><a href="${LINKS.linkedin}" rel="noopener" target="_blank">LinkedIn</a><a href="${LINKS.github}" rel="noopener" target="_blank">GitHub</a></nav>
+  <nav aria-label="Elsewhere"><a href="/contact/#whatsapp">WhatsApp</a><a href="/contact/#email">Email</a><a href="${LINKS.linkedin}" rel="noopener" target="_blank">LinkedIn</a><a href="${LINKS.github}" rel="noopener" target="_blank">GitHub</a><a href="${SMALL.privacy.at}">${SMALL.privacy.link}</a></nav>
   <p class="foot__now" data-now hidden></p>
 </footer>`;

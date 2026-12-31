@@ -47,7 +47,7 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 900,
     rollupOptions: {
       // khadi.html is the Khadi India hero as its own page; the Khadi mini site frames it
-      input: { main: 'index.html', khadi: 'khadi.html', lost: '404.html', floors: 'about/floors/index.html' },
+      input: { main: 'index.html', khadi: 'khadi.html', lost: '404.html', floors: 'about/floors/index.html', sides: 'about/sides/index.html' },
     },
   },
 }));

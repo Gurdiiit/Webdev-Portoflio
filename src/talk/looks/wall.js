@@ -37,6 +37,7 @@ const dots = (put) => {
 };
 const mid = (t, size = 5) => Math.round((COLS - (word(t, size)?.length || 0)) / 2);
 const dawn = [6, 6, 5, 5, 4, 4, 3, 3]; // from the top of a thing to its foot
+const called = (b) => b.business.trim() || b.name.trim(); // their business, or themselves until it has a name
 // a thing that is sold, drawn for its trade
 const things = {
   fashion: ['.##..##.', '########', '########', '.######.', '.######.', '.######.', '.######.', '.######.'],
@@ -91,7 +92,7 @@ const pictures = {
   },
   // what people type, and the visitor's own name as the first answer
   seo(p, b) {
-    const words = searches[b.trade] || searches.another, name = b.business.trim() && word(b.business.trim(), 5) ? b.business.trim() : 'YOUR NAME';
+    const words = searches[b.trade] || searches.another, name = called(b) && word(called(b), 5) ? called(b) : 'YOUR NAME';
     p.frame(3, 20, 66, 9, 2); p.disc(8, 24, 2, 1); p.box(7, 23, 3, 3, 0); p.box(10, 26, 1, 1, 1); p.box(11, 27, 1, 1, 1);
     p.text(words, 15, 22, 1); p.box(17 + word(words, 5).length, 22, 1, 5, 3);
     let fit = name; while (word(fit, 5).length > 58) fit = fit.slice(0, -1).trim();
@@ -180,7 +181,7 @@ export function wall(root, brief) {
     want.fill(0);
     const put = (x, y, c) => { if (x >= 0 && x < COLS && y >= 0 && y < ROWS) want[y * COLS + x] = typeof c === 'function' ? c(x, y) : c; }, p = dots(put), b = brief.all;
     if (sent) { p.disc(36, 27, 15, (i, j) => dawn[Math.max(0, Math.min(7, Math.floor(((j + 15) / 24) * 8)))]); p.box(3, 37, 66, 7, 0); p.box(3, 37, 66, 1, 1); p.text('GOOD MORNING', mid('GOOD MORNING'), 39, 1); return; }
-    const need = b.need.at(-1), name = b.business.trim() || (need ? 'YOUR NAME' : ''), tone = b.business.trim() ? 1 : 2;
+    const need = b.need.at(-1), name = called(b) || (need ? 'YOUR NAME' : ''), tone = called(b) ? 1 : 2;
     const set = name && setName(name, 66, 16);
     let end = 0; // how far to the right the name goes
     if (set) {
@@ -216,7 +217,7 @@ export function wall(root, brief) {
 
   const off = brief.on((key) => {
     if (key === '*') sent = false;
-    if (key === 'business') look(false, [0, 8], 420); // letters follow the typing at once
+    if (key === 'business' || (key === 'name' && !brief.get('business').trim())) look(false, [0, 8], 420); // letters follow the typing at once
     else if (['need', 'kind', 'trade', 'when', '*'].includes(key)) look(false, key === 'need' ? [36, ROWS] : [COLS, 0], 120);
     else if (['matters', 'today', 'size', 'budget', 'reply'].includes(key)) ripple([COLS / 2, ROWS]);
   });

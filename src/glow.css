@@ -1,0 +1,142 @@
+/* The look of the page: graphite, never pure black, lit by moonlight, a cool white
+   light with a warm edge, and one accent on the buttons that matter. There is one look
+   and no light theme. Client work keeps its own colours everywhere; these only dress
+   the page around it. */
+
+:root {
+  color-scheme: dark;
+  /* moonlight: the main light, the warm light beside it, the hue the graphite leans to */
+  --glow: #cdd6ff; --glow-2: #ffe1cc; --gh: 270; --gc: 0.01;
+  --lime: #d2ff3a; --lime-ink: #11140a;
+  --ground: oklch(0.19 var(--gc) var(--gh));
+  --card: oklch(0.235 var(--gc) var(--gh));
+  --ink: #eef0f6;
+  --soft: rgba(238, 240, 246, 0.62);
+  --line: rgba(238, 240, 246, 0.1);
+  --ring: rgba(238, 240, 246, 0.1);
+  --accent: color-mix(in oklab, var(--glow) 60%, white);
+  --accent-ink: #0b0c11;
+  --dot: var(--accent); --focus: var(--lime);
+  --pill: var(--lime); --pill-ink: var(--lime-ink); --mark: currentColor;
+  --pill-soft: rgba(238, 240, 246, 0.06);
+  --contact: oklch(0.145 calc(var(--gc) * 1.3) var(--gh)); --contact-ink: #eef0f6;
+  /* the light at three strengths, and the accent's own halo */
+  --glow-a: color-mix(in srgb, var(--glow) 48%, transparent);
+  --glow-b: color-mix(in srgb, var(--glow) 24%, transparent);
+  --glow-c: color-mix(in srgb, var(--glow) 11%, transparent);
+  --glow2-a: color-mix(in srgb, var(--glow-2) 38%, transparent);
+  --glow2-b: color-mix(in srgb, var(--glow-2) 18%, transparent);
+  --glow2-c: color-mix(in srgb, var(--glow-2) 8%, transparent);
+  --lime-glow: color-mix(in srgb, var(--lime) 44%, transparent);
+  --lime-ring: color-mix(in srgb, var(--lime) 70%, white);
+  --shade: rgba(0, 0, 0, 0.6);
+}
+
+/* ---------- light on the page itself ---------- */
+/* Moonlight on the page: three lamps fixed to the window that breathe slowly, a pool
+   that follows the pointer, and a drifting light behind each section. The 3D parts stay
+   unlit by the page, so the line is still the only bright thing in the hero. */
+.lamps { position: fixed; inset: 0; z-index: -1; overflow: hidden; overflow: clip; pointer-events: none; opacity: 0; transition: opacity var(--glide); }
+.lamps i {
+  position: absolute; inset: -10%;
+  background:
+    radial-gradient(52vw 46vh at 10% 0%, var(--glow-b), transparent 70%),
+    radial-gradient(44vw 58vh at 100% 36%, var(--glow2-b), transparent 72%),
+    radial-gradient(70vw 44vh at 36% 104%, var(--glow-b), transparent 72%);
+  animation: lamps 22s ease-in-out infinite alternate;
+}
+/* on the first screen the horizon is the only light: the lamps and the dot grid come up
+   once it has become the header's edge */
+.is-docked .lamps { opacity: 1; }
+@keyframes lamps {
+  from { transform: translate3d(-2%, 1%, 0) scale(1); opacity: 0.85; }
+  to { transform: translate3d(2%, -2%, 0) scale(1.06); opacity: 1; }
+}
+/* a soft moon behind each section, drifting a little as it is read */
+.work, .about, .contact { isolation: isolate; }
+.work::before, .about::before {
+  content: '';
+  position: absolute; z-index: -1; pointer-events: none;
+  border-radius: 50%;
+  filter: blur(10px);
+  animation: drift 18s ease-in-out infinite alternate;
+}
+.work::before {
+  left: 30%; top: 2%; width: 70vw; height: 60vh;
+  background: radial-gradient(closest-side, var(--glow-b), var(--glow2-c) 55%, transparent);
+}
+.about { position: relative; }
+.about::before {
+  left: -12%; top: 10%; width: 60vw; height: 70vh;
+  background: radial-gradient(closest-side, var(--glow2-b), var(--glow-c) 60%, transparent);
+  animation-duration: 24s;
+}
+@keyframes drift {
+  from { transform: translate3d(-4%, 3%, 0) scale(1); }
+  to { transform: translate3d(5%, -4%, 0) scale(1.12); }
+}
+/* a faint dot grid that only shows near the middle of the window */
+body::after {
+  content: '';
+  opacity: 0; transition: opacity var(--settle);
+  position: fixed; inset: 0; z-index: -1;
+  pointer-events: none;
+  background-image: radial-gradient(var(--line) 0.9px, transparent 1.1px);
+  background-size: 30px 30px;
+  -webkit-mask-image: radial-gradient(ellipse 72% 62% at 50% 42%, #000, transparent 78%);
+  mask-image: radial-gradient(ellipse 72% 62% at 50% 42%, #000, transparent 78%);
+}
+.is-docked::after { opacity: 1; }
+/* a pool of light that follows the pointer */
+.pglow {
+  position: fixed; left: 0; top: 0; z-index: -1;
+  width: 640px; height: 640px; margin: -320px 0 0 -320px;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(closest-side, var(--glow-a), var(--glow-c) 45%, transparent);
+  opacity: 0;
+  transform: translate3d(var(--gx, 50vw), var(--gy, 50vh), 0);
+  transition: opacity var(--settle);
+  will-change: transform;
+}
+.pglow.is-on { opacity: 1; }
+
+/* ---------- preview options (a study: removed once the accent and the line are chosen) ---------- */
+:root[data-accent='soft'] { --lime: #d9f58a; }
+:root[data-accent='moon'] { --lime: #cdd6ff; --lime-ink: #0b0c11; }
+.study {
+  position: fixed; z-index: 40;
+  right: 16px; bottom: 16px;
+  width: 348px; max-width: calc(100vw - 20px);
+  padding: 10px 12px 12px;
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--card) 86%, transparent); color: var(--ink);
+  -webkit-backdrop-filter: blur(18px) saturate(1.3); backdrop-filter: blur(18px) saturate(1.3);
+  box-shadow: inset 0 0 0 1px var(--ring), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 24px 60px -24px var(--shade);
+  display: grid; gap: 10px;
+  font-size: 13px; line-height: 1.4;
+  transition: transform var(--settle) var(--out), opacity var(--tint);
+}
+body:not(.is-docked) .study { opacity: 0; transform: translateY(12px); pointer-events: none; }
+.study__top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.study__top .label { color: var(--ink); }
+.study__top button { font-family: var(--mono); font-size: 11px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--soft); padding: 4px 0; }
+.study__top button:hover { color: var(--ink); }
+.study__name { color: var(--soft); margin-bottom: 6px; }
+.study__row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; }
+.study__row button {
+  display: flex; align-items: center; justify-content: center; gap: 7px;
+  height: 34px; border-radius: 10px;
+  font-size: 12.5px; font-weight: 560;
+  background: rgba(238, 240, 246, 0.05);
+  box-shadow: inset 0 0 0 1px var(--ring);
+  transition: background-color var(--tint), color var(--tint);
+}
+.study__row button i { width: 9px; height: 9px; border-radius: 50%; background: var(--c); }
+.study__row button[aria-pressed='true'] { background: var(--ink); color: #14151a; }
+.study.is-folded { width: auto; padding: 6px 14px; }
+.study.is-folded > :not(.study__top), .study.is-folded .study__top .label { display: none; }
+@media (max-width: 759px) {
+  .study { right: 10px; bottom: 10px; }
+  .is-at-contact .study { opacity: 0; pointer-events: none; }
+}

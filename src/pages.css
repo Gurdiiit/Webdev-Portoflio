@@ -1,0 +1,118 @@
+/* ---------- project pages ---------- */
+.project {
+  position: fixed; inset: 0; z-index: 30;
+  overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch;
+  background: var(--ground); color: var(--ink);
+  outline: none;
+}
+.project[hidden] { display: none; }
+
+/* the tile that carries you there: the card on one side, the page on the other */
+.turn { position: fixed; z-index: 31; display: none; pointer-events: none; transform-style: preserve-3d; will-change: transform; }
+.turn__face, .turn__back { position: absolute; inset: 0; backface-visibility: hidden; -webkit-backface-visibility: hidden; border-radius: 12px; overflow: hidden; }
+.turn__face > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.turn .turn__face > .is-likeness { opacity: 1; scale: none; translate: none; box-shadow: none; }
+.card__window.is-away { opacity: 0 !important; transition: none; }
+.turn__back {
+  transform: rotateX(180deg);
+  background: radial-gradient(70% 60% at 30% 0%, var(--glow-c), transparent 72%), var(--ground);
+  box-shadow: inset 0 0 0 1px var(--ring);
+}
+
+.pp { position: relative; isolation: isolate; padding: 0 var(--g) var(--g); }
+/* the page opens under its own lamp */
+.pp::before {
+  content: '';
+  position: absolute; z-index: -1; left: 0; right: 0; top: 0; height: 110vh;
+  pointer-events: none;
+  background:
+    radial-gradient(60% 56% at 18% 0%, var(--glow-b), transparent 72%),
+    radial-gradient(46% 60% at 100% 22%, var(--glow2-b), transparent 72%);
+}
+.pp__bar { position: sticky; top: 0; z-index: 4; height: var(--nav); display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pp__bar .pill:first-child .dot { order: -1; }
+/* the bar is glass: what scrolls under it softens instead of colliding with it */
+.pp__bar::before { content: ''; position: absolute; inset: 0 calc(var(--g) * -1); z-index: -1; background: color-mix(in srgb, var(--ground) 62%, transparent); backdrop-filter: blur(14px) saturate(1.2); -webkit-backdrop-filter: blur(14px) saturate(1.2); border-bottom: 1px solid color-mix(in srgb, var(--line) 70%, transparent); }
+
+.pp__head { display: grid; gap: 24px; padding: 5vh 0 6vh; }
+.pp__head h1 { font-size: clamp(52px, 10.4vw, 190px); font-weight: 520; line-height: 0.92; letter-spacing: -0.055em; text-wrap: balance; }
+.pp__headline { font-size: clamp(22px, 2.5vw, 40px); font-weight: 480; line-height: 1.14; letter-spacing: -0.03em; max-width: 24em; text-wrap: balance; }
+.pp__facts { display: flex; flex-wrap: wrap; gap: 6px 28px; color: var(--soft); font-size: 15px; }
+.pp__facts .status { color: var(--ink); }
+.pp__facts .status::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--dot); box-shadow: 0 0 10px 1px var(--glow-a); margin-right: 9px; vertical-align: 2px; }
+
+/* the site, playing */
+.pp__stage { max-width: calc((var(--vh) - var(--nav) - 48px) * 1.6); margin-inline: auto; }
+.pp__window { position: relative; aspect-ratio: 8 / 5; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12), 0 60px 120px -60px rgba(0, 0, 0, 0.8), 0 0 140px -40px var(--glow-a); }
+
+/* pain on the left, in the dark; its answer on the right, in the light */
+.pp__pairs { padding-top: 16vh; }
+.pp__pair { position: relative; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 24px; padding: 30px 0 34px; }
+.pp__pair--h { padding: 0 0 18px; }
+.pp__pair--h span { color: var(--soft); margin: 0; }
+.pp__pair:not(.pp__pair--h)::before, .pp__field li::before {
+  content: ''; position: absolute; left: 0; right: 0; top: 0; height: 1px;
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--glow) 46%, transparent) 50%, transparent), var(--line);
+}
+.pp__pair h3 { font-size: clamp(21px, 2.1vw, 34px); font-weight: 500; line-height: 1.08; letter-spacing: -0.03em; }
+.pp__pair p { margin-top: 10px; max-width: 28em; line-height: 1.5; color: var(--soft); }
+.pp__pain h3 { color: color-mix(in srgb, var(--ink) 52%, transparent); }
+.pp__pain p { color: color-mix(in srgb, var(--ink) 48%, transparent); }
+
+.pp__craft { display: grid; gap: 22px; padding: 16vh 0 0; }
+.pp__made { font-size: clamp(24px, 3.1vw, 50px); font-weight: 480; line-height: 1.12; letter-spacing: -0.035em; max-width: 23em; text-wrap: pretty; }
+.pp__strip { display: flex; height: clamp(84px, 12vw, 176px); margin-top: 18px; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px var(--ring); }
+.pp__strip li { flex: 1; transition: flex-grow var(--settle) var(--out); }
+.pp__strip .pp__tex { flex: 1.7; background-size: 240px; }
+.pp__strip li:hover { flex-grow: 2.6; }
+
+.pp__shots { display: grid; grid-template-columns: 1600fr 462fr; gap: 24px; padding-top: 24px; }
+.shot { margin: 0; border-radius: 18px; overflow: hidden; box-shadow: 0 0 0 1px var(--line); }
+.shot img { width: 100%; height: 100%; object-fit: cover; object-position: top; }
+.shot--phone { position: relative; }
+.shot--phone img { position: absolute; inset: 0; }
+
+/* these two were captured under a review strip, which is not part of the design */
+.pp[data-material='glass'] .shot img { transform: scale(1.06); transform-origin: 50% 100%; }
+
+.pp__field { padding-top: 16vh; }
+.pp__field ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; margin-top: 18px; }
+.pp__field li { position: relative; padding-top: 18px; }
+.pp__field h3 { font-size: clamp(18px, 1.4vw, 22px); font-weight: 520; letter-spacing: -0.02em; }
+.pp__field li p { margin-top: 6px; color: var(--soft); }
+.pp__credit { margin-top: 40px; max-width: 58em; font-size: 14px; color: color-mix(in srgb, var(--ink) 50%, transparent); }
+
+.pp__next {
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; gap: 14px; margin-top: 12vh; padding: clamp(28px, 5vw, 72px); border-radius: 28px;
+  background: var(--contact); color: var(--contact-ink);
+  box-shadow: inset 0 0 0 1px rgba(238, 240, 246, 0.1);
+}
+/* the next one waits below the same horizon, which lifts as you reach for it */
+.pp__next::before {
+  content: '';
+  position: absolute; z-index: -1; left: 50%; top: 88%; width: 150%; aspect-ratio: 2 / 1; translate: -50% 0;
+  border-radius: 50%;
+  box-shadow: inset 0 1.5px 0 0 color-mix(in oklab, var(--glow) 45%, white), inset 0 26px 60px -30px color-mix(in srgb, var(--glow) 70%, transparent), 0 -14px 60px -10px color-mix(in srgb, var(--glow) 60%, transparent);
+  transition: transform var(--glide) var(--out);
+}
+.pp__next:hover::before { transform: translateY(-5%); }
+.pp__next .label { color: color-mix(in srgb, var(--contact-ink) 60%, transparent); }
+.pp__next strong { font-size: clamp(44px, 8vw, 140px); font-weight: 520; line-height: 0.96; letter-spacing: -0.05em; }
+.pp__go { justify-self: start; display: inline-flex; align-items: center; gap: 10px; height: 48px; padding: 0 22px; margin-top: 10px; border-radius: 999px; font-style: normal; font-size: 13px; font-weight: 560; letter-spacing: 0.04em; text-transform: uppercase; background: var(--pill); color: var(--pill-ink); box-shadow: inset 0 0 0 1px var(--lime-ring), 0 8px 26px -8px var(--lime-glow); }
+.pp__go .dot { background: currentColor; }
+
+@media (max-width: 759px) {
+  .pp__head { gap: 18px; padding: 4vh 0 5vh; }
+  .pp__facts { gap: 4px 18px; font-size: 14px; }
+  .pp__window { border-radius: 12px; }
+  .pp__pairs, .pp__craft, .pp__field { padding-top: 11vh; }
+  .pp__pair { grid-template-columns: 1fr; gap: 16px; padding: 24px 0 28px; }
+  .pp__pair--h { display: none; }
+  .pp__answer { padding-left: 16px; border-left: 1px solid color-mix(in srgb, var(--glow) 50%, transparent); }
+  .pp__strip { border-radius: 14px; }
+  .pp__shots { gap: 10px; padding-top: 10px; }
+  .shot { border-radius: 12px; }
+  .pp__field ul { grid-template-columns: 1fr; gap: 18px; }
+  .pp__next { border-radius: 20px; }
+}

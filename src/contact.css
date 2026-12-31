@@ -1,0 +1,94 @@
+/* ---------- the enquiry form ---------- */
+.contact__panel { flex-direction: row; align-items: stretch; justify-content: space-between; flex-wrap: wrap; gap: 6vh 4vw; }
+.contact__intro { flex: 1 1 380px; display: flex; flex-direction: column; justify-content: space-between; gap: 40px; }
+.contact__direct { display: grid; gap: 14px; margin-top: 8px; }
+.contact__direct li { display: grid; gap: 4px; }
+.contact__direct a { font-size: clamp(17px, 1.5vw, 22px); letter-spacing: -0.01em; width: fit-content; background: linear-gradient(currentColor, currentColor) 0 100% / 0 1px no-repeat; transition: background-size var(--settle) var(--out); }
+.contact__direct a:hover { background-size: 100% 1px; }
+
+.contact__side { flex: 1 1 460px; max-width: 640px; display: flex; flex-direction: column; justify-content: flex-end; gap: 28px; }
+/* the button that has no shop yet. The 3D layer draws it; without 3D it is drawn flat */
+.blank { width: min(76%, 430px); aspect-ratio: 4.5 / 1.3; margin: 0 auto; }
+.blank span { display: none; }
+.no-gl .blank span { height: 100%; display: flex; align-items: center; justify-content: center; border-radius: 24px; font-size: clamp(18px, 2.2vw, 30px); font-weight: 600; color: #11131b; background: linear-gradient(120deg, #f1f3fb, #cfd6ec); overflow: hidden; }
+
+.brief {
+  position: relative;
+  display: grid; gap: 18px;
+  padding: clamp(20px, 2.4vw, 34px);
+  border-radius: 24px;
+  background: color-mix(in srgb, var(--card) 70%, transparent);
+  -webkit-backdrop-filter: blur(20px) saturate(1.2); backdrop-filter: blur(20px) saturate(1.2);
+  box-shadow: inset 0 0 0 1px var(--ring), inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 40px 100px -50px var(--shade);
+}
+.brief__title { font-family: var(--mono); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--soft); }
+
+/* the measure: the page's line, small. Two points travel apart as the brief fills. */
+.brief__track { position: relative; height: 12px; }
+.brief__track::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 1px; background: var(--line); }
+.brief__bar { position: absolute; left: 50%; top: 50%; width: 100%; height: 1.5px; margin: -0.75px 0 0 -50%;
+  background: linear-gradient(90deg, color-mix(in srgb, var(--glow) 60%, transparent), #fff, color-mix(in srgb, var(--glow-2) 60%, transparent));
+  box-shadow: 0 0 12px 1px var(--glow-a);
+  transform: scaleX(var(--fill, 0.06)); transition: transform var(--glide) var(--out); }
+.brief__bead { position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%; background: #fff;
+  box-shadow: 0 0 9px 2px var(--glow), 0 0 18px 6px var(--glow-c); transition: transform var(--glide) var(--out); }
+.brief__bead--a { transform: translateX(calc(var(--fill, 0.06) * -50cqw)); }
+.brief__bead--b { transform: translateX(calc(var(--fill, 0.06) * 50cqw)); box-shadow: 0 0 9px 2px var(--glow-2), 0 0 18px 6px var(--glow2-c); }
+.brief__track { container-type: inline-size; }
+.brief.is-ready .brief__bar { box-shadow: 0 0 18px 3px var(--glow-a); }
+
+.brief__steps { list-style: none; margin: 0; padding: 0; display: flex; justify-content: space-between; font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: color-mix(in srgb, var(--ink) 34%, transparent); }
+.brief__steps li { transition: color var(--settle); }
+.brief__steps li.is-on { color: var(--soft); }
+.brief__steps li.is-now { color: var(--ink); }
+
+.brief__view { display: grid; min-height: 352px; } /* the tallest step, so the page holds still between them */
+.brief__step { grid-area: 1 / 1; margin: 0; padding: 0; border: 0; min-width: 0; display: none; align-content: start; gap: 14px; }
+.brief__step.is-on { display: grid; }
+.brief__step legend, .brief__legend { padding: 0; margin-bottom: 14px; font-size: clamp(24px, 2.3vw, 34px); font-weight: 520; line-height: 1.05; letter-spacing: -0.03em; }
+.brief__hint { color: var(--soft); font-size: 14px; margin-top: 4px; }
+legend + .brief__hint, .brief__legend + .brief__hint { margin-top: -10px; }
+
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip-b {
+  height: 40px; padding: 0 16px; border-radius: 999px;
+  font-size: 14px; color: var(--ink);
+  background: var(--pill-soft);
+  box-shadow: inset 0 0 0 1px var(--ring);
+  transition: background-color var(--tint), box-shadow var(--settle) var(--out), color var(--tint), transform var(--settle) var(--out);
+}
+.chip-b:hover { box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--glow) 45%, var(--ring)); }
+.chip-b:active { transform: translateY(2px); transition-duration: var(--press); }
+.chip-b[aria-pressed='true'] { background: var(--accent); color: var(--accent-ink); box-shadow: inset 0 0 0 1px transparent, 0 8px 26px -10px var(--glow-a); }
+
+.field { display: grid; gap: 6px; }
+.field span { font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--soft); }
+.field input, .field textarea {
+  width: 100%; font: inherit; font-size: 16px; color: var(--ink);
+  padding: 12px 0 10px; border: 0; border-radius: 0; resize: vertical;
+  background: transparent;
+  border-bottom: 1px solid var(--line);
+  background-image: linear-gradient(90deg, var(--glow), var(--glow-2));
+  background-size: 0 1px; background-repeat: no-repeat; background-position: 50% 100%;
+  transition: background-size var(--settle) var(--out);
+}
+.field input::placeholder, .field textarea::placeholder { color: color-mix(in srgb, var(--ink) 30%, transparent); }
+.field input:focus, .field textarea:focus { outline: none; background-size: 100% 1px; }
+.brief__pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px 20px; }
+.brief__send { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+
+.brief__nav { display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 44px; }
+.brief__nav .brief__back { height: 40px; }
+.brief__back::after { order: -1; }
+.brief__next { margin-left: auto; }
+.brief__error { flex: 1; font-size: 13px; color: color-mix(in oklab, var(--glow-2) 80%, white); }
+.brief__nav.is-done .brief__error { display: none; }
+
+@media (max-width: 759px) {
+  .brief { padding: 18px; border-radius: 18px; }
+  .brief__pair { grid-template-columns: 1fr; }
+  .brief__view { min-height: 366px; }
+  .chip-b { height: 38px; font-size: 13px; padding: 0 14px; }
+}
+
+.brief [hidden] { display: none !important; }

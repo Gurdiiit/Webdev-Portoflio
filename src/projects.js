@@ -1,0 +1,98 @@
+// What each project page says, kept to one short read. A pair is a problem and the part
+// of the build that answers it. The problems and the notes on others in the field come
+// from one reading of public pages after the builds, and the page says so. Status and
+// credit lines follow the project audit: nothing here claims a launch, checkout, revenue
+// or ownership that was not verified.
+export const READ_ON = '20 December 2026';
+export const PROJECTS = [
+  {
+    id: 'khadi', name: 'Khadi India', material: 'cloth',
+    kind: 'Custom Shopify theme', status: 'Archived local replay',
+    headline: "Shoppers unwrap the herbal range like a parcel, and meet the craft first.",
+    place: "Kashipur, Uttarakhand",
+    pairs: [
+      ['A name everyone uses', 'Marketplaces list many unrelated sellers under the word Khadi.', 'A shop made of its own cloth', 'Neem green, haldi and red thread became every surface, edge and button.'],
+      ['Promotion clutter', 'Timers and deal badges crowd many herbal home pages.', 'One calm opening', 'The range arrives as a wrapped parcel that unties as you scroll.'],
+      ['Ingredients as labels', 'An ingredient is often one word in a product title.', 'Herbs you can look at', 'More than seventeen drawings sit inside the parcel, editable from the theme.'],
+    ],
+    craft: 'The parcel, its cords and its bow are about 720 inline drawings tied to the scroll. Nothing is a picture, so every stitch stays sharp at any zoom.',
+    rivals: [['Forest Essentials', 'More depth on the botanicals.'], ['Kama Ayurveda', 'Prices and proof nearer the first screen.'], ['Biotique', 'A shorter, calmer home page.']],
+    stack: ["Shopify Online Store 2.0", "Liquid sections", "GSAP ScrollTrigger", "DrawSVG", "MotionPath", "CustomEase", "Inline SVG"],
+    colours: [['Neem', '#1a3c27'], ['Haldi', '#e9a21b'], ['Red thread', '#a3122a'], ['Gold stitch', '#e9b949'], ['Ivory cloth', '#fbf8f2'], ['Ink', '#10231a']],
+    textures: ['khadi-tex-neem', 'khadi-tex-haldi', 'khadi-tex-ivory', 'khadi-tex-raw'],
+    shots: [['desktop-product', 'Product page'], ['phone-home', 'On a phone']],
+    credit: 'An archived local replay. Product data and checkout are samples, and no launch, reviews or delivery figures are claimed.',
+  },
+  {
+    id: 'tanjore', name: 'Tanjore', material: 'clay',
+    kind: 'WordPress website', status: 'Local copy of the site',
+    headline: "Guests see the dosa and the room, with Menu, Visit and Catering in reach.",
+    place: "Greater Kailash 1, New Delhi",
+    pairs: [
+      ['No page of its own', 'A search turned up listings, where guests meet the café beside its rivals.', 'A site that feels like the room', 'Its own photography leads, set in terracotta, banana leaf and stone.'],
+      ['No direct menu', 'On a delivery app the layout and the photos belong to someone else.', 'A menu you can search', 'One search field and nine category chips, starting at Breakfast.'],
+      ['Nowhere to ask', 'No catering page turned up for the café.', 'Catering, one step away', 'It stays in the menu on every screen, with WhatsApp in a small stone tray.'],
+    ],
+    craft: 'The leaf button is one outline used as a mask over the leaf material. On hover the leaf slides underneath while the words stay still.',
+    rivals: [['Sagar Ratna', 'Prices and ordering on its own site.'], ['Saravanaa Bhavan', 'Delhi outlets and a full menu up front.'], ['Carnatic Cafe', 'Its listing links to no site of its own.']],
+    stack: ["WordPress", "Custom theme (Rich Materials v2)", "PHP templates", "CSS masks", "Inline SVG", "CSS custom properties", "WebP textures"],
+    colours: [['Terracotta', '#7b1c13'], ['Banana leaf', '#354d2c'], ['Stone', '#414644'], ['Clay', '#f5f5f4'], ['Sand', '#e9ebe8'], ['Ink', '#252825']],
+    textures: ['tanjore-tex-terracotta', 'tanjore-tex-leaf', 'tanjore-tex-stone'],
+    shots: [['desktop-catalogue', 'The menu, searchable'], ['phone-home', 'On a phone']],
+    credit: 'Shown from a local copy of the site. No public deployment is claimed.',
+  },
+  {
+    id: 'shiva', name: 'Shiva Opticals', material: 'glass',
+    kind: 'Shopify theme', status: 'Unpublished theme review',
+    headline: "Shoppers keep the exact frame and colour in view from first browse to tray.",
+    place: "Malviya Nagar, New Delhi",
+    pairs: [
+      ['Mixed signals', 'A “Coming Soon” banner sat over a shop you could already browse.', 'A shop that is clearly open', 'A clear first screen under a glass header that tightens as you scroll.'],
+      ['Costly to get wrong', 'At ₹23,000 to ₹45,000 a frame, a buyer has to be sure of the exact one.', 'The exact frame, everywhere', 'The colour picked is the colour shown on the page, in the tray and in the cart.'],
+      ['A long list of models', 'A designer catalogue is hard to enter by name alone.', 'Browse by shape', 'Six frame shapes drawn as line icons, and comparison in a floating tray.'],
+    ],
+    craft: 'Day and night are two full sets of colours, and the glass is mixed live from the shop\'s own surface colour, in plain JavaScript with no motion library.',
+    rivals: [['Lenskart', 'A slower, more personal way to choose.'], ['Titan Eye+', 'More room for each frame brand.'], ['Dayal Opticals', 'Booking a visit online.']],
+    stack: ["Shopify", "Liquid", "Vanilla JS modules", "CSS color-mix()", "backdrop-filter", "Inline SVG"],
+    colours: [['Deep teal', '#0d2325'], ['Surface', '#163234'], ['Gold', '#d4bb8a'], ['Ivory', '#f5f3e9'], ['Day ground', '#f6f5ef'], ['Day ink', '#173d3d']],
+    textures: [],
+    shots: [['desktop-product', 'Product page with named variants'], ['phone-home', 'On a phone']],
+    credit: 'An unpublished theme review, shown from a local replay. No live checkout or results are claimed.',
+  },
+  {
+    id: 'crsr', name: 'Chothu Ram Sant Ram', material: 'steel',
+    kind: 'WordPress and WooCommerce', status: 'Local archive',
+    headline: "Buyers find the exact tool by specification and send one enquiry for many.",
+    place: "Ludhiana, Punjab",
+    pairs: [
+      ['Bought by specification', 'Grades, codes and coatings have to match exactly. A near match is the wrong part.', 'Filters that speak the trade', 'Ten of them, from family and brand to grade and pitch.'],
+      ['Many tools, one job', 'A workshop often needs several tools at once.', 'An enquiry tray, not a cart', 'It gathers exact models into one request of six fields.'],
+      ['No catalogue to open', 'A search turned up directory listings and no catalogue of the company\'s own.', 'A page for every model', 'The four specs that decide fit come first, with a plain note that prices are indicative.'],
+    ],
+    craft: 'A custom theme and a catalogue plugin sit on top of WooCommerce. Products keep their data model while the shop speaks in specifications.',
+    rivals: [['Industrybuying', 'Cutting tools by specification, not only by category.'], ['Moglix', 'A specialist\'s depth in one trade.']],
+    stack: ["WordPress", "WooCommerce", "Custom theme (crsr-studio)", "Custom catalogue plugin", "PHP templates", "backdrop-filter"],
+    colours: [['Construction red', '#b42318'], ['Deep red', '#8d2119'], ['Ink', '#1d292f'], ['Steel panel', '#dce5e9'], ['Page', '#e9eef1'], ['Heritage', '#25302e']],
+    textures: ['crsr-steel'],
+    shots: [['desktop-product', 'Exact-model product page'], ['phone-home', 'On a phone']],
+    credit: 'A local archive with researched sample products. No live stock or hosting is claimed.',
+  },
+  {
+    id: 'woodizm', name: 'Woodizm Studio', material: 'resin',
+    kind: 'Shopify storefront proposal', status: 'Interactive proposal',
+    headline: "Shoppers start with two coaster sets and see what each piece is made of.",
+    place: "New Delhi",
+    pairs: [
+      ['The work looks flat', 'A standard product grid hides the grain and the resin.', 'Shown for what it is made of', 'A material lab, a polaroid and a button faced with walnut and blue resin.'],
+      ['Enquire for everything', 'No prices or sizes showed on the pages read.', 'An easy first purchase', 'Two real coaster sets open the shop, with the wider range behind them.'],
+      ['Links that go nowhere', 'Several menu links landed on a search page.', 'Four views, all clickable', 'Home, shop, product and a sample bag, in two art directions to compare.'],
+    ],
+    craft: 'The button is a photograph of a walnut slab that ends in resin, with the label on the wood. On hover a glint slides across the resin and the arrow nudges forward.',
+    rivals: [['Sansara Living', 'Customer reviews beside the pieces.'], ['Uniq Creations', 'Dimensions on every piece.'], ['Woodensure', 'One clear price per piece.']],
+    stack: ["Shopify", "Working HTML and CSS preview", "CSS pseudo-element states", "Two switchable art directions"],
+    colours: [['Paper', '#e9dfcb'], ['Cream', '#f5efdf'], ['Walnut', '#56372c'], ['Ink', '#34251f'], ['Resin blue', '#88d8ee'], ['Dark panel', '#352b27']],
+    textures: [],
+    shots: [['desktop-product', 'Product page'], ['phone-home', 'On a phone']],
+    credit: 'An interactive proposal with original product photography and a sample bag. No launch is claimed.',
+  },
+];

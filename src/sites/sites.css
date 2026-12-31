@@ -1,0 +1,53 @@
+/* Fonts used by the client sites, so their parts are drawn in their own type. */
+@font-face { font-family: 'Fraunces'; src: url('../assets/fonts/fraunces-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Cormorant Garamond'; src: url('../assets/fonts/cormorant-garamond-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 300 700; font-display: swap; }
+@font-face { font-family: 'Cormorant Garamond'; src: url('../assets/fonts/cormorant-garamond-latin-wght-italic.woff2') format('woff2-variations'); font-weight: 300 700; font-style: italic; font-display: swap; }
+@font-face { font-family: 'IBM Plex Sans'; src: url('../assets/fonts/ibm-plex-sans-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 700; font-display: swap; }
+@font-face { font-family: 'Figtree'; src: url('../assets/fonts/figtree-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 300 900; font-display: swap; }
+@font-face { font-family: 'DM Sans'; src: url('../assets/fonts/dm-sans-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 1000; font-display: swap; }
+@font-face { font-family: 'Tiro Devanagari Hindi'; src: url('../assets/fonts/tiro-devanagari-khadi.woff2') format('woff2'); font-display: swap; }
+
+/* ---------- the window and its fixed-size stage ---------- */
+.mini { overflow: hidden; background: #fff; isolation: isolate; contain: layout paint; }
+.mini__stage {
+  position: absolute; left: 0; top: 0;
+  width: 640px; height: 400px;
+  transform-origin: 0 0;
+  transform: scale(var(--k, 1));
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none; -webkit-user-select: none;
+  text-align: left;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+  --sy: 0;
+  --e: cubic-bezier(0.16, 1, 0.3, 1);
+}
+.mini__stage :where(*, *::before, *::after) { box-sizing: border-box; }
+.mini__stage *::before, .mini__stage *::after { box-sizing: border-box; }
+.mini__stage :where(h1, h2, h3, h4, p, ul, dl, dd, figure) { margin: 0; padding: 0; font-weight: inherit; font-size: inherit; }
+.mini__stage :where(ul) { list-style: none; }
+.mini__stage :where(button) { font: inherit; color: inherit; border: 0; background: none; padding: 0; text-align: inherit; }
+.mini__stage :where(img) { display: block; }
+.mini__stage :where(svg) { display: block; overflow: visible; }
+/* the page inside the window: the demo scrolls it */
+.pg { position: absolute; left: 0; top: 0; width: 100%; transform: translate3d(0, calc(var(--sy) * -1px), 0); transition: transform 1.15s cubic-bezier(0.65, 0, 0.2, 1); will-change: transform; }
+.mini__cursor {
+  position: absolute; left: -3px; top: -2px; z-index: 60;
+  width: 20px; height: 22px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 22'%3E%3Cpath d='M3 2l13 10.2-5.6.7 3.3 6.6-2.6 1.3-3.3-6.7L3 18.2V2z' fill='%23101114' stroke='%23fff' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat;
+  transform: translate3d(320px, 460px, 0);
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.3));
+  pointer-events: none;
+  transition: scale 0.12s, opacity 0.3s;
+  will-change: transform;
+}
+.mini__cursor.is-down { scale: 0.84; }
+.sw { position: absolute; left: 0; top: 0; pointer-events: none; }
+.sw rect { fill: none; stroke-width: 1.2; stroke-dasharray: 3.6 3.4; }
+@keyframes m-run { to { stroke-dashoffset: -14; } }
+@keyframes m-spin { to { rotate: 360deg; } }
+@keyframes m-marquee { to { transform: translateX(-50%); } }
+@keyframes m-pop { 0% { scale: 1; } 40% { scale: 1.5; } 100% { scale: 1; } }
+.is-pop { animation: m-pop 0.5s var(--e); }

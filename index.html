@@ -1,0 +1,316 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Daybreak Labs · Stores and sites, designed and built</title>
+  <meta name="description" content="Online stores and websites, designed and built part by part. Selected work on Shopify and WordPress, each shown as a live miniature built from its real parts.">
+  <meta name="theme-color" content="#141518">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Daybreak Labs · Stores and sites, designed and built">
+  <meta property="og:description" content="Online stores and websites, designed and built part by part.">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body class="is-loading">
+  <div class="lamps" aria-hidden="true"><i></i></div>
+  <div class="sheet" aria-hidden="true"><canvas id="gl"></canvas></div>
+  <div class="pglow" data-pglow aria-hidden="true"></div>
+
+  <header class="nav" data-nav>
+    <div class="nav__glow" aria-hidden="true"><i data-nav-glow></i></div>
+    <h1 class="mark" data-mark><a href="#top" aria-label="Daybreak Labs, back to top" data-site-name>Daybreak Labs</a></h1>
+    <div class="nav__right">
+      <a class="pill pill--ink" href="#contact" data-nav-talk>Let's talk <i class="dot"></i></a>
+      <button class="pill pill--soft" type="button" data-menu-button aria-expanded="false" aria-controls="menu">Menu <i class="dots"></i></button>
+    </div>
+    <nav class="menu" id="menu" data-menu hidden>
+      <a href="#top">Home</a>
+      <a href="#work">Work</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+    </nav>
+    <!-- One line of light: it measures the loading, becomes the horizon, then the edge of this header. -->
+    <div class="edge" data-edge>
+      <i class="edge__track" data-edge-track></i>
+      <i class="edge__halo" data-edge-halo></i>
+      <i class="edge__bar" data-edge-bar></i>
+      <i class="edge__bead edge__bead--a" data-edge-bead></i>
+      <i class="edge__bead edge__bead--b" data-edge-bead></i>
+      <p class="edge__label" data-loader role="status" aria-live="polite">Loading <span data-loader-num>000</span></p>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero" data-hero aria-label="Introduction">
+      <div class="hero__pin" data-pin>
+        <!-- The button the page opens on. The 3D layer draws it; this is its press area, and
+             the flat version shown when 3D is not available. -->
+        <button class="sky" type="button" data-sky aria-label="Turn the button over to the next shop's material">
+          <span class="flat flat--khadi is-up" aria-hidden="true">Shop Best Sellers</span>
+          <span class="flat flat--tanjore" aria-hidden="true">Explore the menu</span>
+          <span class="flat flat--shiva" aria-hidden="true">Explore sunglasses</span>
+          <span class="flat flat--crsr" aria-hidden="true">Send an enquiry</span>
+          <span class="flat flat--woodizm" aria-hidden="true">Explore coasters</span>
+        </button>
+        <p class="sky__cap" data-sky-cap></p>
+
+        <div class="statement" data-statement>
+          <p class="label"><span>(01)</span> Approach</p>
+          <h2 class="statement__title">
+            <span class="line"><span>Every part,</span></span>
+            <span class="line"><span>considered.</span></span>
+            <span class="line"><span>Then put</span></span>
+            <span class="line"><span>together.</span></span>
+          </h2>
+          <p class="statement__text">I design and build online stores and websites. These are real parts from five of them. The work is making each set belong to one shop.</p>
+          <a class="pill pill--soft" href="#work">See the work <i class="dot"></i></a>
+        </div>
+
+        <div class="hero__foot" data-foot>
+          <span class="cue"><i></i>Scroll</span>
+        </div>
+      </div>
+
+      <!-- the first screen's words: one line and one action, along the bottom -->
+      <div class="lede" data-lede>
+        <p>Custom Shopify stores and WordPress sites, <span>designed, built and set in motion, start to finish.</span></p>
+        <a class="pill pill--ink pill--mid" href="#contact">Let's talk <i class="dot"></i></a>
+      </div>
+    </section>
+
+    <section class="work" id="work" aria-labelledby="work-title">
+      <div class="work__head">
+        <h2 id="work-title">Selected work</h2>
+        <div class="work__aside">
+          <p class="label"><span>(02)</span> Five projects</p>
+          <p>Each window is a working miniature of the site. Open one for the problem, the build and the details.</p>
+        </div>
+      </div>
+
+      <div class="grid">
+        <article class="card" data-card="khadi" data-material="cloth">
+          <a class="card__media" href="#work-khadi" aria-label="Open the Khadi India project">
+            <span class="card__top"><span>01</span><span>Custom Shopify theme</span></span>
+            <div class="card__window" data-mini="khadi"></div>
+            <span class="card__foot"><span class="card__swatch" aria-hidden="true"><i style="--c:#1a3c27"></i><i style="--c:#e9a21b"></i><i style="--c:#a3122a"></i><i style="--c:#e9b949"></i></span><span class="card__open">Open project</span></span>
+          </a>
+          <div class="card__meta">
+            <div>
+              <h3><a href="#work-khadi">Khadi India</a></h3>
+              <p>Make the product's craft visible.</p>
+            </div>
+            <ul>
+              <li class="status">Archived local replay</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card" data-card="tanjore" data-material="clay">
+          <a class="card__media" href="#work-tanjore" aria-label="Open the Tanjore project">
+            <span class="card__top"><span>02</span><span>WordPress website</span></span>
+            <div class="card__window" data-mini="tanjore"></div>
+            <span class="card__foot"><span class="card__swatch" aria-hidden="true"><i style="--c:#7b1c13"></i><i style="--c:#354d2c"></i><i style="--c:#414644"></i><i style="--c:#f5f5f4"></i></span><span class="card__open">Open project</span></span>
+          </a>
+          <div class="card__meta">
+            <div>
+              <h3><a href="#work-tanjore">Tanjore</a></h3>
+              <p>Turn the café visit into a website.</p>
+            </div>
+            <ul>
+              <li class="status">Local copy of the site</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card" data-card="shiva" data-material="glass">
+          <a class="card__media" href="#work-shiva" aria-label="Open the Shiva Opticals project">
+            <span class="card__top"><span>03</span><span>Shopify theme</span></span>
+            <div class="card__window" data-mini="shiva"></div>
+            <span class="card__foot"><span class="card__swatch" aria-hidden="true"><i style="--c:#0d2325"></i><i style="--c:#163234"></i><i style="--c:#d4bb8a"></i><i style="--c:#f5f3e9"></i></span><span class="card__open">Open project</span></span>
+          </a>
+          <div class="card__meta">
+            <div>
+              <h3><a href="#work-shiva">Shiva Opticals</a></h3>
+              <p>Keep the exact frame in view from browsing to cart.</p>
+            </div>
+            <ul>
+              <li class="status">Unpublished theme review</li>
+            </ul>
+          </div>
+        </article>
+
+        <article class="card" data-card="crsr" data-material="steel">
+          <a class="card__media" href="#work-crsr" aria-label="Open the Chothu Ram Sant Ram project">
+            <span class="card__top"><span>04</span><span>WordPress and WooCommerce</span></span>
+            <div class="card__window" data-mini="crsr"></div>
+            <span class="card__foot"><span class="card__swatch" aria-hidden="true"><i style="--c:#b42318"></i><i style="--c:#8d2119"></i><i style="--c:#1d292f"></i><i style="--c:#dce5e9"></i></span><span class="card__open">Open project</span></span>
+          </a>
+          <div class="card__meta">
+            <div>
+              <h3><a href="#work-crsr">Chothu Ram Sant Ram</a></h3>
+              <p>Make a tool catalogue useful for enquiries.</p>
+            </div>
+            <ul>
+              <li class="status">Local archive</li>
+            </ul>
+          </div>
+        </article>
+
+        <p class="grid__label label"><span>(02b)</span> Design exploration</p>
+
+        <article class="card" data-card="woodizm" data-material="resin">
+          <a class="card__media" href="#work-woodizm" aria-label="Open the Woodizm Studio project">
+            <span class="card__top"><span>05</span><span>Shopify storefront proposal</span></span>
+            <div class="card__window" data-mini="woodizm"></div>
+            <span class="card__foot"><span class="card__swatch" aria-hidden="true"><i style="--c:#e9dfcb"></i><i style="--c:#f5efdf"></i><i style="--c:#56372c"></i><i style="--c:#34251f"></i></span><span class="card__open">Open project</span></span>
+          </a>
+          <div class="card__meta">
+            <div>
+              <h3><a href="#work-woodizm">Woodizm Studio</a></h3>
+              <p>Show what the object is made of.</p>
+            </div>
+            <ul>
+              <li class="status">Interactive proposal</li>
+            </ul>
+          </div>
+        </article>
+      </div>
+
+      <p class="reference"><span class="label">Reference</span> Bon-Ton Inner Circle, a live storefront kept as a reference. It is not shown as authored work.</p>
+    </section>
+
+    <section class="about" id="about" aria-labelledby="about-title">
+      <p class="label"><span>(03)</span> About</p>
+      <h2 id="about-title">I'm Gurdit Singh. I design the look, write the theme and tune the motion myself.</h2>
+      <p class="label about__how">How a project runs</p>
+      <ol class="steps">
+        <li><h3>Find the pain points</h3><p>What your current website does that costs you sales. I start there.</p></li>
+        <li><h3>Understand the brand</h3><p>Its story, and the energy the new site should give off, with your brand's personality breathing through it.</p></li>
+        <li><h3>Study the competition</h3><p>How the best sites of your kind look and work, so ours is planned to beat them.</p></li>
+        <li><h3>Design the parts</h3><p>A list of custom elements drawn for you: buttons, motion, product carousels, then every other page.</p></li>
+        <li><h3>Show it early</h3><p>You approve the direction as soon as a preview is ready. Your pointers go in all the way through.</p></li>
+        <li><h3>Finish the shop</h3><p>Products uploaded, and everything on the list below in place.</p></li>
+      </ol>
+    </section>
+
+    <section class="parts" id="parts" aria-labelledby="parts-title">
+      <p class="label"><span>(04)</span> Standard parts</p>
+      <h2 id="parts-title">What comes with every shop.</h2>
+      <ul class="parts__list">
+        <li><h3>Product uploads</h3><p>Photos, variants and prices entered for you.</p></li>
+        <li><h3>WhatsApp button</h3><p>In a small tray that stays in reach.</p></li>
+        <li><h3>Sticky cart</h3><p>Add to cart stays under the thumb.</p></li>
+        <li><h3>Motion hero</h3><p>A first screen that moves the way your brand does.</p></li>
+        <li><h3>Mega menu</h3><p>The whole range, one step away.</p></li>
+        <li><h3>Legal pages</h3><p>Shipping, returns, privacy and terms.</p></li>
+        <li><h3>Coupons</h3><p>Discount codes, set up and ready.</p></li>
+        <li><h3>Basic SEO</h3><p>Titles, descriptions and image text.</p></li>
+      </ul>
+      <p class="parts__more">Made when a shop needs them, as in the projects above: enquiry trays, specification filters, searchable menus, named variant images, day and night themes.</p>
+    </section>
+
+    <section class="contact" id="contact" aria-labelledby="contact-title">
+      <div class="contact__panel">
+        <div class="contact__intro">
+          <p class="label"><span>(05)</span> Contact</p>
+          <h2 id="contact-title">Have a shop that deserves better parts?</h2>
+          <div class="contact__who">
+            <p>You work with <strong>Gurdit Singh</strong> directly, from the first sketch to launch.</p>
+            <ul class="contact__direct">
+              <li><span class="label">Email</span><a href="mailto:gurditsinghsachdev@gmail.com">gurditsinghsachdev@gmail.com</a></li>
+              <li><span class="label">Phone and WhatsApp</span><a href="tel:+919501581452">+91 95015 81452</a></li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="contact__side">
+        <!-- a blank button waits here: the 3D layer draws it, and paints the visitor's brand on it -->
+        <div class="blank" data-blank aria-hidden="true"><span data-blank-name>Your shop</span></div>
+        <form class="brief" data-brief novalidate aria-labelledby="brief-title">
+          <p class="brief__title" id="brief-title">Start a project</p>
+          <div class="brief__track" aria-hidden="true"><i class="brief__bar"></i><i class="brief__bead brief__bead--a"></i><i class="brief__bead brief__bead--b"></i></div>
+          <ol class="brief__steps" aria-hidden="true"><li class="is-on">What</li><li>Who</li><li>Scope</li><li>Reach</li></ol>
+
+          <div class="brief__view">
+            <fieldset class="brief__step is-on" data-step="0">
+              <legend>What are we making?</legend>
+              <p class="brief__hint">Pick all that apply.</p>
+              <div class="chips" data-name="need" data-multi>
+                <button type="button" class="chip-b">New Shopify store</button>
+                <button type="button" class="chip-b">Shopify redesign</button>
+                <button type="button" class="chip-b">WordPress website</button>
+                <button type="button" class="chip-b">WooCommerce catalogue</button>
+                <button type="button" class="chip-b">Motion and interactions</button>
+                <button type="button" class="chip-b">Theme fixes and speed</button>
+                <button type="button" class="chip-b">Something else</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="brief__step" data-step="1">
+              <legend>Who is it for?</legend>
+              <label class="field"><span>Your name</span><input name="name" autocomplete="name" placeholder="Aarav Mehra" required></label>
+              <label class="field"><span>Brand or business</span><input name="brand" autocomplete="organization" placeholder="Mehra and Sons, Lajpat Nagar"></label>
+              <label class="field"><span>Current website, if any</span><input name="site" inputmode="url" placeholder="mehraandsons.in"></label>
+              <label class="field"><span>What do you sell?</span><input name="sell" placeholder="Handloom sarees, about 300 products"></label>
+            </fieldset>
+
+            <fieldset class="brief__step" data-step="2">
+              <legend>How big, and how soon?</legend>
+              <p class="brief__hint">Budget, roughly</p>
+              <div class="chips" data-name="budget">
+                <button type="button" class="chip-b">Under ₹50,000</button>
+                <button type="button" class="chip-b">₹50,000 to ₹1.5 lakh</button>
+                <button type="button" class="chip-b">₹1.5 to 4 lakh</button>
+                <button type="button" class="chip-b">₹4 lakh and up</button>
+                <button type="button" class="chip-b">Not sure yet</button>
+              </div>
+              <p class="brief__hint">Timeline</p>
+              <div class="chips" data-name="when">
+                <button type="button" class="chip-b">As soon as possible</button>
+                <button type="button" class="chip-b">In 1 to 2 months</button>
+                <button type="button" class="chip-b">In 3 months or more</button>
+                <button type="button" class="chip-b">Flexible</button>
+              </div>
+            </fieldset>
+
+            <fieldset class="brief__step" data-step="3">
+              <legend>Where do I reach you?</legend>
+              <div class="brief__pair">
+                <label class="field"><span>Email</span><input name="email" type="email" autocomplete="email" placeholder="aarav@mehraandsons.in" required></label>
+                <label class="field"><span>Phone or WhatsApp</span><input name="phone" type="tel" autocomplete="tel" placeholder="+91 98xxx xxxxx"></label>
+              </div>
+              <label class="field"><span>Anything else</span><textarea name="note" rows="3" placeholder="Who buys from you, what the site should do better, and any site you admire. A few lines is plenty."></textarea></label>
+            </fieldset>
+
+            <div class="brief__step brief__done" data-step="4" role="status" aria-live="polite">
+              <p class="brief__legend">Your brief is ready.</p>
+              <p class="brief__hint">Send it the way you prefer. It opens in your own mail or WhatsApp with everything filled in.</p>
+              <div class="brief__send">
+                <a class="pill pill--ink" data-send="mail" href="mailto:gurditsinghsachdev@gmail.com">Send by email <i class="dot"></i></a>
+                <a class="pill pill--soft" data-send="wa" href="https://wa.me/919501581452" target="_blank" rel="noopener">Send on WhatsApp <i class="dot"></i></a>
+              </div>
+            </div>
+          </div>
+
+          <div class="brief__nav">
+            <button type="button" class="link brief__back" data-back hidden>Back</button>
+            <p class="brief__error" data-error role="alert"></p>
+            <button type="button" class="pill pill--ink brief__next" data-next>Next <i class="dot"></i></button>
+          </div>
+        </form>
+        </div>
+      </div>
+      <footer class="foot">
+        <span>© 2026 <span data-site-name>Daybreak Labs</span></span>
+        <a href="#top">Back to top</a>
+      </footer>
+    </section>
+  </main>
+
+  <div class="project" data-project data-lenis-prevent hidden></div>
+
+  <script type="module" src="/src/main.js"></script>
+</body>
+</html>

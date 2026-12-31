@@ -1,0 +1,303 @@
+/* Hero D, the Khadi Parcel */
+/* HERO CSS START. Yours: every rule for the hero goes here, every class prefixed (see the brief). Never write two opening braces in a row. */
+/* D · The Khadi Parcel. Base rules = the finished frame (the Still poster). Rules under .hd-live are the opening frame; GSAP animates from those same values. */
+/* the five fold numbers: registered so they do not inherit (a change restyles only the few nodes that carry them) */
+@property --hd-k1r{syntax:'<number>';inherits:false;initial-value:1}
+@property --hd-k1l{syntax:'<number>';inherits:false;initial-value:1}
+@property --hd-k2{syntax:'<number>';inherits:false;initial-value:1}
+@property --hd-k3{syntax:'<number>';inherits:false;initial-value:1}
+@property --hd-k4{syntax:'<number>';inherits:false;initial-value:1}
+@property --hd-pre{syntax:'<number>';inherits:false;initial-value:0}
+@property --hd-lag{syntax:'<number>';inherits:false;initial-value:0}
+@property --hd-t{syntax:'<length>';inherits:false;initial-value:0px}
+@property --hd-c{syntax:'<length>';inherits:false;initial-value:0px}
+/* 1. the track, the stage and the three modes. --hd-sth is the stage height: one screen under the header when the visitor's scroll drives the story, the poster height otherwise */
+.hd{position:relative;background:#FAF8F3;color:#10231A;--thr:#A3122A;--thd:color-mix(in srgb,var(--thr) 55%,#1A070B);--hd-top:66px;--hd-off:154px;--hd-min:480px;--hd-sh:clamp(var(--hd-min),calc(100vh - var(--hd-top)),1100px);--hd-sth:clamp(560px,calc(100svh - 154px),720px);--hd-len:calc(var(--hd-lk,150) * 1vh)}
+@media (max-width:749px){.hd{--hd-top:60px;--hd-off:122px;--hd-len:calc(var(--hd-lkm,135) * 1vh)}}
+@media (min-width:500px){.hd{--hd-min:280px}}   /* a phone held sideways: the stage may be as short as the screen, so the button stays on it */
+.hd-stage{position:relative;height:var(--hd-sth);overflow:hidden;isolation:isolate;container:hd / size;background:#FAF8F3}
+@media (prefers-reduced-motion:no-preference){
+  .hd.hd-m-scroll{--hd-sth:var(--hd-sh);height:calc(var(--hd-sh) + var(--hd-len))}
+  .hd.hd-m-scroll .hd-stage{position:sticky;top:var(--hd-top)}
+}
+@media (max-height:1300px) and (prefers-reduced-motion:no-preference){
+  .hd.hd-m-auto{--hd-sth:var(--hd-sh);height:calc(var(--hd-sh) + var(--hd-len))}
+  .hd.hd-m-auto .hd-stage{position:sticky;top:var(--hd-top)}
+}
+.still .hd{height:auto!important;--hd-sth:clamp(560px,calc(100svh - 154px),720px)!important}.still .hd-stage{position:relative!important;top:auto!important}
+/* 2. layout numbers, all relative to the stage. Three compositions: wide (this one), tall and short (further down) */
+.hd-in{position:absolute;inset:0;
+  --d-hz:112px;--d-cuff:40px;--d-pz:calc(var(--d-hz) - var(--d-cuff));--d-ph:108px;--d-rest:108px;--d-pl:48px;--d-tray:254px;
+  --d-pb:min(calc(100svh - var(--hd-off) - 26px),calc(100cqh - var(--d-hz) - 6px));--d-pt:max(calc(var(--d-rest) + 190px),calc(var(--d-pb) - var(--d-ph)));
+  --d-seam:36.11cqw;--d-strip:clamp(64px,9.17cqw,132px);--d-trr:calc(100cqw - var(--d-seam) - var(--d-strip));--d-trl:calc(var(--d-seam) - var(--d-strip));
+  --d-ty1:32.4cqh;--d-ty2:56.4cqh;--d-by:44.4cqh;--d-bx:calc(var(--d-seam) - 13.2cqw);--d-bw:clamp(240px,27cqw,480px);--d-cu:5.5;--d-cw:calc(var(--d-bw) * var(--d-cu) / 300);
+  --d-wx:calc(var(--d-seam) + 14cqw);--d-wf:calc(min(24cqh,17cqw) * .74);--d-wr:.81;--d-pre:44px;--d-L:clamp(150px,20.8cqw,300px);
+  /* the ten herbs: a grid of five by two on the right of the seam, so the bow that is tied again at the end has the left to itself */
+  --d-gl:calc(var(--d-seam) + 12px);--d-gw:calc(100cqw - var(--d-strip) - 12px - var(--d-gl));--d-gp:calc(var(--d-gw) / 5);--d-gx:calc(var(--d-gl) + var(--d-gp) / 2);
+  --d-gy:calc(var(--d-rest) + 30px);--d-gr:calc((var(--d-pt) - var(--d-gy) - 8px) / 2);--d-lo:10px;
+  --d-hh:min(calc(var(--d-gr) - 38px),calc(var(--d-gp) * .88 / .75));--d-hw:calc(var(--d-hh) * .75);
+  --d-lf:clamp(8.5px,calc(var(--d-gp) * .068),11.5px);--d-lp:clamp(11px,calc(var(--d-gp) * .09),17px);
+  --d-ss:calc(var(--d-ph) + 12px);--d-sx:calc(var(--d-gx) + var(--d-gp) * 2);--d-sy:calc(100cqh - var(--d-hz) - 9px - var(--d-ss) / 2);
+  --d-park:min(76cqw,calc(100cqw - var(--d-tray) - 92px));--d-selx:max(16px,min(450px,calc(var(--d-park) - 360px)))}   /* the needle is parked clear of the shop's floating tray */
+/* 3. the lift: everything that lies on the ivory cloth sits in one window whose bottom edge rises when the last hem is turned up (fold 4) */
+.hd-liftw{position:absolute;left:0;right:0;top:-120px;bottom:var(--d-pz);overflow:hidden;--hd-k4:1;transform:translateY(calc((1 - var(--hd-k4)) * var(--d-pz)))}
+.hd-liftc{position:absolute;left:0;top:120px;width:100cqw;height:100cqh;--hd-k4:1;transform:translateY(calc((var(--hd-k4) - 1) * var(--d-pz)))}
+.hd-cuffw{position:absolute;left:0;right:0;bottom:calc(var(--d-pz) - 2px);height:calc(var(--d-cuff) + 30px);overflow:hidden;pointer-events:none;--hd-k4:1;transform:translateY(calc((1 - var(--hd-k4)) * var(--d-pz)))}
+.hd-cuff{position:absolute;left:0;right:0;bottom:0;height:var(--d-cuff);box-shadow:inset 0 -5px 0 rgba(120,88,44,.17),inset 0 -1px 0 rgba(16,35,26,.4);--hd-k4:1;--hd-lag:0;transform:translateY(calc((1 - var(--hd-k4)) * (var(--d-cuff) + 9px) + var(--hd-lag) * 12px * clamp(0,var(--hd-k4) * 30,1) * clamp(0,(1 - var(--hd-k4)) * 30,1)))}
+.hd-cuff::before{content:"";position:absolute;left:0;right:0;top:3px;height:1px;background:rgba(233,162,27,.9);box-shadow:0 2px 0 rgba(163,18,42,.55)}
+.hd-cpk{position:absolute;left:0;top:-7px;width:100%;height:7px;display:block}   /* the cuff's cut edge, pinked */
+.hd-selv{position:absolute;left:var(--d-selx);bottom:6px;font:500 11.5px/1 var(--lf);letter-spacing:.14em;text-transform:uppercase;color:#10231A;white-space:nowrap}
+.hd-hemsv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:visible}
+.hd-hemst{fill:none;stroke:var(--thr);stroke-width:2.6px;stroke-linecap:round}
+.hd-hemst0{position:absolute;left:20px;top:10.2px;width:calc(var(--d-park) - 22px);height:2.6px;border-radius:1.3px;background:repeating-linear-gradient(90deg,var(--thr) 0 5.2px,transparent 5.2px 8.6px)}
+.hd-defs{position:absolute;width:0;height:0;overflow:hidden}.hd-defs .hd-pr{fill:#8E1026}.hd-defs .hd-pg{fill:#0E2718}.hd-defs .hd-pc{fill:#E7DAC4;stroke:rgba(16,35,26,.4);stroke-width:.8}
+.hd-grow{width:100%;height:100%;transform-origin:50% 90%}
+/* the needle: one steel needle with an eye; parked, it is pinned through the cuff (two holes) with two back stitches behind it */
+.hd-ndl path,.hd-ndlp path{fill:#D8DCD9;stroke:#10231A;stroke-width:1.5;stroke-linejoin:round}.hd-ndl ellipse,.hd-ndlp ellipse{fill:#10231A;stroke:none}
+.hd-ndl{visibility:hidden}
+.hd-ndlp{position:absolute;left:calc(var(--d-park) - 30px);top:-8px;width:120px;height:44px;display:block;overflow:visible}
+.hd-ndlp .hd-nt{fill:none;stroke:var(--thr);stroke-width:2.8;stroke-linecap:round}.hd-ndlp .hd-hole{fill:none;stroke:#10231A;stroke-width:1.5;stroke-linecap:round}
+.hd-tin{position:absolute;left:calc(var(--d-park) - 40px);top:calc(100cqh - var(--d-hz) + 13px);width:80px;height:180px;display:block;overflow:visible;pointer-events:none}
+.hd-tl{fill:none;stroke:var(--thr);stroke-width:3.2px;stroke-linecap:round}
+/* 4. the cloths. Every cloth is laid out in stage coordinates, so a herb holds its place while cloth changes under it */
+.hd-ivory,.hd-haldi,.hd-neem,.hd-nf,.hd-fr,.hd-fl{position:absolute;inset:0}
+.hd-fr,.hd-fl{pointer-events:none;z-index:3}
+/* fold 3: the haldi cloth rolls up to the top. A window whose bottom edge travels, and a roll that rides on that edge */
+.hd-hw{position:absolute;left:0;right:0;top:-100cqh;height:calc(100cqh + var(--d-rest));overflow:hidden;--hd-k3:1;--hd-lag:0;transform:translateY(calc((1 - var(--hd-k3)) * (100cqh - var(--d-rest)) + var(--hd-lag) * 26px * min(1,var(--hd-k3) * 30) * min(1,(1 - var(--hd-k3)) * 30)))}
+.hd-hc{position:absolute;left:0;right:0;top:100cqh;height:100cqh;--hd-k3:1;--hd-lag:0;transform:translateY(calc((var(--hd-k3) - 1) * (100cqh - var(--d-rest)) - var(--hd-lag) * 26px * min(1,var(--hd-k3) * 30) * min(1,(1 - var(--hd-k3)) * 30)))}
+.hd-roll{position:absolute;left:-10px;right:-10px;top:calc(var(--d-rest) - 44px);height:44px;--hd-k3:1;--hd-lag:0;transform:translateY(calc((1 - var(--hd-k3)) * (100cqh - var(--d-rest)) + var(--hd-lag) * 26px * min(1,var(--hd-k3) * 30) * min(1,(1 - var(--hd-k3)) * 30)))}
+.hd-roll-in{position:absolute;inset:0;border-radius:22px;overflow:hidden;box-shadow:0 0 0 1px rgba(16,35,26,.6);transform-origin:50% 100%}
+.hd-roll-in::before{content:"";position:absolute;inset:0;background:rgba(122,62,0,.26)}
+.hd-roll-in::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(60,28,0,.36),rgba(255,236,170,.22) 30%,rgba(255,236,170,0) 54%,rgba(60,28,0,.44))}
+.hd-roll-l{position:absolute;left:0;right:0;top:-88px;height:220px;background:repeating-linear-gradient(0deg,rgba(16,35,26,.46) 0 1px,transparent 1px 8px,rgba(16,35,26,.26) 8px 9px,transparent 9px 21px,rgba(16,35,26,.5) 21px 22.4px,transparent 22.4px 27px,rgba(16,35,26,.3) 27px 28px,transparent 28px 44px)}   /* the turns of the roll: uneven, as a hand rolls */
+.hd-roll-s{position:absolute;left:0;right:0;height:2.4px;background:repeating-linear-gradient(90deg,var(--thr) 0 4.6px,transparent 4.6px 8.6px)}
+.hd-roll-s:nth-child(1){top:5px}.hd-roll-s:nth-child(2){top:49px}.hd-roll-s:nth-child(3){top:93px}.hd-roll-s:nth-child(4){top:137px}.hd-roll-s:nth-child(5){top:181px}
+/* fold 2: the neem cloth's corner folds back on the diagonal. The front lies still. The turned corner is a window (.hd-nq > .hd-nqw) that only translates, over a sheet of the cloth's back
+   that counter-translates (so it is painted once and never again); the haldi cloth lies over both and is cut along the crease by the one animated clip-path (three moving numbers, five fixed points),
+   so only a mask changes while the cloths themselves stay cached. --hd-t is how far the corner has travelled, --hd-c where the crease meets the stage's top and left edges */
+.hd-nq,.hd-nqc,.hd-nr,.hd-haldi{--hd-k2:1;--hd-t:calc(var(--hd-k2) * (100cqw + 100cqh - var(--d-L)));--hd-c:calc(100cqw + 100cqh - var(--hd-t))}
+.hd-nq,.hd-nqc{--hd-lag:0;--lg:calc(var(--hd-lag) * 30px * min(1,var(--hd-k2) * 30) * min(1,(1 - var(--hd-k2)) * 30))}
+/* (the cut itself is under .hd-live, below: it exists only while the corner is in flight. At rest the haldi is whole and the turned corner's triangle lies over it, so the roll that follows moves by transforms alone) */
+.hd-nf{visibility:hidden}
+.hd-nq{position:absolute;left:100cqw;top:100cqh;width:0;height:0;z-index:1;transform:translate(calc(var(--lg) - var(--hd-t)),calc(var(--lg) - var(--hd-t)))}
+.hd-nqw{position:absolute;left:0;top:0;width:100cqmax;height:100cqmax;overflow:hidden;
+  clip-path:polygon(calc(100cqh - var(--d-L)) calc(100cqw - var(--d-L)),100cqh calc(100cqw - var(--d-L)),calc(100cqh - var(--d-L)) 100cqw)}   /* at rest only its corner triangle is left (a fixed clip) */
+.hd-nqc{position:absolute;left:-100cqw;top:-100cqh;width:100cqw;height:100cqh;background:linear-gradient(rgba(5,16,10,.36),rgba(5,16,10,.36)),var(--gtex) 0 0/220px,var(--g);transform:translate(calc(var(--hd-t) - var(--lg)),calc(var(--hd-t) - var(--lg)))}
+/* the back of the neem cloth, seen on the turned corner: the needle pricks of the three herbs and the backs of the first herb's tacks, mirrored across the crease (a point x,y of the front lies at h - y, w - x on the sheet) */
+.hd-nm{position:absolute;left:0;top:0;width:100cqw;height:100cqh;transform-origin:0 0;transform:translate(100cqh,100cqw) matrix(0,-1,-1,0,0,0)}
+.hd-nm .hd-prk{stroke:#D9E6C8;stroke-opacity:.4}.hd-nm .hd-sw{stroke:#F0C156;stroke-opacity:.6;stroke-width:1.8px}
+.hd-nhv,.hd-nhh{position:absolute;display:block;overflow:visible}
+.hd-nhv{left:-10px;top:-10px;width:26px;height:calc(100cqmax + 10px)}
+.hd-nhh{left:-10px;top:-10px;height:26px;width:calc(100cqmax + 10px)}
+.hd-nq .hd-hb{fill:#0E2718}.hd-nq .hd-hs{fill:none;stroke:#F0C156;stroke-width:1.5;stroke-linecap:round;stroke-dasharray:4.4 4.2}
+/* the crease itself: the cloth rolling over, drawn as flat bands (shade on the turned side, the green front, a dark edge towards the haldi) */
+.hd-nr{z-index:2;position:absolute;left:100cqw;top:100cqh;width:calc(2 * (100cqw + 100cqh));height:9px;margin:-4.5px 0 0 calc(-1 * (100cqw + 100cqh));background:linear-gradient(180deg,rgba(5,16,10,.5) 0 3px,transparent 3px 8px,rgba(5,16,10,.85) 8px 9px),var(--gtex) 0 0/220px,var(--g);transform:translate(calc(-.5 * var(--hd-t)),calc(-.5 * var(--hd-t))) rotate(-45deg)}
+/* fold 1: the wrap. Two flaps of raw khadi with a red lining. Each flap is two moving windows: the front, eaten from its free edge, and the turned-back lining between the crease and that edge.
+   The lining's cloth is fixed to the free edge (so it travels twice as fast as the crease, as a turned cloth does); the crease is a rolled edge in flat bands; the free edge is a pinked, gold-stitched hem */
+.hd-fr > *,.hd-fr .hd-fc,.hd-fr .hd-rc{--hd-k1r:1;--hd-pre:0;--hd-lag:0;--on:1;--u:calc(var(--hd-k1r) * var(--d-trr) + var(--hd-pre) * var(--d-pre) * (1 - var(--hd-k1r)));--lg:calc(var(--hd-lag) * 38px * min(1,(1 - var(--hd-k1r)) * 30))}
+.hd-fl > *,.hd-fl .hd-fc,.hd-fl .hd-rc{--hd-k1l:1;--hd-lag:0;--on:min(1,var(--hd-k1l) * 60);--u:calc(var(--hd-k1l) * var(--d-trl));--lg:calc(var(--hd-lag) * 38px * min(1,var(--hd-k1l) * 30) * min(1,(1 - var(--hd-k1l)) * 30))}
+.hd-red{position:absolute;top:0;bottom:0;width:100cqw;overflow:hidden}
+.hd-fr .hd-red{left:var(--d-seam);transform:translateX(var(--u)) skewX(calc(var(--hd-sw,0) * 1deg))}
+.hd-fl .hd-red{right:calc(100cqw - var(--d-seam));transform:translateX(calc(-1 * var(--u))) skewX(calc(var(--hd-sw,0) * 1deg))}
+.hd-rc{position:absolute;top:0;bottom:0;width:0}
+.hd-fr .hd-rc{left:0;transform:translateX(calc(var(--u) - var(--lg)))}
+.hd-fl .hd-rc{right:0;transform:translateX(calc(var(--lg) - var(--u)))}
+.hd-rb{position:absolute;top:0;bottom:0;width:100cqw}.hd-fr .hd-rb{right:0}.hd-fl .hd-rb{left:0}
+.hd-imp{position:absolute;left:0;right:0;height:calc(var(--d-cw) + 3px);background:rgba(70,6,18,.3)}   /* where the tie pressed into the lining */
+.hd-imp1{top:calc(var(--d-ty1) - var(--d-cw) / 2 - 1.5px)}.hd-imp2{top:calc(var(--d-ty2) - var(--d-cw) / 2 - 1.5px)}
+.hd-crz{position:absolute;top:0;bottom:0;width:13px;background:linear-gradient(90deg,rgba(16,35,26,.6) 0 1px,transparent 1px 7px,#C4324A 7px 10px,#7A0E22 10px 13px),#EFE4D2 var(--tx-khadi-raw) 0 0/240px}
+.hd-fr .hd-crz{left:0}.hd-fl .hd-crz{right:0;transform:scaleX(-1)}
+.hd-fw{position:absolute;top:0;bottom:0;overflow:hidden}
+.hd-fw::after{content:"";position:absolute;top:0;bottom:0;width:15px;background:rgba(16,35,26,.13);opacity:calc(var(--on))}   /* the turned edge stands a little proud of the cloth it lies on: a flat darker band */
+.hd-fc{position:absolute;top:0;bottom:0;width:100cqw}
+.hd-fr .hd-fw{left:var(--d-seam);width:calc(100cqw - var(--d-seam) + 60px);transform:translateX(calc(2 * var(--u) - var(--lg)))}.hd-fr .hd-fw::after{left:0}
+.hd-fr .hd-fc{left:calc(-1 * var(--d-seam));transform:translateX(calc(var(--lg) - 2 * var(--u)))}
+.hd-fl .hd-fw{left:-60px;width:calc(var(--d-seam) + 60px);transform:translateX(calc(var(--lg) - 2 * var(--u)))}.hd-fl .hd-fw::after{right:0}
+.hd-fl .hd-fc{left:60px;transform:translateX(calc(2 * var(--u) - var(--lg)))}
+.hd-hem{position:absolute;top:0;height:100%;width:32px;display:block;overflow:visible;left:calc(var(--d-seam) - 22px)}
+.hd-hem .hd-hd{fill:#6E0C1C}.hd-hem .hd-hb{fill:#8E1026}.hd-hem .hd-hs{fill:none;stroke:#F0C156;stroke-width:1.6;stroke-linecap:round;stroke-dasharray:4.6 4.2}.hd-hem .hd-hl{stroke:rgba(16,35,26,.5);stroke-width:1;fill:none}
+.hd-fr .hd-hem{transform:translateX(calc(2 * var(--u) - var(--lg)))}
+.hd-fl .hd-hem{transform-origin:22px 0;transform:translateX(calc(var(--lg) - 2 * var(--u))) scaleX(calc(-1 * var(--on)))}
+/* the words printed on the wrap (and their ghost on the lining, where the print has come through the cloth) */
+.hd-word{position:absolute;left:var(--d-wx);top:var(--d-ty1);height:calc(var(--d-ty2) - var(--d-ty1));display:flex;align-items:center;font-size:var(--d-wf);line-height:1;color:#A3122A;text-shadow:-3px 2px 0 #E9B949;white-space:nowrap}
+.hd-word.hf{font-family:var(--hf);font-weight:500;font-size:calc(var(--d-wf) * var(--d-wr));letter-spacing:-.01em}
+.hd-wordm{left:auto;right:calc(var(--d-wx) - var(--d-seam));color:rgba(58,5,15,.3);text-shadow:none;transform:scaleX(-1)}
+.hd-wl{position:absolute;left:var(--d-wx);top:calc(var(--d-ty2) + 30px);min-height:62px;max-width:calc(100cqw - var(--d-wx) - 20px);box-sizing:border-box;padding:9px 30px;display:flex;align-items:center;border-radius:14px;--r:14px;--si:5px;font:500 24px/1.2 var(--hf);color:#10231A;text-wrap:balance;box-shadow:0 0 0 1px rgba(16,35,26,.22)}   /* one line where it fits; on a narrow wide stage (or with a longer line) it breaks into two instead of running off the cloth */
+/* 5. herbs, pricked patterns, tacks and labels */
+.hd-herb,.hd-lbl{--hx:var(--hxw);--hy:var(--hyw)}
+.hd-herb.hd-xh,.hd-lbl.hd-xh{display:none}   /* the extra herbs: shown and placed by the page in the empty spaces it finds (place, below) */   /* each herb carries its place in the wide grid (w) and the tall one (t) */
+.hd-herb{position:absolute;width:var(--d-hw);height:var(--d-hh);margin-left:calc(var(--d-hw) / -2);left:calc(var(--d-gx) + var(--d-gp) * var(--hx));top:calc(var(--d-gy) + var(--d-gr) * var(--hy))}
+.hd-bot{display:block;width:100%;height:100%;overflow:visible}
+.hd-bot path{fill:none;stroke-linejoin:round;vector-effect:non-scaling-stroke}
+.hd-ik{stroke:#10231A;stroke-width:1.5px;stroke-linecap:round}.hd-ikl{stroke-linecap:butt}
+.hd-prk{stroke:#10231A;stroke-width:1.6px;stroke-linecap:round;stroke-dasharray:.1 9;stroke-opacity:.42}   /* dotted means planned */
+.hd-sw{stroke:var(--thr);stroke-width:2.9px;stroke-linecap:round}
+.hd-hc .hd-prk{stroke-width:2px;stroke-opacity:.62}
+.hd-onc .hd-ik{stroke:#FBF3DF}.hd-onc .hd-prk{stroke:#FBF3DF;stroke-opacity:.52}.hd-onc .hd-sw{stroke:#F0C156}
+.hd-lbl{position:absolute;left:calc(var(--d-gx) + var(--d-gp) * var(--hx));top:calc(var(--d-gy) + var(--d-gr) * var(--hy) + var(--d-hh) - var(--d-lo));transform:translateX(-50%);height:30px;box-sizing:border-box;padding:0 var(--d-lp);display:flex;align-items:center;font:500 var(--d-lf)/1 var(--lf);letter-spacing:.08em;text-transform:uppercase;color:#10231A;white-space:nowrap;background:#FBF8F2;border-radius:8px;box-shadow:0 0 0 1px rgba(16,35,26,.32)}
+.hd-lbl::before,.hd-lbl::after{content:"";position:absolute;top:8px;bottom:8px;width:2px;border-radius:1px;background:var(--thr)}.hd-lbl::before{left:6px}.hd-lbl::after{right:6px}
+.hd-x{position:absolute;left:50%;top:-6px;width:10px;height:10px;margin-left:-5px}   /* the gold cross stitch that fixes a label, sewn as the needle passes under it */
+.hd-x::before,.hd-x::after{content:"";position:absolute;left:0;top:4.1px;width:10px;height:1.8px;border-radius:1px;background:#C98A12}
+.hd-x::before{transform:rotate(45deg)}.hd-x::after{transform:rotate(-45deg)}
+/* 6. the two colour seal, and the running stitch that ties it to the button's patch */
+.hd-seal{position:absolute;left:var(--d-sx);top:var(--d-sy);width:var(--d-ss);height:var(--d-ss);margin:calc(var(--d-ss) / -2) 0 0 calc(var(--d-ss) / -2)}
+.hd-sg,.hd-sr{position:absolute;inset:0}.hd-sr{translate:2px -1px}
+.hd-seal svg{display:block;width:100%;height:100%;overflow:visible}
+.hd-sg circle{fill:#E9B949}.hd-sg .hd-so{fill:none;stroke:#E9B949;stroke-width:4}
+.hd-sr circle,.hd-sr path{fill:none;stroke:#A3122A;stroke-width:1.1;stroke-linecap:round}.hd-sr .hd-s2{stroke-width:2.2}.hd-sr .hd-sf{fill:#A3122A;stroke:none}
+.hd-sr .hd-stk{stroke-width:3.5;stroke-linecap:butt;stroke-dasharray:1.3 9.5}
+.hd-stx{font:600 11.5px/1 var(--lf);fill:#A3122A;letter-spacing:.02em}
+.hd-runsv{position:absolute;left:0;top:0;width:100%;height:100%;display:block;overflow:visible;pointer-events:none}
+.hd-runp{fill:none;stroke:var(--thr);stroke-width:2.8px;stroke-linecap:round;stroke-dasharray:6px 4px}
+/* 7. the thread that ties the parcel: gone in the finished frame. A twisted cord: a cream keyline, a dark edge, the thread, its twist */
+.hd-tie{position:absolute;inset:0;pointer-events:none;z-index:6}
+.hd-cw,.hd-bow,.hd-pull{position:absolute;visibility:hidden}
+/* each turn of the tie is two lengths of cord that meet under the knot; a length sits in a small window and slides into the knot when the bow is pulled (transform only) */
+.hd-cw{overflow:hidden}
+.hd-cw1,.hd-cw2{height:calc(var(--d-cw) + 6px)}.hd-cw1{top:calc(var(--d-ty1) - var(--d-cw) / 2 - 3px)}.hd-cw2{top:calc(var(--d-ty2) - var(--d-cw) / 2 - 3px)}
+.hd-cwl{left:0;width:var(--d-bx)}.hd-cwr{left:var(--d-bx);right:0}
+.hd-cwv{width:calc(var(--d-cw) + 6px);left:calc(var(--d-bx) - var(--d-cw) / 2 - 3px)}.hd-cwt{top:0;height:var(--d-by)}.hd-cwb{top:var(--d-by);bottom:0}
+.hd-cord{position:absolute;background:repeating-linear-gradient(115deg,transparent 0 4.4px,var(--thd) 4.4px 5.8px),var(--thr);box-shadow:0 0 0 1px var(--thd),0 0 0 2.5px rgba(251,243,223,.88)}
+.hd-cw1 .hd-cord,.hd-cw2 .hd-cord{top:3px;height:var(--d-cw)}.hd-cwl .hd-cord{left:-4px;right:0}.hd-cwr .hd-cord{left:0;right:-4px}
+.hd-cwv .hd-cord{left:3px;width:var(--d-cw)}.hd-cwt .hd-cord{top:-4px;bottom:0}.hd-cwb .hd-cord{top:0;bottom:-4px}
+.hd-bow{display:block;overflow:visible;left:calc(var(--d-bx) - var(--d-bw) / 2);top:calc(var(--d-by) - var(--d-bw) * .3);width:var(--d-bw);height:calc(var(--d-bw) * 1.1)}
+.hd-pull{display:block;overflow:visible;left:0;top:0;width:100%;height:100%;z-index:10;pointer-events:none}
+.hd-th{fill:none;stroke-linecap:round;stroke-linejoin:round}
+.hd-backo,.hd-backp{fill:none;stroke-linecap:round;stroke-linejoin:round}.hd-backo{stroke:#FBF3DF;stroke-opacity:.9;stroke-width:6.4px}.hd-backp{stroke:var(--thr);stroke-width:3.2px}
+.hd-s0{stroke:#FBF3DF;stroke-opacity:.88;stroke-width:calc(var(--d-cu) * 2.05px)}
+.hd-s1{stroke:var(--thd);stroke-width:calc(var(--d-cu) * 1.42px)}
+.hd-s2{stroke:var(--thr);stroke-width:calc(var(--d-cu) * 1px)}
+.hd-s3{stroke:var(--thd);stroke-opacity:.62;stroke-width:calc(var(--d-cu) * 1px);stroke-linecap:butt;stroke-dasharray:1.2 4.4}
+.hd-fray{stroke-width:calc(var(--d-cu) * .42px)}
+.hd-knot0{fill:none;stroke:#FBF3DF;stroke-opacity:.88;stroke-width:4.6}.hd-knot{fill:var(--thr);stroke:var(--thd);stroke-width:1.7}.hd-kw{fill:none;stroke:var(--thd);stroke-width:1.5;stroke-linecap:round}
+.hd-pullo{fill:none;stroke:var(--thd);stroke-width:calc(var(--d-cw) + 2px);stroke-linecap:round}.hd-pullp{fill:none;stroke:var(--thr);stroke-width:var(--d-cw);stroke-linecap:round}
+.hd-tug{transform-origin:3px 8px;transition:transform .25s ease-out}.hd-quiv{transition:transform .25s ease-out}
+.hd-bead rect{fill:#E9B949;stroke:#10231A;stroke-width:1}.hd-bead path{fill:none;stroke:#F8DA8E;stroke-width:1.6;stroke-linecap:round}
+/* 8. the charkha gauge on the patch */
+.hd-gauge{display:block;flex:none;width:84px;height:64px;overflow:visible}
+.hd-gi{fill:none;stroke:#10231A;stroke-width:1.25;stroke-linecap:round}.hd-gi2{stroke-width:.8}.hd-gb{fill:none;stroke:#10231A;stroke-width:.8;stroke-dasharray:2.2 1.8}
+.hd-hub{fill:#E9B949;stroke:#10231A;stroke-width:1}
+.hd-cop{fill:var(--thr);stroke:#6E0C1C;stroke-width:.8}
+.hd-whli{transform-origin:28px 30px}
+.hd-nog .hd-gauge,.hd-long .hd-gauge{display:none}
+/* 9. the button on its own ivory patch: top layer, same place from first frame to last. It never reaches under the shop's floating tray (--d-tray) */
+.hd-patch{position:absolute;left:var(--d-pl);top:var(--d-pt);height:var(--d-ph);max-width:calc(100cqw - var(--d-pl) - var(--d-tray));box-sizing:border-box;display:flex;align-items:center;gap:16px;padding:0 20px 0 24px;border-radius:26px;--r:26px;--si:7px;z-index:9;box-shadow:0 0 0 1px rgba(16,35,26,.25);will-change:transform}
+.hd-patch .hd-cta{width:auto;flex:0 1 auto;min-width:0;position:relative;z-index:2}
+.hd-long .hd-cta{height:auto;min-height:56px;padding-top:8px;padding-bottom:8px;white-space:normal;line-height:1.15;text-align:left}   /* a long label wraps inside the patch instead of running under the tray */
+/* Replay and Pause exist only where the story plays by itself: two small round buttons on the folded-back strip, clear of the drawing */
+/* 9. play again: one small stitched button at the top left, on the line of the button's patch. A tap anywhere on the hero does the same */
+.hd-replay{position:absolute;left:var(--d-pl);top:14px;z-index:9;appearance:none;border:0;padding:0;cursor:pointer;width:36px;height:36px;border-radius:12px;display:grid;place-items:center;color:#10231A;background:#FBF8F2;box-shadow:0 0 0 1px rgba(16,35,26,.3)}
+.hd-replay::before{content:"";position:absolute;inset:3.5px;border:1.3px dashed var(--thr);border-radius:9px;pointer-events:none}
+.hd-replay::after{content:"";position:absolute;inset:-6px}
+.hd-replay svg{position:relative;width:15px;height:15px;display:block}.hd-replay path{fill:none;stroke:var(--thr);stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.hd-replay:hover{background:#FFFDF8}.hd-replay:focus-visible{outline:2px solid #A3122A;outline-offset:2px}
+.still .hd-replay,.hd.hd-m-scroll .hd-replay{display:none}
+@media (prefers-reduced-motion:reduce){.hd-replay{display:none}}
+@media (max-height:1300px){.hd.hd-m-auto .hd-replay{display:none}}
+.hd[data-tap] .hd-stage{cursor:pointer}
+/* the thread tail that hangs into the next section and ends in a brass bead: outside the stage's clip */
+.hd-tail{position:absolute;left:calc(76% - 40px);bottom:-64px;width:80px;height:64px;overflow:hidden;pointer-events:none;z-index:3}
+.hd-tail svg{position:absolute;left:0;top:-99px;width:80px;height:180px;display:block;overflow:visible}
+@media (max-width:749px){.hd-tail{left:calc(66% - 40px)}.hd-tail svg{top:-79px}}
+/* the tall composition (phones, upright tablets): the same story laid out again for a narrow stage */
+@container hd (max-aspect-ratio:1/1){
+  .hd-in{--d-hz:92px;--d-cuff:32px;--d-ph:84px;--d-rest:96px;--d-pl:16px;--d-tray:68px;
+    --d-pb:min(calc(100svh - var(--hd-off) - 82px),calc(100cqh - var(--d-hz) - 6px));--d-pt:max(300px,calc(var(--d-pb) - var(--d-ph)));
+    --d-seam:24.1cqw;--d-strip:clamp(18px,5.13cqw,40px);--d-ty1:25.5cqh;--d-ty2:44.6cqh;--d-by:35.1cqh;--d-bx:calc(var(--d-seam) - 14px);--d-bw:clamp(150px,41cqw,300px);--d-cu:8.2;--d-L:38.5cqw;
+    --d-wx:calc(var(--d-seam) + 24cqw);--d-wf:calc((var(--d-ty2) - var(--d-ty1)) * .58);--d-wr:.72;--d-pre:20px;
+    /* three columns and four rows (3, 2, 2, 3): the left of the two middle rows is kept for the bow (above) and the seal (below) */
+    --d-gl:calc(var(--d-strip) + 4px);--d-gw:calc(100cqw - 2 * var(--d-strip) - 8px);--d-gp:calc(var(--d-gw) / 3);--d-gx:calc(var(--d-gl) + var(--d-gp) / 2);
+    --d-gy:calc(var(--d-rest) + 14px);--d-gr:calc((var(--d-pt) - var(--d-gy) - 6px) / 4);--d-hh:min(calc(var(--d-gr) - 24px),calc(var(--d-gp) * .8 / .75));--d-lo:4px;
+    --d-ss:min(clamp(64px,19cqw,140px),calc(var(--d-gr) * .9));--d-sx:var(--d-gx);--d-sy:calc(var(--d-gy) + var(--d-gr) * 2.55);--d-park:66cqw;--d-selx:16px}
+  .hd-selv{font-size:9px;letter-spacing:.1em}
+  .hd-patch{gap:10px;padding:0 12px 0 12px;border-radius:22px;--r:22px;--si:5px;width:calc(100cqw - var(--d-pl) - var(--d-tray) - 6px);max-width:none;justify-content:space-between}
+  .hd-patch .hd-cta{flex:1 1 auto;justify-content:center;max-width:none}
+  .hd-gauge{width:52px;height:40px}
+  .hd-wl{height:auto;min-height:44px;max-width:calc(100cqw - var(--d-wx) - 6px);padding:9px 14px;font-size:clamp(12.5px,3.6cqw,17px);line-height:1.25;white-space:normal;text-wrap:balance;top:calc(var(--d-ty2) + 18px);border-radius:11px;--r:11px;--si:4px}
+  .hd-lbl{height:22px}
+  .hd-herb,.hd-lbl{--hx:var(--hxt);--hy:var(--hyt)}
+  .hd-prk{stroke-dasharray:.1 6}
+  .hd-replay{top:10px}
+}
+/* an upright tablet: the tall composition with the desktop's patch, tray and type */
+@container hd (max-aspect-ratio:1/1) and (min-width:600px){
+  .hd-in{--d-pl:24px;--d-tray:254px;--d-cu:5.4;--d-lo:8px;--d-park:min(66cqw,calc(100cqw - var(--d-tray) - 92px));
+    --d-pb:min(calc(100svh - var(--hd-off) - 26px),calc(100cqh - var(--d-hz) - 6px))}
+  .hd-selv{font-size:11px;letter-spacing:.14em}
+  .hd-patch{gap:14px;padding:0 18px 0 20px}
+  .hd-gauge{width:84px;height:64px}
+  .hd-lbl{height:28px}
+  .hd-prk{stroke-dasharray:.1 8}
+  .hd-wl{font-size:22px;padding:10px 24px}
+}
+/* the narrowest phones: a tighter button and a smaller wheel, then no wheel, so the patch stays clear of the shop's floating tray */
+@container hd (max-width:379px){
+  .hd-patch{gap:6px;padding:0 8px 0 10px}
+  .hd-patch .hd-cta{padding-left:18px;padding-right:18px;gap:8px}
+  .hd-gauge{width:44px;height:34px}
+}
+@container hd (max-width:339px){
+  .hd-gauge{display:none}
+}
+/* the short composition (a phone held sideways, a low browser window): the button at the left, the three herbs in a row beside it */
+@container hd (min-aspect-ratio:1001/1000) and (max-height:560px){
+  .hd-in{--d-hz:76px;--d-cuff:30px;--d-ph:84px;--d-rest:72px;--d-pl:24px;
+    --d-pb:min(calc(100svh - var(--hd-off) - 16px),calc(100cqh - var(--d-hz) - 6px));--d-pt:max(calc(var(--d-rest) + 10px),calc(var(--d-pb) - var(--d-ph)));
+    --d-bx:calc(var(--d-seam) + 21cqw);--d-bw:clamp(190px,24cqw,360px);--d-wx:calc(var(--d-seam) + 37cqw);--d-wf:calc(min(24cqh,10cqw) * .8);--d-pre:30px;
+    --d-lo:6px;--d-x0:clamp(300px,36cqw,430px);--d-x1:calc(100cqw - var(--d-strip) - 14px);
+    --d-gl:var(--d-x0);--d-gw:calc(var(--d-x1) - var(--d-x0));--d-gp:calc(var(--d-gw) / 5);--d-gx:calc(var(--d-gl) + var(--d-gp) / 2);
+    --d-gy:calc(var(--d-rest) + 16px);--d-gr:calc((100cqh - var(--d-hz) - var(--d-gy) - 8px) / 2);--d-hh:min(calc(var(--d-gr) - 26px),calc(var(--d-gp) * .88 / .75));
+    --d-ss:clamp(0px,calc(var(--d-pt) - var(--d-rest) - 34px),132px);--d-sx:calc(var(--d-pl) + 130px);--d-sy:calc((var(--d-rest) + var(--d-pt)) / 2 + 2px);--d-selx:16px}
+  .hd-patch{gap:10px;padding:0 12px 0 14px;border-radius:22px;--r:22px;--si:5px}
+  .hd-gauge{width:60px;height:46px}
+  .hd-lbl{height:24px}
+  .hd-wl{min-height:44px;padding:8px 16px;font-size:16px;top:calc(var(--d-ty2) + 14px)}
+  .hd-selv{font-size:9.5px}
+  .hd-wordm{display:none}   /* here the word sits further right, so its ghost would land on the strip that stays in view */
+}
+@container hd (min-aspect-ratio:1001/1000) and (max-height:399px){
+  .hd-seal,.hd-wl,.hd-runsv,.hd-gauge{display:none}
+}
+/* the opening frame: where everything waits before the first scrolled pixel (motion on only) */
+@media (prefers-reduced-motion:no-preference){
+  .hd-live .hd-fr > *,.hd-live .hd-fr .hd-fc,.hd-live .hd-fr .hd-rc{--hd-k1r:.05}
+  .hd-live .hd-fl > *,.hd-live .hd-fl .hd-fc,.hd-live .hd-fl .hd-rc{--hd-k1l:0}
+  .hd-live .hd-nq,.hd-live .hd-nqc,.hd-live .hd-nr,.hd-live .hd-haldi{--hd-k2:0}
+  .hd-live .hd-nf{visibility:inherit}
+  .hd-live .hd-nq[data-f="1"] .hd-nqw{clip-path:none}
+  .hd-live .hd-nq[data-f="1"]{z-index:auto}
+  /* the one animated clip-path: five points, all kept on the stage (so the mask is never larger than the stage), three moving numbers */
+  .hd-live .hd-haldi[data-f="1"]{clip-path:polygon(min(var(--hd-c),100cqw) max(0px,calc(var(--hd-c) - 100cqw)),100cqw max(0px,calc(var(--hd-c) - 100cqw)),100cqw 100cqh,max(0px,calc(var(--hd-c) - 100cqh)) 100cqh,max(0px,calc(var(--hd-c) - 100cqh)) min(var(--hd-c),100cqh))}
+  .hd-live .hd-hw,.hd-live .hd-hc,.hd-live .hd-roll{--hd-k3:0}
+  .hd-live .hd-liftw,.hd-live .hd-liftc,.hd-live .hd-cuffw,.hd-live .hd-cuff{--hd-k4:0}
+  .hd-live .hd-red,.hd-live .hd-rc,.hd-live .hd-fw,.hd-live .hd-fc,.hd-live .hd-hem,.hd-live .hd-nq,.hd-live .hd-nqc,.hd-live .hd-nr{will-change:transform}
+  .hd-live .hd-ivory,.hd-live .hd-haldi,.hd-live .hd-roll,.hd-live .hd-nr,.hd-live .hd-lv,.hd-live .hd-sg,.hd-live .hd-sr,.hd-live .hd-cop,.hd-live .hd-beadB,.hd-live .hd-ndlp,.hd-live .hd-hemst0,.hd-live .hd-tk,.hd-live .hd-x,.hd-live .hd-bk,.hd-live .hd-beadE,.hd-live .hd-runsv{visibility:hidden}
+  .hd-live .hd-cw,.hd-live .hd-bow{visibility:visible}
+  .hd-live .hd-cord{will-change:transform}
+  .hd-live .hd-nq[data-f="1"] .hd-nqc{background:rgba(5,16,10,.36)}   /* while it moves, the turned corner is the neem cloth itself seen through one flat shade (no second textured sheet to draw); at rest it is the sheet above */
+  .hd-live .hd-c2,.hd-live .hd-c3,.hd-live .hd-beadT{visibility:hidden}
+  .hd-live .hd-ikl{stroke-dasharray:0 99999px}
+  .hd-live .hd-grow{transform:scale(1.05)}
+  .hd-live .hd-nf .hd-prk{visibility:hidden}   /* the neem cloth's pricked pattern must not show as stray dots in the opening slit: it is there from the moment the flap starts to open */
+  .hd-live .hd-selv{clip-path:inset(0 100% 0 0)}
+  .hd-live .hd-tl{stroke-dasharray:0 99999px;stroke-linecap:butt}
+  /* the idle cue: every three seconds something tugs the bead on the bow's tail, the loops give and the charkha twitches. It stops at the first scrolled pixel */
+  .hd-live .hd-stage:not([data-go]) .hd-tug{animation:hd-swing 3.2s ease-in-out infinite}
+  .hd-live .hd-stage:not([data-go]) .hd-quiv{animation:hd-give 3.2s ease-in-out infinite}
+  .hd-live .hd-stage:not([data-go]) .hd-whli{animation:hd-tick 3.2s ease-in-out infinite}
+}
+@keyframes hd-swing{0%,54%,100%{transform:none}62%{transform:translateY(7px) rotate(-9deg)}70%{transform:translateY(2px) rotate(7deg)}78%{transform:translateY(6px) rotate(-5deg)}86%{transform:translateY(1px) rotate(3deg)}93%{transform:rotate(-1deg)}}
+@keyframes hd-give{0%,56%,100%{transform:none}63%{transform:scale(.93,.86)}72%{transform:scale(1.02,1.03)}80%{transform:scale(.97,.94)}90%{transform:none}}
+@keyframes hd-tick{0%,58%,100%{transform:none}66%{transform:rotate(34deg)}80%{transform:rotate(-6deg)}}
+/* tied again at the end: the bow bobs and its loops spring, the tail and its bead swing, the charkha keeps turning */
+@media (prefers-reduced-motion:no-preference){
+  .hd-live .hd-stage[data-end] .hd-bow{animation:hd-bob 2.6s ease-in-out infinite}
+  .hd-live .hd-stage[data-end] .hd-quiv{animation:hd-boing 2.6s ease-in-out infinite}
+  .hd-live .hd-stage[data-end] .hd-tug{animation:hd-swing2 2.6s ease-in-out infinite}
+  .hd-live .hd-stage[data-end] .hd-whli{animation:hd-spin 5.2s linear infinite}
+}
+@keyframes hd-bob{0%,100%{transform:translateY(0)}22%{transform:translateY(-6px)}44%{transform:translateY(2px)}62%{transform:translateY(-2px)}80%{transform:translateY(.5px)}}
+@keyframes hd-boing{0%,100%{transform:none}22%{transform:scale(1.07,.9)}44%{transform:scale(.95,1.06)}62%{transform:scale(1.03,.97)}80%{transform:scale(.99,1.01)}}
+@keyframes hd-swing2{0%,100%{transform:rotate(0)}25%{transform:rotate(-7deg)}55%{transform:rotate(5deg)}80%{transform:rotate(-2deg)}}
+@keyframes hd-spin{to{transform:rotate(360deg)}}
+.calm .hd-live .hd-tug,.calm .hd-live .hd-quiv,.calm .hd-live .hd-whli,.calm .hd-live .hd-bow{animation:none!important}

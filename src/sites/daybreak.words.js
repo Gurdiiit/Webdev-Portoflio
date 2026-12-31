@@ -30,7 +30,8 @@ export default {
       { picture: 'thumb', title: 'Made for a thumb', line: 'Nine kinds of button were too small on a phone. All nine were fixed.', by: 'Touch targets, Playwright checks' },
       { picture: 'pilot', title: 'A test copy first', line: 'A change passes browser tests, agreed checks and real people before the pilot gets it.', by: 'Acceptance criteria, separate test and pilot' },
     ],
-    made: ['React', 'TypeScript', 'TanStack Query', 'Radix', 'Motion', 'FastAPI', 'Playwright'],
+    did: ['Requirements', 'Architecture', 'Interface design', 'React front end', 'APIs and database', 'Testing', 'Pilot'],
+    made: ['React', 'TypeScript', 'TanStack Query', 'Radix', 'Motion', 'FastAPI', 'PostgreSQL', 'Playwright'],
   },
   // the same first line for other trades (morning.js): what matters, the press that deals with
   // it, and what it says then. The sun is how far along things are, before and after.

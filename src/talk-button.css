@@ -5,19 +5,20 @@
 :where(:root) {
   --talk-h: 50px; --talk-pad: 20px; --talk-gap: 6px;
   --talk-r: calc(var(--talk-h) / 2);
-  --talk-bg: var(--lime);
-  --talk-ring: color-mix(in srgb, var(--lime) 66%, white);
-  --talk-top: color-mix(in srgb, var(--lime) 38%, white);
-  --talk-ink: var(--lime-ink);
-  --talk-glow: var(--lime-glow);
+  --talk-bg: var(--lime, #d2ff3a);
+  --talk-ring: color-mix(in srgb, var(--lime, #d2ff3a) 66%, white);
+  --talk-top: color-mix(in srgb, var(--lime, #d2ff3a) 38%, white);
+  --talk-ink: var(--lime-ink, #14180a);
+  --talk-glow: var(--lime-glow, rgba(210, 255, 58, 0.3));
   /* more than 0 and it is a block: its face stands this high on a side of this colour */
-  --talk-lift: 0px; --talk-under: color-mix(in srgb, var(--lime) 62%, black);
+  --talk-lift: 0px; --talk-under: color-mix(in srgb, var(--lime, #d2ff3a) 62%, black);
+  --talk-z: 9; /* above everything it has to stay on top of, an open phone menu too */
   /* clear of the edge, and of the bar at the foot of an iPhone */
-  --talk-side: var(--g); --talk-foot: max(22px, calc(env(safe-area-inset-bottom, 0px) + 8px));
+  --talk-side: var(--g, 20px); --talk-foot: max(22px, calc(env(safe-area-inset-bottom, 0px) + 8px));
 }
 :where(.talk) { font-size: var(--t-button, 13px); font-weight: 560; line-height: 1; letter-spacing: 0.04em; text-transform: uppercase; }
 .talk {
-  position: fixed; z-index: 9;
+  position: fixed; z-index: var(--talk-z);
   right: var(--talk-side); bottom: var(--talk-foot);
   height: var(--talk-h);
   border-radius: var(--talk-r);
@@ -31,7 +32,7 @@
    after four seconds */
 .talk:not(.is-made) { display: flex; align-items: center; padding: 0 var(--talk-pad); background: var(--talk-bg); animation: talk-late 1ms 4s both; }
 @keyframes talk-late { from { visibility: hidden; } to { visibility: visible; } }
-.talk.is-made { visibility: hidden; }
+.talk.is-made { visibility: hidden; left: auto; top: auto; }
 .talk.is-in { visibility: visible; }
 .talk.is-away { pointer-events: none; }
 .talk:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }

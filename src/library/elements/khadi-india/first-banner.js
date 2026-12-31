@@ -8,6 +8,10 @@ import { header, headerCss } from './_header.js';
 import film from '../../films/khadi-parcel.mp4?url';
 import still from '../../films/khadi-parcel.webp?url';
 
+// Found from the script and not from the page, so it works on a page of any depth: the built
+// scripts lie one folder below the site's own.
+const UP = '../khadi.html', PAGE = import.meta.env.DEV ? '/khadi.html' : new URL(UP, import.meta.url).href;
+
 export default {
   store,
   css: headerCss + homeCss + css`
@@ -30,7 +34,7 @@ video.real { object-fit: cover; object-position: 50% 0; }`,
       return;
     }
     const f = document.createElement('iframe');
-    f.className = 'real'; f.title = 'The first banner of the Khadi India store'; f.src = new URL('../khadi.html', document.baseURI).href;
+    f.className = 'real'; f.title = 'The first banner of the Khadi India store'; f.src = PAGE;
     f.addEventListener('load', () => c.after(250, () => { try { if (f.contentWindow.__hd) f.classList.add('is-on'); } catch { /* the drawn parcel stays */ } }), { signal: c.signal });
     all.append(f);
   },

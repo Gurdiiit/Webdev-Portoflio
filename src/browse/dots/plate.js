@@ -24,11 +24,11 @@ plate.tap = (el) => plate(el).tap();
  * springs to the corner, and comes back when the pad does.
  */
 export function dock(talk, slot) {
-  const key = talk.el.cloneNode(true); key.classList.add('talk--key'); key.removeAttribute('style'); slot.append(key);
+  const key = talk.el.cloneNode(true); key.classList.add('tk--key'); key.removeAttribute('style'); slot.append(key);
   const sync = () => { key.href = talk.el.href; }; key.addEventListener('pointerdown', sync); key.addEventListener('focus', sync);
   const btn = talk.el; let free = null, box = null;
   // the key says what the button says
-  const [b0, n0] = ['.talk__b', '.talk__n'].map((q) => btn.querySelector(q)), [b1, n1] = ['.talk__b', '.talk__n'].map((q) => key.querySelector(q)); b1.removeAttribute('style'); n1.removeAttribute('style');
+  const [b0, n0] = ['.tk__b', '.tk__n'].map((q) => btn.querySelector(q)), [b1, n1] = ['.tk__b', '.tk__n'].map((q) => key.querySelector(q)); b1.removeAttribute('style'); n1.removeAttribute('style');
   const same = () => { if (b1.textContent !== b0.textContent) { b1.textContent = b0.textContent; if (b0.textContent) dotsIn(b1); } if (n1.textContent !== n0.textContent) { n1.textContent = n0.textContent; if (n0.textContent) plate(key).tap(); } };
   new MutationObserver(same).observe(btn, { subtree: true, childList: true, characterData: true }); same();
   const d = drawing(() => {

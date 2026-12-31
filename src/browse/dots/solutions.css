@@ -20,7 +20,7 @@
 .gets li { display: flex; align-items: center; gap: 11px; font-size: 16px; line-height: 21px; padding: 4px 0; color: var(--soft); transition: color .3s; } .gets li.is-on { color: var(--ink); } .gets li .disc { width: 12px; height: 12px; }
 .gets__result { display: inline-block; font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.02em; padding: 7px 12px; margin-bottom: 8px; border-radius: 4px; background: linear-gradient(100deg, #ffb685, #ff8ca8 40%, #bd8cff 75%, #8aa8ff); color: #14121a; } .gets__result[hidden] { display: none; }
 .gets__proof { padding: 4px calc(var(--e) - var(--g)) 0; font-size: 16px; color: var(--soft); } .gets__proof a { display: inline-block; padding: 8px 10px 8px 0; color: var(--ink); font-weight: 580; border-bottom: 0; text-decoration: underline; text-decoration-color: rgba(160, 166, 186, .4); text-underline-offset: 4px; } .gets__proof[hidden] { display: none; }
-.talk--key { font-size: 16.5px; } .talk--key .talk__words { letter-spacing: -.02em; } .talk--key .talk__b { opacity: 1; } .talk--key .talk__n { transform: none; margin-right: 0; } .talk--key .talk__n:empty { display: none; }
+.tk--key { font-size: 16.5px; } .tk--key .tk__words { letter-spacing: -.02em; } .tk--key .tk__b { opacity: 1; } .tk--key .tk__n { transform: none; margin-right: 0; } .tk--key .tk__n:empty { display: none; }
 
 @media (max-width: 899px) and (max-height: 735px) { .pad__group { display: none; } .pad--nine { --row: clamp(48px, calc((100svh - 62.5vw - 204px) / 4), 78px); } .tell { height: 60px; } .tell h2 { font-size: 18px; line-height: 21px; } .tell p { font-size: 14.5px; line-height: 18px; } .con--nine { gap: 8px; } }
 
@@ -35,7 +35,7 @@
   .pad__group { font-size: 16px; line-height: 20px; padding: 10px 0 1px; gap: 9px; } .pad__group:first-child { padding-top: 0; }
   .num { height: auto; perspective: 900px; } .num__s { padding: 14px 16px 13px; line-height: 1.15; font-size: clamp(17px, 1.45vw, 24px); letter-spacing: -.03em; }
   .num .disc { width: 20px; height: 20px; margin: 0; } .num em { right: 14px; top: 12px; font-size: 27px; line-height: 27px; } .add { height: auto; } .add > span { font-size: 17px; padding: 0 14px; gap: 10px; } .add .disc { width: 18px; height: 18px; }
-  .talk--key { font-size: 20px; }
+  .tk--key { font-size: 20px; }
   .num__s::after { content: ''; position: absolute; inset: 0; border-radius: 4px; background: rgba(200, 210, 255, .07); opacity: 0; transition: opacity .18s; } .num:hover .num__s::after { opacity: 1; }
 }
 @media (min-width: 1180px) and (min-height: 780px) { .num__s b { margin-top: auto; } .num small { display: block; font-size: 14.5px; line-height: 18px; min-height: 58px; padding-top: 4px; font-weight: 400; letter-spacing: -.012em; white-space: normal; color: #a9afc3; text-wrap: pretty; } .num__b small { color: #c9cddb; } .num__s { padding: 14px 14px 10px; } }

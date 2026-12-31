@@ -77,9 +77,9 @@ export function springy(el, { deep = 0.07, wide = 0.035, sink = 0 } = {}) {
 // Its words follow what is on screen. Solutions dropped into it are counted, and it carries
 // them to the contact page. It is his own sticky cart, doing what a sticky cart does.
 export function talkButton(host) {
-  const el = make(`<a class="talk" data-talk href="${talkTo()}"><span class="talk__in"><span class="talk__words"><span class="talk__a">Let’s talk</span><i class="talk__b"></i></span><b class="talk__n" aria-hidden="true"></b></span></a>`);
+  const el = make(`<a class="tk" data-talk href="${talkTo()}"><span class="tk__in"><span class="tk__words"><span class="tk__a">Let’s talk</span><i class="tk__b"></i></span><b class="tk__n" aria-hidden="true"></b></span></a>`);
   host.append(el);
-  const inn = $('.talk__in', el), words = $('.talk__words', el), a = $('.talk__a', el), b = $('.talk__b', el), n = $('.talk__n', el);
+  const inn = $('.tk__in', el), words = $('.tk__words', el), a = $('.tk__a', el), b = $('.tk__b', el), n = $('.tk__n', el);
   const list = []; let about = null, topic = '';
   const d = drawing(() => {
     const sq = squash.x + press.x;

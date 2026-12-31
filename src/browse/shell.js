@@ -4,7 +4,8 @@ import { SOLUTIONS, talkTo } from './content.js';
 import './kit.css';
 
 const NAV = [['solutions', 'Solutions'], ['work', 'Work'], ['elements', 'Elements'], ['about', 'About']];
-export function shell(page) {
+/** talk: false leaves the lime button to the page. */
+export function shell(page, { talk = true } = {}) {
   const look = document.documentElement.dataset.look, mine = { work: 1, solutions: 1 };
   const to = (p) => (mine[p] ? `./${look}-${p}.html` : `/${p}/`);
   const here = (p) => (p === page || (page === 'project' && p === 'work') ? ' aria-current="page"' : '');
@@ -12,8 +13,8 @@ export function shell(page) {
   document.body.prepend(make(`<header class="bar"><a class="bar__name" href="./index.html">Daybreak Labs</a><nav aria-label="Pages">${links}</nav></header>`));
   document.body.append(make(`<footer class="foot"><p>Daybreak Labs. Software, web development and marketing engineering.</p>
     <nav aria-label="More">${links}<a href="${talkTo()}">Contact</a><a href="https://www.linkedin.com/in/gurdit-s-444726118">LinkedIn</a><a href="https://github.com/Gurdiiit">GitHub</a></nav></footer>`));
-  tell(`${look}-${page}`);
-  return { talk: talkButton(document.body) };
+  if (page !== 'project') tell(`${look}-${page}`);
+  return { talk: talk ? talkButton(document.body) : null };
 }
 
 // ---------- only while these pages stand alone ----------

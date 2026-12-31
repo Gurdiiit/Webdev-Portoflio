@@ -3,7 +3,6 @@
 // the most bounce.
 import './one-drop.css';
 import { move, arrive, fade, latch, squash, shape } from '../motion.js';
-import { drop } from './drop.js';
 
 const jelly = [0.5, 0.52];
 // how low a face lies when nothing touches it
@@ -23,7 +22,6 @@ function around(el, each) {
 export default {
   name: 'one-drop',
   springs: { tap: [0.24, 0.5], pop: [0.36, 0.46], land: [0.48, 0.42], turn: jelly, travel: [0.6, 0.34] },
-  scene: drop,
   moves: {
     turn(key, on, now) {
       latch(key);

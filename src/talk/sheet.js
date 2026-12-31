@@ -21,7 +21,6 @@ const round = (el) => Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadi
 let one = null;
 // Built ahead of time, out of sight, so that the first press opens it at once.
 export const makeSheet = ({ brief, art }) => (one ||= new Sheet(brief, art));
-export const openSheet = (from, options) => makeSheet(options).open(from, options);
 
 class Sheet {
   constructor(brief, art) {

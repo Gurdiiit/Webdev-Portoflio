@@ -4,7 +4,7 @@
 import './talk.css';
 import './page.css';
 import { needs, words } from './options.js';
-import { message, useLink } from './brief.js';
+import { createBrief, message, useLink } from './brief.js';
 import { kit } from './markup.js';
 import { connect } from './fields.js';
 import { Drop, rolling } from './controls.js';
@@ -15,8 +15,10 @@ import { moves } from './moves.js';
 const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 
 // `root` holds the page's form, written into the HTML by the build (or here, if it was not).
-export function contactPage(root, brief, { scene, art, springs: own, moves: ownMoves, delivery } = {}) {
-  Object.assign(springs, own); Object.assign(moves, ownMoves); if (delivery) Object.assign(ways, delivery);
+// The second argument is a look with its scene, such as looks/first-light.page.js.
+export function contactPage(root, { scene, art, springs: own, moves: ownMoves, delivery } = {}) {
+  Object.assign(springs, own); Object.assign(moves, ownMoves); Object.assign(ways, delivery);
+  const brief = createBrief();
   if (!root.querySelector('[data-form]')) root.innerHTML = kit('tkp', art).full();
   const $ = (q) => root.querySelector(q), form = $('[data-form]');
   const go = $('[data-go]'), roll = rolling(go), problem = $('[data-problem]'), after = $('[data-step="after"]'), sheet = $('[data-letter]');
@@ -166,5 +168,5 @@ export function contactPage(root, brief, { scene, art, springs: own, moves: ownM
   kinds(true);
   label(true);
   if (link.side && !link.need) fields.lead(link.side, 500);
-  return { fields };
+  return { fields, brief };
 }

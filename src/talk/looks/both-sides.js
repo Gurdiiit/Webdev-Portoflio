@@ -3,7 +3,6 @@
 import './both-sides.css';
 import { move, put, arrive, latch, where } from '../motion.js';
 import { moves } from '../moves.js';
-import { wall } from './wall.js';
 
 const flutter = [0.4, 0.4];
 // The two drawings on a key are the two sides of one disc.
@@ -18,7 +17,6 @@ const side = (key) => (key.getAttribute('aria-pressed') === 'true' ? 180 : 0);
 export default {
   name: 'both-sides',
   springs: { tap: [0.17, 0.42], pop: [0.27, 0.4], land: [0.36, 0.3], turn: flutter, travel: [0.46, 0.2] },
-  scene: wall,
   moves: {
     turn(key, on, now) {
       const el = discs(key)[0], to = { turn: on ? 180 : 0 };

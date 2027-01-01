@@ -103,6 +103,9 @@ node tools/library-pics.mjs http://localhost:5173 size-guide/shiva-opticals size
 Without names it takes all of them, in about a minute. It finds the best part by itself. If it
 picks badly, put a better place in `tools/library-pics.json`.
 
+A phone begins with the light sheet, `all-s.webp`. Both sides gives it the sharp one, `all.webp`,
+once everything stands.
+
 ## The looks
 
 | Where | What |

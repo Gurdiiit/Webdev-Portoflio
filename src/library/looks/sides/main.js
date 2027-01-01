@@ -160,6 +160,9 @@ async function begin() {
   await Promise.race([sheet, new Promise((r) => setTimeout(r, still || arriving ? 120 : 1200))]);
   T.open = still ? 0 : T.t; T.next = T.t + (still ? .3 : arriving ? 1.3 : 2.9); late = Boolean(store);
   wall.open(still ? 'still' : arriving ? 'brief' : ''); if (!wall.pictures_) sheet.then(() => { late = false; shown(); });
+  // a phone begins with the light pictures. The sharp ones, for the disc under the finger, come when
+  // everything stands, if the visitor is still here
+  if (phone && !FILM && !navigator.connection?.saveData) setTimeout(() => { if (scrollY < innerHeight * .5) wall.pictures(SHEET.large, SHEET.across, SHEET.rows).catch(() => {}); }, 4000);
   let width = innerWidth; addEventListener('resize', () => { if (innerWidth === width) return; width = innerWidth; letters.measure(); });
   if (FILM) Object.assign(window, { wall, library });
 }

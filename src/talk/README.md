@@ -68,7 +68,7 @@ The page hears what goes on: `talk:open`, `talk:step`, `talk:send` and `talk:clo
 | `sheet.js`, `page.js` | the short form and the contact page |
 | `motion.js`, `moves.js` | the springs, and the moves a look may replace |
 | `looks/` | the three looks; `*.page.js` adds the scene for the contact page |
-| `../../contact/` | the three contact pages: header, menu, logo, heading, footer |
+| `../../contact/` | the three contact pages: header, menu, logo, heading, footer, and the sunrise each one ends in (`skyline.js`, `sunrise.js`, `sundrop.js`) |
 
 ## How a message leaves
 
@@ -127,7 +127,7 @@ last one:
 3. Put the two lines on every other page, with the look of that site: `tools/wire-talk.mjs`, above.
 4. `<meta name="robots" content="noindex">` in the three pages goes when the site may be found.
 5. Scripts inside a page do nothing online (`script-src 'self'`): keep them in files.
-6. The wide menu's pictures (200 to 440 KB) come with every home page on a computer. Here they wait
+6. The wide menu's pictures (210 to 630 KB) come with every home page on a computer. Here they wait
    until somebody is near the header: `is-near` in `contact/page.js` and `contact/page.css`. Worth
    having on every page.
 

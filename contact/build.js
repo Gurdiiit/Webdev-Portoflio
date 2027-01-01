@@ -1,10 +1,12 @@
 // For vite.config.js: the header with its menu, just as the home page of that look has it
 // (everything before <main> in src/v2/<look>/page.js), and the footer every page has, written
-// into the contact pages where they say <!--header first-light--> and <!--footer-->.
+// into the contact pages where they say <!--header first-light--> and <!--footer-->. And the
+// city at the end of "First light"'s page (<!--skyline-->).
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { footer } from '../src/v2/shared/blocks.js';
 import { reach } from '../src/talk/person.js';
+import { skyline } from './skyline.js';
 
 let dev = null;
 async function header(look) {
@@ -30,7 +32,7 @@ export const contactPages = {
       const look = html.match(/<!--header ([\w-]+)-->/)?.[1];
       if (!look) return html;
       const top = here(await header(look));
-      return html.replace(`<!--header ${look}-->`, () => top).replace('<!--footer-->', () => here(footer()));
+      return html.replace(`<!--header ${look}-->`, () => top).replace('<!--footer-->', () => here(footer())).replace('<!--skyline-->', skyline);
     },
   },
 };

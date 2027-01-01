@@ -289,7 +289,7 @@ export const words = {
   plan: 'When, and how much?',
   tell: 'Tell me about it.', // in its place for those who are not sure what they need
   who: 'Where do I reply?',
-  more: 'Pick one or more',
+  more: 'One or more',
   next: 'Next', skip: 'Skip', back: 'Back', close: 'Close', unset: 'Not chosen yet',
   choose: 'Choose', done: 'Done',
   quick: 'WhatsApp',

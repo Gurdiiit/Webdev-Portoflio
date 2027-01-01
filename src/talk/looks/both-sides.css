@@ -4,7 +4,7 @@
 @layer tk.dress {
   .tk {
     --tk-font: 'Geist', system-ui, sans-serif; --tk-dots: 'Doto', 'Geist', monospace;
-    --tk-ink: #f2f1f4; --tk-soft: rgba(242, 241, 244, 0.68); --tk-faint: rgba(242, 241, 244, 0.42);
+    --tk-ink: #f2f1f4; --tk-soft: rgba(242, 241, 244, 0.68); --tk-faint: rgba(242, 241, 244, 0.54);
     --tk-ground: #0d0e12;
     --tk-panel: linear-gradient(180deg, #1b1d25, #15171d 40%);
     --tk-ring: rgba(220, 224, 244, 0.1);
@@ -16,7 +16,7 @@
     --tk-light-a: #b3a2ff; --tk-light-b: #ffb995;
     /* the site's own Let's talk button (src/talk-looks.css), so the one can become the other */
     --tk-go: linear-gradient(#dbff61, #d2ff3a 46%, #c1eb35); --tk-go-edge: #8fae2b; --tk-go-glow: rgba(210, 255, 58, 0.22); --tk-go-h: 52px; --tk-go-pad: 24px; --tk-go-type: 560 16px/1.2 'Geist', sans-serif; --tk-go-track: -0.015em;
-    --tk-paper: linear-gradient(180deg, #fbf9f6, #e9e4df); --tk-paper-ink: #1a191e; --tk-paper-soft: rgba(26, 25, 30, 0.6); --tk-paper-edge: #97918b;
+    --tk-paper: linear-gradient(180deg, #fbf9f6, #e9e4df); --tk-paper-ink: #1a191e; --tk-paper-soft: rgba(26, 25, 30, 0.67); --tk-paper-edge: #97918b;
     --tk-r-panel: 6px; --tk-r-key: 4px; --tk-r-field: 4px; --tk-r-go: 26px;
   }
   /* the smallest print is made of dots, like everything else on the wall */

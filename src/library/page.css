@@ -177,6 +177,9 @@
     .lb-job--cards > .lb-row[data-n='4'] { grid-template-columns: repeat(4, 1fr); }
     .lb-job--wide .lb-words, .lb-job--pan .lb-words, .lb-job--phones .lb-words, .lb-job--cards:has(> [data-n='4']) .lb-words { position: relative; top: 0; }
     .lb-job--wide .lb-does, .lb-job--pan .lb-does, .lb-job--phones .lb-does { max-width: 60ch; }
+    /* room across the page: the facts stand side by side */
+    .lb-job--wide .lb-more ul, .lb-job--pan .lb-more ul, .lb-job--phones .lb-more ul, .lb-job--band .lb-more ul { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); column-gap: 28px; max-width: calc(var(--n) * 42ch + 56px); }
+    .lb-more li { max-width: 42ch; }
     .lb-job--wide .lb-tabs { display: flex; }
     .lb-job .lb-tabs { align-self: end; justify-content: flex-end; padding: 0; }
     .lb-job--wide .lb-piece:not([data-on]) { display: none; }

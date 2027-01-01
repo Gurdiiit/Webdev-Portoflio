@@ -50,7 +50,7 @@ const one = (e, now, h = 'h3') => {
 <div class="lb-words">
 <${h} class="lb-name">${esc(e.name)}${isFresh(e, now) ? ` <i class="lb-new">${WORDS.fresh}</i>` : ''}<button class="lb-link" type="button" data-copy="${e.id}" aria-label="Copy the address of ${esc(e.name)}">${icon.link}</button></${h}>
 <p class="lb-does">${esc(e.does)}</p>
-${e.more ? `<details class="lb-more"><summary>${WORDS.more}${icon.down}</summary><ul>${e.more.map((m) => `<li>${esc(m)}</li>`).join('')}</ul></details>` : ''}
+${e.more ? `<details class="lb-more"><summary>${WORDS.more}${icon.down}</summary><ul style="--n:${e.more.length}">${e.more.map((m) => `<li>${esc(m)}</li>`).join('')}</ul></details>` : ''}
 </div>
 ${tabs}<div class="lb-row" data-n="${e.in.length}" style="--hp:${e.tall[0]}px;--hc:${e.tall[1]}px">
 ${e.in.map((s, i) => piece(e, s, i)).join('\n')}

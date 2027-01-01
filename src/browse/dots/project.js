@@ -18,6 +18,7 @@ import { panel, emptyPool } from './panel.js';
 import { go, landing } from './go.js';
 import { feel } from '../../spring.js';
 import { createTalk } from '../../talk-button.js';
+import { form } from '../form.js';
 import '../../talk-looks.css';
 import './dots.css';
 import './project.css';
@@ -25,7 +26,7 @@ import './project.css';
 feel('light');
 const page = $('#page');
 shell('project', { talk: false });
-const talk = createTalk({ words: 'Let’s talk', href: '/contact/' });
+const talk = form(createTalk({ words: 'Let’s talk', href: '/contact/' }));
 const STRIP = () => (isPhone() ? 88 : 96); // what stays free under the wall: a line of words and the lime button
 
 // What stands next to what on a computer: one piece across the page, two, or three.

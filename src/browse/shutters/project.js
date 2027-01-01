@@ -15,6 +15,7 @@ import { handed, onLinks } from '../carry.js';
 import { STRIP, SIGN, all, between, pose, cover, go as away } from './go.js';
 import { feel } from '../../spring.js';
 import { createTalk } from '../../talk-button.js';
+import { form } from '../form.js';
 import '../../talk-looks.css';
 import './shutters.css';
 import './project.css';
@@ -22,7 +23,7 @@ import './project.css';
 feel('heavy');
 const page = $('#page');
 shell('project', { talk: false });
-const dawn = sky(), talk = createTalk({ words: 'Let’s talk', href: '/contact/' });
+const dawn = sky(), talk = form(createTalk({ words: 'Let’s talk', href: '/contact/' }));
 const signs = () => (isPhone() ? { max: 30, pad: 14, hold: 50 } : { max: 58, pad: 22, hold: 84 });
 
 const front = (cls = '') => `<div class="front ${cls}"><div class="front__in"></div><div class="front__dim"></div></div>`;

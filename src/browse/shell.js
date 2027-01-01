@@ -1,7 +1,8 @@
 // Header, foot and lime button, standing in for the ones each version of the site will bring.
 import { make } from './kit.js';
 import { talkButton } from './talk.js';
-import { SOLUTIONS, talkTo } from './content.js';
+import { openTalk } from '../talk/index.js';
+import { talkTo } from './content.js';
 import './kit.css';
 
 const NAV = [['solutions', 'Solutions'], ['work', 'Work'], ['elements', 'Elements'], ['about', 'About']];
@@ -26,7 +27,7 @@ export function ours(a) {
   const m = h.match(/^\.\/\w+-(work|solutions)\.html(#[\w-]+)?$/); return m ? { page: m[1], href: h, id: '' } : null;
 }
 // The contact, Elements and About pages are other people's work and not here yet, so a press
-// says what will open instead of ending on a missing page.
+// opens the short form, or says what will open, instead of ending on a missing page.
 let note = null, gone = 0;
 function say(text) {
   note ||= document.body.appendChild(make('<p class="soon" role="status"></p>'));
@@ -38,12 +39,11 @@ addEventListener('click', (e) => {
   const h = a.getAttribute('href');
   if (h === './index.html' && parent !== window) { e.preventDefault(); return; }
   const it = ours(a); if (it?.page === 'project') { e.preventDefault(); location.href = it.href; return; }
-  if (!/^\/(contact|elements|about)\//.test(h)) return;
+  if (!/^\/(contact|elements|about)\//.test(h) || /[?&](need|side)=/.test(h) || 'talk' in a.dataset) return;
   e.preventDefault();
   if (h === '/contact/#privacy') return say('Opens “Your details” on the contact page.');
   if (!h.startsWith('/contact/')) return say(`${a.textContent.trim()} is its own page and joins later.`);
-  const need = (new URLSearchParams(h.split('?')[1]).get('need') || '').split(',').map((id) => SOLUTIONS.find((s) => s.id === id)?.name).filter(Boolean);
-  say(need.length ? `Opens the contact form with ${need.map((n) => `“${n}”`).join(', ')} already chosen.` : 'Opens the contact form.');
+  openTalk(a);
 });
 /** The strip around a design in the chooser asks which page is open and on what. */
 export function tell(page, at = '') { if (parent !== window) parent.postMessage({ page, at }, '*'); }

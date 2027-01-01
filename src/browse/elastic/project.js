@@ -15,6 +15,7 @@ import { drop, go, landing, settle } from './go.js';
 import { stack } from './stack.js';
 import { feel } from '../../spring.js';
 import { createTalk } from '../../talk-button.js';
+import { form } from '../form.js';
 import '../../talk-looks.css';
 import './elastic.css';
 import './project.css';
@@ -22,7 +23,7 @@ import './project.css';
 feel('soft');
 const page = $('#page');
 shell('project', { talk: false });
-const talk = createTalk({ words: 'Let’s talk', href: '/contact/' });
+const talk = form(createTalk({ words: 'Let’s talk', href: '/contact/' }));
 const STRIP = () => (isPhone() ? 88 : 96); // what stays free under the site: one line of words and the lime button
 
 // A long name in a few letters: what is written across the screen for each piece.

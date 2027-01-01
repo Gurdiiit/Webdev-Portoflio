@@ -7,6 +7,7 @@ import '../talk-looks.css';
 import { Spring, after, clamp, lerp } from './springs.js';
 import { make } from './kit.js';
 import { talkTo } from './content.js';
+import { form } from './form.js';
 
 const HAND = { shutters: 'heavy', dots: 'light', elastic: 'soft' };
 
@@ -16,14 +17,14 @@ export function talkButton() {
   let what = null, word = '';
   const tell = () => b.about({ word, href: talkTo(list.length ? { need: list } : what || {}) });
   tell();
-  return Object.assign(Object.create(b), {
+  return form(Object.assign(Object.create(b), {
     el: b.el, list,
     /** the word after “Let’s talk”, and what it is about right now: { need, kind, from } */
     say(w, about) { word = w || ''; what = about || null; tell(); },
     has: (id) => list.includes(id),
     take(id) { if (!list.includes(id)) list.push(id); tell(); b.count(list.length); },
     give(id) { const i = list.indexOf(id); if (i >= 0) list.splice(i, 1); tell(); b.count(list.length); },
-  });
+  }));
 }
 
 /** Send a small copy of something along an arc into the lime button, wherever that is. */

@@ -15,9 +15,10 @@ const LOGO = { 'first-light': 'breaking-line', 'both-sides': 'smooth-over-dots',
 export function contact(look, name, { delivery } = {}) {
   feel(HAND[name]);
   const main = document.querySelector('[data-talk-page]'), top = document.querySelector('[data-top]'), screen = document.getElementById('sheet');
-  // the menu's pictures are fetched when somebody comes near the header, not with the page
-  const near = () => document.documentElement.classList.add('is-near');
-  for (const e of ['pointerenter', 'touchstart', 'focusin']) top.addEventListener(e, near, { once: true, passive: true });
+  // the menu's pictures are fetched when somebody comes near the header, not with the page, and
+  // never on a phone, whose menu has none
+  const nav = top.querySelector('.top__nav'), near = () => { if (nav.offsetWidth) document.documentElement.classList.add('is-near'); };
+  for (const e of ['pointerenter', 'touchstart', 'focusin']) top.addEventListener(e, near, { passive: true });
   const menus = menu(top, { onOpen: createPanel(top).show });
   createScreen(top, screen);
   daybreakLabel(document.querySelector('[data-now]'));

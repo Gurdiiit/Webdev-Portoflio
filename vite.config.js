@@ -2,6 +2,7 @@ import { defineConfig } from 'vite';
 import { existsSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 import { talkForm } from './src/talk/build.js';
+import { contactPages } from './contact/build.js';
 
 // Set by Cloudflare while it builds; empty on a computer of ours.
 const env = process.env;
@@ -57,7 +58,7 @@ export default defineConfig(({ mode }) => ({
   base: './',
   // __LIVE__: the version visitors get, without the panel for trying accent colours
   define: { __GROUP__: mode === 'group', __LIVE__: LIVE },
-  plugins: [words, talkForm, linkPreview],
+  plugins: [words, contactPages, talkForm, linkPreview],
   build: {
     outDir: mode === 'group' ? 'dist-group' : 'dist',
     target: 'es2022',
@@ -68,7 +69,8 @@ export default defineConfig(({ mode }) => ({
       input: {
         main: 'index.html', khadi: 'khadi.html', lost: '404.html',
         ...Object.fromEntries(V2.map((n) => [n, `v2/${n}/index.html`])),
-        contact: 'contact/index.html',
+        // the contact page, once for each direction
+        ...Object.fromEntries(V2.map((n) => [`contact-${n}`, `contact/${n}/index.html`])),
       },
     },
   },

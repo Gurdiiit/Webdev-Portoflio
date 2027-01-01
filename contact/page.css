@@ -1,0 +1,25 @@
+/* What the three contact pages share. The header, its menu, the footer, the colours and the
+   typefaces are the home page's own: each page's CSS starts with src/v2/<name>/style.css.
+   The form brings its own (src/talk/page.js). */
+@layer tk.base, tk.look, tk.dress;
+
+html { overflow-x: clip; }
+body { position: relative; }
+.top.is-away:has(:focus-visible) { transform: none; }
+/* The scene stands still right under the header on a phone, so the header's own shade ends with it */
+.top::before { height: 118%; background: linear-gradient(var(--ground) 62%, color-mix(in srgb, var(--ground) 0%, transparent)); }
+/* no travelling button on this page, so the footer needs no room for it */
+.foot { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
+.foot [aria-current] { color: var(--text); }
+/* The logo and the heading come in by themselves. They wait a moment for the script, and show
+   anyway if it is late. */
+@media (scripting: enabled) { html:not(.is-dressed) .logo { visibility: hidden; animation: shows 0.01s 1.2s forwards; } }
+@keyframes shows { to { visibility: visible; } }
+
+/* the form keeps clear of the header, and stays under it and its menu */
+@layer tk.dress {
+  .tk-contact { --tk-clear: var(--top); position: relative; isolation: isolate; }
+  .tk-intro__title .letters { position: absolute; max-width: none; pointer-events: none; }
+  .tk-intro__title.is-drawn { color: transparent; }
+  @media (scripting: enabled) { html:not(.is-dressed) .tk-intro__title { visibility: hidden; animation: shows 0.01s 1.2s forwards; } }
+}

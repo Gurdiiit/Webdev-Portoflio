@@ -113,7 +113,7 @@
 @layer tk.base {
   .tk-keys { display: grid; gap: 14px; }
   .tk-keys__side { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .tk-keys__for { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 0 2px !important; font-size: var(--tk-t-label); color: var(--tk-soft); white-space: nowrap; }
+  .tk-keys__for { grid-column: 1 / -1; display: flex; align-items: baseline; justify-content: space-between; gap: 14px; padding: 0 var(--tk-inset, 2px) !important; font-size: var(--tk-t-label); color: var(--tk-soft); white-space: nowrap; }
   .tk-keys__for b { font-weight: 560; color: var(--tk-ink); }
   @media (max-width: 409px) { .tk-keys__for span { display: none; } }
   .tk-key { width: 100%; display: grid; }

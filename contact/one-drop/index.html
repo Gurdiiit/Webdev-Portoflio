@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Contact · Daybreak Labs</title>
+  <meta name="description" content="Tell Gurdit what you need: a store, a website, business software, SEO or speed. Three answers are enough, and your message writes itself.">
+  <meta name="theme-color" content="#14161d">
+  <meta name="robots" content="noindex">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="preload" href="/src/assets/fonts/onest-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/contact/one-drop.css">
+</head>
+<body id="top">
+  <!-- The header and the footer are the ones every page has (contact/build.js), the form is
+       src/talk. Both are written in here by the build, so the page is whole before any script. -->
+  <!--header one-drop-->
+  <main class="tk tk-contact" data-talk-page>
+    <!--talk:full-->
+    <!--talk:next-->
+  </main>
+  <!--footer-->
+  <script type="module">
+    import look from '/src/talk/looks/one-drop.page.js';
+    import { contact } from '/contact/page.js';
+    contact(look, 'one-drop');
+  </script>
+</body>
+</html>

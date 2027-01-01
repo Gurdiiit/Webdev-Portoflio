@@ -74,3 +74,9 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 640; letter-spacing: -.045em
 @media (max-width: 860px) and (max-height: 600px) { .wish { height: 37px; } .wish small { display: none; } }
 /* a tablet held upright */
 @media (min-width: 600px) and (max-width: 860px) { .space { --high: clamp(60px, 8.5svh, 118px); } .wishes { gap: 10px; margin-top: 26px; } .wish { height: clamp(58px, 6.4svh, 78px); padding: 0 26px; border-radius: 34px; } .wish b { font-size: 19px; } .wish small { font-size: 14px; } .open__small { margin-top: 24px; font-size: 17px; max-width: 46ch; } .open__go { margin-top: 22px; } .dock { width: 300px; } .pick__stage { height: 62vw; } }
+/* the foot of the first screen on a computer: what we do on the left, the two ways on at the right */
+@media (min-width: 861px) {
+  .space { --high: clamp(84px, min(26svh - 55px, 12.6vw), 236px); } .wish { height: clamp(54px, 8.4svh, 78px); }
+  .open__small { position: absolute; left: var(--edge); bottom: 30px; height: 56px; width: min(58ch, 100% - 2 * var(--edge) - 400px); margin: 0; padding: 0; display: flex; align-items: center; } .open__note { bottom: 9px; }
+}
+@media (min-width: 861px) and (max-width: 1140px) { .wish { padding: 0 17px; white-space: nowrap; } .wish b { letter-spacing: -.035em; } .wish small { font-size: 12.5px; letter-spacing: -.01em; } }

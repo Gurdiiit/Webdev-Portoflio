@@ -5,6 +5,7 @@
 // Everything here falls with one gravity and lands on springs. Nothing knows how long it takes:
 // a story is a list of moments, and between them things move by themselves.
 import { clamp, mix } from '../lib/gl.js';
+import { Bounce, Ease } from '../lib/move.js';
 import { SCENES } from './scenes.js';
 
 export const G = 3200; // how fast things fall, pixels per second, per second
@@ -12,6 +13,7 @@ const SLICE = 1 / 240;
 const soft = (seconds, bounce) => { const w = (Math.PI * 2) / seconds; return [w * w, 2 * (1 - bounce) * w]; };
 const HAND = { land: soft(.46, .42), pop: soft(.34, .5), slide: soft(.62, .22), calm: soft(.34, 0), slow: soft(1.05, .12), shake: soft(.12, .7) };
 const SHAPE = ['x', 'y', 'w', 'h', 'r', 'turn'], TONE = ['dawn', 'light', 'clear', 'glow', 'ball', 'bev'];
+const IDLE = .24; // how much of the dawn is left on the horizon while the letters stand
 const FLYING = 8; // the layer of whatever is in the air
 
 // ---------------------------------------------------------------- one soft thing
@@ -184,7 +186,7 @@ export function shine(ball, bed, gel) {
 // ---------------------------------------------------------------- the whole of it
 export class Story {
   constructor({ gel, bed, bits, phone, keys, asks = [] }) {
-    Object.assign(this, { gel, bed, phone, t: 0, cues: [], phase: 'load', seen: 0, id: null, touched: false, turn: 0, down: false });
+    Object.assign(this, { gel, bed, phone, t: 0, cues: [], phase: 'load', seen: 0, id: null, touched: false, turn: 0, down: false, sun: new Bounce(0, 1.0, .30), sunX: new Ease(0, 1.1), told: 0 });
     this.ball = new Ball(gel, phone ? 40 : 64); this.play = new Play({ gel, bits, phone });
     this.keys = keys.map((el) => ({ el, id: el.dataset.wish, thing: new Thing(this.play, { bev: 13 }, { layer: 2.5 }) }));
     // the cards in Solutions are gel as well. The one that is told on the stage is not in the list
@@ -257,8 +259,17 @@ export class Story {
 
   step(dt) {
     this.t += dt; const { ball, bed, play, gel } = this; while (this.cues.length && this.cues[0].t <= this.t) this.cues.shift().fn();
-    ball.step(dt, bed); bed.step(dt, ball.state === 'bed' && ball.deep > 0 ? { x: ball.x, reach: ball.R * 1.45, deep: ball.deep } : null); play.step(dt);
+    ball.step(dt, bed); bed.step(dt, ball.state === 'bed' && ball.deep > 0 ? { x: ball.x, reach: ball.R * 1.45, deep: ball.deep } : null); play.step(dt); this.dawn(dt);
     for (const k of this.keys) k.thing.step(dt); if (this.view[1] > this.places.pick.y) for (const k of this.asks) if (k.there) k.thing.step(dt); gel.time += dt;
+  }
+  // The line on which the letters lie is the horizon. Before the drop falls there is a first light on
+  // it, and while a wish is told the sun comes up there, over the key that was pressed: a little more
+  // with every thing that arrives. Once the letters stand the light is in them.
+  dawn(dt) {
+    const { sun, sunX, places: { hero } } = this, key = this.keys.find((k) => k.on), mid = hero.x + hero.w / 2, n = this.play.things.reduce((m, t) => m + (t.on && !t.gone ? 1 : 0), 0);
+    sun.goal = this.down ? 0 : ({ load: .42 * this.seen, fall: .62, jump: .55, scene: 1, gather: .45, idle: IDLE })[this.phase] || 0; if (n > this.told && this.phase === 'scene') sun.v += 1.3; this.told = n; sun.step(dt);
+    sunX.goal = (this.phase === 'load' || this.phase === 'fall' ? this.ball.x : key ? mid + (key.thing.goal.x - mid) * .55 : mid) || mid; if (!sunX.x) sunX.set(sunX.goal); sunX.step(dt);
+    this.gel.dawn = { x: sunX.x, y: hero.floor + 5, w: hero.w * (this.phone ? .95 : .62), h: hero.h * (this.phone ? 1.2 : 1.1), on: Math.max(0, sun.x) };
   }
   draw() {
     const { ball, bed, play, gel } = this; ball.draw(); play.draw(); const r = this.play.room || this.places.hero; gel.sky = [r.x, r.floor - r.h, r.w, r.h];

@@ -15,6 +15,8 @@
 :where(h1, h2, h3, h4, h5, h6, p, ul, ol, dl, dd, figure, blockquote, fieldset) { margin: 0; padding: 0; border: 0; font-size: inherit; font-weight: inherit; }
 :where(ul, ol) { list-style: none; }
 :where(button, input, select, textarea) { font: inherit; color: inherit; letter-spacing: inherit; margin: 0; }
+/* Safari's own colour for these hints is too pale to read */
+::placeholder { color: color-mix(in srgb, currentColor 66%, transparent); opacity: 1; }
 :where(button) { border: 0; padding: 0; background: none; cursor: pointer; text-align: center; }
 :where(a) { color: inherit; text-decoration: none; }
 :where(img, svg) { display: block; }

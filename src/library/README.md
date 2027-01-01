@@ -64,6 +64,10 @@ export default {
 - The stage stands in for a window. Write `@container stage (min-width: 750px)` where you would
   write `@media`, and `cqw` / `cqh` for `vw` / `vh`. That is what makes the edge work that people
   drag from computer to phone width.
+- Write `position: absolute` where you would write `position: fixed`. Safari paints a fixed part
+  under everything that moves on a stage, so an open menu could not be seen. And give a drawing in
+  a grid `position: absolute` with its `grid-area` instead of `height: 100%`, which Safari measures
+  against the whole grid.
 - `start(c)` runs when it is put up. Use what `c` offers instead of page-wide listeners, and
   everything is cleaned up by itself when the element is taken down again:
 
@@ -136,8 +140,9 @@ How a look begins depends on how somebody gets there. It is settled once, in `lo
 ## Rules worth keeping
 
 - **Never change an `id`** once the page is public. Other pages and shared links point to it.
-- **Few at a time.** No more than 7 elements stand at once on a phone and 16 on a computer. That
-  limit (`keepNear` in `page.js`) is what keeps the page from running a phone out of memory.
+- **Few at a time.** What is on the screen always stands, and so do the next two. Beyond that no
+  more than 7 elements stand at once on a phone and 16 on a computer (`near.js`, `keepNear` in
+  `page.js`). That limit keeps the page from running a phone out of memory.
 - **Nothing made up.** No star ratings, review counts or customer names for a real store, and no
   offers that look like a real store's. The project's name is the only credit.
 - **No project status** ("live", "concept") anywhere.

@@ -1,6 +1,7 @@
 // The Elements page at work: puts elements up as they come near, the tray at the foot of the
 // screen, the search, the store filter, the store tabs, the edge to drag, and the addresses.
 import { raise, lower, isUp, inUse, howMany } from './stage.js';
+import { surplus } from './near.js';
 import { Spring } from '../spring.js';
 import { WORDS } from './markup.js';
 
@@ -12,18 +13,21 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)');
    Near the screen they are up, far from it they are down. A phone runs out of memory long
    before it runs out of page, so there is also a limit to how many stand at once. */
 export function keepNear(stages) {
-  const most = () => (wide.matches ? 16 : 7);
-  const from = (s) => { const r = s.getBoundingClientRect(); return Math.abs(r.top + r.height / 2 - innerHeight / 2); };
+  const shown = new Set(); // on the screen, or just about to be
+  let was = scrollY, way = 1;
+  const off = (s) => { const r = s.getBoundingClientRect(); return r.top + r.height / 2 - innerHeight / 2; };
   const trim = () => {
-    const over = howMany() - most();
-    if (over <= 0) return;
-    stages.filter((s) => isUp(s) && !inUse(s)).sort((a, b) => from(b) - from(a)).slice(0, over).forEach(lower);
+    if (scrollY !== was) { way = scrollY > was ? 1 : -1; was = scrollY; }
+    const most = wide.matches ? 16 : 7;
+    if (howMany() <= most) return;
+    for (const { s } of surplus(stages.filter(isUp).map((s) => ({ s, off: off(s), shown: shown.has(s), used: inUse(s) })), most, way)) lower(s);
   };
+  const on = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) { shown.add(e.target); raise(e.target); } else shown.delete(e.target); trim(); }, { rootMargin: '12% 0px' });
   const near = new IntersectionObserver((list) => { for (const e of list) if (e.isIntersecting) raise(e.target); trim(); }, { rootMargin: '45% 0px' });
   const far = new IntersectionObserver((list) => { for (const e of list) if (!e.isIntersecting && !inUse(e.target)) lower(e.target); }, { rootMargin: '120% 0px' });
-  for (const s of stages) { near.observe(s); far.observe(s); }
+  for (const s of stages) { on.observe(s); near.observe(s); far.observe(s); }
   // coming back from another tab on a phone, whatever is on the screen is put up again
-  document.addEventListener('visibilitychange', () => { if (!document.hidden) for (const s of stages) if (from(s) < innerHeight) raise(s); });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) for (const s of stages) if (shown.has(s)) raise(s); });
 }
 
 /* ---------- words and stages come up as they are scrolled to ---------- */

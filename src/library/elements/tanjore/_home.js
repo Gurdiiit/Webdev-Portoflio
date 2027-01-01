@@ -14,7 +14,7 @@ export const food = html`<section class="food"><h4 class="serif">Podi. Chettinad
 export const homeCss = css`
 .hero { position: relative; height: 510px; }
 .copy { position: absolute; left: 9%; top: 48px; width: 440px; }
-.copy h4, .food h4, .again h4 { font-size: 58px; } .copy h4 em { display: block; }
+.copy h4, .food h4, .again h4 { font-size: 58px; } .copy h4 { white-space: nowrap; } .copy h4 em { display: block; }
 .copy > p { margin: 22px 0 28px; max-width: 25em; color: var(--muted); font-size: 16.5px; }
 .row { display: flex; align-items: center; gap: 26px; padding-left: 8px; }
 .big { height: 52px; font-size: 14.5px; }
@@ -26,7 +26,7 @@ export const homeCss = css`
 .again { display: grid; grid-template-columns: 1.1fr 1fr; gap: 50px; align-items: center; padding: 56px 9% 130px; } .again > img { width: 100%; border-radius: 34px 90px 34px 34px; } .again p { margin: 14px 0 26px; color: var(--muted); max-width: 24em; font-size: 16px; }
 @container stage (max-width: 749px) {
   .hero { height: auto; padding: 14px 18px 30px; }
-  .copy { position: static; width: auto; } .copy h4 { font-size: 35px; } .copy > p { margin: 14px 0 20px; font-size: 15px; } .row { flex-wrap: wrap; gap: 14px 12px; padding-left: 6px; } .big { height: 46px; padding: 0 16px 0 24px; font-size: 13.5px; } .copy small { margin-top: 20px; font-size: 12px; }
+  .copy { position: static; width: auto; } .copy h4 { font-size: 35px; white-space: normal; } .copy > p { margin: 14px 0 20px; font-size: 15px; } .row { flex-wrap: wrap; gap: 14px 12px; padding-left: 6px; } .big { height: 46px; padding: 0 16px 0 24px; font-size: 13.5px; } .copy small { margin-top: 20px; font-size: 12px; }
   .plate { position: relative; inset: auto; right: auto; top: auto; width: 100%; height: 240px; margin-top: 24px; border-width: 5px; border-radius: 84px 34px 70px 34px; } .table { right: 4px; top: auto; bottom: 10px; width: 132px; padding: 6px 6px 10px; border-radius: 22px; } .table img { height: 80px; border-radius: 16px 16px 6px 6px; } .table figcaption { font-size: 16px; margin-top: 7px; }
   .food { padding: 26px 18px 0; } .food h4, .again h4 { font-size: 34px; } .three { grid-template-columns: 1fr; gap: 12px; } .three img { aspect-ratio: 2.1; }
   .again { grid-template-columns: 1fr; gap: 22px; padding: 30px 18px 120px; }

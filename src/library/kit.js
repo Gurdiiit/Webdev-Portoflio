@@ -18,6 +18,9 @@ export const adapt = (text) => text
   .replace(/@media\s*([^{]*)\{/g, (whole, when) => (/(min|max)-(width|height)/.test(when) && !/hover|prefers/.test(when) ? `@container stage ${when}{` : whole))
   .replace(/(\d)(?:s|d|l)?vw\b/g, '$1cqw').replace(/(\d)(?:s|d|l)?vh\b/g, '$1cqh')
   .replace(/:root\b/g, ':host')
+  // what stays fixed to the window stays fixed to the stage; "fixed" itself Safari paints under
+  // everything that moves there, so an open menu could not be seen
+  .replace(/position:\s*fixed/g, 'position:absolute')
   // so an element can be shown pressed or hovered while it plays by itself
   .replace(/:hover\b/g, ':is(:hover,.is-over)').replace(/:active\b/g, ':is(:active,.is-down)');
 

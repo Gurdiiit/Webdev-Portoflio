@@ -46,7 +46,7 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em
 .open h1 .letters { position: absolute; max-width: none; pointer-events: none; }
 .open__small { margin-top: 22px; max-width: 56ch; font-size: clamp(15.5px, 1.18vw, 18px); line-height: 1.5; color: var(--soft); text-wrap: pretty; }
 .open__talk { display: block; width: 148px; height: 49px; margin-top: 33px; }
-.open__small, .cue { opacity: 0; transform: translateY(14px); transition: opacity .5s, transform .7s var(--settle); } .is-awake .open__small, .is-awake .cue { opacity: 1; transform: none; }
+.open__small, .cue { opacity: 0; transform: translateY(14px); transition: opacity .5s, transform .7s var(--settle); } .is-awake .open__small, .is-awake .cue { opacity: 1; transform: none; } .is-arriving :is(.open__small, .cue) { transition-duration: .22s, .34s; }
 .cue { position: absolute; left: 0; right: 0; width: max-content; margin: 0 auto; bottom: calc(100lvh - 100svh + 14px); font-size: 14px; color: var(--text); padding: 9px 15px 10px; border-radius: 9px; background: #0c0f16d9; } .cue::after { content: ''; position: absolute; inset: -8px; } 
 :is(.is-walking, .is-flying) .cue { opacity: 0; transform: translateY(10px); pointer-events: none; }
 

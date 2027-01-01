@@ -17,6 +17,7 @@ const phone = matchMedia('(max-width: 860px), (pointer: coarse) and (max-width: 
 const pics = import.meta.glob('../city/plates/*.webp', { eager: true, query: '?url', import: 'default' });
 
 const hero = $('[data-hero]'), stage = $('.stage', hero), canvas = $('[data-city]'), work = $('.work'), top = $('[data-top]');
+const QUICK = root.classList.contains('is-arriving'); // from another page of this site: no opening, the city just comes up
 const WALK = phone ? 2.6 : 3.8; // how many screens the journey is long
 root.style.setProperty('--walk', `${WALK * 100}vh`);
 $$('.job').forEach((j, i) => j.style.setProperty('--i', i));
@@ -33,7 +34,7 @@ function measure() {
 let streets = null;
 const firstTiles = $$('.job__pic img').slice(0, phone ? 3 : 4); let ripe = false;
 let story = null, city = null, letters = null;
-const talk = createTalk(), mark = headerLogo($('.logo'), 'breaking-line', { still: FILM });
+const talk = createTalk(), mark = headerLogo($('.logo'), 'breaking-line', { still: FILM || QUICK });
 
 try { city = new City(canvas, { phone, size: phone ? '-s' : '' }); } catch { still(); }
 // A device that can't draw in 3D gets the same page with pictures: the sleeping city, the nine models, the morning street.
@@ -80,9 +81,11 @@ function frame(dt, y) {
   if (story) {
     const walking = y < page.edge + page.h * .1;
     if (walking || !story.settled) {
-      story.step(dt, reached(y)); const f = story.stop === 0 && !story.atHome; if (f !== flying) { flying = f; root.classList.toggle('is-flying', f); } // on the way back the words wait until the camera is home
+      // somebody who flicks on past the city doesn't wait for the camera: it hurries, and once the city is nearly out of sight it has landed
+      const far = (y - page.edge) / page.h; for (let n = walking ? 1 : far > .7 ? 900 : 4; n > 0 && (walking || !story.settled); n--) story.step(walking ? dt : 1 / 60, reached(y));
+      const f = story.stop === 0 && !story.atHome; if (f !== flying) { flying = f; root.classList.toggle('is-flying', f); } // on the way back the words wait until the camera is home
       if (pointer && story.stop === 0 && mouse) { const p = city.back && city.under(pointer[0], pointer[1], .35); if (p && Math.abs(p[0]) < 9 && Math.abs(p[2]) < 9) { city.shine(p[0], p[2], 1.3, .85); city.push(p[0], p[2], .8, -dt * 9); } }
-      const there = story.settled && ripe; // never let go before the real pictures are in
+      const there = story.settled && (ripe || far > .7); // while anybody looks: never let go before the real pictures are in
       if (there !== landed) land(there);
       if (!landed) { city.draw(); nameThem(); if (!shown) { shown = true; canvas.classList.add('is-on'); } }
       const to = dots[clamp(story.stop, 1, 6) - 1]?.offsetLeft || 0, g = story.stop >= 6 && !phone ? line.clientWidth - 10 : to; beadX.v += ((g - beadX.x) * 120 - beadX.v * 16) * Math.min(dt, .03); beadX.x += beadX.v * Math.min(dt, .03); bead.style.transform = `translate3d(${beadX.x.toFixed(1)}px,0,0) scale(${(1 + Math.min(.7, Math.abs(beadX.v) / 900)).toFixed(3)},${(1 / (1 + Math.min(.7, Math.abs(beadX.v) / 900))).toFixed(3)})`;
@@ -97,12 +100,12 @@ function land(on) {
 }
 
 // ---------------------------------------------------------------- the opening, second by second
-const T0 = { load: 0, t: 0 };
+const T0 = { load: 0, t: 0, quick: QUICK };
 function opening(dt) { // returns nothing; runs until the headline stands
-  if (!story) return; T0.t += dt;
-  const most = T0.load >= 1 ? 1 : .30 + .45 * T0.load; story.rise = Math.min(most, story.rise + dt / 1.9);
+  if (!story) return; T0.t += dt; if (!awake && scrollY > page.h * .8) { T0.words = -9; T0.quick = true; } // already further down: nothing waits for a scene nobody sees
+  const most = T0.load >= 1 ? 1 : .30 + .45 * T0.load; story.rise = Math.min(most, story.rise + dt / (T0.quick ? .5 : 1.9));
   if (!T0.words && story.rise > .42) T0.words = T0.t;
-  if (T0.words) { const t = clamp((T0.t - T0.words) / 1.25); letters.set(t); if (t > .72 && !awake) { awake = true; root.classList.add('is-awake'); talk.enter(); mark.arrive(); } if (t >= 1 && !mouse && letters.canvas.isConnected) { $('[data-title]').style.setProperty('--ink', 1); letters.canvas.remove(); } }
+  if (T0.words) { const t = clamp((T0.t - T0.words) / 1.25); letters.set(t); if (t > .72 && !awake) { awake = true; root.classList.add('is-awake'); talk.enter(); if (!QUICK) mark.arrive(); } if (t >= 1 && !mouse && letters.canvas.isConnected) { $('[data-title]').style.setProperty('--ink', 1); letters.canvas.remove(); } }
   if (!story.start && story.rise > .8 && awake) { story.start = story.time; if (!FILM) setTimeout(() => (BARE ? Promise.resolve() : city.furnish(() => { for (const o of Object.values(story.out)) o.set(0); })).catch(() => {}).then(further), 500); } // the products are fetched while the headline is read
 }
 
@@ -119,6 +122,7 @@ async function further() {
 async function begin() {
   await document.fonts.load('560 40px "DL Wide"');
   letters = new Letters($('[data-title]'), { reach: Math.max(80, innerWidth * .07) });
+  if (QUICK) T0.words = -9; // the headline is there at once
   if (city) { story = new Story(city, { phone }); story.said = say; story.home = () => talk.knock(4); story.corner = () => { if (!talk.place) return null; const r = talk.rect(); return city.back && city.under(r.left + r.width / 2, r.top + r.height / 2, .4); }; work.classList.add('is-waiting'); }
   if (!phone) $$('.solve__col ul').forEach((u) => { u.dataset.talkClear = ''; }); // with three columns of cards the button would lie on the third
   page.vh = innerHeight; measure();
@@ -156,7 +160,7 @@ async function begin() {
   let last = performance.now();
   const loop = (now) => {
     const dt = clamp((now - last) / 1000, 0, .05); glide?.raf(now);
-    if (city?.ready !== false) { opening(dt); frame(dt, scrollY); if (city && shown && (!landed || (streets && streets.busy)) && city.pace.frame((now - last) / 1000)) city.resize(); }
+    if (!awake) opening(0); if (city?.ready !== false) { opening(dt); frame(dt, scrollY); if (city && shown && (!landed || (streets && streets.busy)) && city.pace.frame((now - last) / 1000)) city.resize(); }
     last = now; requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);

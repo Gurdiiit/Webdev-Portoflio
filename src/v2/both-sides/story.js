@@ -81,6 +81,11 @@ export class Story {
       w.sizing = true; this.shoreAt = this.time + 2.2;
     }
   }
+  // the short way in: the wall stands, and one quick wave turns the picture up
+  stood() {
+    const { wall: w, boards: b } = this, h = b.bare.slice(); this.opened = this.turned = 1; this.go0 = this.time - 9; w.one = null; w.size.fill(1); w.sizeTo.fill(1); w.sizeAt.fill(-1); w.show(b.bare); w.packed = false; this.look.glow.set(.7).goal = 1; this.look.ring.set(.7).goal = 1;
+    for (let i = 0; i < w.N; i++) if (this.front(i, w.px(i), w.py(i), this.time)) for (let c = i * 4; c < i * 4 + 4; c++) h[c] = b.still[c]; const [x, y] = b.at(b.pw * .6, b.ph / 2); w.into(h, { x, y, speed: 430, jitter: .06 }); this.shoreAt = this.time + 1;
+  }
   // at rest the wall is half turned: the picture on one side, bare metal on the other, and a
   // shoreline between them that never quite settles
   front(i, x, y, t) { const X0 = this.phone ? 0 : -4, s = this.phone ? this.boards.at(0, 53)[1] - y : x - X0, wide = this.phone ? 11 : 17, r = this.wall.r[i];
@@ -191,7 +196,7 @@ export class Story {
   }
   lay6() {
     const { wall: w, boards: b, look, cell } = this; if (!this.rects) return;
-    if (!this.laid && this.since > .05 && this.through >= 1) {
+    if (!this.laid && this.since > .05 && this.through >= 1 && w.less) {
       this.laid = true; this.laidAt = this.time; const board = w.board();
       w.rects = Array.from({ length: 6 }, (_, i) => { const r = this.rects[i]; if (!r) return [1e6, 1e6, 1e6 + 1, 1e6 + 1]; const [x, y, a, c] = r; return [-(x + a - w.w / 2) / cell, (w.h / 2 - y - c) / cell, -(x - w.w / 2) / cell, (w.h / 2 - y) / cell]; });
       w.fits = this.rects.map(([, , a, c]) => { const k = a / c / 1.6; return k > 1 ? [1, 1 / k, 0, 0] : [k, 1, (1 - k) / 2, 0]; }); while (w.fits.length < 6) w.fits.push([1, 1, 0, 0]); // as the tile itself crops it

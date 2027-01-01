@@ -90,6 +90,7 @@ export class Ball {
   gave() { if (!this.parts) return; this.left++; this.vq += 2.2; this.full = Math.max(0, 1 - this.left / this.parts); if (this.left >= this.parts) this.parts = 0; }
   took() { this.full = Math.min(1, this.full + this.each); this.vq += 2.4; }
   step(dt, bed) {
+    if (!(dt > 0)) return; // two frames can carry the same time
     const n = Math.max(1, Math.round(dt / SLICE)), h = dt / n; this.t += dt; if (this.state === 'off' && this.size < .01) return;
     for (let i = 0; i < n; i++) {
       this.size += (this.full - this.size) * (1 - Math.exp(-h / .06)); const R = this.R * this.size; let goal = 0;
@@ -104,7 +105,7 @@ export class Ball {
           F = Math.max(0, (G / (this.R * .95)) * pen + 3 * this.vy); if (pen > most) { const up = pen - most; this.y -= up; if (this.vy > 0) { this.vq -= clamp(this.vy / 170, 0, 7); this.vy *= -.12; } this.vy = Math.min(this.vy, -Math.min(1050, up / h * .5)); }
         } else if (pen < -3) this.air = true;
         const breath = this.calm > .6 ? .10 * Math.sin(this.t * 1.55) : 0; this.vy += (G * (1 + this.push + breath) - F) * h; this.y += this.vy * h; this.deep = this.leap ? 0 : Math.max(0, pen);
-        const aim = this.to ?? this.home, v0 = this.vx; this.vx += clamp((aim - this.x) * 34, -5200, 5200) * h - this.vx * 7.5 * h; this.x += this.vx * h; if (!this.air) this.vq += clamp((this.vx - v0) / h / 2600, -1, 1) * 0;
+        const aim = this.to ?? this.home; this.vx += clamp((aim - this.x) * 34, -5200, 5200) * h - this.vx * 7.5 * h; this.x += this.vx * h;
         goal = this.air ? clamp(Math.abs(this.vy) / 3600, 0, .24) : -clamp(F / G * .055, 0, .26); this.calm = !this.air && Math.abs(this.vy) < 60 && Math.abs(this.vx) < 40 ? this.calm + h : 0;
       }
       this.vq += ((goal - this.q) * 420 - this.vq * 10) * h; this.q = clamp(this.q + this.vq * h, -.52, .5);
@@ -215,6 +216,12 @@ export class Story {
   open(load, dt) {
     if (this.phase !== 'load') return; this.seen = Math.min(load, this.seen + dt / .95); const k = this.seen, { ball, bed } = this; ball.hang(ball.home, 1 - (1 - k) ** 2);
     if (k >= 1) { this.phase = 'fall'; ball.fall(); ball.onhit = (n) => { if (n === 1) bed.stand(1, ball.x, 2100); if (n === 2) this.splash(); }; }
+  }
+  // the short way in: the letters stand, the keys are in their places, and the drop comes down once more
+  stood() {
+    const { ball, bed } = this; this.seen = 1; this.phase = 'idle'; this.sun.set(IDLE); bed.stand(1, ball.home, 1e5); for (let i = 0; i < 90; i++) bed.step(1 / 60, null);
+    for (const k of this.keys) { const t = k.thing; k.there = true; k.el.classList.add('is-there'); t.air = null; t.on = 1; t.age = 0; Object.assign(t.now, t.goal); t.knock(-3); }
+    Object.assign(ball, { x: ball.home, y: bed.surface(ball.home) - ball.R * 1.7, full: 1, size: 1 }); ball.fall(); ball.onhit = null; this.onawake?.({ x: 0, y: -1e5, size: 0 }); this.after(4.2, () => this.self());
   }
   // the wishes come out of the second landing, the nearest first, and with them the lime button
   splash() {

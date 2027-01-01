@@ -41,7 +41,7 @@ export default () => `${header({ mark: logo, name: '', models: (id) => `/src/v2/
 <section class="path" id="path" aria-labelledby="path-h">
   <header class="head"><h2 id="path-h">${HEADS.path[0]}</h2><div class="path__side"><p>${HEADS.path[1]}</p><span class="dock path__talk" data-talk-dock></span></div></header>
   <ol class="path__stops" data-path-stops>${PATH.map(([id, n, l]) => `<li data-path="${id}"><i class="dent" aria-hidden="true"></i><b>${n}</b><small>${l}</small></li>`).join('')}</ol><i class="hopper" data-hopper aria-hidden="true"></i>
-  <p class="path__after"><a href="/solutions/#dashboard">${HEADS.after}</a></p>
+  <p class="path__after" data-talk-clear><a href="/solutions/#dashboard">${HEADS.after}</a></p>
 </section>
 <section class="end" id="end" aria-labelledby="end-h" data-end>
   <canvas class="bed" data-end-bed aria-hidden="true"></canvas>

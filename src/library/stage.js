@@ -63,9 +63,13 @@ export async function raise(stage) {
     const host = document.createElement('div'), root = host.attachShadow({ mode: 'open' });
     host.className = 'lb-host';
     const c = context(act, host, root);
+    const of = project(key.split('/')[0])?.name;
     const inside = typeof piece.html === 'function' ? piece.html(c) : piece.html;
     root.innerHTML = `<div class="lb-room"><div class="all ${piece.store?.cls ?? ''}${piece.middle ? ' middle' : ''}">${inside}</div></div>`;
-    for (const h of root.querySelectorAll('h1, h2, h3, h4, h5, h6')) h.setAttribute('role', 'presentation'); // a headline of the store's, not one of the page it is shown on
+    // a headline of the store's is not one of the page it is shown on, also when it is written later
+    const quiet = () => root.querySelectorAll(':is(h1, h2, h3, h4, h5, h6):not([role])').forEach((h) => h.setAttribute('role', 'presentation')), watch = new MutationObserver(quiet);
+    quiet(); watch.observe(root, { childList: true, subtree: true }); stop.signal.addEventListener('abort', () => watch.disconnect(), { once: true });
+    for (const n of root.querySelectorAll('nav[aria-label]')) n.setAttribute('aria-label', `${n.getAttribute('aria-label')}, ${of}`); // five menus that are all called "Main" can't be told apart
     dress(root, [base, ...(piece.store?.css ? [piece.store.css] : []), ...(piece.css ? [piece.css] : [])]);
     c.box = root.querySelector('.lb-room');
     if (piece.ground) stage.style.setProperty('--ground', piece.ground);
@@ -73,7 +77,7 @@ export async function raise(stage) {
     act.host = host;
     eyes.observe(stage);
     piece.start?.(c);
-    basics(c, project(key.split('/')[0])?.name); // last, so that it knows which presses were answered
+    basics(c, of); // last, so that it knows which presses were answered
     // it fades up once its pictures are there, and never waits long for them
     const soon = [...root.querySelectorAll('img')].filter((i) => i.loading !== 'lazy').map((i) => i.decode().catch(() => {}));
     await Promise.race([Promise.all(soon), new Promise((go) => setTimeout(go, 350))]);

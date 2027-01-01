@@ -14,7 +14,7 @@ export const cardCss = css`
 .info { display: flex; flex-direction: column; gap: 4px; flex: 1; padding: 13px 14px 14px; font-size: 13px; color: var(--muted); } .info h4 { color: var(--ink); font-size: 17px; font-weight: 600; line-height: 1.2; } .info b { color: var(--ink); font-weight: 500; } .cost b { font-size: 16px; font-weight: 600; }
 dl { display: grid; grid-template-columns: repeat(3, 1fr); margin: 6px 0 5px; padding: 7px 0; border: 1px solid var(--line); border-width: 1px 0; } dl div + div { padding-left: 11px; border-left: 1px solid var(--line); } dt { font-size: 12px; line-height: 1.3; } dd { color: var(--ink); font-size: 14px; font-weight: 500; line-height: 1.3; } dd i { color: var(--muted); font-size: 11px; font-style: normal; }
 .add { display: flex; align-items: center; justify-content: center; gap: 9px; width: 100%; height: 44px; margin-top: auto; border-radius: 14px; font-size: 14px; font-weight: 600; } .add[disabled] { border: 1px solid var(--line); color: var(--muted); cursor: default; }
-.add .i { transition: transform .5s var(--e); } .is-in .i { transform: rotate(180deg); }
+.add .i { flex: none; transition: transform .5s var(--e); } .is-in .i { transform: rotate(180deg); }
 `;
 export const adds = (c, onAdd) => c.press('[data-add]', (b) => {
   const t = b.querySelector('span');

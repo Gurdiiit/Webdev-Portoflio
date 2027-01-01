@@ -9,6 +9,7 @@ export const cardCss = css`
 .card b { display: block; margin-bottom: 8px; color: var(--red); font-size: 13.5px; font-weight: 600; } .card a { display: flex; align-items: center; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid var(--line); font-size: 15px; font-weight: 500; transition: color .2s; } .card a svg { transition: transform .45s var(--e); } .card a:is(:hover, .is-over) { color: var(--red); } .card a:is(:hover, .is-over) svg { transform: translateX(5px); }
 .card img:not(.kolam) { width: 100%; height: 150px; object-fit: cover; border-radius: 22px; } .card figcaption { margin-top: 9px; color: var(--muted); font-size: 12.5px; } .card .kolam { position: absolute; right: -26px; top: -26px; width: 96px; opacity: .5; }
 @container stage (max-width: 749px) { .card { grid-template-columns: 1fr 1fr; gap: 16px; padding: 18px 16px 20px; border-radius: 26px; } .card figure, .card .kolam { display: none; } .card a { padding: 11px 0; font-size: 13px; } .card b { font-size: 12.5px; } .card a svg { width: 15px; } }
+@container stage (max-width: 345px) { .card { gap: 14px; padding: 18px 13px 20px; } .card a { font-size: 12.5px; } .card a svg { width: 13px; } }
 `;
 // the card swings down from the button on a spring, and folds back up
 export const hang = (c) => {

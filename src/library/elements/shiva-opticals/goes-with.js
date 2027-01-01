@@ -5,7 +5,7 @@ import store, { ic } from './_store.js';
 import { SHELF } from './_home.js';
 
 const cost = (f) => `₹${f.price.toLocaleString('en-IN')}`, by = (id) => SHELF.find((f) => f.id === id), KEEP = 2;
-const small = (f) => html`<li data-id="${f.id}"><button data-open="${f.id}" aria-label="${f.brand} ${f.model}, ${f.colour}"><span class="tile"><img src="${pic(f.pic)}" alt=""></span><strong>${f.brand}</strong><small>${f.model}</small><b>${cost(f)}</b></button></li>`;
+const small = (f) => html`<li data-id="${f.id}"><button data-open="${f.id}"><span class="tile"><img src="${pic(f.pic)}" alt="${f.colour}"></span> <strong>${f.brand}</strong> <small>${f.model}</small> <b>${cost(f)}</b></button></li>`;
 export default {
   store,
   css: css`

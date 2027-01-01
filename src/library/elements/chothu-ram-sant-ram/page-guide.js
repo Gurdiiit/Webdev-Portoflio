@@ -29,7 +29,8 @@ export default {
 @container stage (max-width: 749px) {
   .sheet2 { inset: 78px 0 0; padding: 14px 12px; } .sheet2 h4 { font-size: 26px; margin-bottom: 11px; } .tls { grid-template-columns: repeat(2, 1fr); gap: 8px; } .tl:nth-child(n + 5) { display: none; } .face { height: 104px; margin-bottom: 8px; } .ins { width: 76px; height: 76px; } .plus { right: 11px; top: 11px; } .one { grid-template-columns: 1fr; gap: 14px; } .one figure { height: 148px; } .one .ins { width: 120px; height: 120px; } .one h4 { font-size: 22px; margin-bottom: 10px; } .rq { padding: 12px 13px; gap: 10px; } .rq em { white-space: nowrap; }
   .where { left: 10px; right: 166px; bottom: 12px; gap: 0; padding: 4px; } .where button { flex: 1; padding: 0 4px; font-size: 12px; line-height: 1.15; } .long { display: none; } .short { display: inline; } .dock button { width: 44px; } .tab { bottom: 78px; height: 50px; } .gd { right: 36px; left: 10px; bottom: 66px; justify-content: flex-end; } .gd img { width: 116px; } .bb { flex: 1; width: auto; max-width: 240px; margin-bottom: 30px; } .bb > p { font-size: 13.5px; }
-}`,
+}
+@container stage (max-width: 345px) { .where { right: 118px; } .dock .wa { display: none; } }`,
   html: html`<section class="sheet2 is-on" data-page="catalogue"><p class="eye">Specification first</p><h4>Product catalogue</h4><div class="tls">${TOOLS.map(tile).join('')}</div></section>
 <section class="sheet2" data-page="product"><div class="one"><figure>${TOOLS[3].art()}</figure><div><p class="eye">Drilling inserts</p><h4>${TOOL.name}</h4>${facts}</div></div></section>
 <section class="sheet2" data-page="account"><p class="eye">Your requests</p><h4>Enquiries</h4><div class="rq glass"><span>CRSR-1048<small>2 tools, sent today</small></span><em>Under review</em></div><div class="rq glass"><span>CRSR-1031<small>1 tool, sent last week</small></span><em>Quote shared</em></div></section>

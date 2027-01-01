@@ -4,11 +4,13 @@
 import { WORK, WORK_PAGE as T, SOLUTIONS, talkTo } from '../content.js';
 import { Spring, after, every, clamp, FEEL } from '../springs.js';
 import { letters, make, esc, $, $$, onWidth, watch, isPhone, touch, brand } from '../kit.js';
-import { shell } from '../shell.js';
+import { shell, ours } from '../shell.js';
+import { onLinks, handed } from '../carry.js';
 import { pane } from '../pane.js';
 import { still } from '../parts/stills.js';
 import { wall } from './wall.js';
 import { plate } from './plate.js';
+import { go, landing } from './go.js';
 import './dots.css';
 
 const page = $('#page'), names = [...WORK.map((w) => w.word), T.yours.word];
@@ -21,6 +23,7 @@ page.innerHTML = `
   </section>
   <section class="after"><p>${T.end.text}</p><a class="plate" href="./dots-solutions.html"><span>${T.end.link}</span></a></section>`;
 const { talk } = shell('work');
+onLinks(ours, (it, e, a) => go(it, a, e, { talk }));
 
 const scr = $('.scr'), inn = $('.scr__in'), sides = $('.sides'), say = $('.info__say'), open = $('.open'), like = $('.like'), field = $('.scr__field'), dials = $$('.dial');
 const W = wall(scr, { cell: isPhone() ? 7 : 9 });
@@ -123,5 +126,9 @@ scr.addEventListener('click', (e) => { if (cur >= 6 || cur < 0 || (W && W.turnin
 let seen = true; watch(scr, (e) => { seen = e.isIntersecting; const p = panes[cur]; if (!p) return; if (seen) p.play(); else p.rest(); }, { from: 0.3 });
 onWidth(() => { if (W) W.size(); talk.update(); });
 // the lime button is a disc of the wall that came loose: it drops into its place among the keys
-letters(() => { if (W) W.size(); choose(0); talk.update(); after(1, () => { const r = scr.getBoundingClientRect(); talk.enter({ x: r.right - 46, y: r.bottom - 40, size: 20, turn: true }); }); }, () => talk.update());
+letters(() => {
+  if (W) W.size(); choose(Math.max(0, WORK.findIndex((w) => w.id === handed?.id))); talk.update();
+  if (landing) after(0.08, landing.open);
+  if (handed?.lime) talk.enter(handed.lime); else after(1, () => { const r = scr.getBoundingClientRect(); talk.enter({ x: r.right - 46, y: r.bottom - 40, size: 20, turn: true }); });
+}, () => talk.update());
 window.__work = { choose, panes, W };

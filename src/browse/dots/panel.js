@@ -8,10 +8,9 @@ import { SIDES } from '../project/words.js';
 import { wall, PAGE } from './wall.js';
 import { plate } from './plate.js';
 import { write } from './settle.js';
-import { plain, behindOf } from './spell.js';
+import { CELL, plain, behindOf } from './spell.js';
 import { BACKS } from './backs.js';
 
-export const CELL = () => (isPhone() ? 6 : 10);
 const WIDE = 0.62; // seconds for a turn to cross a panel from corner to corner
 const NEED = { 'product-card': 556, garland: 510 }; // how high a piece has to be to be understood, where the usual 408 is not enough
 // A phone's own layout stands in a narrow panel, as large as the panel has room for.

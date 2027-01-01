@@ -6,11 +6,13 @@ import { SOLUTIONS, SOLUTIONS_PAGE as T, project, talkTo } from '../content.js';
 import { Spring, drawing, after, every, clamp, FEEL } from '../springs.js';
 import { letters, make, esc, $, $$, onWidth, watch, isPhone, touch } from '../kit.js';
 import { toss } from '../talk.js';
-import { shell } from '../shell.js';
+import { shell, ours } from '../shell.js';
+import { onLinks, handed } from '../carry.js';
 import { sample, warm } from '../samples/index.js';
 import { visit } from '../samples/visit.js';
 import { wall, PAGE } from './wall.js';
 import { plate } from './plate.js';
+import { go, landing } from './go.js';
 import { dotsIn, write } from './settle.js';
 import './dots.css';
 import './solutions.css';
@@ -33,6 +35,7 @@ page.innerHTML = `
   <p class="first">${T.first}</p>
   <section class="after"><p>${T.other.title} ${T.other.text}</p><a class="plate" href="${talkTo({ need: 'other' })}"><span>${T.other.link}</span></a></section>`;
 const { talk } = shell('solutions');
+onLinks(ours, (it, e, a) => go(it, a, e, { talk }));
 
 const scr = $('.scr'), inn = $('.scr__in'), head = $('.tell h2'), text = $('.tell p'), undo = $('.undo'), add = $('.add'), gets = $('.gets ul'), proof = $('.gets__proof'), result = $('.gets__result');
 const W = wall(scr, { cell: isPhone() ? 7 : 9, glass: true, speed: 1.22 });
@@ -142,7 +145,8 @@ if (W) {
 let seen = true; watch(scr, (e) => { seen = e.isIntersecting; if (!now || !now.smp || !now.fixed) return; if (!seen) now.smp.hold(); }, { from: 0.3 });
 onWidth(() => { if (W) W.size(); talk.update(); });
 letters(() => {
-  talk.update(); after(0.8, () => { const r = scr.getBoundingClientRect(); talk.enter({ x: r.right - 46, y: r.bottom - 40, size: 20, turn: true }); });
+  talk.update(); if (landing) after(0.08, landing.open);
+  if (handed?.lime) talk.enter(handed.lime); else after(0.8, () => { const r = scr.getBoundingClientRect(); talk.enter({ x: r.right - 46, y: r.bottom - 40, size: 20, turn: true }); });
   if (W) W.size(); keys.forEach((o, i) => after(0.12 + i * 0.05, () => o.over(o.fixed)));
   const n = SOLUTIONS.findIndex((s) => `#${s.id}` === location.hash); after(0.95, () => { if (cur < 0) choose(Math.max(0, n)); });
 }, () => talk.update());

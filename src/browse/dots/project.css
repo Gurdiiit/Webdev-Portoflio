@@ -1,8 +1,8 @@
 /* A project page with two sides (project.js): a wall of discs for a first screen, and panels
    that turn over. Steel, four to six pixel corners, and dawn in the gaps. */
-:root { --wide: var(--sans); --body: var(--sans); --lime-ink: #11140a; --talk-side: 14px; --talk-z: 40; --strip: 88px; --h1: clamp(25px, 6.6vw, 30px); --say: calc(36px + 3.3 * var(--h1) + 16px); --cell: 6px;
+:root { --wide: var(--sans); --body: var(--sans); --lime-ink: #11140a; --talk-side: 14px; --talk-z: 40; --cell: 6px;
   --shut: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23515769'/%3E%3Cstop offset='.3' stop-color='%23262a35'/%3E%3Cstop offset='.7' stop-color='%23262a35'/%3E%3Cstop offset='1' stop-color='%2311131a'/%3E%3C/linearGradient%3E%3Ccircle cx='10' cy='10' r='9' fill='url(%23g)'/%3E%3C/svg%3E") left bottom / var(--cell) var(--cell), #08090b; }
-@media (min-width: 900px) { :root { --talk-side: 24px; --talk-foot: 22px; --strip: 96px; --h1: clamp(34px, 3.3vw, 56px); --say: calc(46px + 2.1 * var(--h1) + 24px); --cell: 10px; } }
+@media (min-width: 900px) { :root { --talk-side: 24px; --talk-foot: 22px; --cell: 10px; } }
 
 /* ---------- the first screen ---------- */
 .open { position: relative; height: calc(100svh + 88svh); margin-top: calc(-1 * var(--nav)); } @media (min-width: 900px) { .open { height: calc(100svh + 110svh); } }

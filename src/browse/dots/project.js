@@ -5,15 +5,17 @@
 // project's name waits on a wall at the foot, and that wall becomes its first screen.
 import { drawing, after, clamp } from '../springs.js';
 import { letters, make, esc, $, $$, watch, onWidth, isPhone, touch } from '../kit.js';
-import { shell } from '../shell.js';
+import { shell, ours } from '../shell.js';
+import { onLinks, handed } from '../carry.js';
 import { PAGE as T, BACK, SIDES } from '../project/words.js';
 import { pages, behind, dashboard, rest, aside } from '../project/core.js';
 import { stand } from '../project/stand.js';
 import { wall, PAGE } from './wall.js';
 import { plate } from './plate.js';
 import { write } from './settle.js';
-import { plain, spell } from './spell.js';
-import { panel, emptyPool, CELL } from './panel.js';
+import { CELL, HIGH, nameOf, plain, spell } from './spell.js';
+import { panel, emptyPool } from './panel.js';
+import { go, landing } from './go.js';
 import { feel } from '../../spring.js';
 import { createTalk } from '../../talk-button.js';
 import '../../talk-looks.css';
@@ -26,13 +28,6 @@ shell('project', { talk: false });
 const talk = createTalk({ words: 'Let’s talk', href: '/contact/' });
 const STRIP = () => (isPhone() ? 88 : 96); // what stays free under the wall: a line of words and the lime button
 
-// How a name is broken on a wide wall and on a phone's.
-const NAMES = {
-  'khadi-india': [['Khadi', 'India']], 'daybreak-dashboard': [['Daybreak', 'Dashboard'], ['Day', 'break', 'Dash', 'board']], 'shiva-opticals': [['Shiva', 'Opticals']],
-  tanjore: [['Tanjore'], ['Tan', 'jore']], 'chothu-ram-sant-ram': [['Chothu Ram', 'Sant Ram'], ['Chothu', 'Ram', 'Sant', 'Ram']], 'woodizm-studio': [['Woodizm', 'Studio']],
-};
-const HIGH = () => (isPhone() ? 0.84 : 0.78); // how much of a wall a name may fill
-const nameOf = (id) => (isPhone() && NAMES[id][1]) || NAMES[id][0];
 // What stands next to what on a computer: one piece across the page, two, or three.
 const ROWS = {
   'khadi-india': [['bar'], ['quick', 'garland'], ['cart'], ['mega-menu'], ['ingredients', 'kits']],
@@ -89,10 +84,11 @@ function draw(a, how) {
   front.style.visibility = 'hidden'; rear.style.visibility = 'hidden';
   letters(async () => {
     fit(); talk.update(); if (scrollY > 24) { onScroll(); return; }
-    if (!G) { front.style.visibility = 'visible'; say(a.hint); return; }
-    G.lay(how === 'grown' ? sheets.name : sheets.steel);
-    if (how !== 'grown') after(0.12, () => { if (state === 'name') G.turn(sheets.steel, sheets.name, S.w * 0.1, S.h, 1, () => {}, 0.75); });
-    await Promise.all([site.ready(2.4), new Promise((ok) => after(how === 'grown' ? 0.35 : 1.85, ok))]);
+    if (!G) { front.style.visibility = 'visible'; say(a.hint); landing?.open(); return; }
+    G.lay(how ? sheets.name : sheets.steel);
+    if (!how) after(0.12, () => { if (state === 'name') G.turn(sheets.steel, sheets.name, S.w * 0.1, S.h, 1, () => {}, 0.75); });
+    if (how === 'landed') landing.open(); // the wall over the whole screen has the same name in the same place
+    await Promise.all([site.ready(2.4), new Promise((ok) => after(how === 'landed' ? 0.8 : how ? 0.35 : 1.85, ok))]);
     if (state !== 'name') return; front.style.visibility = 'visible';
     G.turn(sheets.name, PAGE, S.w * 0.5, S.h * 0.5, 1, () => { G.show(false); state = 'site'; }, 0.7); say(a.hint);
   }, () => talk.update());
@@ -145,6 +141,7 @@ function draw(a, how) {
   off.push(onWidth(() => { fit(); fitNext(); was = -1; onScroll(); talk.update(); }));
   return () => { off.forEach((f) => f()); made.forEach((p) => p.destroy()); site.destroy(); for (const o of [G, N, X]) o?.drop(); emptyPool(); };
 }
-const P = pages('dots', draw);
-after(1.3, () => talk.enter());
+const P = pages('dots', draw, landing ? 'landed' : '');
+if (handed?.lime) talk.enter(handed.lime); else after(1.3, () => talk.enter());
+onLinks((a) => { const it = ours(a); return it && it.page !== 'project' ? it : null; }, (it, e, a) => go(it, a, e, { id: it.page === 'work' ? P.at : '', talk }));
 window.__project = { P, talk };

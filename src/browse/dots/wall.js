@@ -10,14 +10,14 @@ import { every, clamp } from '../springs.js';
 
 const VS = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }';
 const FS = `precision highp float;
-uniform sampler2D A, B; uniform vec2 R, sA, sB, at, ptr; uniform float cell, T, dir, peek, rad, keepA, keepB, spread, tA, tB, glass, glassB;
+uniform sampler2D A, B; uniform vec2 R, sA, sB, at, ptr; uniform vec2 org; uniform float cell, T, dir, peek, rad, keepA, keepB, spread, tA, tB, glass, glassB;
 vec2 uv(vec2 p, vec2 s, float t){ return vec2((p.x/R.x - .5)*s.x + .5, t + (1. - p.y/R.y)*s.y*(1. - t)); }
 float hash(vec2 p){ return fract(sin(dot(p, vec2(41.31, 289.17)))*43758.5453); }
 vec3 dawn(vec2 p){ float x = clamp(p.x/R.x*.72 + p.y/R.y*.28, 0., 1.)*3.;
   vec3 a = vec3(1.,.71,.52), b = vec3(1.,.55,.66), c = vec3(.74,.55,1.), d = vec3(.45,.6,1.);
   return x < 1. ? mix(a,b,x) : x < 2. ? mix(b,c,x-1.) : mix(c,d,x-2.); }
 void main(){
-  vec2 p = gl_FragCoord.xy, id = floor(p/cell), c = (id + .5)*cell, q = (p - c)/cell;
+  vec2 p = gl_FragCoord.xy, id = floor((p - org)/cell), c = (id + .5)*cell + org, q = (p - c)/cell;
   float t = T - distance(c, at)/length(R)*spread - hash(id)*.045;      // seconds since this disc let go
   float e = t <= 0. ? 0. : 1. - exp(-8.5*t)*(cos(11.5*t) + .74*sin(11.5*t)); // half a turn, and a flutter
   float n = peek*exp(-dot(c - ptr, c - ptr)/(rad*rad)), over = smoothstep(.22, .72, n);
@@ -52,7 +52,8 @@ void main(){
 /** Stands for whatever the page shows under the wall. Only for a wall made with glass: true. */
 export const PAGE = { page: true, w: 16, h: 10 };
 const EDGE = 0.1175; // seconds after a disc lets go it is steel through and through, and stands on its edge
-export function wall(host, { cell = 9, spread = 0.5, speed = 1, glass = false, most = 2 } = {}) {
+/** grid: [x, y], where one corner of a disc's square lies, from the lower left: two walls on top of each other can have their discs in the same places */
+export function wall(host, { cell = 9, spread = 0.5, speed = 1, glass = false, most = 2, grid = [0, 0] } = {}) {
   const cv = document.createElement('canvas'); cv.className = 'wall'; cv.setAttribute('aria-hidden', 'true'); host.append(cv);
   const keep = /[?&]film\b/.test(location.search);
   const gl = cv.getContext('webgl', { alpha: glass, antialias: false, depth: false, preserveDrawingBuffer: keep });
@@ -60,7 +61,7 @@ export function wall(host, { cell = 9, spread = 0.5, speed = 1, glass = false, m
   const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); if (!gl.getShaderParameter(o, gl.COMPILE_STATUS) && !gl.isContextLost()) console.error(gl.getShaderInfoLog(o)); return o; };
   const pr = gl.createProgram(); gl.attachShader(pr, sh(gl.VERTEX_SHADER, VS)); gl.attachShader(pr, sh(gl.FRAGMENT_SHADER, FS)); gl.bindAttribLocation(pr, 0, 'p'); gl.linkProgram(pr); gl.useProgram(pr);
   gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
-  const at = {}; for (const n of ['A', 'B', 'R', 'sA', 'sB', 'at', 'ptr', 'cell', 'T', 'dir', 'peek', 'rad', 'keepA', 'keepB', 'spread', 'tA', 'tB', 'glass', 'glassB']) at[n] = gl.getUniformLocation(pr, n);
+  const at = {}; for (const n of ['A', 'B', 'R', 'sA', 'sB', 'at', 'ptr', 'cell', 'T', 'dir', 'peek', 'rad', 'keepA', 'keepB', 'spread', 'tA', 'tB', 'glass', 'glassB', 'org']) at[n] = gl.getUniformLocation(pr, n);
   gl.uniform1i(at.A, 0); gl.uniform1i(at.B, 1);
 
   let D = 1, W = 0, H = 0, a = null, b = null, T = -1, stop = null, from = [0, 0], dir = 1, reach = spread;
@@ -87,7 +88,7 @@ export function wall(host, { cell = 9, spread = 0.5, speed = 1, glass = false, m
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, a.t || q.t || blank()); gl.uniform1f(at.glass, a.page ? 1 : 0); gl.uniform1f(at.glassB, q.page ? 1 : 0); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, q.t || blank());
     gl.uniform2f(at.R, cv.width, cv.height); gl.uniform2f(at.sA, ...scale(a)); gl.uniform2f(at.sB, ...scale(q));
     gl.uniform1f(at.tA, a.trim || 0); gl.uniform1f(at.tB, q.trim || 0); gl.uniform1f(at.keepA, a.keep || 0); gl.uniform1f(at.keepB, q.keep || 0);
-    gl.uniform2f(at.at, from[0] * D, cv.height - from[1] * D); gl.uniform1f(at.cell, cell * D); gl.uniform1f(at.T, T); gl.uniform1f(at.dir, dir); gl.uniform1f(at.spread, reach);
+    gl.uniform2f(at.at, from[0] * D, cv.height - from[1] * D); gl.uniform1f(at.cell, cell * D); gl.uniform2f(at.org, grid[0] * D, grid[1] * D); gl.uniform1f(at.T, T); gl.uniform1f(at.dir, dir); gl.uniform1f(at.spread, reach);
     gl.uniform2f(at.ptr, ptr.x * D, cv.height - ptr.y * D); gl.uniform1f(at.peek, ptr.k); gl.uniform1f(at.rad, Math.min(W, H) * 0.3 * D);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }

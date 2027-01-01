@@ -7,7 +7,7 @@ import { GROUPS } from '../../list.js';
 import { PROJECTS, project } from '../../projects.js';
 import { ofGroup } from '../../markup.js';
 import { elementsPage } from '../../page.js';
-import { shell, root, phone, mouse, calm, FILM } from '../shell.js';
+import { shell, root, phone, mouse, calm, arriving, read, FILM } from '../shell.js';
 import { paint, SHEET, square } from '../paint.js';
 import { Wall } from './wall.js';
 
@@ -41,7 +41,7 @@ function post(a) {
 }
 
 /* ---------- one frame ---------- */
-const T = { t: 0, next: 2.9 };
+const T = { t: 0, open: Infinity, next: Infinity }; // open: when the wall opened, next: when it looks at a disc by itself
 let pointer = null, tour = [], button = null;
 // nobody at the pointer: the wall looks at its discs by itself, one after another
 function wander() {
@@ -55,7 +55,7 @@ function wander() {
 function hover(a) { wall.hover(a); wall.lens.on = Boolean(a) || Boolean(pointer?.over); }
 // one bare disc near the corner turns lime, leaves its hole, and is the button
 function leave() {
-  if (button || T.t < (calm ? 0 : 1.75)) return;
+  if (button || T.t - T.open < (calm ? 0 : 1.75)) return;
   if (site.awake) return void (button = true); // it is there already: the visitor was quicker
   const at = [innerWidth - Math.max(18, Math.min(52, innerWidth * .034)) - 60, innerHeight - 46], box = canvas.getBoundingClientRect(); let near = phone ? 150 : 240;
   for (const a of wall.all) { if (a.d || a.size < .6) continue; const [x, y] = wall.screen([a.x, a.y, 0]), d = Math.hypot(x + box.left - at[0], y + box.top - at[1]); if (d < near && y + box.top < innerHeight - 20) { near = d; button = a; } }
@@ -63,11 +63,11 @@ function leave() {
   wall.limed(button); button.leaves = T.t + .42;
 }
 const scene = {
-  get pace() { return wall.pace; }, get ready() { return wall.ready; },
+  get pace() { return wall.pace; }, get ready() { return wall.ready && (!FILM || T.open < Infinity); },
   resize() { place(); },
   step(dt) {
     T.t += dt;
-    if (letters) { letters.set(calm ? 1 : clamp((T.t - .1) / 1.05)); letters.step(dt); }
+    if (letters) { letters.set(calm || read ? 1 : clamp((T.t - .1) / 1.05)); letters.step(dt); }
     if (late && !wall.opening) { late = false; T.next = T.t + 1.1; shown(); }
     wander(); wall.step(dt); post(wall.over); leave();
     if (button?.leaves && T.t > button.leaves) { const [x, y, r] = wall.spot(button), box = canvas.getBoundingClientRect(); button.leaves = 0; wall.gone(button); site.wake({ x: x + box.left, y: y + box.top, size: r * 2, turn: true }); }
@@ -141,17 +141,25 @@ document.addEventListener('click', (e) => {
 async function begin() {
   await Promise.race([document.fonts.load('540 40px "Geist"'), new Promise((r) => setTimeout(r, 1500))]);
   const straight = location.hash.length > 1 || scrollY > innerHeight * .5; // an address: shown at once
-  letters = new Letters(title, { dot: true, cell: .088, reach: Math.max(80, innerWidth * .07) }); root.classList.add('is-lettered');
+  letters = new Letters(title, { dot: true, cell: .088, reach: Math.max(80, innerWidth * .07) });
+  if (read) letters.set(1);
+  root.classList.add('is-lettered', 'is-on');
+  if (arriving) site.wake();
   if (mouse) title.addEventListener('pointermove', (e) => letters.point(e.clientX, e.clientY), { passive: true });
   dots(document.querySelectorAll('.lb-title, #end-title'));
   try { wall = new Wall(canvas, { discs, phone }); } catch (e) { console.warn('The wall is left out:', e.message); return flat(); }
   place();
   tour = ['mega-menu/tanjore', 'sticky-cart/khadi-india', 'main-button/woodizm-studio', 'filters/shiva-opticals', 'garland/khadi-india', 'whatsapp/chothu-ram-sant-ram'].map((k) => wall.pictured.find((a) => k === `${a.d.id}/${a.d.store}` || (phone && k.startsWith(`${a.d.id}/`)))).filter(Boolean);
-  await Promise.race([wall.pictures(phone ? SHEET.small : SHEET.large, SHEET.across, SHEET.rows).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
-  if (straight || calm) T.t = 3; late = Boolean(store); wall.open({ quick: straight || calm });
+  // the headline comes while the pictures load. They are waited for a moment; after that their discs
+  // hang there bare, and turn over when the pictures come
+  const still = straight || calm, sheet = wall.pictures(phone ? SHEET.small : SHEET.large, SHEET.across, SHEET.rows).catch(() => {});
+  if (still) T.t = 3;
   pointers();
   paint(canvas, scene, { shown: () => root.classList.add('is-drawn') });
   canvas.addEventListener('taken', flat);
+  await Promise.race([sheet, new Promise((r) => setTimeout(r, still || arriving ? 120 : 1200))]);
+  T.open = still ? 0 : T.t; T.next = T.t + (still ? .3 : arriving ? 1.3 : 2.9); late = Boolean(store);
+  wall.open(still ? 'still' : arriving ? 'brief' : ''); if (!wall.pictures_) sheet.then(() => { late = false; shown(); });
   let width = innerWidth; addEventListener('resize', () => { if (innerWidth === width) return; width = innerWidth; letters.measure(); });
   if (FILM) Object.assign(window, { wall, library });
 }

@@ -117,6 +117,16 @@ picks badly, put a better place in `tools/library-pics.json`.
 and `/v2/one-drop/elements/` are the three. When one direction is picked, its folder stays and
 the other two can go.
 
+How a look begins depends on how somebody gets there. It is settled once, in `looks/shell.js`:
+
+- **First visit:** the whole opening. The headline and the logo are held back for the first 0.45
+  seconds (`lb-late` in `common.css`), so nobody sees them twice.
+- **From another page of the site:** put the class `is-arriving` on `<html>` before the page's
+  script runs, and leave it there. Headline, button and scene then stand within half a second.
+- **On a slow line:** whoever can read the headline before the script comes keeps it (`read`).
+  One drop shows its first screen as plain text until the soft letters can be drawn.
+- **An address with a `#`, or a page opened further down:** everything stands at once.
+
 ## Rules worth keeping
 
 - **Never change an `id`** once the page is public. Other pages and shared links point to it.

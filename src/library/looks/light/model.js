@@ -2,6 +2,7 @@
 // page (main.js) says where the pointer is and what was pressed.
 import { Program, Pace, context, shape, texture, params, m4, clamp, dice } from '../../../v2/lib/gl.js';
 import { force } from '../../../spring.js';
+import { unpack } from '../paint.js';
 import { BOX_VS, BOX_FS, GROUND_VS, GROUND_FS, DOT_VS, DOT_FS, LAMP_VS, LAMP_FS, MOST, STORES } from './shaders.js';
 
 const HALF = 0.41, FLOOR = 0.105, LOW = 0.12; // half a building's side, one floor, the shop at its foot
@@ -63,9 +64,9 @@ export class Model {
 
   // the sheet with every element's picture
   async pictures(url, across, rows) {
-    const { gl } = this, img = new Image(); this.grid = [across, rows]; img.src = url; await img.decode();
+    const { gl } = this, sheet = await unpack(url); this.grid = [across, rows];
     if (gl.isContextLost()) return;
-    gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, sheet); sheet.close?.(); gl.generateMipmap(gl.TEXTURE_2D);
     params(gl, gl.TEXTURE_2D, { min: gl.LINEAR_MIPMAP_LINEAR }); this.sharp(); this.pictured = true;
   }
   sharp() { const { gl } = this, e = gl.getExtension('EXT_texture_filter_anisotropic'); if (e) gl.texParameterf(gl.TEXTURE_2D, e.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(e.MAX_TEXTURE_MAX_ANISOTROPY_EXT))); }
@@ -126,10 +127,12 @@ export class Model {
   }
 
   /* ---------- what happens ---------- */
-  // it gets dark to light: the lamp comes on over x, y and the streets rise round it
-  wake(x = this.phone ? 0.2 : -1.2, y = this.half[1] * 0.35, quick = false) {
-    Object.assign(this.lamp, { x, y, tx: x, ty: y }); this.goal = 1; if (quick) this.power = 1;
-    for (const h of this.built) { h.want = 1; h.wait = quick ? 0 : this.time + 0.10 + Math.hypot(h.x - x, h.y - y) * 0.052; if (quick) h.up = 1; }
+  // it gets dark to light: the lamp comes on over x, y and the streets rise round it. `how`: 'brief'
+  // has all of it standing within half a second, 'still' at once
+  wake(x = this.phone ? 0.2 : -1.2, y = this.half[1] * 0.35, how = '') {
+    const [start, each, up, power] = { still: [0, 0, 1, 1], brief: [0, 0.010, 0.55, 0.6] }[how] || [0.10, 0.052, 0, 0];
+    Object.assign(this.lamp, { x, y, tx: x, ty: y }); this.goal = 1; this.power = Math.max(this.power, power);
+    for (const h of this.built) { h.want = 1; h.wait = this.time + start + Math.hypot(h.x - x, h.y - y) * each; h.up = Math.max(h.up, up); }
   }
   to_(x, y) { this.lamp.tx = clamp(x, -this.half[0] - 0.3, this.half[0] + 0.3); this.lamp.ty = clamp(y, -this.half[1] - 0.5, this.half[1] + 0.5); }
   hover(h) { if (this.over === h) return; this.over = h; if (h) h.w += 1.1; }

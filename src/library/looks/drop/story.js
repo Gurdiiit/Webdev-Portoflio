@@ -60,6 +60,10 @@ export class Opening {
     this.keys.filter((k) => !k.off).sort((a, b) => far(a) - far(b)).forEach((k, i) => k.thing.fly(from, { wait: i * .02, time: .40 + i * .02, then: () => { k.there = true; k.el.classList.add('is-there'); } }));
     this.onawake?.({ ...from, size: ball.R * .8 }); this.after(3.4, () => this.self());
   }
+  // whoever comes from another page finds letters and keys in their place, and the drop lands on them
+  arrive() {
+    this.quick(); const { ball, room: r, sun } = this; ball.y = r.floor - r.h * .92; ball.vy = 620; ball.air = true; ball.hits = ball.calm = 0; sun.v = 2.4; this.after(2.2, () => this.self());
+  }
   // whoever asked for no movement, or comes in by an address, finds it all in its place
   quick() {
     const { ball, bed } = this; this.phase = 'idle'; ball.hang(ball.home, 1); ball.fall(); ball.y = this.room.floor - this.room.h * .7; ball.x = ball.home; bed.stand(1); ball.onhit = null;

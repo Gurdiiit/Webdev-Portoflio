@@ -48,6 +48,7 @@
 // block doesn't squash; whatever would have flattened it pushes its face down instead.
 import { curve, force, halt, hand, run } from './spring.js';
 import './talk-button.css';
+import './talk-looks.css'; // here and nowhere else: its rules weigh the same as the ones above, so it has to come right behind them in every build
 
 const SLICE = 1 / 240, KEEP = 4, FRAME = 1000 / 60; // worked out 240 times a second, 60 of them kept
 const PRESS = -0.12; // how flat a thumb makes it

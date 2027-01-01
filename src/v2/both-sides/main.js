@@ -1,7 +1,7 @@
+import '../../styled.js'; // first: Safari runs a script before the styles are in
 import '../shared/base.css';
 import { feel } from '../../spring.js';
 import { createTalk } from '../../talk-button.js';
-import '../../talk-looks.css';
 import { createPanel, createScreen } from '../../panel.js';
 import { createPress } from '../../press.js';
 import { Wall } from '../wall/index.js';
@@ -70,7 +70,7 @@ function frame(dt, y) {
         const p = wall.hit(...pointer); if (p) { const q = last_ || p, d = Math.hypot(p[0] - q[0], p[1] - q[1]), n = Math.min(12, Math.ceil(d / 3) || 0); for (let i = 1; i <= n; i++) wall.touch(q[0] + (p[0] - q[0]) * i / n, q[1] + (p[1] - q[1]) * i / n, clamp(Math.exp(story.cam.w.x) / 34, 1.4, 7), .55); last_ = p; }
       }
       if (past && !story.settled) for (let i = 0; i < 5; i++) story.step(1 / 30, 7); // whoever scrolls on past it finds the pages there, at once
-      const there = (story.settled || past) && tileImgs.every((i) => i.complete); // the wall stays until the real pictures are there, however far somebody has scrolled
+      const there = y > page.edge + page.h * .7 || ((story.settled || past) && tileImgs.every((i) => i.complete)); // while anybody can see the wall it stays until the real pictures are in
       if (there !== landed) land(there);
       if (!landed) { wall.draw(); if (!shown) { shown = true; canvas.classList.add('is-on'); } }
     }

@@ -1,7 +1,7 @@
+import '../../styled.js'; // first: Safari runs a script before the styles are in
 import './style.css';
 import { feel } from '../../spring.js';
 import { createTalk } from '../../talk-button.js';
-import '../../talk-looks.css';
 import { createPanel, createScreen } from '../../panel.js';
 import { Gel } from '../drop/index.js';
 import { Bed } from '../drop/bed.js';

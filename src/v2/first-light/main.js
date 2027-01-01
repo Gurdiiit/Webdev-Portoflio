@@ -1,3 +1,4 @@
+import '../../styled.js'; // first: Safari runs a script before the styles are in
 import '../shared/base.css';
 import { City, PAGES } from '../city/index.js';
 import { Story, LAST } from './story.js';
@@ -8,7 +9,6 @@ import { headerLogo } from '../shared/logo.js';
 import { feel } from '../../spring.js';
 import { createPanel, createScreen } from '../../panel.js';
 import { createTalk } from '../../talk-button.js';
-import '../../talk-looks.css';
 feel('heavy');
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];

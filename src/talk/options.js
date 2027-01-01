@@ -368,7 +368,7 @@ export const page = {
   details: {
     title: 'Your details',
     apps: 'What you type stays in this tab until you press Send. Then it comes to me through your own WhatsApp or mail app, and I use it to answer you and plan the work. The site sets no cookies. Want a message deleted? Tell me.',
-    web3forms: 'What you type stays in this tab until you press Send. Then it comes to me through your own WhatsApp, or to my inbox through Web3Forms, a form service, and I use it to answer you and plan the work. The site sets no cookies. Want a message deleted? Tell me.',
+    web3forms: 'What you type stays in this tab until you press Send. Then it comes to me through your own WhatsApp, or to my inbox through Web3Forms, a form service that keeps a copy for a time, and I use it to answer you and plan the work. The site sets no cookies. Want a message deleted? Tell me.',
     post: 'What you type stays in this tab until you press Send. Then it comes to me through your own WhatsApp, or straight to my inbox, and I use it to answer you and plan the work. The site sets no cookies. Want a message deleted? Tell me.',
   },
 };

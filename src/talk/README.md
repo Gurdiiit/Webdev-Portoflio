@@ -81,7 +81,9 @@ export const ways = { kind: 'apps' };
 - `apps` (today): WhatsApp opens with the message written, or the visitor's mail app does. They
   press send there. Nothing passes through the site.
 - `web3forms` with `key`: a message to be answered by email or a call goes straight from the page.
-  Also add `https://api.web3forms.com` to `connect-src` in `public/_headers`.
+  Also add `https://api.web3forms.com` to `connect-src` in `public/_headers`. Free for 250 messages
+  a month; the service keeps copies (up to three years unless he sets it shorter). He fetches the
+  key himself with his own email address. "Your details" on the page changes its words with it.
 - `post` with `url`: the same fields as JSON to an address of our own.
 - `preview`: sends nothing and says so.
 

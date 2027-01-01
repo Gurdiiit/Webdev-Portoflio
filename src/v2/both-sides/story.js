@@ -192,5 +192,5 @@ export class Story {
     }
     if (this.laid) { const t = this.time - this.laidAt; if (t > .95 && !this.grown) { this.grown = true; } look.plain.goal = t > .62 ? 1 : 0; if (t > .80) { if (look.sharp.goal !== 1) { look.sharp.goal = 1; const R = w.rects; w.grow(1.62, { speed: 300, jitter: .1, pick: (i, x, y) => R.some((q) => x > q[0] - .5 && x < q[2] + .5 && y > q[1] - .5 && y < q[3] + .5) }); } } }
   }
-  get settled() { return this.stop === 7 && this.laid && this.time - this.laidAt > 1.5 && this.look.sharp.x > .992 && this.look.plain.x > .992 && Math.abs(this.cam.yaw.x - PI) < .0006 && Math.abs(this.cam.w.x - this.cam.w.goal) < .0006 && !this.wall.sizing; }
+  get settled() { return this.stop === 7 && this.laid && (this.given || !this.free) && this.time - this.laidAt > 1.5 && this.look.sharp.x > .992 && this.look.plain.x > .992 && Math.abs(this.cam.yaw.x - PI) < .0006 && Math.abs(this.cam.w.x - this.cam.w.goal) < .0006 && !this.wall.sizing; }
 }

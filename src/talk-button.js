@@ -5,12 +5,13 @@
 // sections, so any page can use it:
 //
 //   <a data-talk-dock href="...">Let's talk</a>   a place for it. Written as an ordinary button,
-//        so the page works without this script. It hides itself and keeps its room.
+//        so the page works without this script. It hides itself and keeps its room, and the
+//        button leads where the place did for as long as it is there.
 //        data-until="0.06"    leaves once this many screens have been scrolled (the first one)
 //        data-pinned          the place is held still while the page scrolls (inside a pin);
 //                             a place inside anything fixed to the window is found out by itself
 //        data-before="..."    words it only wears here, before its own
-//        data-after="..."     and after them. With this it also takes the address of the place
+//        data-after="..."     and after them
 //        data-says            it says what it is about here too, not only in the corner
 //        data-fill="1.3"      it is as high as the place however high that is, and its words are
 //                             at most so many times their own size. For a place among keys
@@ -189,7 +190,7 @@ export function createTalk(how = {}) {
     places = [...document.querySelectorAll(docks)].map((d) => {
       d.classList.add('is-kept');
       const p = places.find((o) => o.el === d) || { el: d };
-      return Object.assign(p, spot(d), { w: d.offsetWidth, h: d.offsetHeight, until: +d.dataset.until || 0, before: d.dataset.before || '', after: d.dataset.after || '', to: d.dataset.after ? d.getAttribute('href') : '', says: 'says' in d.dataset, fill: +d.dataset.fill || 0, on: d.offsetWidth > 0 });
+      return Object.assign(p, spot(d), { w: d.offsetWidth, h: d.offsetHeight, until: +d.dataset.until || 0, before: d.dataset.before || '', after: d.dataset.after || '', to: d.getAttribute('href') || '', says: 'says' in d.dataset, fill: +d.dataset.fill || 0, on: d.offsetWidth > 0 });
     });
     reads = [...document.querySelectorAll(sections)].map((s) => {
       const r = s.getBoundingClientRect();

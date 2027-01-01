@@ -4,6 +4,8 @@
 // shows it again is asked for. It is part of the page's very first picture. Somebody who opens the
 // site here waits for none of that.
 (function () {
+  // a page change that the browser cuts short is no fault: nothing of it goes to the console
+  ['pageswap', 'pagereveal'].forEach(function (when) { addEventListener(when, function (e) { var t = e.viewTransition; if (t) [t.ready, t.finished, t.updateCallbackDone].forEach(function (p) { if (p) p.catch(function () {}); }); }); });
   var root = document.documentElement, me = document.currentScript, it = null, how = (performance.getEntriesByType('navigation')[0] || {}).type;
   try { it = JSON.parse(sessionStorage.getItem('carry')); sessionStorage.removeItem('carry'); } catch (e) { /* a private window */ }
   if (!it || it.look !== root.dataset.look || it.to !== location.href || how === 'reload' || how === 'back_forward' || Date.now() - it.at > 9000) return;

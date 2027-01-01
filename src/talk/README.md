@@ -120,9 +120,9 @@ last one:
 1. Merge the branch, don't copy files: it also repairs `src/panel.js` (phones fetched the wide
    menu's pictures).
 2. `contact/<look>/` becomes `/contact/` of that site. It imports that look's whole
-   `src/v2/<look>/style.css`, and the header, menu and footer from `src/v2/shared/blocks.js`, so it
-   follows when those change. What a look gives `header()` besides its logo (the small buildings of
-   "First light") stands in `contact/build.js`. That file and `src/talk/build.js` are the two Vite
+   `src/v2/<look>/style.css`, takes its header and menu from that look's home page (everything
+   before `<main` in `src/v2/<look>/page.js`) and the footer from `src/v2/shared/blocks.js`, so it
+   follows by itself when those change. `contact/build.js` and `src/talk/build.js` are the two Vite
    plugins that write everything in.
 3. Add the two lines to every other page, with the look of that site.
 4. `<meta name="robots" content="noindex">` in the three pages goes when the site may be found.

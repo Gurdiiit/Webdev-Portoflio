@@ -1,13 +1,17 @@
-// For vite.config.js: the header, menu and footer every page has (src/v2/shared/blocks.js),
-// written into the contact pages where they say <!--header first-light--> and <!--footer-->.
-import { readFileSync } from 'node:fs';
-import { header, footer } from '../src/v2/shared/blocks.js';
+// For vite.config.js: the header with its menu, just as the home page of that look has it
+// (everything before <main> in src/v2/<look>/page.js), and the footer every page has, written
+// into the contact pages where they say <!--header first-light--> and <!--footer-->.
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { footer } from '../src/v2/shared/blocks.js';
 import { reach } from '../src/talk/person.js';
 
-const LOGO = { 'first-light': 'light', 'both-sides': 'sides', 'one-drop': 'drop' };
-// "First light" shows each solution as its small building, as its home page does
-const MODELS = { 'first-light': (id) => `/src/v2/city/models/${id}.webp` };
-const logo = (look) => readFileSync(`src/v2/shared/brand/${LOGO[look]}-logo.svg`, 'utf8');
+let dev = null;
+async function header(look) {
+  const file = `src/v2/${look}/page.js`;
+  const { default: page } = dev ? await dev.ssrLoadModule(resolve(file)) : await import(pathToFileURL(file));
+  return page().split('<main', 1)[0].trim();
+}
 
 // Links to this page, on this page: "Contact" is where you are, "Privacy" is further down, and
 // WhatsApp and Email open straight away.
@@ -19,10 +23,14 @@ const here = (html) => html
 
 export const contactPages = {
   name: 'contact-pages',
+  configureServer(server) { dev = server; },
   transformIndexHtml: {
     order: 'pre',
-    handler: (html) => html
-      .replace(/<!--header ([\w-]+)-->/, (_, look) => here(header({ mark: logo(look), name: '', models: MODELS[look] })))
-      .replace('<!--footer-->', () => here(footer())),
+    async handler(html) {
+      const look = html.match(/<!--header ([\w-]+)-->/)?.[1];
+      if (!look) return html;
+      const top = here(await header(look));
+      return html.replace(`<!--header ${look}-->`, () => top).replace('<!--footer-->', () => here(footer()));
+    },
   },
 };

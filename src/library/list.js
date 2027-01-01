@@ -31,6 +31,7 @@ export const GROUPS = [
   { id: 'buying', name: 'Buying', line: 'From the first press to checkout. The offers here are made up.' },
   { id: 'asking', name: 'Asking first', line: 'For customers who want to talk before they pay.' },
   { id: 'reach', name: 'Always in reach', line: 'What stays with a customer down the whole page.' },
+  { id: 'team', name: 'Behind the counter', line: 'What your team works in. The numbers are made up.' },
   { id: 'materials', name: 'Materials and drawings', line: 'What makes each store look like itself.' },
 ];
 
@@ -71,14 +72,15 @@ export const ELEMENTS = [
     in: ['shiva-opticals', 'khadi-india', 'tanjore'],
   },
   {
-    id: 'day-night', group: 'buttons', name: 'Day and night switch', tall: [420, 400],
-    does: 'The whole store turns dark for people who browse in bed.',
+    id: 'day-night', group: 'buttons', name: 'Day and night switch', tall: [426, 430],
+    does: 'One press turns everything dark, for people who browse in bed.',
     also: 'dark mode, light mode, theme',
     more: [
       'Both looks are on the page. The new one opens as a circle, a clip path that grows from the button you pressed to the farthest corner.',
       'The look underneath is inert, so the keyboard can’t wander into it.',
+      'In the Daybreak Dashboard one switch turns five screens, because all five take their colours from one list.',
     ],
-    in: ['shiva-opticals'],
+    in: ['shiva-opticals', 'daybreak-dashboard'],
   },
 
   /* ---------- first look ---------- */
@@ -129,6 +131,13 @@ export const ELEMENTS = [
       'Tab to a name that is out of sight and the row brings it in.',
     ],
     in: ['shiva-opticals'],
+  },
+  {
+    id: 'no-blank', group: 'first-look', name: 'No blank screens', lay: 'cards', tall: [360, 360],
+    does: 'A page shows its own shape while it loads, and the second time it is just there.',
+    also: 'loading, skeleton, spinner, speed, cache, fast, performance',
+    more: ['The shapes are the page itself with its words hidden, so nothing moves when the figures come in.'],
+    in: ['daybreak-dashboard'],
   },
 
   /* ---------- menus ---------- */
@@ -382,6 +391,65 @@ export const ELEMENTS = [
     also: 'scroll, progress, reading ring',
     more: ['Shiva Opticals’ ring is one SVG line, and the length of its dash is how far you have read.'],
     in: ['khadi-india', 'shiva-opticals'],
+  },
+
+  /* ---------- behind the counter ---------- */
+  {
+    id: 'day-line', group: 'team', name: 'The day in one sentence', lay: 'wide', tall: [600, 560],
+    does: 'The first line says what matters this morning and what still needs somebody.',
+    also: 'dashboard, headline, summary, goal, greeting, kpi, clinic, restaurant, wholesaler, agency',
+    more: [
+      'The sun is the week’s goal. Its height, its figure and the warmth of the sky are one number.',
+      'Each trade is five short lines in a file, so a new one takes minutes and no design.',
+    ],
+    in: ['daybreak-dashboard'],
+  },
+  {
+    id: 'number-cards', group: 'team', name: 'Number cards', lay: 'wide', tall: [560, 330],
+    does: 'Sales, channels and the two things that need a look, read in one glance.',
+    also: 'dashboard, kpi, figures, cards, sparkline, chart, alerts, tasks, report',
+    more: [
+      'All three cards read the same figures, so dealing with one thing moves every number it touches.',
+      'Each digit is a reel with the ten digits on it twice, which lets a 9 roll on to 0 without going back.',
+    ],
+    in: ['daybreak-dashboard'],
+  },
+  {
+    id: 'brief', group: 'team', name: 'A brief that plays itself', lay: 'wide', tall: [600, 560],
+    does: 'The Monday meeting in three short chapters, with no slides to make.',
+    also: 'report, presentation, story, slides, summary, chart, dashboard',
+    more: [
+      'The clock runs only while the brief can be seen, so nobody scrolls back to find it over.',
+      'The sun is the head of the line and travels along it as it is drawn.',
+    ],
+    in: ['daybreak-dashboard'],
+  },
+  {
+    id: 'sales-map', group: 'team', name: 'Every product on one map', lay: 'wide', tall: [620, 560],
+    does: 'Bigger sells more. Orange is falling, and one press tells you why.',
+    also: 'dashboard, treemap, heat map, chart, analytics, stock, inventory, report',
+    more: [
+      'The tiles are worked out for the room there is, each one as close to a square as it can be.',
+      'When a reason opens, the map gets narrower and all ten find a new place.',
+    ],
+    in: ['daybreak-dashboard'],
+  },
+  {
+    id: 'one-filter', group: 'team', name: 'One filter for every chart', lay: 'wide', tall: [640, 420],
+    does: 'Pick a product and the total, the share, the channels and the days all follow.',
+    also: 'dashboard, chart, graph, ring, bars, analytics, report, segment',
+    more: ['Every figure is added up from one small table. Press twice quickly and the charts turn round from where they are.'],
+    in: ['daybreak-dashboard'],
+  },
+  {
+    id: 'missing-file', group: 'team', name: 'Missing file check', lay: 'wide', tall: [610, 480],
+    does: 'Shows which days have not come in yet. Drop the file and every page counts them.',
+    also: 'upload, drag and drop, import, excel, spreadsheet, data, reconciliation, erp',
+    more: [
+      'The file swings with the hand that carries it, because its angle is the speed of the drag.',
+      'Press it and it goes in by itself, so it works from a keyboard too.',
+    ],
+    in: ['daybreak-dashboard'],
   },
 
   /* ---------- materials and drawings ---------- */

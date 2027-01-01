@@ -2,6 +2,7 @@
 // the lamp for each point, so it is soft at its far end and sharp at its foot, and no picture of
 // the shadows has to be kept in memory.
 export const MOST = 72; // boxes that can throw a shadow
+export const STORES = 12; // projects that can have a colour
 
 const LIGHT = `
 uniform vec3 uLamp; uniform float uPower, uNight; uniform int uCount; uniform vec4 uBox[${MOST}];
@@ -44,7 +45,7 @@ void main() {
 // iNow: how lit its windows are, how dimmed it is, half its width, 1 for a plain house
 export const BOX_FS = `${LIGHT}
 in vec3 vAt, vIn; flat in vec3 vTo; flat in vec4 vIs, vNow; flat in int vMe; flat in float vHigh; out vec4 o;
-uniform sampler2D uPics; uniform vec2 uGrid; uniform vec3 uStore[6];
+uniform sampler2D uPics; uniform vec2 uGrid; uniform vec3 uStore[${STORES}];
 void main() {
   vec2 r = reach(vAt + vTo * .004, vMe); vec3 c = shine(vAt, vTo, r), base; float px = fwidth(vIn.x) + fwidth(vIn.y), glow = 0.; vec3 warm = vec3(0.);
   if (vTo.z > .5) {
@@ -57,7 +58,7 @@ void main() {
     } else base = vec3(.045, .05, .068) * (.8 + .5 * hash(vec2(vIs.w, 3.)));
     warm += vec3(1., .8, .6) * smoothstep(.02, .0, edge) * .035 * (.4 + r.x);
   } else {
-    float n = max(1., vIs.y), rows = vHigh / .17, f = clamp(floor(vIn.z / vHigh * n), 0., n - 1.); int who = int(mod(floor(vIs.z / pow(6., f) + 1e-4), 6.));
+    float n = max(1., vIs.y), rows = vHigh / .17, f = clamp(floor(vIn.z / vHigh * n), 0., n - 1.); int who = int(mod(floor(vIs.z / pow(${STORES}., f) + 1e-4), ${STORES}.));
     base = uStore[who]; if (vNow.w > .5) base = vec3(.05, .055, .075);
     float u = abs(vTo.x) > .5 ? vIn.y : vIn.x; vec2 w = vec2((u * .5 + .5) * 7., vIn.z / .085), i = floor(w), q = fract(w) - .5;
     vec2 a = fwidth(w); float fine = smoothstep(1.1, .35, max(a.x, a.y));
@@ -76,12 +77,12 @@ export const GROUND_VS = `
 uniform vec4 uRoom; uniform mat4 uView; out vec2 vAt;
 void main() { vec2 q = vec2(gl_VertexID & 1, gl_VertexID >> 1); vAt = mix(uRoom.xy, uRoom.zw, q); gl_Position = uView * vec4(vAt, 0., 1.); }`;
 export const GROUND_FS = `${LIGHT}
-in vec2 vAt; out vec4 o; uniform sampler2D uPaint; uniform vec4 uSheet, uFade; uniform vec3 uGround; uniform vec3 uPick;
+in vec2 vAt; out vec4 o; uniform sampler2D uPaint; uniform vec4 uSheet, uFade; uniform vec3 uGround; uniform vec4 uPick; // the street that is pointed at: from, to, its road, how lit
 void main() {
   vec3 p = vec3(vAt, 0.); vec2 r = reach(p, -1), uv = (vAt - uSheet.xy) / (uSheet.zw - uSheet.xy); uv.y = 1. - uv.y;
   vec2 m = texture(uPaint, uv).rg; float grain = hash(floor(vAt * 90.)) - .5;
   vec3 base = mix(vec3(.030, .034, .046), vec3(.052, .058, .078), m.g) * (1. + grain * .22);
-  float here = uPick.z * smoothstep(.62, .30, abs(vAt.y - uPick.y)) * step(uPick.x < 0. ? vAt.x : -vAt.x, 0.);
+  float here = uPick.w * smoothstep(.62, .30, abs(vAt.y - uPick.z)) * step(uPick.x, vAt.x) * step(vAt.x, uPick.y);
   base = mix(base, vec3(.86, .88, .95), m.r * (.60 + .40 * here));
   vec3 lit = base * shine(p, vec3(0., 0., 1.), r) * 2.9 + m.r * vec3(.062, .069, .098) * (1. + 2.4 * here);
   vec2 away = smoothstep(uFade.xy, uFade.zw, abs(vAt)); o = vec4(mix(show(lit), uGround, max(away.x, away.y)), 1.);

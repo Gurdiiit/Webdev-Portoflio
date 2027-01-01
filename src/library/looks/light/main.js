@@ -12,9 +12,12 @@ import { Model } from './model.js';
 const site = shell('heavy');
 const $ = (s) => document.querySelector(s), room = $('[data-room]'), canvas = $('[data-model]'), sign = $('[data-sign]'), face = sign.firstElementChild;
 const title = $('[data-title]'), links = [...room.querySelectorAll('.lb-index a')];
-let model = null, letters = null;
+let model = null, letters = null, idle = 0, turn = 0; // how long the lamp has hung still, and how long it may
 
-const library = elementsPage({ onOnly: (store) => model?.only(store ? PROJECTS.findIndex((p) => p.id === store) : -1) });
+// one project chosen: the lamp goes to its buildings. An address can ask for it before there is a city
+let chosen = -1;
+const choose = () => { model?.only(chosen); idle = 0; turn = .7; };
+const library = elementsPage({ onOnly: (store) => { chosen = store ? PROJECTS.findIndex((p) => p.id === store) : -1; choose(); } });
 
 /* ---------- the headline comes on light by light ---------- */
 const T = { t: 0, words: 0 };
@@ -34,7 +37,7 @@ const streets = GROUPS.filter((g) => ofGroup(g.id).length).map((g, n) => ({ id: 
   return { id: e.id, name: e.name, stores: mine.map((s) => PROJECTS.findIndex((p) => p.id === s)), square: square(`${e.id}/${mine[0]}`) };
 }) }));
 
-let named = null, pointer = null, idle = 0, tour = [], turn = 0;
+let named = null, pointer = null, tour = [];
 // the post with a name on it stands on the building that is pointed at
 function post(h) {
   if (h !== named) {
@@ -108,6 +111,7 @@ async function begin() {
   tour = ['sticky-cart', 'mega-menu', 'first-banner', 'filters', 'whatsapp', 'cart-drawer'].map((id) => model.built.find((h) => h.id === id)).filter(Boolean);
   model.pictures(innerWidth * Math.min(2, devicePixelRatio) < 900 ? SHEET.small : SHEET.large, SHEET.across, SHEET.rows).catch(() => {});
   model.wake(undefined, undefined, straight || calm);
+  if (chosen >= 0) model.only(chosen);
   pointers();
   paint(canvas, scene, { shown: () => { root.classList.add('is-drawn'); site.wake(); } });
   canvas.addEventListener('taken', flat);

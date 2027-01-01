@@ -9,6 +9,7 @@ export const WORDS = {
   line: 'Menus, carts, filters and buttons from our projects, all working. Each one says what it does for the customer.',
   all: 'All projects',
   find: 'Find an element',
+  search: 'Search',
   hint: 'Cart, menu, filter, WhatsApp',
   none: 'Nothing by that name. Try cart, menu or filter.',
   more: 'How it works',
@@ -68,7 +69,8 @@ ${mine.map((e) => one(e, set)).join('\n')}
 };
 
 export const groupsWithSome = () => GROUPS.filter((g) => ofGroup(g.id).length);
-export const index = () => `<ol class="lb-index">${groupsWithSome().map((g) => `<li><a href="#${g.id}" data-go="${g.id}"><span>${esc(g.name)}</span><i data-count="${g.id}">${ofGroup(g.id).length}</i></a></li>`).join('')}</ol>`;
+// --rows: how long each half is where the list stands in two columns
+export const index = () => `<ol class="lb-index" style="--rows:${Math.ceil(groupsWithSome().length / 2)}">${groupsWithSome().map((g) => `<li><a href="#${g.id}" data-go="${g.id}"><span>${esc(g.name)}</span><i data-count="${g.id}">${ofGroup(g.id).length}</i></a></li>`).join('')}</ol>`;
 const stores = (cls) => `<div class="${cls}" role="group" aria-label="Project"><button type="button" data-only="" aria-pressed="true">${WORDS.all}</button>${PROJECTS.filter((p) => countOf(p.id)).map((p) => `<button type="button" data-only="${p.id}" aria-pressed="false" style="--ground:${p.ground}"><i></i>${esc(p.name)}</button>`).join('')}</div>`;
 
 // under a look's own opening the tray is not there yet: page.js brings it in with the first group

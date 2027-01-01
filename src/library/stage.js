@@ -184,11 +184,12 @@ function context(act, host, root) {
         };
         const done = (m) => {
           if (m.pointerId !== e.pointerId) return;
-          el.removeEventListener('pointermove', track); el.removeEventListener('pointerup', done); el.removeEventListener('pointercancel', done);
+          removeEventListener('pointermove', track); removeEventListener('pointerup', done); removeEventListener('pointercancel', done);
           if (going) el.addEventListener('click', (k2) => { k2.preventDefault(); k2.stopPropagation(); }, { capture: true, once: true, signal: AbortSignal.timeout(60) });
           end?.({ x, y, vx, moved: going, event: m });
         };
-        el.addEventListener('pointermove', track, { signal }); el.addEventListener('pointerup', done, { signal }); el.addEventListener('pointercancel', done, { signal });
+        // on the window, because a quick hand is off a small knob before the first move arrives
+        addEventListener('pointermove', track, { signal }); addEventListener('pointerup', done, { signal }); addEventListener('pointercancel', done, { signal });
       }, { signal });
     },
     // A line at the foot of the stage, for what a button would do in the real store.

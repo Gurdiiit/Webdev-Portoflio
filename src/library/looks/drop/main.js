@@ -16,11 +16,13 @@ import { hopper } from './hop.js';
 
 const site = shell('soft');
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const open = $('[data-open-room]'), space = $('[data-space]'), canvas = $('[data-gel]'), bits = $('[data-bits]'), keys = $$('.lb-index a', open), last = $('.lb-end');
+const open = $('[data-open-room]'), space = $('[data-space]'), canvas = $('[data-gel]'), bits = $('[data-bits]'), keys = $$('.lb-index :is(a, button)', open), last = $('.lb-end');
 const capitals = (el) => el.textContent.replace(/’/g, "'").toUpperCase().split(' ');
 let gel = null, story = null, end = null, store = '';
 
-const library = elementsPage({ onOnly: (s) => { store = s; if (!story) return; story.order = order(); story.rest(); requestAnimationFrame(measure); } });
+// with one project chosen a few keys are left, and they share one row
+const share = () => { const n = keys.filter((k) => !k.closest('li').hidden).length; $('.lb-index', open).style.setProperty('--across', n > 6 ? Math.ceil(n / 2) : n); };
+const library = elementsPage({ onOnly: (s) => { store = s; share(); if (!story) return; story.order = order(); story.rest(); requestAnimationFrame(measure); } });
 
 /* ---------- the pictures of a group ----------
    Every element once before any comes twice, and each time the group comes up the projects
@@ -35,7 +37,7 @@ function some(id) {
 }
 const tile = ([e, s]) => `<a class="tile" href="#${e.id}/${s}" data-tile tabindex="-1"><img src="${pic(e.id, s)}" width="400" height="400" alt="" draggable="false"><b>${esc(e.name)}</b><small>${esc(project(s).name)}</small></a>`;
 const tiles = (id) => { const list = some(id).map(tile); turn[id] = (turn[id] || 0) + 1; return list; };
-const order = () => ['menus', 'buying', 'finding', 'first-look', 'product', 'reach', 'buttons', 'asking', 'trust', 'materials'].filter((id) => some(id).length);
+const order = () => ['menus', 'buying', 'team', 'finding', 'first-look', 'product', 'reach', 'buttons', 'asking', 'trust', 'materials'].filter((id) => some(id).length);
 // fetched before they are needed, so that no tile comes up empty
 const kept = []; const fetchFor = (id) => { for (const [e, s] of some(id)) { const i = new Image(); i.src = pic(e.id, s); kept.push(i); } };
 
@@ -79,10 +81,11 @@ function hands() {
   for (const k of story.keys) {
     const t = k.thing, press = (on) => { if (on === Boolean(k.held)) return; k.held = on; t.goal.h += on ? -4 : 4; t.goal.w += on ? 4 : -4; t.hand = [1100, on ? 40 : 16]; if (!on) t.knock(-5); };
     k.el.addEventListener('pointerdown', () => press(true)); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) k.el.addEventListener(n, () => press(false));
-    const show = (wait) => { stay(); fetchFor(k.id); want = setTimeout(() => story.pick(k.id), wait); };
+    const show = (wait) => { stay(); if (!k.id) return; fetchFor(k.id); want = setTimeout(() => story.pick(k.id), wait); };
     if (mouse) { k.el.addEventListener('pointerenter', () => { t.knock(-3.4); if (!k.on) t.goal.dawn = .16; show(130); }); k.el.addEventListener('pointerleave', () => { if (!k.on) t.goal.dawn = 0; leave(); }); }
     k.el.addEventListener('focus', () => { if (k.el.matches(':focus-visible')) show(0); }); k.el.addEventListener('blur', leave);
   }
+  $('[data-find]', open).addEventListener('click', () => library.open('find'));
   // a picture: press it, and the page goes to the real one
   const thing = (a) => story.show.things.find((t) => t.label?.contains(a));
   bits.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && e.target.closest('.tile') && !e.relatedTarget?.closest?.('.tile')) { stay(); thing(e.target)?.knock(-4); } });

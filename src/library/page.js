@@ -153,6 +153,7 @@ export function elementsPage({ page = document.querySelector('[data-elements]'),
     for (const g of groups) g.hidden = !g.querySelector('.lb-job:not([hidden])') && !(g.id === 'buttons' && !store);
     for (const b of document.querySelectorAll('[data-only]')) if (b.matches('button')) b.setAttribute('aria-pressed', b.dataset.only === store);
     for (const i of document.querySelectorAll('[data-count]')) { const n = jobs.filter((j) => !j.hidden && groupOf(j) === i.dataset.count).length; i.textContent = n; i.closest('li').hidden = !n; }
+    for (const o of document.querySelectorAll('.lb-index')) o.style.setProperty('--rows', Math.ceil(o.querySelectorAll('li:not([hidden]) [data-count]').length / 2));
     if (!quiet) {
       const u = url(); if (store) u.searchParams.set('store', store); else u.searchParams.delete('store');
       history.replaceState(null, '', u);

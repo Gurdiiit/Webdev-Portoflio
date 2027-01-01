@@ -156,7 +156,7 @@
     .lb { --edge: 24px; --head: 76px; --gap: 12px; }
     .lb-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 40%); align-items: end; gap: 40px; padding: 44px 2px 34px; }
     .lb-say p { max-width: 46ch; }
-    .lb-intro .lb-index { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 5), auto); column-gap: 40px; }
+    .lb-intro .lb-index { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); column-gap: 40px; }
     .lb-intro .lb-index a { padding: 5px 0; }
     .lb-row, .lb-job--band .lb-row { --h: var(--hc); display: grid; margin: 0; padding: 0; overflow: visible; }
     .lb-job--band .lb-row { grid-template-columns: repeat(5, 1fr); gap: 10px; }
@@ -203,7 +203,7 @@
 
     .lb-tray { left: 50%; right: auto; bottom: 20px; width: 340px; margin-left: -170px; }
     .lb-panel { left: 50%; width: 660px; margin-left: -330px; transform-origin: 50% 100%; max-height: calc(100vh - 190px); }
-    .lb-browse .lb-index { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(var(--rows, 5), auto); column-gap: 36px; }
+    .lb-browse .lb-index { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); column-gap: 36px; }
   }
 
   /* ---------- arriving, and being pointed at ---------- */

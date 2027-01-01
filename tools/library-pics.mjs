@@ -19,7 +19,9 @@ const BIG = 400, AROUND = 1.45; // a large one, and how much more of the stage i
 
 // Where to look, for the ones where the middle of what is there is not the best part:
 // [across, down, side, wait, large], as shares of the stage's width, height and height; then how
-// many milliseconds to wait first (or null), and another [across, down, side] for the large one.
+// many milliseconds to wait first (or null), and another [across, down, side] for the large one,
+// what to press before the wait for what shows itself only then, and the millisecond of its
+// animation to hold still.
 const AIM = JSON.parse(readFileSync(new URL('./library-pics.json', import.meta.url)));
 
 const all = ELEMENTS.filter((e) => e.show !== false).flatMap((e) => e.in.map((store) => `${e.id}/${store}`));
@@ -73,7 +75,9 @@ async function take(id) {
     await p.waitForSelector(`#${job} [data-stage="${store}/${job}"].is-up`, { timeout: 20000 });
     await p.addStyleTag({ content: '.top, .lb-tray, .talk, .lb-edge { visibility: hidden !important } .lb-stage { border-radius: 0 !important }' });
     await el.evaluate((s) => s.scrollIntoView({ block: 'center', behavior: 'instant' }));
+    if (AIM[id]?.[5]) { await p.waitForTimeout(600); await el.locator(AIM[id][5]).first().click(); }
     await p.waitForTimeout(AIM[id]?.[3] ?? 1100);
+    if (AIM[id]?.[6]) await el.evaluate((s, at) => [...s.querySelectorAll('.lb-host')].forEach((h) => h.shadowRoot?.getAnimations().forEach((m) => { m.pause(); m.currentTime = at; })), AIM[id][6]);
     const shot = await el.screenshot();
     if (process.env.WHOLE) { mkdirSync(process.env.WHOLE, { recursive: true }); writeFileSync(`${process.env.WHOLE}/${id.replace('/', '--')}.png`, shot); }
     const [pic, at, large] = await cut(shot.toString('base64'), AIM[id]);

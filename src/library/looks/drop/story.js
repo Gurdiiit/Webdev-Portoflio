@@ -1,6 +1,6 @@
 // What happens in the opening of One drop's Elements page. A drop of dawn light falls on the
-// headline and wakes it. Its second landing splashes out ten soft keys, one for each group, and
-// the lime button. Then everything can be pressed: a letter goes down under the finger and the
+// headline and wakes it. Its second landing splashes out the soft keys, one for each group and
+// one for the search, and the lime button. Then everything can be pressed: a letter goes down under the finger and the
 // drop hops over to it. Point at a key and the drop bursts into the elements of that group,
 // which lie down on the letters as soft pictures. The pieces come from the home page's story.
 import { Bed } from '../../../v2/drop/bed.js';

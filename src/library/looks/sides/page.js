@@ -3,6 +3,7 @@
 import home from '../../../v2/both-sides/page.js';
 import { WORDS, index, esc } from '../../markup.js';
 import { around, end } from '../around.js';
+import { PROJECTS } from '../../projects.js';
 
 const opening = () => `<header class="lb-open" data-open-room>
 <canvas class="wall" data-wall aria-hidden="true"></canvas>
@@ -12,9 +13,10 @@ const opening = () => `<header class="lb-open" data-open-room>
 
 // A fact that names a project stands on that project's card. The others go to the first cards
 // that are still free; where one card has the whole width, all that concern it are on it.
-const ABOUT = { 'khadi-india': /Khadi/, 'shiva-opticals': /Shiva/, tanjore: /Tanjore/, 'chothu-ram-sant-ram': /Chothu/, 'woodizm-studio': /Woodizm/ };
+// A project is known by the first word of its name.
+const FIRST = Object.fromEntries(PROJECTS.map((p) => [p.id, p.name.split(' ')[0]]));
 export function share(e) {
-  const on = Object.fromEntries(e.in.map((s) => [s, []])), names = (fact) => e.in.filter((s) => ABOUT[s].test(fact)), all = e.more || [];
+  const on = Object.fromEntries(e.in.map((s) => [s, []])), names = (fact) => e.in.filter((s) => fact.includes(FIRST[s])), all = e.more || [];
   const alone = e.lay === 'wide' || e.lay === 'pan';
   for (const fact of all) for (const s of names(fact)) on[s].push(fact);
   for (const fact of all.filter((f) => !names(f).length)) {

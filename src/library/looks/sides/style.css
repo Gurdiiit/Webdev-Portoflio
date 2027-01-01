@@ -74,12 +74,12 @@ h1, h2, h3, .lb-title, .lb-name { font-family: var(--wide); font-weight: 540; le
 /* ---- the end */
 .lb-end { position: relative; padding: clamp(120px, 15vw, 230px) 0 clamp(70px, 7vw, 110px); } .lb-end h2 { width: max-content; max-width: 100%; font-size: clamp(44px, 7.6vw, 128px); } .lb-end .dock { width: min(420px, 58vw); height: 62px; border-radius: 31px; }
 
-@media (min-width: 1000px) and (max-height: 820px) { .lb-say .lb-index { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(5, auto); gap: 0 22px; width: max-content; } .lb-say .lb-index a { font-size: 15px; gap: 9px; } }
+@media (min-width: 1000px) and (max-height: 850px) { .lb-say .lb-index { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); gap: 0 22px; width: max-content; } .lb-say .lb-index a { font-size: 15px; gap: 9px; } }
 @media (max-width: 999px) { .lb-job.is-low { .lb-turn { display: none !important; } .lb-more { display: block; } } }
 @media (max-width: 860px) {
   :root { --top: 58px; }
   .lb-open { display: grid; grid-template-columns: minmax(0, 1fr); height: auto; min-height: 0; max-height: none; margin-bottom: 44px; padding-top: calc(var(--top) + 3svh); } .lb-say { display: contents; } .lb-say :is(h1, p) { order: 1; } .lb-say h1 { font-size: clamp(44px, 15.4vw, 74px); } .lb-say p { margin-top: 14px; font-size: 16px; }
   .wall { order: 2; position: relative; left: calc(var(--side) * -1); width: 100vw; max-width: none; height: 158vw; margin: 4px 0 0; }
-  .lb-say .lb-index { order: 3; display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(5, auto); gap: 0 14px; margin-top: 8px; } .lb-say .lb-index a { min-height: 42px; gap: 9px; font-size: 15px; } .lb-say .lb-index a i { display: none; }
+  .lb-say .lb-index { order: 3; display: grid; grid-template-columns: auto auto; justify-content: space-between; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); gap: 0 8px; margin-top: 8px; } .lb-say .lb-index a { min-height: 42px; gap: 8px; font-size: clamp(13.5px, 3.72vw, 16px); white-space: nowrap; } .lb-say .lb-index a i { display: none; }
   .lb-tray { --disc: 18px; }
 }

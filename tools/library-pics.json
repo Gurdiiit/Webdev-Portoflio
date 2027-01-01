@@ -1,7 +1,7 @@
 {
   "main-button/shiva-opticals": [0.5, 0.5, 0.95],
   "main-button/chothu-ram-sant-ram": [0.5, 0.5, 0.8],
-  "day-night/shiva-opticals": [0.92, 0.14, 0.3],
+  "day-night/shiva-opticals": [0.912, 0.1, 0.2, null, [0.5, 0.5, 1]],
   "brand-row/shiva-opticals": [0.44, 0.5, 1],
   "quantity/shiva-opticals": [0.654, 0.5, 0.66],
   "quantity/woodizm-studio": [0.533, 0.53, 0.6],
@@ -16,5 +16,13 @@
   "back-to-top/khadi-india": [0.5, 0.2, 0.34],
   "floating-tray/shiva-opticals": [0.365, 0.76, 0.5],
   "floating-tray/chothu-ram-sant-ram": [0.72, 0.82, 0.4],
-  "one-enquiry/chothu-ram-sant-ram": [0.81, 0.42, 0.8]
+  "one-enquiry/chothu-ram-sant-ram": [0.81, 0.42, 0.8],
+  "number-cards/daybreak-dashboard": [0.43, 0.6, 0.64, null, [0.481, 0.5, 1]],
+  "day-line/daybreak-dashboard": [0.89, 0.385, 0.44, null, [0.82, 0.45, 0.9]],
+  "brief/daybreak-dashboard": [0.17, 0.4, 0.76, null, [0.2, 0.45, 0.9]],
+  "sales-map/daybreak-dashboard": [0.69, 0.52, 0.9],
+  "one-filter/daybreak-dashboard": [0.315, 0.71, 0.48, null, [0.5, 0.57, 0.86]],
+  "missing-file/daybreak-dashboard": [0.535, 0.47, 0.52, null, [0.53, 0.5, 1]],
+  "no-blank/daybreak-dashboard": [0.46, 0.58, 0.78, 60, null, "[data-i='1']", 515],
+  "day-night/daybreak-dashboard": [0.737, 0.81, 0.38, null, [0.5, 0.5, 1]]
 }

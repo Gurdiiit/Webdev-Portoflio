@@ -14,7 +14,7 @@ import { Wall } from './wall.js';
 const site = shell('light');
 const $ = (s, el = document) => el.querySelector(s), open = $('[data-open-room]'), canvas = $('[data-wall]'), sign = $('[data-sign]'), say = $('.lb-say'), title = $('[data-title]');
 const links = [...open.querySelectorAll('.lb-index a')], where = $('.lb-where');
-let wall = null, letters = null, store = '', group = '';
+let wall = null, letters = null, store = '', group = '', late = false; // late: a project the address asks for, shown once the wall is there
 
 const library = elementsPage({ onOnly: (s) => { store = s; shown(); }, onHere: () => { where.style.setProperty('--over', `${(where.over = (where.over || 0) + 180)}deg`); } });
 
@@ -68,6 +68,7 @@ const scene = {
   step(dt) {
     T.t += dt;
     if (letters) { letters.set(calm ? 1 : clamp((T.t - .1) / 1.05)); letters.step(dt); }
+    if (late && !wall.opening) { late = false; T.next = T.t + 1.1; shown(); }
     wander(); wall.step(dt); post(wall.over); leave();
     if (button?.leaves && T.t > button.leaves) { const [x, y, r] = wall.spot(button), box = canvas.getBoundingClientRect(); button.leaves = 0; wall.gone(button); site.wake({ x: x + box.left, y: y + box.top, size: r * 2, turn: true }); }
   },
@@ -147,7 +148,7 @@ async function begin() {
   place();
   tour = ['mega-menu/tanjore', 'sticky-cart/khadi-india', 'main-button/woodizm-studio', 'filters/shiva-opticals', 'garland/khadi-india', 'whatsapp/chothu-ram-sant-ram'].map((k) => wall.pictured.find((a) => k === `${a.d.id}/${a.d.store}` || (phone && k.startsWith(`${a.d.id}/`)))).filter(Boolean);
   await Promise.race([wall.pictures(phone ? SHEET.small : SHEET.large, SHEET.across, SHEET.rows).catch(() => {}), new Promise((r) => setTimeout(r, 2500))]);
-  if (straight || calm) T.t = 3; wall.open({ quick: straight || calm });
+  if (straight || calm) T.t = 3; late = Boolean(store); wall.open({ quick: straight || calm });
   pointers();
   paint(canvas, scene, { shown: () => root.classList.add('is-drawn') });
   canvas.addEventListener('taken', flat);

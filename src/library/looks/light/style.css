@@ -31,7 +31,7 @@ h1, h2, h3, .lb-title, .lb-name { font-family: var(--wide); font-weight: 560; le
 .lb-say { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 40px; padding: clamp(14px, 3svh, 34px) var(--side) 0; }
 .lb-say h1 { font-size: clamp(44px, 6.4vw, 112px); line-height: 1.03; letter-spacing: -.026em; font-weight: 560; } .lb-say h1 .letters { position: absolute; max-width: none; pointer-events: none; } .is-lettered .lb-say h1 { color: transparent; }
 .lb-say p { max-width: 42ch; margin: 0 0 .9em; font-size: clamp(15.5px, 1.18vw, 18px); line-height: 1.5; color: var(--soft); text-wrap: pretty; }
-.room { position: relative; height: clamp(440px, 46vw, 900px); margin-top: clamp(-30px, -1.6vw, -8px); }
+.room { position: relative; height: calc(4vw + 8.6vw * var(--three)); margin-top: clamp(-20px, -1vw, -6px); } @media (max-width: 1119px) { .room { height: calc(3vw + 7.8vw * var(--two)); margin-top: 4px; } }
 .room__model { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; touch-action: pan-y; -webkit-tap-highlight-color: transparent; } .is-drawn .room__model { opacity: 1; transition: opacity .25s linear; }
 /* the streets' names are painted on the road; these are the links that lie over them */
 .room .lb-index { position: absolute; left: 0; top: 0; width: 0; height: 0; } .room .lb-index li { position: absolute; left: 0; top: 0; } .room .lb-index a { display: block; height: 100%; padding: 0; border-radius: 6px; } .room .lb-index a :is(span, i) { opacity: 0; } .room .lb-index a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
@@ -74,5 +74,5 @@ h1, h2, h3, .lb-title, .lb-name { font-family: var(--wide); font-weight: 560; le
 @media (max-width: 860px) {
   :root { --top: 60px; }
   .lb-say { display: block; padding-top: 2.6svh; } .lb-say h1 { font-size: clamp(44px, 15.4vw, 72px); } .lb-say p { margin: 16px 0 0; max-width: 36ch; }
-  .room { height: calc(100vw * 2.3); margin-top: 6px; }
+  .room { height: calc(23vw * var(--one)); margin-top: 6px; }
 }

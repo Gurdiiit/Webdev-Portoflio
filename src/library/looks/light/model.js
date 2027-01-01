@@ -2,30 +2,31 @@
 // page (main.js) says where the pointer is and what was pressed.
 import { Program, Pace, context, shape, texture, params, m4, clamp, dice } from '../../../v2/lib/gl.js';
 import { force } from '../../../spring.js';
-import { BOX_VS, BOX_FS, GROUND_VS, GROUND_FS, DOT_VS, DOT_FS, LAMP_VS, LAMP_FS, MOST } from './shaders.js';
+import { BOX_VS, BOX_FS, GROUND_VS, GROUND_FS, DOT_VS, DOT_FS, LAMP_VS, LAMP_FS, MOST, STORES } from './shaders.js';
 
 const HALF = 0.41, FLOOR = 0.105, LOW = 0.12; // half a building's side, one floor, the shop at its foot
 const lin = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
 
 export class Model {
-  // streets: [{ id, name, jobs: [{ id, name, stores: [0..4], square }] }], stores: ['#faf8f3', ...]
+  // streets: [{ id, name, jobs: [{ id, name, stores: [0, 2, ...], square }] }], stores: ['#faf8f3', ...]
   constructor(canvas, { streets, stores, phone = false, ground = '#0b0d12' }) {
     const gl = context(canvas); if (!gl) throw new Error('no webgl2');
     Object.assign(this, { canvas, gl, phone, streets, stores: stores.map(lin), ground: [1, 3, 5].map((i) => parseInt(ground.slice(i, i + 2), 16) / 255) });
-    this.pace = new Pace(phone); this.time = 0; this.power = 0; this.goal = 0; this.pick = [0, 0, 0]; this.news = [];
+    this.pace = new Pace(phone); this.time = 0; this.power = 0; this.goal = 0; this.pick = [0, 0, 0, 0]; this.news = [];
     this.lamp = { x: 0, y: 0, z: 1.75, vx: 0, vy: 0, tx: 0, ty: 0 };
     this.plan(); this.build(); this.resize();
   }
 
-  /* where everything stands: two blocks of five streets with an avenue between, or on a phone
-     ten streets under each other */
+  /* where everything stands: three blocks of streets with an avenue between each two. Two blocks
+     where the picture is narrow, and on a phone all the streets under each other */
   plan() {
-    const { phone, streets } = this, wings = phone ? 1 : 2, rows = Math.ceil(streets.length / wings), most = Math.max(...streets.map((s) => s.jobs.length));
-    const deep = this.deep = phone ? 1.58 : 1.56, gap = phone ? 0 : 1.4, wide = most, rnd = dice(11);
-    this.most = most; this.houses = []; this.half = [(wings * wide + gap) / 2, (rows * deep) / 2];
+    const { phone, streets } = this, wings = this.wings = phone ? 1 : this.canvas.clientWidth < 1120 ? 2 : 3, rows = Math.ceil(streets.length / wings), most = Math.max(...streets.map((s) => s.jobs.length));
+    // three blocks are as wide as the picture, which leaves height for broader roads and larger names
+    const [deep, gap, letter] = phone ? [1.58, 0, 0.285] : wings === 2 ? [1.56, 1.4, 0.25] : [1.84, 1.15, 0.32], wide = most, rnd = dice(11); Object.assign(this, { deep, letter });
+    this.most = most; this.houses = []; this.half = [(wings * (wide + gap) - gap) / 2, (rows * deep) / 2]; this.avenues = Array.from({ length: wings - 1 }, (_, i) => -this.half[0] + (i + 1) * (wide + gap) - gap / 2);
     streets.forEach((s, n) => {
       const wing = Math.floor(n / rows), row = n % rows, x0 = -this.half[0] + wing * (wide + gap), y = this.half[1] - row * deep - HALF - 0.04;
-      Object.assign(s, { x0, x1: x0 + wide, y, road: y - HALF - 0.195 });
+      Object.assign(s, { x0, x1: x0 + wide, y, road: y - HALF - letter / 2 - 0.07 });
       for (let c = 0; c < most; c++) {
         const job = s.jobs[c], x = x0 + c + 0.5;
         this.houses.push(job ? { ...job, street: s, x, y, high: LOW + FLOOR * job.stores.length, own: rnd() } : { street: s, x, y, high: 0, own: rnd(), plot: true });
@@ -48,12 +49,12 @@ export class Model {
       ix.push(k, k + 1, k + 2, k, k + 2, k + 3);
     }
     const N = built.length; this.now = new Float32Array(N * 4); this.where = new Float32Array(N * 4); this.boxes = new Float32Array(MOST * 4);
-    const is = new Float32Array(N * 4); built.forEach((h, i) => is.set([h.square, h.stores.length, h.stores.reduce((a, s, f) => a + s * 6 ** (h.stores.length - 1 - f), 0), h.own * 40], i * 4));
+    const is = new Float32Array(N * 4); built.forEach((h, i) => is.set([h.square, h.stores.length, h.stores.reduce((a, s, f) => a + s * STORES ** (h.stores.length - 1 - f), 0), h.own * 40], i * 4));
     this.mesh = shape(gl, [[0, 3, new Float32Array(at)], [1, 3, new Float32Array(to)], [2, 4, this.where, 1, gl.DYNAMIC_DRAW], [3, 4, is, 1], [4, 4, this.now, 1, gl.DYNAMIC_DRAW]], new Uint16Array(ix));
     this.none = gl.createVertexArray();
     // people on the roads
     const r = dice(4), road = [], own = [];
-    for (const s of this.streets) for (let i = 0; i < (this.phone ? 5 : 7); i++) { const back = r() < 0.5; road.push(...(back ? [s.x1 + 0.3, s.x0 - 0.3] : [s.x0 - 0.3, s.x1 + 0.3]), s.road - 0.30, back ? -0.07 : 0.07); own.push(r(), 0.030 + r() * 0.035); }
+    for (const s of this.streets) for (let i = 0; i < (this.phone ? 5 : 7); i++) { const back = r() < 0.5; road.push(...(back ? [s.x1 + 0.3, s.x0 - 0.3] : [s.x0 - 0.3, s.x1 + 0.3]), s.road - this.letter / 2 - 0.17, back ? -0.07 : 0.07); own.push(r(), 0.030 + r() * 0.035); }
     this.people = own.length / 2; this.walk = shape(gl, [[0, 4, new Float32Array(road), 1], [1, 2, new Float32Array(own), 1]]);
     texture(gl, 0, gl.TEXTURE_2D, (t) => { gl.texImage2D(t, 0, gl.SRGB8_ALPHA8, 1, 1, 0, gl.RGBA, gl.UNSIGNED_BYTE, new Uint8Array([24, 28, 38, 255])); params(gl, t); });
     texture(gl, 1, gl.TEXTURE_2D, (t) => { gl.texImage2D(t, 0, gl.RG8, 1, 1, 0, gl.RG, gl.UNSIGNED_BYTE, new Uint8Array(4)); params(gl, t); });
@@ -79,8 +80,8 @@ export class Model {
     for (const s of streets) { g.fillStyle = '#0f0'; g.beginPath(); g.roundRect(s.x0 - 0.02, s.y - HALF - 0.07, s.x1 - s.x0 + 0.04, 2 * HALF + 0.14, 0.10); g.fill(); }
     g.globalCompositeOperation = 'lighter'; g.strokeStyle = '#500000'; g.lineWidth = 0.016;
     for (const h of this.houses) if (h.plot) { g.setLineDash([0.07, 0.055]); g.beginPath(); g.roundRect(h.x - HALF + 0.03, h.y - HALF + 0.03, 2 * HALF - 0.06, 2 * HALF - 0.06, 0.05); g.stroke(); }
-    if (!phone) { g.setLineDash([0.16, 0.16]); g.strokeStyle = '#640000'; g.lineWidth = 0.03; g.beginPath(); g.moveTo(0, -half[1] - 0.6); g.lineTo(0, half[1] + 0.6); g.stroke(); }
-    g.setLineDash([]); g.fillStyle = '#f00'; g.textBaseline = 'middle'; const size = this.letter = phone ? 0.285 : 0.25;
+    g.setLineDash([0.16, 0.16]); g.strokeStyle = '#640000'; g.lineWidth = 0.03; for (const x of this.avenues) { g.beginPath(); g.moveTo(x, -half[1] - 0.6); g.lineTo(x, half[1] + 0.6); g.stroke(); }
+    g.setLineDash([]); g.fillStyle = '#f00'; g.textBaseline = 'middle'; const size = this.letter;
     for (const s of streets) { g.save(); g.translate(s.x0 + 0.06, s.road); g.scale(0.01, -0.01); g.font = `${font.weight} ${size * 100}px ${font.family}`; if ('letterSpacing' in g) g.letterSpacing = `${-size * 2}px`; s.long = g.measureText(s.name).width / 100; g.fillText(s.name, 0, 0); g.restore(); }
     gl.activeTexture(gl.TEXTURE1); gl.texImage2D(gl.TEXTURE_2D, 0, gl.RG8, gl.RG, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D); params(gl, gl.TEXTURE_2D, { min: gl.LINEAR_MIPMAP_LINEAR }); this.sharp();
     this.sheet = room; this.painted = true; this.font = font;
@@ -148,7 +149,7 @@ export class Model {
       if (h.up < 0) { h.up = 0; h.v = 0; } const e = 1 - Math.exp(-dt / 0.09); h.lit += ((over ? 1 : 0) - h.lit) * e; h.dim += ((h.off ? 1 : 0) - h.dim) * e;
       if (Math.abs(h.v) + Math.abs(h.w) > 0.002) moving = true;
     }
-    this.pick[2] += ((this.street ? 1 : 0) - this.pick[2]) * (1 - Math.exp(-dt / 0.12)); if (this.street) { this.pick[1] = this.street.road; this.pick[0] = this.phone ? 1e3 : this.street.x0 < 0 ? -1 : 1; }
+    this.pick[3] += ((this.street ? 1 : 0) - this.pick[3]) * (1 - Math.exp(-dt / 0.12)); if (this.street) { this.pick[0] = this.street.x0 - 0.6; this.pick[1] = this.street.x1 + 0.6; this.pick[2] = this.street.road; }
     this.moving = moving || Math.hypot(l.vx, l.vy) > 0.01;
   }
 
@@ -160,7 +161,7 @@ export class Model {
     const light = { uView: this.view, uLamp: [l.x, l.y, l.z], uPower: 4.6 * this.power, uNight: 1, uFade: this.edge, uGround: this.ground, 'uBox[0]': { many: '4', list: boxes } };
     const count = (p) => gl.uniform1i(gl.getUniformLocation(p.p, 'uCount'), built.length);
     this.land.use().set({ ...light, uRoom: [-this.edge[2], -this.edge[3], this.edge[2], this.edge[3]], uSheet: this.sheet || [-1, -1, 1, 1], uPaint: { unit: 1 }, uPick: this.pick }); count(this.land); gl.bindVertexArray(this.none); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
-    this.box.use().set({ ...light, uPics: { unit: 0 }, uGrid: this.pictured ? this.grid : [1, 1], 'uStore[0]': { many: '3', list: [...this.stores.flat(), .1, .1, .1].slice(0, 18) } }); count(this.box); gl.bindVertexArray(this.mesh.vao); gl.drawElementsInstanced(gl.TRIANGLES, this.mesh.count, gl.UNSIGNED_SHORT, 0, built.length);
+    this.box.use().set({ ...light, uPics: { unit: 0 }, uGrid: this.pictured ? this.grid : [1, 1], 'uStore[0]': { many: '3', list: [...this.stores.flat(), ...Array(STORES * 3).fill(.1)].slice(0, STORES * 3) } }); count(this.box); gl.bindVertexArray(this.mesh.vao); gl.drawElementsInstanced(gl.TRIANGLES, this.mesh.count, gl.UNSIGNED_SHORT, 0, built.length);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false);
     const px = (n) => [(n * 2) / this.w, (n * 2) / this.h];
     this.dots.use().set({ uView: this.view, uT: this.time, uSize: px(this.phone ? 7 : 9) }); gl.bindVertexArray(this.walk.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.people);

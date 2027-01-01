@@ -96,6 +96,18 @@ export const ELEMENTS = [
     in: ['khadi-india', 'shiva-opticals', 'tanjore', 'chothu-ram-sant-ram', 'woodizm-studio'],
   },
   {
+    id: 'scroll-story', group: 'first-look', name: 'A story told by scrolling', lay: 'wide', tall: [640, 700],
+    does: 'The scroll opens the leaf, walks into the café and ends at a table to book.',
+    also: 'scrollytelling, parallax, motion, scene, gsap, brand story, film',
+    more: [
+      'Each story is a GSAP timeline from 0 to 100. The scroll, the bar, the chapters and a finger across the picture all turn that one number.',
+      'The four scenes are photographs, two textures and three drawings. None of them is a film, so they stay sharp and can run backwards.',
+      'For people who ask for less motion the scene stands still, and the chapters still turn it.',
+    ],
+    added: '2027-01-01',
+    in: ['tanjore'],
+  },
+  {
     id: 'garland', group: 'first-look', name: 'Products on a thread', lay: 'wide', tall: [560, 600],
     does: 'Best sellers hang on a thread, and a push sets them swinging.',
     also: 'hero, carousel, swing, physics',
@@ -202,6 +214,17 @@ export const ELEMENTS = [
       'Frames that stay glide to their new place, which lets the eye follow them.',
     ],
     in: ['shiva-opticals'],
+  },
+  {
+    id: 'compare', group: 'finding', name: 'Compare side by side', lay: 'wide', tall: [700, 640],
+    does: 'Puts up to four products next to each other, with the same fact on the same line.',
+    also: 'comparison, versus, table, specifications, side by side, decide',
+    more: [
+      'Take one out and the others close the gap.',
+      'On a phone two stand side by side, and a swipe brings the next two.',
+    ],
+    added: '2027-01-01',
+    in: ['shiva-opticals', 'chothu-ram-sant-ram'],
   },
   {
     id: 'shop-by', group: 'finding', name: 'Shop by need', lay: 'cards', tall: [470, 480],

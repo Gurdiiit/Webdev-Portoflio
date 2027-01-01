@@ -4,7 +4,7 @@
 const plain = (parts, ...values) => String.raw({ raw: parts }, ...values);
 export const html = plain, css = plain;
 
-const pics = import.meta.glob(['../sites/img/*.webp', './pics/*.webp', '../khadi/tex/*.jpg'], { eager: true, query: '?url', import: 'default' });
+const pics = import.meta.glob(['../sites/img/*.webp', './pics/*.{webp,svg}', '../khadi/tex/*.jpg'], { eager: true, query: '?url', import: 'default' });
 const byName = Object.fromEntries(Object.entries(pics).map(([path, url]) => [path.split('/').pop().replace(/\.\w+$/, ''), url]));
 // The address of a picture by its file name, without the ending.
 export const pic = (name) => {

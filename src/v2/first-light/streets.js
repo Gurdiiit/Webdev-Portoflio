@@ -20,12 +20,15 @@ export class Streets {
     this.cards = $$('.ask', this.section); this.say = $('[data-say]'); this.at = GROUPS.map(() => 0); this.clock = 0; this.turn = 0; this.held = -1; this.seen = [false, false, false]; this.want = null; this.near = 0;
     this.day = { high: new Ease(-.10, 2.3), dawn: new Ease(.15, 1.9), gold: new Ease(0, 1.8), rise: 0, on: false, t: 0, pitch: new Ease(.30, 1.5), far: new Ease(11, 1.6), up: new Ease(3.4, 1.6) };
     if (mouse) this.point(); this.measure();
+    this.hosts.end.parentNode.addEventListener('pointerdown', (e) => { // a tap on the street and the ground gives
+      if (this.host !== 'end' || e.target.closest('a, button')) return; const p = city.back && city.under(e.clientX, e.clientY - this.hosts.end.getBoundingClientRect().top, .35); if (p && Math.abs(p[0]) < 14 && Math.abs(p[2]) < 16) city.push(p[0], p[2], 1.1, -5);
+    }, { passive: true });
   }
 
   // ---------------------------------------------------------------- where everything is, read once and on a change of width
   measure() {
     const y = scrollY, box = (el) => { const b = el.getBoundingClientRect(); return [b.top + y, b.height, b.left, b.width]; };
-    this.w = innerWidth; this.h = innerHeight; this.scene = box(this.hosts.solve); this.solve = box(this.section); this.last = box(this.end); const dock = box($('.end__talk', this.end)); this.sunAt = (dock[0] + dock[1] * .62 - this.last[0]) / this.last[1]; // the sun comes up behind the button
+    this.w = innerWidth; this.h = innerHeight; this.scene = box(this.hosts.solve); this.solve = box(this.section); this.last = box(this.end); this.sky = box(this.hosts.end); const dock = box($('.end__talk', this.end)); this.sunAt = (dock[0] + dock[1] * .62 - this.last[0]) / this.last[1]; // the sun comes up behind the button
     if (this.phone) { const top = this.section.offsetTop, rows = this.cards.map((c) => { const b = c.getBoundingClientRect(); return [b.top + y, b.height]; }); this.rows = rows; this.scene[0] = this.hosts.solve.offsetTop + top - (this.hosts.solve.offsetParent === this.section ? 0 : top); this.plots.frame({ px: (this.w - 20) / 7.9 * PITCH, one: this.near, mid: .56, turns: [.26, .16, -.26] }); }
     else { const cols = $$('.solve__col', this.section).map(box); this.plots.frame({ px: cols[1][2] - cols[0][2], mid: .60 }); }
     if (this.host !== 'hero') this.city.resize();
@@ -33,7 +36,7 @@ export class Streets {
 
   // ---------------------------------------------------------------- the canvas goes along
   go(to) {
-    if (to === this.host) return; const { canvas, still, city } = this, from = this.hosts[this.host];
+    if (to === this.host) return; const { canvas, still, city } = this, from = this.hosts[this.host]; if (this.host === 'hero') this.onleave?.();
     if (this.host !== 'hero') { // leave the last picture there
       this.paint(0); still.width = canvas.width; still.height = canvas.height; still.getContext('2d').drawImage(canvas, 0, 0); from.append(still);
     }
@@ -70,7 +73,7 @@ export class Streets {
   }
 
   // ---------------------------------------------------------------- the last street
-  morning(dt, y) {
+  morning(dt, y, hand) {
     const d = this.day, { city } = this, seen = clamp((y + this.h - this.last[0]) / this.h, 0, 1.4), on = seen > (d.on ? .12 : .42); if (on !== d.on) { d.on = on; d.t = 0; }
     d.t += dt; d.rise = on ? Math.min(1.25, d.rise + dt / 1.7) : Math.max(0, d.rise - dt / .8); d.high.goal = on ? .066 : -.10; d.dawn.goal = on ? 1 : .15; d.gold.goal = on ? 1 : 0; d.pitch.goal = on ? .085 : .30; d.far.goal = on ? 8 : 11; d.up.goal = on ? 1.86 : 3.4;
     for (const k of ['high', 'dawn', 'gold', 'pitch', 'far', 'up']) d[k].step(dt);
@@ -78,16 +81,19 @@ export class Streets {
     const g = clamp(d.gold.x), wide = city.canvas.clientWidth / city.canvas.clientHeight, time = (this.time = (this.time || 0) + dt);
     Object.assign(city.cam, { at: [0, d.up.x, 1.5], yaw: Math.sin(time * .21) * .008 + this.plots.lean.x * .03, pitch: d.pitch.x, far: d.far.x + (wide < 1 ? .8 : 0), fov: wide < 1 ? 50 : 40, sx: 0, sy: 1 - 2 * this.sunAt - Math.tan(.085) / Math.tan(((wide < 1 ? 50 : 40) * Math.PI) / 360) - .06 });
     city.pages.forEach((p, i) => { p[3] = clamp(p[3] + (on && d.t > .7 + i * .12 ? dt / .9 : -dt / .5)); });
-    Object.assign(city.look, { rise: d.rise, tall: 1, plain: 1, page: 0, exact: 0, day: 0, dawn: d.dawn.x, gold: g, windows: 1 - .8 * g, wet: mix(1, .75, g), cars: mix(1, .55, g), haze: mix(.0195, .0185, g), clear: mix(6, 11, g), night: 1, time: city.look.time + dt }); city.step(dt);
+    Object.assign(city.look, { rise: d.rise, tall: 1, plain: 1, page: 0, exact: 0, day: 0, dawn: d.dawn.x, gold: g, windows: 1 - .8 * g, wet: mix(1, .75, g), cars: mix(1, .55, g), haze: mix(.0195, .0185, g), clear: mix(6, 11, g), night: 1, time: city.look.time + dt });
+    if (hand && this.mouse && city.back && d.rise > .9) { const p = city.under(hand[0], hand[1] - this.sky[0] + y, .35); if (p && Math.abs(p[0]) < 12 && Math.abs(p[2]) < 14) city.push(p[0], p[2], .8, -dt * 9); this.plots.lean.goal = (hand[0] / this.w) * 2 - 1; this.plots.lean.step(dt); }
+    city.step(dt);
   }
 
   // one frame; true while it has the canvas. `y` is the scroll.
-  frame(dt, y) {
+  frame(dt, y, hand) {
+    this.busy = false;
     const from = this.scene[0] - this.h * 1.25, endAt = this.last[0] - this.h, [st, sh] = this.scene;
     const leave = this.phone ? this.solve[0] + this.solve[1] - sh * .9 : st + sh - 2; // the plots are (nearly) out of view
     const to = y < from ? 'hero' : y > Math.max(endAt + this.h * .06, Math.min(leave, endAt + this.h * .55)) ? 'end' : 'solve';
     if (to !== this.host && this.plots.ready) this.go(to); if (this.host === 'hero') return false;
-    if (this.host === 'solve') { const seen = y + this.h > st - 40 && y < leave + this.h * .2; if (!seen) return true; this.plots.step(dt); this.walk(dt, y); } else this.morning(dt, y);
+    if (this.host === 'solve') { const seen = y + this.h > st - 40 && y < leave + this.h * .2; if (!seen) return true; this.busy = true; this.plots.step(dt); this.walk(dt, y); } else { this.busy = true; this.morning(dt, y, hand); }
     if (!this.blind) this.paint(); return true;
   }
 }

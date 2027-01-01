@@ -28,6 +28,8 @@ const hero = $('[data-hero]'), stage = $('.stage', hero), canvas = $('[data-wall
 const WALK = phone ? 2.3 : 3.4; // how many screens the telling is long
 root.style.setProperty('--walk', `${WALK * 100}vh`);
 createPress();
+// the pictures further down wait until the opening has what it needs, or until somebody scrolls (style.css)
+const up = () => root.classList.add('is-up'); addEventListener('scroll', up, { once: true, passive: true });
 const mark = headerLogo($('.logo'), 'smooth-over-dots', { still: FILM });
 
 let story = null, wall = null, letters = null, talk = null, sides = null, path = null, end = null, blocks = [], on_ = null;
@@ -58,16 +60,17 @@ function below(dt, y) {
 let over = false;
 function frame(dt, y) {
   if (talk && y > page.edge !== over) { over = !over; if (over) talk.update(); } // its links are where they stay only now
-  if (sides && awake && y > page.edge + page.h * .1 && (!story || story.settled)) below(dt, y); else if (wall) sit(stage, wall);
+  if (sides && awake && y > page.edge + page.h * .1 && (!story || (story.settled && landed))) below(dt, y); else if (wall) sit(stage, wall);
   if (story) {
     const walking = y < page.edge + page.h * .1, past = y > page.edge - 2 && awake;
-    if (walking || !story.settled) {
+    if (walking || !story.settled || !landed) {
       story.step(dt, story.opened >= 1 && awake ? reached(y) : 0);
       if (pointer && mouse && story.stop < 5 && story.opened >= 1) { // the discs under the pointer turn, along the whole way it came
         const p = wall.hit(...pointer); if (p) { const q = last_ || p, d = Math.hypot(p[0] - q[0], p[1] - q[1]), n = Math.min(12, Math.ceil(d / 3) || 0); for (let i = 1; i <= n; i++) wall.touch(q[0] + (p[0] - q[0]) * i / n, q[1] + (p[1] - q[1]) * i / n, clamp(Math.exp(story.cam.w.x) / 34, 1.4, 7), .55); last_ = p; }
       }
       if (past && !story.settled) for (let i = 0; i < 5; i++) story.step(1 / 30, 7); // whoever scrolls on past it finds the pages there, at once
-      const there = (story.settled || past) && tileImgs.every((i) => i.complete && i.naturalWidth); if (there !== landed) land(there);
+      const there = (story.settled || past) && tileImgs.every((i) => i.complete); // the wall stays until the real pictures are there, however far somebody has scrolled
+      if (there !== landed) land(there);
       if (!landed) { wall.draw(); if (!shown) { shown = true; canvas.classList.add('is-on'); } }
     }
   }
@@ -80,7 +83,7 @@ const T0 = { load: 0, t: 0, seen: 0 };
 function opening(dt) {
   if (!story) return; T0.t += dt; T0.seen = Math.min(T0.load, T0.seen + dt / .9); if (story.opened < 1) story.open(T0.seen, dt);
   if (story.opened >= 1 && !T0.words) T0.words = T0.t + 1.35;
-  if (T0.words && T0.t > T0.words) { const t = clamp((T0.t - T0.words) / 1.15); letters.set(t); if (t > .70 && !awake) { awake = true; root.classList.add('is-awake'); talk?.enter(); mark.arrive(); } if (t >= 1 && !mouse && letters.canvas.isConnected) { $('[data-title]').style.setProperty('--ink', 1); letters.canvas.remove(); } }
+  if (T0.words && T0.t > T0.words) { const t = clamp((T0.t - T0.words) / 1.15); letters.set(t); if (t > .70 && !awake) { awake = true; root.classList.add('is-awake'); up(); talk?.enter(); mark.arrive(); } if (t >= 1 && !mouse && letters.canvas.isConnected) { $('[data-title]').style.setProperty('--ink', 1); letters.canvas.remove(); } }
 }
 const image = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
 
@@ -97,7 +100,7 @@ async function begin() {
     // while the lime disc is on its way there is no other lime thing on the screen; it ends as the button
     story.lime = (on, out) => talk.hold(on ? '' : 'away', { who: 'story', out }); story.corner = () => ({ x: page.w - Math.max(18, Math.min(52, page.w * .034)) - 62, y: innerHeight - 47, size: 50 });
     wall.load(['store', 'shiva', 'tanjore'].map((id) => pics[`../city/plates/${id}${phone ? '-s' : ''}.webp`]), phone ? [960, 600] : [1600, 1000]).then(() => { T0.load = 1; tileImgs.forEach((i) => { i.loading = 'eager'; }); return Promise.all([f1, f2, f3, f4].map(image)); }).then((frames) => { story.boards.further(frames); if (FILM) window.ready2 = 1; });
-  } else { letters.set(1); root.classList.add('is-awake'); awake = true; talk.enter(); mark.arrive(); }
+  } else { up(); letters.set(1); root.classList.add('is-awake'); awake = true; talk.enter(); mark.arrive(); }
 
   let width = innerWidth;
   addEventListener('resize', () => { page.vh = innerHeight; if (innerWidth === width && phone) return; width = innerWidth; wall?.resize(); letters.measure(); measure(); talk.update(); });

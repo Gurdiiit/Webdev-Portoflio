@@ -117,7 +117,7 @@ async function begin() {
   pointers();
   paint(canvas, scene, { shown: () => { root.classList.add('is-drawn'); site.wake(); } });
   canvas.addEventListener('taken', flat);
-  addEventListener('resize', () => { letters.measure(); });
+  let width = innerWidth; addEventListener('resize', () => { if (innerWidth === width) return; width = innerWidth; letters.measure(); });
   if (FILM) Object.assign(window, { model, library });
 }
 // without the drawing the same list stands there as plain links

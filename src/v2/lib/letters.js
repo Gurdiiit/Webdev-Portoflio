@@ -28,7 +28,7 @@ export class Letters {
     for (const [ch, x, y] of put) c.fillText(ch, x, y);
     // the same letters sharp, for the moments when nothing is open
     const f = this.full = document.createElement('canvas'); f.width = w * r; f.height = h * r; const k = f.getContext('2d');
-    k.setTransform(r, 0, 0, r, 0, 0); k.font = c.font; k.fillStyle = this.ink = this.colour || cs.color;
+    k.setTransform(r, 0, 0, r, 0, 0); k.font = c.font; k.fillStyle = this.ink ||= this.colour || cs.color; // asked for once: a page makes the real letters see-through when these are up
     for (const [ch, x, y] of put) k.fillText(ch, x, y);
     const s = this.s = Math.max(2.5, parseFloat(cs.fontSize) * this.share), px = c.getImageData(0, 0, w, h).data, rnd = dice(5), cells = this.cells = [];
     for (let y = s / 2; y < h; y += s) for (let x = s / 2; x < w; x += s) {

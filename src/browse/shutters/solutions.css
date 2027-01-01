@@ -51,3 +51,4 @@
 @media (min-width: 900px) and (max-width: 1199px) { .unit .keys .key > span { height: 42px; padding: 0 12px; font-size: 15px; } }
 /* the lime button lies on the corner of the last one: what is painted there stays clear of it */
 @media (min-width: 1200px) { .block:last-of-type .unit:last-child:not(.is-open) .pain { right: auto; max-width: calc(95.3cqw - 138px); } }
+.first { padding-bottom: 112px; } /* the roofs stand under it (src/site/look/first-light.css) */

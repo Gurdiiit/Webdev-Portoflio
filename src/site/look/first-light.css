@@ -27,6 +27,10 @@
 .sheet { transition: opacity .2s; } .sheet__group { margin-top: 12px; } .sheet__group > button { display: block; border-radius: var(--r); background: var(--under); --lift: 4px; } .sheet__group.is-open > button { --lift: 1px; }
 .sheet__group > button .face { padding: 15px 16px 16px; font: 560 clamp(17px, 4.9vw, 19px)/1.2 var(--wide); letter-spacing: -.015em; } .sheet__list { transition: grid-template-rows .32s var(--down); padding: 0 16px; } .sheet__model { width: min(24vw, 104px); }
 
+/* where a page's sky ends and the ground of the footer begins stands a row of roofs, on every page that has a sky of its own */
+.foot { background: var(--ground); } :is(.after, [data-page='project'] .foot, [data-page='elements'] .foot) { position: relative; }
+:is(.after, [data-page='project'] .foot, [data-page='elements'] .foot)::before { content: ''; position: absolute; left: 0; right: 0; bottom: calc(100% - 1px); height: 64px; background: url('./roofs.svg') 50% 100% / 1440px 64px repeat-x; pointer-events: none; }
+
 /* ---- from one page to the next: it sinks into the ground, and the next one comes up out of it (src/browse/shutters/go.js) */
 .crossing { --ground: #0b0d12; --steel: #343a4c; --wide: 'DL Wide', system-ui, sans-serif; }
 .is-sinking :is(main, .foot, .foot__who, .sheet__in) { opacity: 0; translate: 0 14px; transition: opacity .16s ease-in, translate .16s ease-in; } .is-night .sky { opacity: 0; transition: opacity .16s ease-in; }

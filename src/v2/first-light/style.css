@@ -87,7 +87,7 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em
 .end__sky .city { opacity: 1; } .end__sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0b0d12, #0b0d1200 30%, #0b0d1200 84%, #0b0d12 99.5%); }
 .end h2 { font-size: clamp(38px, 6.2vw, 104px); } .end__keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 38px; } .end .key { background: #05070b; } .end .key .face { padding: 15px 20px 16px; background: #151925; font-weight: 500; } @media (hover: hover) { .end .key:hover .face { background: #232a3b; } }
 .end__talk { display: block; width: min(420px, 100%); height: 68px; margin: 34px auto 24px; } .end__or { display: inline-block; padding: 9px 18px 10px; border-radius: 9px; background: #0f121bdb; color: #c9cfe2; font-size: 15px; } .end__or a { display: inline-block; margin-left: 10px; color: #fff; font-weight: 560; text-decoration: underline; text-decoration-color: #ffffff66; text-underline-offset: 4px; }
-.foot__who { flex-basis: 100%; font-size: 15px; color: var(--soft); } .foot .foot__who a { display: inline; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+.foot__who { padding: 0 var(--edge); font-size: 15px; color: var(--soft); } .foot__who a { white-space: nowrap; color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---- on a device without 3D */
 .is-still { --walk: 0vh !important; } .is-still .stage { height: 100svh; position: relative; background: url(../city/still/open.webp) 50% 100% / cover; } .is-still :is(.city, .signs, .stops) { display: none; }

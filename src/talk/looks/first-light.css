@@ -4,7 +4,7 @@
 @layer tk.base, tk.look, tk.dress;
 @layer tk.dress {
   .tk {
-    --tk-font: 'DL Text', 'Mona Sans', system-ui, sans-serif; --tk-head-font: 'DL Wide', 'Mona Sans', system-ui, sans-serif;
+    --tk-font: 'DL Text', system-ui, sans-serif; --tk-head-font: 'DL Wide', 'DL Text', system-ui, sans-serif;
     --tk-t-name: 14.5px; --tk-t-title: 26px;
     --tk-ink: #eef0f8; --tk-soft: #9aa3bf; --tk-faint: rgba(154, 163, 191, 0.88);
     --tk-ground: #0b0d12;

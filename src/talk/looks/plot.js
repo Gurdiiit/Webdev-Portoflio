@@ -240,7 +240,7 @@ export function plot(root, brief) {
     c.fillStyle = css(col, glow); c.fillText(show, x + pad, line - size * 0.14);
     if (icon) { c.save(); c.translate(x, line - size * 1.04); c.scale((size * 1.18) / 48, (size * 1.18) / 48); c.lineWidth = 3.4; c.lineCap = c.lineJoin = 'round'; c.strokeStyle = css(col, glow); for (const d of shapes(`t-${b.trade}`, icon)) c.stroke(d.p); c.restore(); }
   }
-  function measure(c, text, size) { c.font = `650 ${size}px "DL Wide", "Mona Sans", system-ui, sans-serif`; const w = c.measureText(text).width; if (w > S * 17) c.font = `650 ${(size * S * 17) / w}px "DL Wide", "Mona Sans", system-ui, sans-serif`; return w; }
+  function measure(c, text, size) { c.font = `650 ${size}px "DL Wide", "DL Text", system-ui, sans-serif`; const w = c.measureText(text).width; if (w > S * 17) c.font = `650 ${(size * S * 17) / w}px "DL Wide", "DL Text", system-ui, sans-serif`; return w; }
 
   /* ---------- the crane ---------- */
   let arm1 = 0; // the arm rises after the roof, not with it

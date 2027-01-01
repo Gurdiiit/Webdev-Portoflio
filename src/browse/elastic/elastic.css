@@ -1,5 +1,4 @@
 /* One drop: soft things that give. Words that stretch, keys of gel, one moving dawn. */
-@font-face { font-family: 'Onest'; src: url('../../assets/fonts/onest-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
 :root {
   --ground: #14161d; --card: #1f222c; --card-2: #2a2e3a; --ink: #eef0f8; --soft: #a3a8bd; --line: rgba(163, 168, 189, .18);
   --sans: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif; --dawn: linear-gradient(100deg, #ffc08a, #ff94a0 34%, #c795ff 70%, #8ea6ff);

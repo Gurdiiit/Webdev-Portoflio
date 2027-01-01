@@ -1,6 +1,9 @@
 /* Both sides: everything you can press carries a disc that turns over. Circles and thin sheets. */
 @import './shell.css';
 @import '../../browse/dots/wall.css';
+/* the typefaces of this site: here and nowhere else, so that every page has the same ones */
+@font-face { font-family: 'Geist'; src: url('../../assets/fonts/geist-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: block; }
+@font-face { font-family: 'Doto'; src: url('../../assets/fonts/doto-latin-full-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
 :root { --top: 72px; --edge: clamp(18px, 3.4vw, 52px); --talk-side: var(--edge); --talk-foot: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px)); --panel-bg: #13151b; --panel-r: 10px; --panel-ring: #ffffff14; }
 .top, .sheet, .foot {
   --ground: #0d0e12; --raised2: #1d2028; --text: #f2f1f4; --soft: #bfc1cc; --quiet: #9a9dab; --r: 6px; --logo: 21.8px;

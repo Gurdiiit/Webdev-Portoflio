@@ -1,7 +1,6 @@
 /* One drop: soft things that give. The headline is a bed, everything you press is gel, and one
    sunrise lights all of it. */
 @import '../shared/base.css';
-@font-face { font-family: 'Onest'; src: url('../../assets/fonts/onest-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: block; }
 :root {
   --ground: #14161d; --raised: #1f222c; --raised2: #2a2e3a; --text: #eef0f8; --soft: #b9bdce; --quiet: #969bb1; --lime: #d2ff3a; --lime-ink: #14180a; --lime-glow: #d2ff3a45; --focus: #eef0f8;
   --wide: 'Onest', system-ui, sans-serif; --body: 'Onest', system-ui, sans-serif; --dawn: linear-gradient(100deg, #ffc08a, #ff94a0 34%, #c795ff 70%, #8ea6ff);

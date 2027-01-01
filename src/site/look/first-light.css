@@ -2,7 +2,9 @@
    the ground. Heavy springs, written as steps so no phone has to work them out. */
 @import './shell.css';
 @import '../../browse/shutters/shutter.css';
-@font-face { font-family: 'Mona Wide'; src: url('../../assets/fonts/dl-wide.woff2') format('woff2-variations'); font-weight: 200 900; font-display: block; }
+/* the typefaces of this site: here and nowhere else, so that every page has the same ones */
+@font-face { font-family: 'DL Wide'; src: url('../../assets/fonts/dl-wide.woff2') format('woff2-variations'); font-weight: 400 700; font-display: block; }
+@font-face { font-family: 'DL Text'; src: url('../../assets/fonts/dl-text.woff2') format('woff2-variations'); font-weight: 400 600; font-display: swap; }
 :root { --top: 76px; --edge: clamp(18px, 3.2vw, 48px); --talk-side: clamp(18px, 3.2vw, 46px); --talk-foot: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px)); --panel-bg: #12151d; --panel-r: 16px; }
 .top, .sheet, .foot {
   --ground: #0b0d12; --raised2: #1a1e29; --text: #eef0f8; --soft: #b9c0d6; --quiet: #9aa3bf; --dawn: #ffb27d; --r: 10px; --logo: 21.8px; --under: #07090d;
@@ -26,6 +28,6 @@
 .sheet__group > button .face { padding: 15px 16px 16px; font: 560 clamp(17px, 4.9vw, 19px)/1.2 var(--wide); letter-spacing: -.015em; } .sheet__list { transition: grid-template-rows .32s var(--down); padding: 0 16px; } .sheet__model { width: min(24vw, 104px); }
 
 /* ---- from one page to the next: it sinks into the ground, and the next one comes up out of it (src/browse/shutters/go.js) */
-.crossing { --ground: #0b0d12; --steel: #343a4c; --wide: 'Mona Wide', 'DL Wide', system-ui, sans-serif; }
+.crossing { --ground: #0b0d12; --steel: #343a4c; --wide: 'DL Wide', system-ui, sans-serif; }
 .is-sinking :is(main, .foot, .foot__who, .sheet__in) { opacity: 0; translate: 0 14px; transition: opacity .16s ease-in, translate .16s ease-in; } .is-night .sky { opacity: 0; transition: opacity .16s ease-in; }
 @media (max-width: 860px) { :root { --top: 60px; } }

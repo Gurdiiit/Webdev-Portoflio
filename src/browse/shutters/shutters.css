@@ -1,10 +1,8 @@
 /* First light: the street before opening time. One sky with the city in it, satin slats, and
    each window throws its own colour of light on the ground in front of it. */
-@font-face { font-family: 'Mona Wide'; src: url('../../assets/fonts/dl-wide.woff2') format('woff2-variations'); font-weight: 200 900; font-display: swap; }
-@font-face { font-family: 'Mona Sans'; src: url('../../assets/fonts/dl-text.woff2') format('woff2-variations'); font-weight: 200 900; font-display: swap; }
 :root {
   --ground: #0b0d12; --card: #12151d; --card-2: #1a1e29; --ink: #eef0f8; --soft: #9aa3bf; --line: rgba(154, 163, 191, .18); --steel: #343a4c;
-  --sans: 'Mona Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; --wide: 'Mona Wide', 'Mona Sans', system-ui, sans-serif;
+  --sans: 'DL Text', system-ui, -apple-system, 'Segoe UI', sans-serif; --wide: 'DL Wide', 'DL Text', system-ui, sans-serif;
 }
 body { background: transparent; }
 h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.028em; line-height: 1.02; }

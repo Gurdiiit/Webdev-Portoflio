@@ -1,7 +1,6 @@
 /* About, version three: one drop of dawn light falls through the page and becomes what each
    step needs. Pictures are drawn in units of --u, one hundredth of their own width, so one
    drawing fits every screen. Layers: trays and cards 1, the drop 2, words on top of it 3. */
-@font-face { font-family: 'Onest'; src: url('../assets/fonts/onest-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
 :root {
   --e: var(--edge);
   --ground: #14161d; --raised: #232734; --tray: #1a1d26;

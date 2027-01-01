@@ -1,6 +1,4 @@
 /* the same two files under the names the small buildings' signs are painted with (src/v2/city/faces.js) */
-@font-face { font-family: 'DL Wide'; src: url('../../assets/fonts/dl-wide.woff2') format('woff2-variations'); font-weight: 200 900; font-display: swap; }
-@font-face { font-family: 'DL Text'; src: url('../../assets/fonts/dl-text.woff2') format('woff2-variations'); font-weight: 200 900; font-display: swap; }
 /* Nine shutters in three blocks. On a computer each block is a row of four: its sign and its
    three shops. The one that opens takes three by three, and the others stack under the sign,
    so nothing but the open one ever changes size. */

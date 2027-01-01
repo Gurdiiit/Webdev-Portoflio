@@ -1,5 +1,4 @@
 /* Both sides: a wall of steel discs, plates that tip under the thumb, and dawn behind it all. */
-@font-face { font-family: 'Doto'; src: url('../../assets/fonts/doto-latin-full-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
 :root {
   --ground: #0d0e12; --card: #15171d; --card-2: #1d2029; --ink: #eef0f8; --soft: #a0a6ba; --line: rgba(160, 166, 186, .16);
   --dot: 'Doto', 'Geist Mono', monospace;

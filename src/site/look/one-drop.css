@@ -2,6 +2,8 @@
    on a phone. */
 @import './shell.css';
 @import '../../browse/elastic/name.css';
+/* the typefaces of this site: here and nowhere else, so that every page has the same ones */
+@font-face { font-family: 'Onest'; src: url('../../assets/fonts/onest-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: block; }
 :root { --top: 72px; --edge: clamp(18px, 3.3vw, 52px); --talk-side: var(--edge); --talk-foot: max(16px, calc(env(safe-area-inset-bottom, 0px) + 8px)); --panel-bg: #1f222c; --panel-r: 30px; --panel-ring: #ffffff10; }
 .top, .sheet, .foot {
   --ground: #14161d; --raised: #1f222c; --text: #eef0f8; --soft: #b9bdce; --quiet: #969bb1; --logo: 20.3px;

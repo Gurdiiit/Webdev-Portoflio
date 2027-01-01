@@ -1,8 +1,6 @@
 /* Both sides: a wall of small metal discs. Everything you can press carries a disc that turns
    over to its lime side. Circles and thin sheets, nothing thick. */
 @import '../shared/base.css';
-@font-face { font-family: 'Geist'; src: url('../../assets/fonts/geist-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: block; }
-@font-face { font-family: 'Doto'; src: url('../../assets/fonts/doto-latin-full-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
 :root {
   --ground: #0d0e12; --raised: #15171d; --raised2: #1d2028; --edge2: #2b2f3b; --text: #f2f1f4; --soft: #bfc1cc; --quiet: #9a9dab; --lime: #d2ff3a; --lime-ink: #14180a; --lime-glow: #d2ff3a52; --focus: #f2f1f4;
   --wide: 'Geist', system-ui, sans-serif; --body: 'Geist', system-ui, sans-serif; --dots: 'Doto', 'Geist', monospace;

@@ -1,8 +1,6 @@
 /* First light: a city before dawn, seen from the street and then from above. Everything you can
    press is a block: a face with a side under it, that goes down into the ground. */
 @import '../shared/base.css';
-@font-face { font-family: 'DL Wide'; src: url('../../assets/fonts/dl-wide.woff2') format('woff2-variations'); font-weight: 400 700; font-display: block; }
-@font-face { font-family: 'DL Text'; src: url('../../assets/fonts/dl-text.woff2') format('woff2-variations'); font-weight: 400 600; font-display: swap; }
 :root {
   --ground: #0b0d12; --raised: #12151d; --raised2: #1a1e29; --edge2: #262c3b; --text: #eef0f8; --soft: #b9c0d6; --quiet: #9aa3bf; --dawn: #ffb27d; --dawn2: #ff7d5c; --lime: #d2ff3a; --lime2: #8fae1f;
   --wide: 'DL Wide', 'DL Text', system-ui, sans-serif; --body: 'DL Text', system-ui, sans-serif;

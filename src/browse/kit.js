@@ -22,7 +22,7 @@ export function watch(el, fn, { from = 0.5, margin = '0px' } = {}) {
   return () => io.disconnect();
 }
 
-const FIRST = { shutters: ['560 40px "Mona Wide"', '400 17px "Mona Sans"'], dots: ['560 40px Geist', '800 13px Doto'], elastic: ['500 17px Onest'] };
+const FIRST = { shutters: ['560 40px "DL Wide"', '400 17px "DL Text"'], dots: ['560 40px Geist', '800 13px Doto'], elastic: ['500 17px Onest'] };
 let first = null;
 /**
  * fn runs once the letters of the first screen are here, or after 1.2 seconds without them: the

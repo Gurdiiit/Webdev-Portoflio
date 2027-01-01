@@ -28,9 +28,10 @@ const STRIP = () => (isPhone() ? 88 : 96); // what stays free under the wall: a 
 
 // How a name is broken on a wide wall and on a phone's.
 const NAMES = {
-  'khadi-india': [['Khadi', 'India']], 'daybreak-dashboard': [['Daybreak', 'Dashboard']], 'shiva-opticals': [['Shiva', 'Opticals']],
-  tanjore: [['Tanjore'], ['Tan', 'jore']], 'chothu-ram-sant-ram': [['Chothu Ram', 'Sant Ram'], ['Chothu', 'Ram Sant', 'Ram']], 'woodizm-studio': [['Woodizm', 'Studio']],
+  'khadi-india': [['Khadi', 'India']], 'daybreak-dashboard': [['Daybreak', 'Dashboard'], ['Day', 'break', 'Dash', 'board']], 'shiva-opticals': [['Shiva', 'Opticals']],
+  tanjore: [['Tanjore'], ['Tan', 'jore']], 'chothu-ram-sant-ram': [['Chothu Ram', 'Sant Ram'], ['Chothu', 'Ram', 'Sant', 'Ram']], 'woodizm-studio': [['Woodizm', 'Studio']],
 };
+const HIGH = () => (isPhone() ? 0.84 : 0.78); // how much of a wall a name may fill
 const nameOf = (id) => (isPhone() && NAMES[id][1]) || NAMES[id][0];
 // What stands next to what on a computer: one piece across the page, two, or three.
 const ROWS = {
@@ -58,15 +59,15 @@ function draw(a, how) {
     </section></article>`;
 
   // ---------- the first screen: a name, then the site, then what was behind it ----------
-  const open = $('.open', page), pin = $('.open__pin', page), box = $('.open__wall', page), front = $('.open__front', page), rear = $('.open__back', page), num = $('.open__num', page), foot = $('.open__foot', page);
+  const open = $('.open', page), pin = $('.open__pin', page), box = $('.open__wall', page), front = $('.open__front', page), rear = $('.open__back', page), num = $('.open__num', page), tag = $('.tag--big', page), foot = $('.open__foot', page);
   const site = stand(front, w, a.first).now();
   const G = wall(box, { cell: CELL(), glass: true, spread: 0.6 }), N = wall(num, { cell: CELL() });
   const S = {}, sheets = {}; let long = 1, state = 'name', was = 0, told = 0;
   const fit = () => {
     S.w = box.clientWidth; S.h = box.clientHeight; S.top = pin.clientHeight; long = Math.max(1, open.offsetHeight - pin.clientHeight);
     if (!G) return; G.size(); N.size();
-    sheets.steel = plain(G.sheet(1)); sheets.name = spell(G.sheet(1), nameOf(a.id), S.w, S.h, { high: isPhone() ? 0.62 : 0.78 });
-    const number = (n) => spell(N.sheet(1), [n], S.w, S.h, isPhone() ? { high: 0.44, left: 0.86 } : { high: 0.74, left: 0.92, lean: n.length > 1 ? 0 : 0.24 });
+    sheets.steel = plain(G.sheet(1)); sheets.name = spell(G.sheet(1), nameOf(a.id), S.w, S.h, { high: HIGH() });
+    const number = (n) => spell(N.sheet(1), [n], S.w, S.h, isPhone() ? { high: 0.66, left: 0.86, foot: tag.offsetHeight + 20 } : n.length > 1 ? { high: 0.74, edge: 0.04, left: 0.96 - (tag.offsetWidth + 76) / S.w, lean: 0 } : { high: 0.74, left: 0.92, lean: 0.24 });
     sheets.num = number(back.n); sheets.then = back.then && number(back.then); sheets.lit = plain(N.sheet(1), S.w, S.h, true);
     N.lay(told ? sheets.then : sheets.num); N.under(sheets.lit);
   };
@@ -119,7 +120,7 @@ function draw(a, how) {
   // ---------- the next name, on a wall of its own ----------
   const nextEl = $('.way__next', page), spot = $('.way__wall', page), X = wall(spot, { cell: CELL() }); let up = false;
   const ends = {};
-  const fitNext = () => { if (!X) return; X.size(); ends.steel = plain(X.sheet(1)); ends.name = spell(X.sheet(1), nameOf(a.next.id), spot.clientWidth, spot.clientHeight, { high: isPhone() ? 0.62 : 0.78 }); X.lay(up ? ends.name : ends.steel); ends.lit = plain(X.sheet(1), spot.clientWidth, spot.clientHeight, true); X.under(ends.lit); };
+  const fitNext = () => { if (!X) return; X.size(); ends.steel = plain(X.sheet(1)); ends.name = spell(X.sheet(1), nameOf(a.next.id), spot.clientWidth, spot.clientHeight, { high: HIGH() }); X.lay(up ? ends.name : ends.steel); ends.lit = plain(X.sheet(1), spot.clientWidth, spot.clientHeight, true); X.under(ends.lit); };
   document.fonts.ready.then(fitNext);
   off.push(watch(spot, (e) => { if (!X || up || !e.isIntersecting || !ends.steel) return; up = true; X.turn(ends.steel, ends.name, spot.clientWidth * 0.1, spot.clientHeight, 1, () => X.under(ends.lit), 0.75); }, { from: 0.3 }));
   if (X && !touch) {
@@ -135,10 +136,10 @@ function draw(a, how) {
     const cover = make('<div class="cover"><i></i><div class="cover__wall"></div></div>'), ground = cover.firstElementChild, slab = cover.lastElementChild; document.body.append(cover);
     slab.style.cssText = `left:${to.x}px;top:${to.y}px;width:${to.w}px;height:${to.h}px;`;
     const C = wall(slab, { cell: CELL() }); if (!C) { cover.remove(); P.go(p.id); return; }
-    C.lay(spell(C.sheet(1), nameOf(p.id), to.w, to.h, { high: isPhone() ? 0.62 : 0.78 }));
+    C.lay(spell(C.sheet(1), nameOf(p.id), to.w, to.h, { high: HIGH() }));
     const d = drawing(() => { slab.style.transform = `translate3d(0,${y.x.toFixed(2)}px,0)`; }), y = d.spring(from.top - to.y, { response: 0.62, damp: 0.78 }); d.draw(); y.go(0);
     spot.style.visibility = 'hidden'; ground.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 240, fill: 'both', easing: 'ease-out' });
-    after(0.66, () => { P.go(p.id, 'grown'); after(0.2, () => { C.drop(); cover.remove(); }); });
+    after(0.5, () => { P.go(p.id, 'grown'); after(0.16, () => { C.drop(); cover.remove(); }); });
   }
 
   off.push(onWidth(() => { fit(); fitNext(); was = -1; onScroll(); talk.update(); }));

@@ -11,16 +11,16 @@ export function plain(sheet, W, H, lit = false) { const [c, g] = pad(lit ? W / 6
 
 /**
  * Words in lit discs, as large as the wall allows. rows: one line each.
- * left: how much of the width they may have. lean: 0 left, 0.5 in the middle.
+ * left: how much of the width they may have. lean: 0 left, 0.5 in the middle. edge: where they
+ * start, as a share of the width. foot: pixels to keep free underneath.
  */
-export function spell(sheet, rows, W, H, { left = 0.94, lean = 0.5, high = 0.8 } = {}) {
+export function spell(sheet, rows, W, H, { left = 0.94, lean = 0.5, high = 0.8, foot = 0, edge = (1 - left) / 2 } = {}) {
   const [c, g] = pad(W, H), font = (px) => { g.font = `700 ${px}px Geist`; try { g.letterSpacing = `${(-0.035 * px).toFixed(1)}px`; } catch { /* an older browser */ } };
   g.fillStyle = STEEL; g.fillRect(0, 0, W, H); g.fillStyle = light(g, W, H);
   font(100); const long = Math.max(...rows.map((r) => g.measureText(r).width)), cap = 0.71, gap = 0.3;
-  const px = Math.min((W * left) / long * 100, (H * high) / (rows.length * cap + (rows.length - 1) * gap)); font(px);
-  const all = px * (rows.length * cap + (rows.length - 1) * gap); let y = (H - all) / 2 + px * cap;
-  const side = (W * (1 - left)) / 2;
-  for (const r of rows) { const w = g.measureText(r).width; g.fillText(r, side + (W - 2 * side - w) * lean, y); y += px * (cap + gap); }
+  const px = Math.min((W * left) / long * 100, ((H - foot) * high) / (rows.length * cap + (rows.length - 1) * gap)); font(px);
+  const all = px * (rows.length * cap + (rows.length - 1) * gap); let y = (H - foot - all) / 2 + px * cap;
+  for (const r of rows) { const w = g.measureText(r).width; g.fillText(r, W * edge + (W * left - w) * lean, y); y += px * (cap + gap); }
   return sheet.from(c, c.width, c.height);
 }
 

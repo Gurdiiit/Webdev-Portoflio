@@ -11,9 +11,12 @@ import { write } from './settle.js';
 import { plain, behindOf } from './spell.js';
 import { BACKS } from './backs.js';
 
-export const CELL = () => (isPhone() ? 7 : 10);
+export const CELL = () => (isPhone() ? 6 : 10);
 const WIDE = 0.62; // seconds for a turn to cross a panel from corner to corner
-const CLOSE = { 'product-card': 1.1, garland: 1.2 }; // those that need their whole height to be understood
+const NEED = { 'product-card': 556, garland: 510 }; // how high a piece has to be to be understood, where the usual 408 is not enough
+// A phone's own layout stands in a narrow panel, as large as the panel has room for.
+const half = (key) => (W, H) => (isPhone() ? 1 : Math.max(W / 740, Math.min(1.9, H / (NEED[key] || 408))));
+const third = (W, H) => (isPhone() ? 1 : Math.min(W / 402, H / 500));
 
 /** The words go where they cover least of what is lit: at the foot, at the head, or between two parts of it. */
 function place(tag, part, W, H) {
@@ -46,8 +49,7 @@ export function panel(host, w, r, { at = 'w', onTurn = () => {} } = {}) {
     <div class="pn__box"><div class="pn__side pn__front"></div><div class="pn__side pn__back" inert><div class="pn__wall"></div><p class="tag">${esc(r.how || words)}</p></div></div></article>`);
   host.append(el);
   const box = $('.pn__box', el), front = $('.pn__front', el), back = $('.pn__back', el), key = $('.pn__key', el), label = $('b', key), lit = plate(key).flip, off = [];
-  // a phone's own layout stands in a narrow panel, larger than it would be in the hand where there is room for it
-  const zoom = at === 'w' ? (r.wide || r.key === 'mega-menu' || !r.zoom ? 1 : r.zoom) : at === 'p' ? CLOSE[r.key] || 1.5 : 1.12;
+  const zoom = at === 'w' ? (r.wide || r.key === 'mega-menu' || !r.zoom ? 1 : r.zoom) : at === 'p' ? half(r.key) : third;
   const live = stand(front, w, { ...r, zoom });
   let side = '', B = null, near = false, g = null, turn = 0;
   const layer = { front, back };

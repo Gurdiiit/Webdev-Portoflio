@@ -66,7 +66,7 @@ const over = (to, page, way, side, done, wide) => { const a = W.turning ? W.stil
 
 async function choose(r, e) {
   if (r === cur) { if (now && now.ready) now.fixed ? hurt(e) : mend(e); return; }
-  const my = ++tick; calm(); cur = r; const s = SOLUTIONS[r], k = keys[r]; if (e) spot = [e.clientX, e.clientY];
+  const my = ++tick; calm(); cur = r; scr.parentNode.classList.remove('is-asking'); const s = SOLUTIONS[r], k = keys[r]; if (e) spot = [e.clientX, e.clientY];
   keys.forEach((o) => o.el.setAttribute('aria-pressed', o.i === r)); k.fixed = false; k.over(false); say(r, false); visit.read(s.id);
   talk.say(s.talk, { need: s.id }); listed(); if (now && now.smp) now.smp.hold();
   const host = make(`<div class="scr__site" style="--tint:${s.tint}"></div>`), was = now, me = now = { r, host, smp: null, fixed: false, ready: false };
@@ -93,13 +93,16 @@ async function hurt(e) {
 }
 
 // ---------- the words beside it ----------
+// the list, a result and the projects to look at
+function offer(r) {
+  if (offer.r === r) return; offer.r = r; const s = SOLUTIONS[r];
+  gets.innerHTML = s.gets.map((g) => `<li><i class="disc"></i><span>${got(g)}</span></li>`).join(''); result.hidden = !s.result; result.textContent = s.result || '';
+  proof.hidden = !s.proof.length; proof.innerHTML = s.proof.length ? `${T.like} ${s.proof.map((id) => `<a href="/work/${id}/">${esc(project(id).client)}</a>`).join('')}` : '';
+  $('.gets').style.setProperty('--tint', s.tint);
+}
 function say(r, fixed) {
   const s = SOLUTIONS[r]; head.classList.toggle('is-pain', !fixed); write(head, fixed ? s.name : s.pain); write(text, fixed ? s.line : ''); undo.firstElementChild.textContent = fixed ? T.undo : T.fix;
-  if (say.r !== r) {
-    say.r = r; gets.innerHTML = s.gets.map((g) => `<li><i class="disc"></i><span>${got(g)}</span></li>`).join(''); result.hidden = !s.result; result.textContent = s.result || '';
-    proof.hidden = !s.proof.length; proof.innerHTML = s.proof.length ? `${T.like} ${s.proof.map((id) => `<a href="/work/${id}/">${esc(project(id).client)}</a>`).join('')}` : '';
-    $('.gets').style.setProperty('--tint', s.tint);
-  }
+  offer(r);
   $$('li', gets).forEach((li, i) => {
     const d = li.firstElementChild; if (!li.turn) li.turn = new Spring(0, { response: 0.34, damp: 0.42 }, (x) => { d.style.transform = `rotateX(${(x * 180).toFixed(1)}deg)`; d.classList.toggle('is-lit', x > 0.5); });
     const my = tick; after(fixed ? 0.15 + i * 0.07 : 0, () => { if (tick !== my || keys[r].fixed !== fixed) return; li.classList.toggle('is-on', fixed); li.turn.go(fixed ? 1 : 0); if (fixed) dotsIn(li.lastElementChild, 0.4); });
@@ -137,6 +140,8 @@ if (W && !touch) {
 scr.addEventListener('click', (e) => { if (now && now.ready && !now.fixed) mend(e); });
 
 // ---------- it starts by asking ----------
+// (what the first answer needs has its room from the start, or the foot of the page would move away under a finger)
+const first = Math.max(0, SOLUTIONS.findIndex((s) => `#${s.id}` === location.hash)); scr.parentNode.classList.add('is-asking'); offer(first);
 let ask = null;
 if (W) {
   const c = document.createElement('canvas'), w = c.width = 960, h = c.height = 600, g = c.getContext('2d'); g.fillStyle = '#23262f'; g.fillRect(0, 0, w, h);
@@ -149,7 +154,7 @@ letters(() => {
   talk.update(); if (landing) after(0.08, landing.open);
   if (handed?.lime) talk.enter(handed.lime); else after(0.8, () => { const r = scr.getBoundingClientRect(); talk.enter({ x: r.right - 46, y: r.bottom - 40, size: 20, turn: true }); });
   if (W) W.size(); keys.forEach((o, i) => after(0.12 + i * 0.05, () => o.over(o.fixed)));
-  const n = SOLUTIONS.findIndex((s) => `#${s.id}` === location.hash); after(0.95, () => { if (cur < 0) choose(Math.max(0, n)); });
+  after(0.95, () => { if (cur < 0) choose(first); });
 }, () => talk.update());
 addEventListener('hashchange', () => { const n = SOLUTIONS.findIndex((s) => `#${s.id}` === location.hash); if (n >= 0) choose(n); });
 window.__sol = { keys, W, choose, mend, hurt, clamp, show: (i) => choose(i), get now() { return now; } };

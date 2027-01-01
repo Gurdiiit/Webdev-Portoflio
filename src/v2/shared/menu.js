@@ -64,10 +64,11 @@ export function menu(top, { onOpen = () => {}, onItem = () => {} } = {}) {
   };
 }
 
-// "It's daybreak in Lisbon, 07:47." Always true, and left out when it can't be.
+// "It's daybreak in Lisbon, 07:47." Always true. For about a tenth of the day no city of the list has its
+// daybreak: then the line stays empty, and keeps its room, or the foot of the page would jump as one reaches it.
 export async function daybreakLabel(el) {
   if (!el) return; el.hidden = false; el.textContent = '\u00a0'; // its line is kept free; it is worked out as the end of the page comes near, and only while it can be read
-  let near = false, now = null; const write = () => { if (!near) return; const d = now(); el.hidden = !d; if (d) el.textContent = `It’s daybreak in ${d.city}, ${d.time}.`; };
+  let near = false, now = null; const write = () => { if (!near) return; const d = now(); el.textContent = d ? `It’s daybreak in ${d.city}, ${d.time}.` : '\u00a0'; };
   new IntersectionObserver(async ([e]) => { near = e.isIntersecting; if (!near) return; now ||= (await import('./daybreak-now.js')).daybreakNow; write(); }, { rootMargin: '700px 0px' }).observe(el.parentElement);
   setInterval(() => now && write(), 30000);
 }

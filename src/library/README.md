@@ -105,6 +105,21 @@ export default {
   `<b>2</b>`: then it is read out as "Cart 2", and follows by itself (`names` in `stage.js`).
 - Files that start with `_` are shared between a project's elements. `_store.js` is the project.
 
+## Widths to look at
+
+| Window | The stage | What to watch |
+|---|---|---|
+| 360, 390, 430 | 302 to 398 | The phone's arrangement, `(max-width: 749px)`. What no longer fits on a small phone goes into `(max-width: 389px)` and `(max-width: 345px)`. |
+| 768 | 736 | Still the phone's arrangement, but twice as wide. |
+| 810, 900 | 786 to 868 | The computer's arrangement at its tightest, in the phone's height. |
+| 1024, 1180 | 976 to 1148 | From a window of 1000 px on, a stage has the computer's height. The same width can be tall or low, so a rule that stacks things needs a `(min-height: …)` as well. |
+| 1440 | 1392 | |
+
+- `/elements/?store=tanjore` shows one project alone. A card then has the whole line to itself:
+  786 wide in a window of 810, 1016 in a window of 1440. Look at cards there too.
+- Columns are `minmax(0, 1fr)`, never a plain `1fr`, which a long word pushes out of its box.
+- Shiva's campaign photo has words of its own in it. Show it whole, or only from 42% on.
+
 ## A new project
 
 1. One line in `projects.js`: its id, name, ground colour and the colour of words on it.
@@ -137,9 +152,9 @@ once everything stands.
 | `looks/shell.js`, `looks/common.css` | what the three share: header, lime button, tray |
 | `build.js`, `check.js` | writes the page into the HTML, and reads the list for mistakes |
 
-`/elements/` is the page without a look. `/v2/first-light/elements/`, `/v2/both-sides/elements/`
-and `/v2/one-drop/elements/` are the three. When one direction is picked, its folder stays and
-the other two can go.
+`/elements/` is the page without a look, and the one `npm run dev` shows. `npm run build:group`
+puts the three into the three sites: `/first-light/elements/`, `/both-sides/elements/` and
+`/one-drop/elements/`. When one direction is picked, its folder stays and the other two can go.
 
 Every page's script starts with `import '…/styled.js'`. Safari runs a script before the page's styles
 are there, and whatever is measured then is wrong: the headline came out tiny and black.

@@ -11,7 +11,7 @@ export const cart = (extra = '') => html`<div class="scrim"></div><aside class="
 export const cartCss = css`
 .scrim { opacity: 0; } .cart { pointer-events: none; } .cart-p { animation: none; will-change: transform; } .cart-h .lab { margin-left: auto; color: #fbf3df; } .shut { display: grid; place-items: center; width: 40px; height: 40px; margin: -8px -6px -8px 4px; color: #fbf3df; }
 .cart-b { position: relative; overflow: hidden; gap: 0; } .lines { display: block; } .fold-in > .line { margin-bottom: 12px; } .fold-in { margin: 0 -2px; padding: 1px 2px 0; } .line-r strong, .sum { font-variant-numeric: tabular-nums; } .line-t .qty { align-self: flex-start; margin-top: 6px; } .line-t strong { font-weight: 500; }
-.none { position: absolute; left: 0; right: 0; top: 34%; display: grid; justify-items: center; gap: 16px; color: #4f483f; opacity: 0; pointer-events: none; transition: opacity .3s; } .is-none .none { opacity: 1; pointer-events: auto; transition-delay: .15s; }
+.none { position: absolute; left: 0; right: 0; top: 34%; display: grid; justify-items: center; gap: 16px; color: #4f483f; opacity: 0; visibility: hidden; pointer-events: none; transition: opacity .3s; } .is-none .none { opacity: 1; visibility: visible; pointer-events: auto; transition-delay: .15s; }
 .cart-f .btn { width: 100%; height: 52px; } .cart-f p { text-align: center; font-size: 10px; } .is-none .cart-f { opacity: .45; pointer-events: none; } .btn b { font-weight: 700; font-variant-numeric: tabular-nums; }
 @container stage (max-width: 749px) { .cart-b { padding: 14px 14px 6px; } .line { grid-template-columns: 60px minmax(0, 1fr) auto; gap: 10px; } .line .ph { width: 60px; } .line-t strong { font-size: 14.5px; } }
 `;

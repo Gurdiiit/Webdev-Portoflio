@@ -77,6 +77,9 @@ export class Story {
     for (const [n, v] of Object.entries({ x: s.at[0], y: s.at[1], z: s.at[2], yaw: s.yaw, pitch: s.pitch, far: s.far, fov: s.fov, sx: s.sx, sy: s.sy })) { k[n].t = c.t || 1; if (now) k[n].set(v); else k[n].goal = v; }
   }
 
+  // The camera is as good as back at its first place: the headline would stand on clear sky again.
+  get atHome() { const k = this.cam, s = this.frame(CAMERA.rest); return this.stop === 0 && !this.ball.moves.length && Math.abs(k.far.x - s.far) < .9 && Math.abs(k.pitch.x - s.pitch) < .045 && Math.abs(k.yaw.x - s.yaw) < .05 && Math.abs(k.y.x - s.at[1]) < .25; }
+
   // The light waits on the avenue where the screen has room for it, right above "See the work".
   wait() { const c = this.city, keep = c.cam; c.cam = { ...this.frame(CAMERA.rest) }; c.setCamera(); const p = c.under(c.canvas.clientWidth / 2, c.canvas.clientHeight * (this.phone ? .80 : .835), .07); if (p) WAIT[1] = p[2]; c.cam = keep; }
 

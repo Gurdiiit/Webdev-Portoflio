@@ -20,9 +20,9 @@ export class Streets {
     this.cards = $$('.ask', this.section); this.say = $('[data-say]'); this.at = GROUPS.map(() => 0); this.clock = 0; this.turn = 0; this.held = -1; this.seen = [false, false, false]; this.want = null; this.near = 0;
     this.day = { high: new Ease(-.10, 2.3), dawn: new Ease(.15, 1.9), gold: new Ease(0, 1.8), rise: 0, on: false, t: 0, pitch: new Ease(.30, 1.5), far: new Ease(11, 1.6), up: new Ease(3.4, 1.6) };
     if (mouse) this.point(); this.measure();
-    this.hosts.end.parentNode.addEventListener('pointerdown', (e) => { // a tap on the street and the ground gives
-      if (this.host !== 'end' || e.target.closest('a, button')) return; const p = city.back && city.under(e.clientX, e.clientY - this.hosts.end.getBoundingClientRect().top, .35); if (p && Math.abs(p[0]) < 14 && Math.abs(p[2]) < 16) city.push(p[0], p[2], 1.1, -5);
-    }, { passive: true });
+    this.hosts.end.parentNode.addEventListener('click', (e) => { // a press on the street: the ground gives, and a ring runs out through the houses
+      if (this.host !== 'end' || e.target.closest('a, button')) return; const p = city.back && city.under(e.clientX, e.clientY - this.hosts.end.getBoundingClientRect().top, .35); if (p && Math.abs(p[0]) < 14 && Math.abs(p[2]) < 16) { city.push(p[0], p[2], 1.1, -5); city.ring(p[0], p[2]); }
+    });
   }
 
   // ---------------------------------------------------------------- where everything is, read once and on a change of width

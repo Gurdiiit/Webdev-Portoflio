@@ -40,7 +40,7 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em
 .is-landed .stage { background: none; }
 .city { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .city.is-on { opacity: 1; transition: opacity .35s linear; } .city.is-off { visibility: hidden; }
 /* once the walk starts the words leave by themselves, however little was scrolled */
-.open { transition: opacity .35s .75s, transform .7s var(--settle) .75s; } .is-walking .open { opacity: 0; transform: translateY(-46px); pointer-events: none; transition: opacity .3s, transform .6s var(--settle); } /* and come back once the camera is home */
+.open { transition: opacity .35s, transform .7s var(--settle); } :is(.is-walking, .is-flying) .open { opacity: 0; transform: translateY(-46px); pointer-events: none; transition: opacity .3s, transform .6s var(--settle); } /* and come back once the camera is home */
 .open { position: absolute; left: var(--edge); right: var(--edge); top: clamp(104px, 15svh, 168px); display: flex; flex-direction: column; align-items: center; text-align: center; will-change: transform; }
 .open h1 { font-size: clamp(33px, 5.5vw, 88px); --ink: 0; } .open h1 span { display: block; color: color-mix(in srgb, var(--text) calc(var(--ink) * 100%), transparent); }
 .open h1 .letters { position: absolute; max-width: none; pointer-events: none; }
@@ -48,7 +48,7 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em
 .open__talk { display: block; width: 148px; height: 49px; margin-top: 33px; }
 .open__small, .cue { opacity: 0; transform: translateY(14px); transition: opacity .5s, transform .7s var(--settle); } .is-awake .open__small, .is-awake .cue { opacity: 1; transform: none; }
 .cue { position: absolute; left: 0; right: 0; width: max-content; margin: 0 auto; bottom: calc(100lvh - 100svh + 14px); font-size: 14px; color: var(--soft); padding: 10px 16px; } 
-.is-walking .cue { opacity: 0; transform: translateY(10px); pointer-events: none; }
+:is(.is-walking, .is-flying) .cue { opacity: 0; transform: translateY(10px); pointer-events: none; }
 
 /* what each project is, on a post beside it, while the sun comes up */
 .signs { position: absolute; inset: 0; pointer-events: none; } .is-above .signs { pointer-events: auto; } .is-landed .signs { display: none; }

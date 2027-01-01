@@ -73,13 +73,13 @@ function nameThem() {
 }
 
 // ---------------------------------------------------------------- one frame of everything
-let shown = false, landed = false, pointer = null, awake = false;
+let shown = false, landed = false, pointer = null, awake = false, flying = false;
 function frame(dt, y) {
   if (streets && streets.frame(dt, y, pointer)) return; // the canvas is further down the page
   if (story) {
     const walking = y < page.edge + page.h * .1;
     if (walking || !story.settled) {
-      story.step(dt, reached(y));
+      story.step(dt, reached(y)); const f = story.stop === 0 && !story.atHome; if (f !== flying) { flying = f; root.classList.toggle('is-flying', f); } // on the way back the words wait until the camera is home
       if (pointer && story.stop === 0 && mouse) { const p = city.back && city.under(pointer[0], pointer[1], .35); if (p && Math.abs(p[0]) < 9 && Math.abs(p[2]) < 9) { city.shine(p[0], p[2], 1.3, .85); city.push(p[0], p[2], .8, -dt * 9); } }
       const there = story.settled && ripe; // never let go before the real pictures are in
       if (there !== landed) land(there);
@@ -134,15 +134,15 @@ async function begin() {
       const i = story && !e.target.closest('.top, .talk, .sheet') ? story.pageAt(e.clientX, e.clientY) : -1; if (i === over) return;
       signs[over]?.el.classList.remove('is-over'); over = i; signs[i]?.el.classList.add('is-over'); stage.style.cursor = i < 0 ? '' : 'pointer'; if (i >= 0) story.nudge(i);
     };
-    stage.addEventListener('click', (e) => { if (over >= 0 && !e.target.closest('a')) location.href = signs[over].el.href; });
+    stage.addEventListener('click', (e) => { if (over >= 0 && !e.target.closest('a')) location.href = signs[over].el.href; else ring(e); });
     addEventListener('pointermove', (e) => { point(e);
       pointer = [e.clientX, e.clientY]; if (story) { story.lean[0].goal = (e.clientX / innerWidth) * 2 - 1; story.lean[1].goal = (e.clientY / innerHeight) * 2 - 1; }
       if (scrollY < page.h * .5) letters.point(e.clientX, e.clientY);
     }, { passive: true });
     document.addEventListener('pointerleave', () => { pointer = null; });
-  } else stage.addEventListener('pointerdown', (e) => { // a tap on the sleeping city: the ground gives, its windows light up
-    if (!story || story.stop > 0 || e.target.closest('a, button') || !city.back) return; const p = city.under(e.clientX, e.clientY, .35); if (p && Math.hypot(p[0], p[2]) < 12) { city.push(p[0], p[2], 1.1, -5); city.shine(p[0], p[2], 1.5, 1); }
-  }, { passive: true });
+  } else stage.addEventListener('click', ring);
+  // a press on the sleeping city: the ground gives, and a ring of light runs out through the streets
+  function ring(e) { if (!story || story.stop > 0 || e.target.closest('a, button') || !city.back) return; const p = city.under(e.clientX, e.clientY, .35); if (p && Math.hypot(p[0], p[2]) < 14) { city.push(p[0], p[2], 1.1, -5); city.shine(p[0], p[2], 1.5, 1); city.ring(p[0], p[2]); } }
   let lastY = scrollY;
   addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) < 6) return; top.classList.toggle('is-away', y > lastY && y > page.h * .6); top.classList.toggle('is-solid', y > page.edge); lastY = y; }, { passive: true });
   document.addEventListener('click', (e) => { // the page's own links glide

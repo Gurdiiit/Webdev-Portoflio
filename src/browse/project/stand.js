@@ -19,6 +19,7 @@ const groundOf = (id) => PROJECTS.find((p) => p.id === id)?.ground || '#101218';
  * host: the window. w: the project (content.js).
  * set(piece): { key, phone, zoom } from the library, { scene } from parts/, { mini } for the dashboard.
  * zoom: a number for a computer, or (width, height) => number for any window.
+ * tall: what has to be seen whole needs this much height. In a lower window it is drawn smaller.
  * ready(): settles once something is there to be seen, or after a moment and a half.
  * hand: the page puts it up (now) and takes it down (away) itself.
  */
@@ -32,6 +33,7 @@ export function stand(host, w, first, { hand = false } = {}) {
     if (!p) return; const W = host.clientWidth, H = host.clientHeight; if (!W) return;
     let z = typeof p.zoom === 'function' ? p.zoom(W, H) : isPhone() ? 1 : p.zoom || 1;
     if (z === 1 && key() && W > HAND && W < WIDE) z = W < TURN ? W / HAND : W / WIDE;
+    if (p.tall) z = Math.min(z, H / p.tall);
     el.style.setProperty('--zoom', +z.toFixed(4)); el.classList.toggle('is-zoomed', Math.abs(z - 1) > 0.002);
   }
   async function put() {

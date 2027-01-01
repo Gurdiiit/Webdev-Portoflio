@@ -53,13 +53,15 @@ function tabs(page) {
     if (b) turnTo(b.closest('.lb-job'), b.dataset.tab);
   });
 }
-export function turnTo(job, store) {
+// `atOnce`: without the turn. While a store is being picked the board before it is already hidden,
+// and until the turn was over its place on the page would have no height.
+export function turnTo(job, store, atOnce) {
   const next = job.querySelector(`.lb-piece[data-store="${store}"]`), now = job.querySelector('.lb-piece[data-on]');
   if (!next || next === now) return;
   for (const b of job.querySelectorAll('[data-tab]')) b.setAttribute('aria-pressed', b.dataset.tab === store);
   const swap = () => { now?.removeAttribute('data-on'); next.setAttribute('data-on', ''); raise(next.querySelector('.lb-stage')); };
   const solo = now && getComputedStyle(next).display === 'none';
-  if (!solo || calm.matches) { swap(); return; }
+  if (!solo || atOnce || calm.matches) { swap(); return; }
   // the board turns over: away on its edge, and back with the next store on it
   const a = now.querySelector('.lb-stage'), b = next.querySelector('.lb-stage');
   b.style.width = a.style.width; b.style.setProperty('--w', a.style.getPropertyValue('--w'));
@@ -151,7 +153,7 @@ export function elementsPage({ page = document.querySelector('[data-elements]'),
       for (const p of j.querySelectorAll('.lb-piece')) { p.hidden = Boolean(store) && p.dataset.store !== store; if (!p.hidden) n++; }
       j.hidden = !n;
       j.querySelector('.lb-row').dataset.n = n;
-      if (n && j.querySelector('[data-tab]') && store) turnTo(j, store);
+      if (n && j.querySelector('[data-tab]') && store) turnTo(j, store, true);
       const t = j.querySelector('.lb-tabs'); if (t) t.hidden = Boolean(store);
     }
     for (const g of groups) g.hidden = !g.querySelector('.lb-job:not([hidden])') && !(g.id === 'buttons' && !store);

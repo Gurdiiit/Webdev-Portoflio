@@ -8,4 +8,5 @@ export const dockCss = css`
 .n { position: absolute; right: 1px; top: 1px; display: grid; place-items: center; min-width: 18px; height: 18px; padding: 0 4px; border-radius: 18px; background: #c33a2f; color: #fff; font-size: 10.5px; font-weight: 700; line-height: 1; box-shadow: 0 0 0 2px #26343c; }
 .tip { position: absolute; bottom: calc(100% + 12px); left: 50%; padding: 6px 10px; border-radius: 9px; background: #f2f8fb; color: #1d292f; font-size: 12px; font-weight: 600; white-space: nowrap; opacity: 0; transform: translate(-50%, 6px); pointer-events: none; transition: opacity .2s, transform .35s var(--e); } .dock button:last-child .tip { left: auto; right: 0; transform: translate(0, 6px); } button:is(:hover, .is-over, :focus-visible) > .tip { opacity: 1; transform: translate(-50%, 0); } .dock button:last-child:is(:hover, .is-over, :focus-visible) > .tip { transform: none; }
 @container stage (max-width: 749px) { .dock { right: 12px; bottom: 12px; } }
+@media (hover: none) { .tip { display: none; } }
 `;

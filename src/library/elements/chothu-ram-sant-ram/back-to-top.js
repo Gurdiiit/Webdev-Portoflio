@@ -1,6 +1,6 @@
 // At the top of a page there are three buttons. Once it moves, a fourth rolls out from behind them,
 // and a red ring runs round it as far as the page has been read. Going up, it rolls back in.
-import { css, html } from '../../kit.js';
+import { css, goTo, html } from '../../kit.js';
 import store, { ic } from './_store.js';
 import { header, headerCss } from './_header.js';
 import { hero, homeCss, more } from './_home.js';
@@ -18,7 +18,8 @@ export default {
   start(c) {
     const box = c.$('.dock'), b = c.$('.top-b');
     const page = c.pass('.page', (y, t) => { const on = y > 32; if (on !== box.classList.contains('is-long')) { box.classList.toggle('is-long', on); b.inert = !on; } b.style.setProperty('--t', (t * 100).toFixed(1)); }, 700);
-    c.press('[data-top], .logo', () => page.to(0)); c.press('[data-shop]', () => page.to(560));
+    // the arrow goes away at the top, so whoever pressed it with a key goes on from the logo
+    c.press('[data-top], .who', (x, e) => { page.to(0); goTo(e, c.$('.who')); }); c.press('[data-shop]', () => page.to(560));
     c.press('[data-tray]', () => c.note('Opens the enquiry')); c.press('[data-compare-all]', () => c.note('Opens the compare view')); c.press('[data-menu], [data-nav]', () => c.note('Opens the menu'));
   },
 };

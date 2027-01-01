@@ -233,20 +233,22 @@ export const ELEMENTS = [
   {
     id: 'search', group: 'finding', name: 'Search as you type', lay: 'cards', tall: [520, 460],
     does: 'Answers from the first letters, by name or by product code.',
-    also: 'find, autocomplete, sku, suggestions',
+    also: 'find, autocomplete, sku, suggestions, collection, dishes, tools',
     more: [
       'Chothu Ram Sant Ram’s codes are compared without dashes or spaces. SPMG 0602, spmg-0602 and spmg0602 all find the same insert.',
       'Rows that still fit slide to their new place. The hidden ones leave the tab order.',
+      'Woodizm Studio’s whole collection hangs on one wall. What does not match leaves it, and the pieces that are left come closer.',
     ],
     in: ['tanjore', 'chothu-ram-sant-ram', 'woodizm-studio'],
   },
   {
     id: 'filters', group: 'finding', name: 'Filters', lay: 'wide', tall: [700, 600],
     does: 'Shows how many are left before a customer presses, so no filter leads to an empty page.',
-    also: 'facets, sort, narrow, brand, shape',
+    also: 'facets, sort, narrow, brand, shape, herb, kind, price, menu, family',
     more: [
       'Each number is worked out with the other filters taken into account, so it is exactly what a press would give. At 0 it can’t be pressed.',
-      'Frames that stay glide to their new place, which lets the eye follow them.',
+      'What stays glides to its new place, which lets the eye follow it.',
+      'At Khadi India, Tanjore and Woodizm Studio nothing leaves a hole behind. The fewer are left, the larger they stand.',
     ],
     in: ['khadi-india', 'shiva-opticals', 'tanjore', 'woodizm-studio'],
   },
@@ -272,6 +274,10 @@ export const ELEMENTS = [
     id: 'range-tiles', group: 'finding', name: 'Pictures into each range', lay: 'wide', tall: [716, 500],
     does: 'Large pictures that lead into a range, for everyone who is not searching for one product.',
     also: 'categories, collections, banners, promo, tiles, category grid',
+    more: [
+      'The whole picture is one link, so there is nothing small to aim for on a phone.',
+      'At Khadi India each tile is made of what it leads to: a photo, gold cloth, or soaps whose thread comes undone when you point at them.',
+    ],
     added: '2027-01-01', in: ['khadi-india', 'woodizm-studio', 'shiva-opticals'],
   },
   {

@@ -87,6 +87,19 @@ export default {
   | `demo(async (d) => …)` | shows its main move once, by itself, when it comes into view: `d.tap(s)`, `d.over(s, ms)`, `d.type(s, text)`, `d.wait(ms)` |
   | `hold()` | keep it standing while something is half filled in |
 
+- `kit.js` has the pieces that several elements need. The ones that save the most work:
+
+  | from `kit.js` | does |
+  |---|---|
+  | `pic(name)` | the address of a picture in `pics/` or `src/sites/img/`. One name, one picture: a second file with the same name takes the place of the first without a word |
+  | `spot(el, top)` | where something stands inside `top`. Use it instead of `getBoundingClientRect` in `start`, which measures a board that may still be turning over |
+  | `goTo(e, el)` | moves the keyboard on to `el`, but only after a real press. Use it when the button that was pressed goes away. `el` has to be visible by then |
+  | `shelf(c, s, fn)` | a row to drag and throw: `by(n)`, `go(i)`, and `set(x)` for a handle that pulls the row along |
+  | `drawer`, `fold`, `slides`, `fields`, `basket` | side panel, fold-away, slides, a form that checks itself, a cart that counts |
+
+- The materials (`strips.js`) can have several rows of strips, one element per row with the class `mats`.
+- Khadi India's elements stand on the store's own stylesheet, which already has names such as `off`,
+  `go`, `seal` and `tray`. Look there before you name a class: `off` is its red price badge.
 - A button that would leave the page carries `data-note="Opens the cart"`.
 - A button with a picture on it needs an `aria-label`. Put the number beside it in a tag of its own,
   `<b>2</b>`: then it is read out as "Cart 2", and follows by itself (`names` in `stage.js`).

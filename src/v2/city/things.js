@@ -223,7 +223,7 @@ export class Things {
     const spot = (g, w, d, dark) => { const m = put(g, new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), new MeshBasicMaterial({ color: 0, map: null, alphaMap: null, transparent: true, depthWrite: false, opacity: dark, toneMapped: false }), false); m.material.map = this.soft ||= softSpot(); m.scale.set(w, 1, d); m.renderOrder = -1; m.userData.dark = dark; g.spots = [...(g.spots || []), m]; return m; };
 
     { const b = bottle(), g = group('bottle'), i = g.inner;
-      this.liquid = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: LIQUID_VS, fragmentShader: LIQUID_FS, uniforms: { uInv: { value: new Matrix4() }, uBall: { value: [0, 0, 0, 0] }, uTable: { value: [0, 1, .5, 0] }, uPhoto: { value: [0, 0, 1, 1] }, uShow: { value: [0, 0, 0] }, uSun: { value: [0, 0, -1] }, uAir: { value: [0, 0, 0, 0] }, uPic: { value: this.white } } });
+      this.liquid = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: LIQUID_VS, fragmentShader: LIQUID_FS, uniforms: { uInv: { value: new Matrix4() }, uBall: { value: [0, 0, 0, 0] }, uTable: { value: [0, 1, .5, 0] }, uPhoto: { value: [0, 0, 1, 1] }, uShow: { value: [0, 0, 0] }, uSun: { value: [0, 0, -1] }, uAir: { value: [0, 0, 0, 0] }, uGold: { value: 0 }, uPic: { value: this.white } } });
       this.body = put(i, b.body, this.liquid, false);
       put(i, b.cap, new MeshPhysicalMaterial({ color: 0x08090b, metalness: 0, roughness: .34, clearcoat: .65, clearcoatRoughness: .22 }));
       this.label = put(i, b.label, new MeshPhysicalMaterial({ map: tex(label), metalness: 0, roughness: .62, clearcoat: .25, clearcoatRoughness: .35, emissive: 0xffffff, emissiveIntensity: 0 })).material; this.label.emissiveMap = this.label.map;
@@ -235,7 +235,7 @@ export class Things {
       for (const l of b.lenses) { const m = put(i, l, lens, false); m.renderOrder = 2; }
       g.arms = b.arms.map((a, k) => { const m = put(i, a, shell); m.position.set(...b.hinge[k]); return m; }); spot(g, 2.7, 1.0, .5); }
 
-    { const b = coffee(), g = group('coffee'), i = g.inner, brass = metal(0xcf9a45, .19, { side: DoubleSide });
+    { const b = coffee(), g = group('coffee'), i = g.inner, brass = this.brass = metal(0xd09a4c, .20, { side: DoubleSide });
       put(i, b.cup, brass); put(i, b.bowl, brass); put(i, b.foam, new MeshPhysicalMaterial({ map: tex(foam), roughness: .55, clearcoat: .5, clearcoatRoughness: .3 }), false); spot(g, 1.5, 1.45, .6); }
 
     { const b = drill(), g = group('drill'), i = g.inner; this.steels = [metal(0xc6ccd6, .20), metal(0x9da3ae, .28)]; g.bit = put(i, b.drill, this.steels[0]); g.insert = put(g, b.insert, this.steels[1]); spot(g, 1.05, 1.0, .6); g.spot2 = spot(g, 1.15, 1.1, .6); }
@@ -244,20 +244,20 @@ export class Things {
 
     // the light round everything, once for the night, once for the first sun and once for the morning
     const pm = new PMREMGenerator(this.r), env = new Scene();
-    const dome = new Mesh(new SphereGeometry(20, 48, 32), new ShaderMaterial({ side: BackSide, depthWrite: false, toneMapped: false, uniforms: { uSun: { value: [0, 0, -1] }, uAir: { value: [0, 0, 0, 0] }, uPage: { value: [0, 0, 0] } },
+    const dome = new Mesh(new SphereGeometry(20, 48, 32), new ShaderMaterial({ side: BackSide, depthWrite: false, toneMapped: false, uniforms: { uSun: { value: [0, 0, -1] }, uAir: { value: [0, 0, 0, 0] }, uGold: { value: 0 }, uPage: { value: [0, 0, 0] } },
       vertexShader: 'varying vec3 vD; void main(){ vD = position; gl_Position = projectionMatrix*modelViewMatrix*vec4(position, 1.); }',
       fragmentShader: `varying vec3 vD; uniform vec3 uPage; ${SKY.replace(/uniform vec4 uAir;.*\n/, 'uniform vec4 uAir;\n')}
         void main(){ vec3 d = normalize(vD); vec3 c = min(sky(d), vec3(6.));
           if (d.y < 0.) c = mix(c*.35, uPage, smoothstep(.0, -.22, d.y));                              // the lit page it stands on
           else { float w = smoothstep(.36, .04, d.y); c = mix(c, c*.4, w*(1. - uAir.y)*.6); }              // roofs along the horizon
-          vec3 k = normalize(vec3(-.80,.42,.42)); float q = smoothstep(.90, .955, dot(d, k)); c += mix(vec3(.75,.85,1.25), vec3(1.5,1.4,1.3), uAir.y)*q*1.15;  // one tall window of light, from the left
-          float z = smoothstep(.965, .99, dot(normalize(d.xz + 1e-4), normalize(vec2(.90, .30))))*smoothstep(.02, .12, d.y)*smoothstep(.95, .75, d.y); c += vec3(1.1,.95,.85)*z*.55; // and a thin one on the right
+          vec3 k = normalize(vec3(-.80,.42,.42)); float q = smoothstep(.90, .955, dot(d, k)); c += mix(mix(vec3(.75,.85,1.25), vec3(1.05,.88,.95), uGold), vec3(1.5,1.4,1.3), uAir.y)*q*1.15;  // one tall window of light, from the left
+          float z = smoothstep(.950, .975, dot(normalize(d.xz + 1e-4), normalize(vec2(.90, .30))))*smoothstep(.02, .12, d.y)*smoothstep(.95, .75, d.y); c += mix(vec3(1.1,.95,.85)*.55, vec3(4.0,1.80,.60), uGold)*z; // and a thin one on the right, the sun itself in the morning
           c += vec3(.55,.66,1.1)*smoothstep(.25, 1., d.y)*.16; gl_FragColor = vec4(c, 1.); }` })); env.add(dome);
-    const set = (dawn, day, sun, page) => { const u = dome.material.uniforms; u.uAir.value = [dawn, day, .03, 0]; const n = Math.hypot(...sun); u.uSun.value = sun.map((v) => v / n); u.uPage.value = page; return pm.fromScene(env, 0, .1, 60).texture; };
-    this.env = [set(.12, 0, [0, -.03, -1], [.62, .60, .56]), set(1, .16, [.05, .16, -1], [.42, .36, .32]), set(1, 1, [.55, .8, -.6], [.8, .77, .72])];
-    this.steel = [0, set(1, .10, [.05, .16, -1], [.028, .034, .046]), set(1, 1, [.55, .8, -.6], [.10, .12, .15])]; // metal on a dark page: it has to have something dark to hold
+    const set = (dawn, day, sun, page, gold = 0) => { const u = dome.material.uniforms; u.uAir.value = [dawn, day, .03, 0]; u.uGold.value = gold; const n = Math.hypot(...sun); u.uSun.value = sun.map((v) => v / n); u.uPage.value = page; return pm.fromScene(env, 0, .1, 60).texture; };
+    this.env = [set(.12, 0, [0, -.03, -1], [.62, .60, .56]), set(1, .16, [.05, .16, -1], [.42, .36, .32]), set(1, 1, [.55, .8, -.6], [.8, .77, .72]), set(1, 0, [.12, .08, -1], [.62, .48, .36], 1)];
+    this.steel = [0, set(1, .10, [.05, .16, -1], [.028, .034, .046]), set(1, 1, [.55, .8, -.6], [.10, .12, .15]), set(1, 0, [.12, .08, -1], [.040, .042, .060], 1), set(1, 0, [.12, .08, -1], [.40, .27, .17], 1)]; // metal on a dark page: it has to have something dark to hold
     pm.dispose(); dome.geometry.dispose(); dome.material.dispose();
-    scene.environment = this.env[0]; for (const m of this.steels) m.envMap = this.steel[1];
+    scene.environment = this.env[0]; for (const m of [...this.steels, this.brass]) m.envMap = this.steel[1];
     // everything the graphics card has to prepare, before anyone sees it
     for (const n of NAMES) this[n].visible = true; for (const o of ['white']) this.r.initTexture(this[o]);
     scene.traverse((m) => { if (m.material?.map) this.r.initTexture(m.material.map); });
@@ -290,13 +290,13 @@ export class Things {
 
   // ---- one picture, on top of what the city has drawn
   draw() {
-    if (!this.ready || !NAMES.some((n) => this.out[n] > .004)) return false; const { city: c, r, eye, liquid: { uniforms: u } } = this, l = c.look, day = clamp(l.day), dawn = l.dawn;
+    if (!this.ready || !NAMES.some((n) => this.out[n] > .004)) return false; const { city: c, r, eye, liquid: { uniforms: u } } = this, l = c.look, day = clamp(l.day), dawn = l.dawn, gold = clamp(l.gold), when = day > .5 ? 2 : gold > .5 ? 3 : dawn > .55 ? 1 : 0;
     eye.projectionMatrix.fromArray(c.P); eye.projectionMatrixInverse.copy(eye.projectionMatrix).invert(); eye.matrixWorldInverse.fromArray(c.V); eye.matrixWorld.copy(eye.matrixWorldInverse).invert();
     const from = c.beam || c.sun, n = Math.hypot(...from), sun = from.map((v) => v / n), k = Math.PI * c.bright;
-    this.sun.position.set(...sun).multiplyScalar(20); this.sun.color.setRGB(mix(2.6 * dawn, 1.62, day), mix(1.3 * dawn, 1.40, day), mix(.7 * dawn, 1.08, day)); this.sun.intensity = k * clamp(sun[1] * 9) * .8;
+    this.sun.position.set(...sun).multiplyScalar(20); this.sun.color.setRGB(mix(mix(2.6 * dawn, 3.1, gold), 1.62, day), mix(mix(1.3 * dawn, 1.78, gold), 1.40, day), mix(mix(.7 * dawn, .88, gold), 1.08, day)); this.sun.intensity = k * clamp(sun[1] * 9) * .8;
     const w = c.ball.on * c.ball.glow; this.lamp.position.set(...c.ball.at); this.lamp.intensity = w * 1.5;
-    this.scene.environment = this.env[day > .5 ? 2 : dawn > .55 ? 1 : 0]; this.scene.environmentIntensity = day > .5 ? .9 : 1; for (const m of this.steels) m.envMap = this.steel[day > .5 ? 2 : 1];
-    const t = c.top('store'), lit = this.lit ?? 1, P = c.photos.store, pg = c.pages[0]; u.uInv.value.copy(this.body.matrixWorld).invert(); u.uBall.value = [...c.ball.at, w]; u.uTable.value = [t, mix(.95 * lit, 1.15, day), mix(.50 * lit, .85, day), 0]; u.uPhoto.value = [pg[0] + P.dx * pg[2], pg[1] + P.dz * pg[2], P.w * pg[2], P.h * pg[2]]; u.uSun.value = sun; u.uAir.value = [dawn, day, l.haze, l.time];
+    this.scene.environment = this.env[when]; this.scene.environmentIntensity = day > .5 ? .9 : 1; for (const m of this.steels) m.envMap = this.steel[when || 1]; this.brass.envMap = when === 3 ? this.steel[4] : this.env[when];
+    const t = c.top('store'), lit = this.lit ?? 1, P = c.photos.store, pg = c.pages[0]; u.uInv.value.copy(this.body.matrixWorld).invert(); u.uBall.value = [...c.ball.at, w]; u.uTable.value = [t, mix(.95 * lit, 1.15, day), mix(.50 * lit, .85, day), 0]; u.uPhoto.value = [pg[0] + P.dx * pg[2], pg[1] + P.dz * pg[2], P.w * pg[2], P.h * pg[2]]; u.uSun.value = sun; u.uAir.value = [dawn, day, l.haze, l.time]; u.uGold.value = gold;
     const flat = clamp(this.out.bottle); this.label.emissiveIntensity = (1 - day) * lit * mix(.86, .30, smooth(span(flat, 0, .9))) + day * .25 * (1 - flat);
     this.pool.position.set(0, .006, .43); this.pool.scale.set(.66, 1, .66); this.poolMat.uniforms.uPool.value = [smooth(span(flat, .7, 1)) * mix(.85, .5, day), 0, 0, 0];
     r.resetState(); r.setViewport(0, 0, c.canvas.width, c.canvas.height); r.render(this.scene, eye); this.after(); return true;

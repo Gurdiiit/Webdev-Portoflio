@@ -41,7 +41,7 @@ function pageBlocks(id, k, rnd, story) {
   const out = [], stood = [], U = 1 / 100;
   out.push([[0, 0, PAGE_W / 2, PAGE_H / 2], [.1, 0, .06, rnd()], [0, 0, 1, 1], [k, 0, 0, 0]]);
   for (const [x, y, w, h, r, kind, name] of BLOCKS[id]) {
-    let foot = .06;
+    let foot = .06; const leaf = id === 'tanjore' && y > 200 && y < 230 && x < 50; // the one button that is not a rectangle
     for (const q of stood) if (x >= q[0] - 2 && y >= q[1] - 2 && x + w <= q[0] + q[2] + 2 && y + h <= q[1] + q[3] + 2) foot = Math.max(foot, q[4]);
     const [lo, hi] = TALL[kind] || [.3, .5];
     let tall = lo + (hi - lo) * rnd() ** 1.3;
@@ -56,7 +56,7 @@ function pageBlocks(id, k, rnd, story) {
     const turn = story ? .06 + .94 * clamp(Math.hypot((x + w / 2 - 494) / 640, (y + h / 2 - 36) / 330) / 1.12) : .1 + .5 * (x / 640) + .4 * (y / 400);
     const key = name ? KEYS.indexOf(name) + 1 : 0;
     out.push([[(x + w / 2) * U - PAGE_W / 2, (y + h / 2) * U - PAGE_H / 2, w * U / 2 - .004, h * U / 2 - .004],
-      [Math.max(.02, r * U), foot, tall, rnd()], [x / 640, y / 400, w / 640, h / 400], [k, kind === 'col' && name ? 2 : 1, turn, key]]);
+      [Math.max(.02, (leaf ? 21 : r) * U), foot, tall, rnd()], [x / 640, y / 400, w / 640, h / 400], [k, kind === 'col' && name ? 2 : kind === 'photo' || leaf ? 1.25 : 1, turn, key]]);
   }
   return out;
 }
@@ -101,7 +101,7 @@ export class City {
     this.pages = HOME.map(([x, z]) => [x, z, 1, 0]);      // x, z, size, how far loaded
     this.keys = KEYS.map(() => [0, 0, 0, 0]);             // pressed (z), lit (w)
     this.duck = HOME.map(() => 1);                         // blocks in front of the camera get out of its way
-    this.look = { rise: 0, tall: 1, plain: 1, dawn: 0, day: 0, haze: .030, clear: 6, night: 1, windows: 1, exact: 0, wet: 1, page: 0, time: 0, cars: 1, ground: [11 / 255, 13 / 255, 18 / 255] };
+    this.look = { rise: 0, tall: 1, plain: 1, dawn: 0, day: 0, haze: .030, clear: 6, night: 1, gold: 0, windows: 1, exact: 0, wet: 1, page: 0, time: 0, cars: 1, ground: [11 / 255, 13 / 255, 18 / 255] };
     this.sun = [0, .02, -1]; this.beam = null; this.bright = 1; // the light may fall steeper than the sun hangs, and stronger
     this.cam = { at: [0, 1, 0], yaw: 0, pitch: 0, far: 10, fov: 38, sx: 0, sy: 0 };
     this.ball = { at: [0, .1, 0], r: .06, glow: 1, on: 0, way: [0, 1, 0], stretch: 1 };
@@ -311,17 +311,19 @@ export class City {
     }
     gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT);
 
+    // the sun is round wherever it stands in the frame (a wide lens would stretch it near the edge)
+    const sp = this.project(sun.map((v, i) => this.eye[i] + v * 60)), disc = [sp[0] * this.ratio, H - sp[1] * this.ratio, .0470 * H / (2 * Math.tan((this.cam.fov * Math.PI) / 360)), sp[2] > 0 ? 1 : 0];
     const wet = [l.wet, l.page, 0, 0], one = [...this.ball.at, this.ball.on * this.ball.glow * .55];
     gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
-    p.sky.use().set({ uBack: this.back, uEye: this.eye, uSun: sun, uAir: air, uWet: wet, uGround: l.ground });
+    p.sky.use().set({ uBack: this.back, uEye: this.eye, uSun: sun, uAir: air, uGold: l.gold, uWet: wet, uGround: l.ground, uDisc: disc });
     gl.bindVertexArray(this.quad.vao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
 
-    const paint = { ...where, uVP: this.vp, uLight: light, uPics: this.pics, uShade: this.shadeTex, uClean: this.cleanTex || this.fieldTex, uGone: this.things ? clamp(this.things.out.bottle * 9) : 0, uEye: this.eye, uFar: l.clear, uSun: sun, uBeam: [...beam, this.bright], uAir: air, uBall: one, uLook: see };
+    const paint = { ...where, uVP: this.vp, uLight: light, uPics: this.pics, uShade: this.shadeTex, uClean: this.cleanTex || this.fieldTex, uGone: this.things ? clamp(this.things.out.bottle * 9) : 0, uEye: this.eye, uFar: l.clear, uSun: sun, uBeam: [...beam, this.bright], uAir: air, uGold: l.gold, uBall: one, uLook: see };
     const cars = (mirror) => {
       if (l.cars < .01) return;
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.CULL_FACE);
-      p.cars.use().set({ uVP: this.vp, uEye: this.eye, uCars: [l.time, mirror, l.cars * clamp(l.rise * 3 - 1.6), .0006 * (900 / Math.max(400, this.canvas.clientHeight))] });
+      p.cars.use().set({ uVP: this.vp, uEye: this.eye, uCars: [l.time, mirror, l.cars * clamp(l.rise * 3 - 1.6) * (1.5 - .5 * clamp(l.dawn)), .0006 * (900 / Math.max(400, this.canvas.clientHeight))] });
       gl.bindVertexArray(this.cars.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.cars.n);
       gl.enable(gl.CULL_FACE); gl.depthMask(true); gl.disable(gl.BLEND);
     };
@@ -331,7 +333,7 @@ export class City {
       cars(-1); this.drawBall(-1);
     }
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    p.ground.use().set({ uVP: this.vp, uLight: light, uShade: this.shadeTex, uEye: this.eye, uFar: l.clear, uSun: sun, uBeam: [...beam, this.bright], uAir: air, uBall: one, uLook: see, uGround: l.ground, uWet: [wetNow ? l.wet : 0, l.page, 0, 0] });
+    p.ground.use().set({ uVP: this.vp, uLight: light, uShade: this.shadeTex, uEye: this.eye, uFar: l.clear, uSun: sun, uBeam: [...beam, this.bright], uAir: air, uGold: l.gold, uBall: one, uLook: see, uGround: l.ground, uWet: [wetNow ? l.wet : 0, l.page, 0, 0] });
     gl.disable(gl.CULL_FACE); gl.bindVertexArray(this.quad.vao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.CULL_FACE);
     gl.disable(gl.BLEND);
 

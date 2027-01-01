@@ -253,6 +253,12 @@ export const ELEMENTS = [
     in: ['khadi-india', 'shiva-opticals'],
   },
   {
+    id: 'range-tiles', group: 'finding', name: 'Pictures into each range', lay: 'wide', tall: [716, 500],
+    does: 'Large pictures that lead into a range, for everyone who is not searching for one product.',
+    also: 'categories, collections, banners, promo, tiles, category grid',
+    added: '2027-01-01', in: ['khadi-india', 'woodizm-studio', 'shiva-opticals'],
+  },
+  {
     id: 'product-card', group: 'finding', name: 'Product card with quick add', lay: 'cards', tall: [540, 540],
     does: 'A customer who is sure can buy straight from the list.',
     also: 'tile, grid, quick add, add to cart',

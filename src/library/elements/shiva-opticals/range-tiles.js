@@ -1,0 +1,22 @@
+// Spectacles and contact lenses. The spectacles turn a little with the pointer, the two lenses
+// lie on each other until somebody points at them, and then show what each of them lets through.
+import { css, html, pic } from '../../kit.js';
+import store, { ic } from './_store.js';
+
+export default {
+  store,
+  css: css`
+.w { position: absolute; inset: 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 22px; max-width: 1280px; margin: 0 auto; } .ed { position: relative; display: flex; flex-direction: column; border-radius: 28px; overflow: hidden; background: var(--surface); border: 1px solid #3c5350; box-shadow: inset 0 1px #d7ead933; isolation: isolate; } .tx { position: relative; z-index: 2; padding: 34px 36px; } .tx h4 { max-width: 9em; font-size: 50px; } .tx p { max-width: 29ch; margin-top: 14px; color: #d0ded6; font-size: 15px; } .tx span { display: inline-flex; align-items: center; gap: 16px; margin-top: 18px; font-size: 14.5px; font-weight: 500; } .tx .i { transition: transform .5s var(--e); } .ed:is(:hover, .is-over) .tx .i { transform: translateX(8px); }
+.sh { position: relative; flex: 1; min-height: 0; margin-top: auto; background: #fff; overflow: hidden; } .sh img { position: absolute; left: 4%; top: 50%; width: 92%; height: auto; translate: 0 -50%; transform: perspective(900px) rotateY(calc(var(--mx, 0) * 16deg)) translateX(calc(var(--mx, 0) * 14px)); transition: transform .8s var(--e); } .sh::after { content: ''; position: absolute; inset: 0; background: linear-gradient(105deg, #fff0 42%, #ffffffe0 50%, #fff0 58%) 140% 0 / 260% 100% no-repeat; } .ed:is(:hover, .is-over) .sh::after { background-position: -70% 0; transition: background-position 1.2s ease-out; }
+.dk { background: radial-gradient(120% 90% at 82% 92%, #2a6663 0%, #173d3d 58%); } .or { position: absolute; z-index: 1; right: 34px; bottom: 30px; width: 300px; height: 190px; } .or i { position: absolute; top: 0; width: 190px; height: 190px; border-radius: 50%; border: 1px solid #a3beb8; background: radial-gradient(circle at 34% 28%, #ffffff3d, #fff0 42%), radial-gradient(circle, #e3eee614 52%, #b9e4dd2e 74%, #e3eee60a 100%); box-shadow: inset 0 1px 2px #ffffff40, 0 14px 30px #0003; transition: transform .9s cubic-bezier(.3, 1.35, .4, 1); } .or i:first-child { left: 0; } .or i:last-child { right: 0; } .dk:is(:hover, .is-over) .or i:first-child { transform: translate(-46px, 8px) rotate(-18deg) scale(1.06); } .dk:is(:hover, .is-over) .or i:last-child { transform: translate(6px, -14px) rotate(14deg) scale(1.1); }
+.or b { position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; translate: -50% -50%; border-radius: 50%; border: 1px dashed #d4bb8a8c; } .or i::after { content: ''; position: absolute; left: 24%; top: 15%; width: 34%; height: 14%; border-radius: 50%; background: #ffffff38; filter: blur(5px); rotate: -28deg; }
+@container stage (max-width: 749px) { .w { inset: 12px; grid-template-columns: 1fr; gap: 12px; } .ed { border-radius: 24px; } .tx { padding: 22px 22px 18px; } .tx h4 { font-size: 36px; } .tx p { margin-top: 9px; font-size: 14px; max-width: 24ch; } .tx span { margin-top: 12px; } .or { right: 14px; bottom: 16px; width: 214px; height: 132px; } .or i { width: 132px; height: 132px; } .dk:is(:hover, .is-over) .or i:first-child { transform: translate(-20px, 6px) rotate(-18deg) scale(1.04); } }`,
+  html: html`<section class="w"><a class="ed" href="#" aria-label="Eyeglasses"><div class="tx"><h4 class="serif">For every version of you.</h4><span>Eyeglasses ${ic.arrow()}</span></div><div class="sh"><img src="${pic('shiva-rimless')}" alt=""></div></a>
+<a class="ed dk" href="#" aria-label="Contact lenses"><div class="tx"><h4 class="serif">A different kind of everyday.</h4><p>Explore daily and reusable contact lenses.</p><span>Contact lenses ${ic.arrow()}</span></div><div class="or" aria-hidden="true"><i></i><i></i></div></a></section>`,
+  start(c) {
+    const first = c.$('.ed'), img = first.querySelector('img');
+    c.on(first, 'pointermove', (e) => { const r = first.getBoundingClientRect(); img.style.setProperty('--mx', (((e.clientX - r.left) / r.width) * 2 - 1).toFixed(3)); });
+    c.on(first, 'pointerleave', () => img.style.setProperty('--mx', 0));
+    c.demo(async (d) => { await d.wait(400); img.style.setProperty('--mx', -0.9); await d.over('.ed', 900); img.style.setProperty('--mx', 0.9); await d.over('.ed', 900); img.style.setProperty('--mx', 0); await d.wait(300); await d.over('.dk', 1900); });
+  },
+};

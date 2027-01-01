@@ -7,8 +7,9 @@ export const WALL_VS = `
 out vec2 vQ;
 void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); vQ = p*2. - 1.; gl_Position = vec4(vQ, 0., 1.); }`;
 
-export const WALL_FS = (steps) => `
+export const WALL_FS = (steps, faces = false) => `${faces ? '#define FACES' : ''}
 in vec2 vQ; out vec4 o;
+uniform vec4 uBox;             // where the picture lies on a wall whose discs carry pieces of it
 uniform vec3 uEye, uF, uX, uY, uSun, uGround;
 uniform vec2 uGrid, uGone;   // uGone: the cell whose disc has left its hole
 uniform vec4 uOne;             // the disc everything starts from: its place, its halo, and how far the wall has grown round it
@@ -112,9 +113,17 @@ void main() {
       if (size > .004 || in_ || uSee > 1.) {
         float grow = clamp(size, 0., 1.), rad = R*size, lift = (s.b - .50196)*2.;
         float a = (floor(s.r*255. + .5)*256. + floor(s.g*255. + .5))/65536.*6.2831853;
-        a += ((k.x - .5)*.085 + .075*uBreath*sin(c.x*.050 + c.y*.037 - uT*1.1) + .045*uBreath*sin(c.x*.023 - c.y*.071 + uT*.8))*(1. - uPlain);
+        a += ((k.x - .5)*.085 + .075*uBreath*sin(c.x*.050 + c.y*.037 - uT*1.1) + .045*uBreath*sin(c.x*.023 - c.y*.071 + uT*.8))*(1. - uPlain)
+#ifdef FACES
+          *(1. - smoothstep(1.05, 1.4, size))
+#endif
+        ;
         if (uDrop.w > 0.) { float d = length(c - uDrop.xy), w = d - uDrop.z; a += uDrop.w*1.35*sin(w*.85)*exp(-w*w*.030)*smoothstep(0., 3., d); }
-        vec3 n = vec3((k.y - .5)*.05*(1. - uPlain), sin(a), cos(a)); n = normalize(n);
+        vec3 n = vec3((k.y - .5)*.05*(1. - uPlain)
+#ifdef FACES
+          *(1. - smoothstep(1.05, 1.4, size))
+#endif
+          , sin(a), cos(a)); n = normalize(n);
         float open = 1. - abs(n.z); bool gone = cell == uGone; if (gone) open = 1.;
         // the sheet
         float tE = ((rd.z < 0. ? T : -T) - eye.z)*iz, tX = ((rd.z < 0. ? -T : T) - eye.z)*iz;
@@ -142,8 +151,23 @@ void main() {
         if (dc > 0.) {
           float px = uPx*th; vec4 b = in_ ? texelFetch(uBoard, ivec3(ivec2(id), side > 0. ? 0 : 1), 0) : vec4(.01370, .01521, .02315, 0.);
           float fresh = max(0., b.a - .5)*0.;
+#ifdef FACES
+          float code = floor(b.a*12.75 + .5) - 1.;
+          if (code >= 0.) {   // its own piece of the picture, in the light as it turns
+            float shut = smoothstep(1.16, 1.5, size), up = (p.y*n.z - p.z*n.y)*side; vec3 fn = n*side;
+            vec2 uv = (c + vec2(p.x, up) - uBox.xy)/(uBox.zw - uBox.xy); uv.y = 1. - uv.y;
+            vec3 pic = textureLod(uPics, vec3(uv, code), 0.).rgb;
+            float look = clamp(dot(fn, -rd), 0., 1.), tip = fn.y, body = 1. - shut;
+            vec3 m = pic*mix(1., mix(.22, 1., look*look), body);
+            m += (vec3(1., .78, .62)*pow(max(0., -tip), 3.)*.30 + vec3(.80, .88, 1.)*pow(max(0., tip), 2.)*.34)*look*body;
+            float rim = smoothstep(rad - .085, rad - .03, rr)*(1. - smoothstep(rad - .03, rad + .01, rr))*body*(1. - smoothstep(.05, .14, px)), lip = smoothstep(rad - px*.5, rad + px*.5, rr)*body;
+            vec2 o2 = normalize(vec2(p.x, up) + 1e-5); m = mix(m, m + vec3(.30, .31, .36)*(o2.y*side*.5 + .5), rim*.55); m = mix(m, vec3(.10, .11, .14) + vec3(.9, .62, .5)*.35*(1. - look), lip);
+            flat_ += (1. - A)*dc*m; keep += (1. - A)*dc; dcol = vec3(0.);
+          } else
+#endif
           dcol = metal(rd, n, side, p, rr, rad, b, px, fresh, k);
           if (uFreeN.w > 0.) { vec3 at = vec3(c, lift) + p, d = uFree.xyz - at; float dd = dot(d, d); dcol += vec3(.58, 1., .045)*uFreeN.w*(b.rgb*.6 + .03)*max(0., dot(n*side, d)/sqrt(dd) + .25)*3.2/(1.2 + dd); }
+#ifndef FACES
           if (uSharp > 0. || uPlain > 0.) {   // the picture itself, once the discs have closed up
             int at = -1; vec2 w = c; for (int j = 0; j < 6; j++) { vec4 q = uRect[j]; if (w.x > q.x && w.x < q.z && w.y > q.y && w.y < q.w) at = j; }
             if (at < 0) dcol = mix(dcol, uGround, uPlain);
@@ -153,6 +177,7 @@ void main() {
               float in2 = clamp(.5 - r/(uPx*tp), 0., 1.); dcol = mix(dcol, vec3(0.), uSharp); flat_ += (1. - A)*dc*uSharp*mix(uGround, pic, in2); keep += (1. - A)*dc*uSharp;
             }
           }
+#endif
         }
         if (rest >= 0.) {   // past a closed disc comes a hair of light: only as much of it as really fits through
           float real = clamp((min(slit.x + slit.y*.5, slit.z) - max(slit.x - slit.y*.5, rad))/slit.y, 0., 1.), seen = (1. - dc)*(1. - bc);

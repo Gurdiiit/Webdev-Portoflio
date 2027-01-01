@@ -6,11 +6,18 @@ const logo = readFileSync('src/v2/shared/brand/sides-logo.svg', 'utf8');
 const { title, small, talk, more } = OPENING.sides;
 const P = Object.fromEntries(PROJECTS.map((p) => [p.id, p])), pic = (p, eager) => `<picture><source media="(max-width: 860px)" srcset="/src/v2/city/plates/${p.plate}-s.webp"><img src="/src/v2/city/plates/${p.plate}.webp" width="1600" height="1000" alt="${p.kind} for ${p.client}" ${eager ? '' : 'loading="lazy"'} decoding="async"></picture>`;
 const job = (id, big = '', eager) => { const p = P[id]; return `<li class="job ${big}" data-job="${id}"><a href="/work/${p.page}/"><span class="job__pic">${pic(p, eager)}</span><span class="job__words"><b>${p.kind}</b><i>${p.client}</i><small>${p.line}</small></span></a></li>`; };
-const ask = (id) => `<li><a class="ask" href="/contact/?need=${id}" data-need="${id}"><i class="disc" aria-hidden="true"></i><b>${SOLUTIONS[id].name}</b><small>${SOLUTIONS[id].get}</small></a></li>`;
+// a solution's two sides: how it is now, and how it is once it is done (tools/sides.mjs)
+const side = (id, s, on) => `<img${on ? ' class="is-on"' : ''} src="/src/v2/both-sides/sides/${id}-${s}.webp" width="1080" height="675" alt="" loading="lazy" decoding="async">`;
+const ask = (id, i) => `<li><a class="ask${i ? '' : ' is-on'}" href="/contact/?need=${id}" data-need="${id}"><i class="disc" aria-hidden="true"></i><b>${SOLUTIONS[id].name}</b><small>${SOLUTIONS[id].get}</small></a></li>`;
+const both = (g) => `<div class="both" data-both data-talk-clear>
+    <ul class="asks">${g.items.map(ask).join('')}</ul>
+    <p class="tell" data-tell aria-hidden="true"><span class="is-on">${SOLUTIONS[g.items[0]].pain}</span><span></span></p>
+    <div class="board" data-board aria-hidden="true">${g.items.map((id, i) => side(id, 'a', !i) + side(id, 'b')).join('')}</div>
+  </div>`;
 const group = (g, jobs, then = '') => `<section class="half" id="${g.id}" data-half="${g.id}" aria-labelledby="${g.id}-h" data-talk-word="${g.word}" data-talk-href="/contact/${g.ask}">
   <header class="head"><h2 id="${g.id}-h">${g.name}</h2><p>${g.line}</p></header>
   ${jobs}
-  <ul class="asks">${g.items.map(ask).join('')}</ul>${then}
+  ${both(g)}${then}
 </section>`;
 
 export default () => `${header({ mark: logo, name: '' })}
@@ -27,9 +34,9 @@ export default () => `${header({ mark: logo, name: '' })}
     <ol class="turns" data-turns aria-hidden="true">${Object.values(BACKS).map(() => '<li><i></i></li>').join('')}</ol>
   </div>
 </section>
-${group(GROUPS[0], `<ul class="jobs">${job('khadi', 'is-large', true)}${job('shiva', '', true)}${job('tanjore', '', true)}</ul>`)}
+${group(GROUPS[0], `<ul class="jobs jobs--three">${job('khadi', 'is-large', true)}${job('shiva', '', true)}${job('tanjore', '', true)}</ul>`)}
 ${group(GROUPS[1], `<ul class="jobs">${job('daybreak', 'is-large says')}</ul>`)}
-${group(GROUPS[2], '', `<div class="path" id="path"><header class="head"><h3>${HEADS.path[0]}</h3><p>${HEADS.path[1]}</p></header><ol class="path__stops">${PATH.map(([id, n, l]) => `<li data-path="${id}"><i class="disc" aria-hidden="true"></i><b>${n}</b><small>${l}</small></li>`).join('')}</ol></div>`)}
+${group(GROUPS[2], `<ul class="jobs">${job('crsr')}${job('woodizm')}</ul>`, `<div class="path" id="path"><header class="head"><h3>${HEADS.path[0]}</h3><p>${HEADS.path[1]}</p></header><ol class="path__stops">${PATH.map(([id, n, l]) => `<li data-path="${id}"><i class="disc" aria-hidden="true"></i><b>${n}</b><small>${l}</small></li>`).join('')}</ol></div>`)}
 ${ending('sides').replace('<div class="end__talk" data-dock></div>', `<p class="end__talk"><a class="dock" href="/contact/" data-talk-dock>${talk}</a></p>`)}
 </main>
 ${footer()}`;

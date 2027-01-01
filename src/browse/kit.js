@@ -1,5 +1,6 @@
 // Small tools the three designs share: building markup, knowing when something is on screen,
 // one film at a time, and the keys.
+import '../styled.js'; // first: everything below is measured
 import { Spring, after, FEEL } from './springs.js';
 
 export const touch = matchMedia('(hover: none), (pointer: coarse)').matches;

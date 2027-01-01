@@ -11,6 +11,8 @@ export const cardCss = css`
 .pc .tag { left: 10px; top: 10px; } .pc .seal { position: absolute; z-index: 2; right: 8px; top: 8px; width: 62px; height: 62px; font-size: 7.6px; }
 .face { display: flex; align-items: center; justify-content: center; gap: 7px; } .face b { font-weight: 700; } .pc .btn-haldi { min-width: 92px; }
 @container stage (max-width: 749px) { .pc { height: 356px; } .pc .btn-haldi { min-width: 0; } }
+/* two cards side by side on a phone: the round seal hangs under the tag, not over it */
+@container stage (max-width: 449px) { .shelf .pc .seal { top: 36px !important; right: 6px !important; } }
 `;
 // a card that has the room keeps its full size on a phone too
 export const bigCard = css`

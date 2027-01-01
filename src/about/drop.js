@@ -10,6 +10,7 @@ import { DAWN, Gel, MOST } from './gel.js';
 import { Letters } from './letters.js';
 import { rows } from './rows.js';
 import { SCENES, address } from './scenes.js';
+import { steps, stride } from '../stride.js';
 
 // how a drop moves: [seconds, bounce]
 Object.assign(SPRINGS, { drop: [0.5, 0.42], squeeze: [0.2, 0.2], dash: [0.2, 0.25], plunge: [0.2, 0.05], swell: [0.66, 0.38], sunrise: [0.95, 0.34], rise: [0.6, 0.36], shut: [0.26, 0.05], row: [0.38, 0.08] });
@@ -332,12 +333,12 @@ function reading() {
   stages.forEach((s) => { if (s.y + Math.min(s.h * 0.5, innerHeight * 0.3) < line) n = s.n; });
   return n;
 }
-let before = 0, idle = 0;
+let before = 0, idle = 0; const far = stride();
 function frame(t) {
   requestAnimationFrame(frame);
-  const dt = Math.min(0.05, (t - before) / 1000 || 0); before = t;
+  const dt = far((t - before) / 1000); before = t;
   if (!started) return;
-  drop.go(reading()); drop.step(dt); drop.ride(); stages.forEach((s) => s.letters?.step(dt)); follow();
+  drop.go(reading()); steps(dt, (d) => drop.step(d)); drop.ride(); steps(dt, (d) => stages.forEach((s) => s.letters?.step(d))); follow();
   // at rest the colours only drift, so every other picture will do
   const moving = drop.legs.length || drop.t < 4 || bodies.some((b) => b.on && (b.stray || b.flight || !b.w.still || Math.abs(b.lx) > 0.02));
   if (!moving && (idle = !idle)) return;

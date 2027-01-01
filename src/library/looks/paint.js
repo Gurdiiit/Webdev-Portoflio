@@ -1,24 +1,25 @@
 // Runs an opening's drawing: only while it is on the screen, never faster than the screen, and
 // at a size the device can keep up with. `thing` has step(dt), draw(), resize() and `ready`;
 // `thing.still` may say that nothing moves, and then nothing is drawn again either.
-import { Pace, clamp } from '../../v2/lib/gl.js';
+import { Pace } from '../../v2/lib/gl.js';
+import { steps, stride } from '../../stride.js';
 import { FILM } from './shell.js';
 
 export function paint(canvas, thing, { shown = () => {} } = {}) {
   let seen = false, raf = 0, last = 0, drawn = false, gone = false;
-  const pace = thing.pace;
+  const pace = thing.pace, far = stride();
   const frame = (now) => {
     raf = 0;
     if (!seen || gone) return;
     // (the first frame can carry an earlier time than the moment that asked for it: never 0 or less,
     // because a step of no time divides by nothing and the drop falls through the letters)
-    const real = (now - last) / 1000, dt = clamp(real, 0.001, 0.05);
+    const real = (now - last) / 1000, dt = Math.max(0.001, far(real));
     last = now;
     if (thing.ready) {
-      thing.step(dt);
-      if (!thing.still || !drawn) thing.draw();
+      const anew = drawn && pace?.frame(real); if (anew) thing.resize(); // a new size empties the canvas, so it is drawn again at once
+      steps(dt, (d) => thing.step(d));
+      if (!thing.still || !drawn || anew) thing.draw();
       if (!drawn) { drawn = true; shown(); }
-      if (pace?.frame(real)) thing.resize();
     }
     raf = requestAnimationFrame(frame);
   };

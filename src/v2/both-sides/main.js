@@ -12,6 +12,7 @@ import { SOLUTIONS } from '../shared/words.js';
 import { Letters } from '../lib/letters.js';
 import { clamp, span } from '../lib/gl.js';
 import page1 from '../wall/boards/eyewear.webp'; import page1s from '../wall/boards/eyewear-s.webp'; import still1 from '../wall/boards/still.webp'; import still1s from '../wall/boards/still-s.webp';
+import { steps, stride } from '../../stride.js';
 import photoUrl from '../../sites/img/shiva-campaign.webp';
 import f1 from '../../sites/img/shiva-prada-02v.webp'; import f2 from '../../sites/img/shiva-burberry-2431.webp'; import f3 from '../../sites/img/shiva-prada-18zv.webp'; import f4 from '../../sites/img/shiva-prada-02v-grey.webp';
 
@@ -50,7 +51,7 @@ function sit(host, w) { if (sits === host) return; sits = host; if (host === sta
 function below(dt, y) {
   const vh = innerHeight; let best = null, most = .04; for (const b of blocks) { if (b.top < y + vh * 2 && b.top + b.high > y - vh) b.near?.(); const s = b.share(y, vh) + (b === on_ ? .12 : 0); if (b.share(y, vh) && s > most) { most = s; best = b; } }
   on_ = best; if (!best) return; if (wall) sit(best.host, best.wall);
-  const on = best.run(dt, best.share(y, vh)); if (!wall) return; if (on && !quiet) best.wall.draw(); if (!on !== canvas.classList.contains('is-off')) canvas.classList.toggle('is-off', !on);
+  let on = false; steps(Math.max(dt, .001), (d) => { on = best.run(d, best.share(y, vh)); }); if (!wall) return; if (on && !quiet) best.wall.draw(); if (!on !== canvas.classList.contains('is-off')) canvas.classList.toggle('is-off', !on);
 }
 let over = false;
 function frame(dt, y) {
@@ -59,7 +60,7 @@ function frame(dt, y) {
   if (story) {
     const walking = y < page.edge + page.h * .1, past = y > page.edge - 2 && awake;
     if (walking || !story.settled || !landed) {
-      story.step(dt, story.opened >= 1 && awake ? reached(y) : 0);
+      steps(dt, (d) => story.step(d, story.opened >= 1 && awake ? reached(y) : 0));
       if (pointer && mouse && story.stop < 5 && story.opened >= 1) { // the discs under the pointer turn, along the whole way it came
         const p = wall.hit(...pointer); if (p) { const q = last_ || p, d = Math.hypot(p[0] - q[0], p[1] - q[1]), n = Math.min(12, Math.ceil(d / 3) || 0); for (let i = 1; i <= n; i++) wall.touch(q[0] + (p[0] - q[0]) * i / n, q[1] + (p[1] - q[1]) * i / n, clamp(Math.exp(story.cam.w.x) / 34, 1.4, 7), .55); last_ = p; }
       }
@@ -119,12 +120,12 @@ async function begin() {
 
   if (FILM) return film();
   glide = await wheel();
-  let last = performance.now();
+  let last = performance.now(); const far = stride();
   const loop = (now) => {
-    const dt = clamp((now - last) / 1000, 0, .05); glide?.raf(now);
+    const gone = (now - last) / 1000, dt = far(gone); last = now; glide?.raf(now);
     if (!awake && scrollY > page.h * .8) { T0.words = -9; words(); } // already further down: nothing waits for a scene nobody sees
-    if (wall?.ready !== false) { opening(dt); frame(dt, scrollY); if (wall && shown && (!landed || on_) && wall.pace.frame((now - last) / 1000)) (landed && on_ ? on_.wall : wall).resize(); }
-    last = now; requestAnimationFrame(loop);
+    if (wall?.ready !== false) { if (wall && shown && (!landed || on_) && wall.pace.frame(gone)) (landed && on_ ? on_.wall : wall).resize(); opening(dt); frame(dt, scrollY); }
+    requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 }

@@ -2,6 +2,8 @@
 // built from them. A look can retune the springs or replace a move (see README.md); the
 // form itself only ever says what has happened.
 
+import { stride } from '../stride.js';
+
 // Seconds until it feels done, and how much it bounces (0 to 1). The names are the site's.
 export const springs = {
   tap: [0.2, 0.3], //     presses, keys, switches
@@ -15,13 +17,9 @@ export const limits = { small: 0.1, large: 0.05 };
 
 /* ---------- the loop ---------- */
 const busy = new Set();
-let frame = 0, last = 0, late = 0;
+let frame = 0, last = 0; const far = stride();
 function loop(now) {
-  // One late picture is swallowed, so that nothing jumps. Where every picture is late the
-  // clock keeps real time instead, or everything would run in slow motion.
-  const gone = Math.max(0, now - last) / 1000;
-  late = gone > 0.05 ? late + 1 : 0;
-  const dt = Math.min(late > 2 ? 0.34 : 0.05, gone);
+  const dt = far((now - last) / 1000);
   last = now;
   for (const mover of busy) if (mover.step(dt)) busy.delete(mover);
   frame = busy.size ? requestAnimationFrame(loop) : 0;

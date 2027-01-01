@@ -126,23 +126,32 @@ export const params = (gl, target, { min = gl.LINEAR, mag = gl.LINEAR, wrap = gl
 };
 
 // ---------------------------------------------------------------- how sharp to draw
-// Starts at the sharpness the screen deserves and steps down only when frames keep coming late.
-// It never steps up again by itself, so the picture does not swing back and forth.
+// Starts at the sharpness the screen deserves and steps down when frames keep coming late. If the
+// smallest picture comes no faster, the size was not what took the time: a phone that saves its
+// battery shows thirty a second, whatever it draws. Then it goes back to the sharp picture and
+// stays there, so it does not swing back and forth.
 export class Pace {
   constructor(phone) {
     this.steps = phone ? [1.5, 1.25, 1] : [2, 1.6, 1.3, 1];
-    this.i = 0; this.late = 0; this.seen = 0;
+    this.i = 0; this.late = 0; this.seen = 0; this.away = 0; this.usual = 0; this.was = 0; this.enough = 0;
     const real = window.devicePixelRatio || 1;
     while (this.i < this.steps.length - 1 && this.steps[this.i + 1] >= real) this.i++;
+    this.top = this.i;
   }
   get ratio() { return Math.min(window.devicePixelRatio || 1, this.steps[this.i]); }
-  // feed it the time between frames in seconds; true when the size changed
+  /** Feed it the seconds since the last frame, before this one is drawn: a new size empties the canvas. True when the size changed. */
   frame(dt) {
-    if (dt > 0.25) return false; // the tab was away
-    if (++this.seen < 20) return false;
-    this.late = this.late * 0.94 + (dt > 1 / 45 ? 0.06 : 0);
-    if (this.late > 0.55 && this.i < this.steps.length - 1) { this.i++; this.late = 0; this.seen = 0; return true; }
-    return false;
+    const last = this.i === this.steps.length - 1, go = (i) => { this.was ||= this.usual; this.i = i; this.late = this.seen = this.away = 0; return true; };
+    if (dt > 0.25) { if (++this.away < 6) return false; } else this.away = 0; // the tab was away; six times in a row, and it is the machine
+    this.usual += (dt - this.usual) * (++this.seen > 1 ? 0.06 : 1);
+    if (this.away && !last) return go(this.steps.length - 1);
+    if (this.seen < 20) return false;
+    this.late += ((dt > 1 / 45 ? 1 : 0) - this.late) * 0.06;
+    if (last) { // has it helped? Asked once, a moment after the last step
+      if (!this.was || this.seen < 45) return false;
+      const helped = this.late < 0.55 || this.usual < this.was * 0.85; this.enough = this.usual * 1.5; if (!helped) go(this.top); this.was = 0; return !helped;
+    }
+    return this.late >= 0.55 && this.usual >= this.enough && go(this.i + 1);
   }
 }
 

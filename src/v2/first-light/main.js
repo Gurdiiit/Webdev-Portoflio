@@ -6,6 +6,7 @@ import { Letters } from '../lib/letters.js';
 import { clamp, span } from '../lib/gl.js';
 import { arriving as QUICK, head } from '../../site/head.js'; // QUICK, from another page of this site: no opening, the city just comes up
 import { glide as wheel } from '../../site/wheel.js';
+import { steps, stride } from '../../stride.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const ask = new URLSearchParams(location.search), FILM = ask.has('film'), BARE = ask.has('bare'), root = document.documentElement;
@@ -77,7 +78,7 @@ function frame(dt, y) {
     const walking = y < page.edge + page.h * .1;
     if (walking || !story.settled) {
       // somebody who flicks on past the city doesn't wait for the camera: it hurries, and once the city is nearly out of sight it has landed
-      const far = (y - page.edge) / page.h; for (let n = walking ? 1 : far > .7 ? 900 : 4; n > 0 && (walking || !story.settled); n--) story.step(walking ? dt : 1 / 60, reached(y));
+      const far = (y - page.edge) / page.h; if (walking) steps(dt, (d) => story.step(d, reached(y))); else for (let n = far > .7 ? 900 : 4; n > 0 && !story.settled; n--) story.step(1 / 60, reached(y));
       const f = story.stop === 0 && !story.atHome; if (f !== flying) { flying = f; root.classList.toggle('is-flying', f); } // on the way back the words wait until the camera is home
       if (pointer && story.stop === 0 && mouse) { const p = city.back && city.under(pointer[0], pointer[1], .35); if (p && Math.abs(p[0]) < 9 && Math.abs(p[2]) < 9) { city.shine(p[0], p[2], 1.3, .85); city.push(p[0], p[2], .8, -dt * 9); } }
       const there = story.settled && (ripe || far > .7); // while anybody looks: never let go before the real pictures are in
@@ -147,12 +148,12 @@ async function begin() {
   });
 
   if (FILM) return film();
-  const glide = await wheel();
+  const glide = await wheel(), far = stride();
   let last = performance.now();
   const loop = (now) => {
-    const dt = clamp((now - last) / 1000, 0, .05); glide?.raf(now);
-    if (!awake) opening(0); if (city?.ready !== false) { opening(dt); frame(dt, scrollY); if (city && shown && (!landed || (streets && streets.busy)) && city.pace.frame((now - last) / 1000)) city.resize(); }
-    last = now; requestAnimationFrame(loop);
+    const gone = (now - last) / 1000, dt = far(gone); last = now; glide?.raf(now);
+    if (!awake) opening(0); if (city?.ready !== false) { if (city && shown && (!landed || (streets && streets.busy)) && city.pace.frame(gone)) city.resize(); opening(dt); frame(dt, scrollY); }
+    requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
 }

@@ -1,15 +1,16 @@
 // The one person on the page: a named pointer that goes from job to job. Its place is a pair
 // of springs, its name tag trails behind on two more, and it leans and stretches with speed.
 import { Spring, squash, now } from './spring.js';
+import { steps, stride } from '../stride.js';
 
 const clamp = (n, a, b) => Math.min(b, Math.max(a, n));
 const all = new Set();
-let last = 0, running = false;
+let last = 0, running = false; const far = stride();
 function loop(t) {
-  const dt = Math.min((t - last) / 1000, 0.05);
+  const dt = Math.max(0.001, far((t - last) / 1000));
   last = t;
   let busy = false;
-  for (const h of all) busy = h.frame(dt) || busy;
+  steps(dt, (d) => { busy = false; for (const h of all) busy = h.frame(d) || busy; });
   running = busy;
   if (busy) requestAnimationFrame(loop);
 }

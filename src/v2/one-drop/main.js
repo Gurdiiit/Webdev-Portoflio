@@ -10,6 +10,7 @@ import { row, path } from './rest.js';
 import { Way } from './way.js';
 import { SOLUTIONS, OPENING, ENDING } from '../shared/words.js';
 import { clamp, span } from '../lib/gl.js';
+import { steps, stride } from '../../stride.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const FILM = new URLSearchParams(location.search).has('film'), root = document.documentElement;
@@ -61,11 +62,10 @@ const T = { load: 0, t: 0 }; let shown = false;
 function frame(dt, y) {
   if (!story) return; T.t += dt; const vh = innerHeight, near = (y + vh - end.top) / vh, last = near > (way ? .30 : 0), early = story.phase === 'load' || story.phase === 'fall';
   if (early && y > vh * .8) story.stood(); // already further down: nothing waits for a scene nobody sees
-  if (last) { seat('end'); end.step(dt, near); end.draw(); return; }
-  story.view = [y, y + vh]; if (y >= page.end + 80 || (way.top - y < vh * .9 && y > page.end - 200)) { if (way.top - y < vh) { seat('way'); way.step(dt, y + vh * (phone ? .60 : .76), 1 - span(near, .10, .26)); way.draw(); } return; } seat('air');
-  if (story.phase === 'load') story.open(T.load, dt);
+  if (last) { seat('end'); steps(dt, (d) => end.step(d, near)); end.draw(); return; }
+  story.view = [y, y + vh]; if (y >= page.end + 80 || (way.top - y < vh * .9 && y > page.end - 200)) { if (way.top - y < vh) { seat('way'); steps(dt, (d) => way.step(d, y + vh * (phone ? .60 : .76), 1 - span(near, .10, .26))); way.draw(); } return; } seat('air');
   if (story.phase !== 'load' && story.phase !== 'fall') { const d = story.down ? y > page.h * .10 : y > page.h * .22; if (d !== story.down) story.go(d); }
-  story.step(dt); draw();
+  steps(dt, (d) => { if (story.phase === 'load') story.open(T.load, d); story.step(d); }); draw();
 }
 function draw() { story.draw(); if (!shown) { shown = true; root.classList.add('is-drawn'); } }
 
@@ -111,8 +111,8 @@ async function begin() {
 
   if (FILM) return film();
   glide = await wheel();
-  let last = performance.now();
-  const loop = (now) => { const dt = clamp((now - last) / 1000, 0, .05); glide?.raf(now); if (gel.ready) { frame(dt, scrollY); if (shown && gel.pace.frame((now - last) / 1000)) gel.resize(); } last = now; requestAnimationFrame(loop); };
+  let last = performance.now(); const far = stride();
+  const loop = (now) => { const gone = (now - last) / 1000, dt = far(gone); last = now; glide?.raf(now); if (gel.ready) { if (shown && gel.pace.frame(gone)) gel.resize(); frame(dt, scrollY); } requestAnimationFrame(loop); };
   requestAnimationFrame(loop);
 }
 

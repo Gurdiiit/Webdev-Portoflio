@@ -8,6 +8,7 @@ import { NINE } from '../city/nine.js';
 import { Ease } from '../lib/move.js';
 import { GROUPS, SOLUTIONS } from '../shared/words.js';
 import { clamp, mix, smooth, span } from '../lib/gl.js';
+import { steps } from '../../stride.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
@@ -93,7 +94,7 @@ export class Streets {
     const leave = this.phone ? this.solve[0] + this.solve[1] - sh * .9 : st + sh - 2; // the plots are (nearly) out of view
     const to = y < from ? 'hero' : y > Math.max(endAt + this.h * .06, Math.min(leave, endAt + this.h * .55)) ? 'end' : 'solve';
     if (to !== this.host && this.plots.ready) this.go(to); if (this.host === 'hero') return false;
-    if (this.host === 'solve') { const seen = y + this.h > st - 40 && y < leave + this.h * .2; if (!seen) return true; this.busy = true; this.plots.step(dt); this.walk(dt, y); } else { this.busy = true; this.morning(dt, y, hand); }
+    if (this.host === 'solve') { const seen = y + this.h > st - 40 && y < leave + this.h * .2; if (!seen) return true; this.busy = true; steps(dt, (d) => { this.plots.step(d); this.walk(d, y); }); } else { this.busy = true; steps(dt, (d) => this.morning(d, y, hand)); }
     if (!this.blind) this.paint(); return true;
   }
 }

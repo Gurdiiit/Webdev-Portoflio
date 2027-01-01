@@ -10,6 +10,7 @@ import { ofGroup } from '../../markup.js';
 import { elementsPage } from '../../page.js';
 import { shell, root, phone, mouse, calm, arriving, read, FILM } from '../shell.js';
 import { paint, SHEET, square } from '../paint.js';
+import { stride } from '../../../stride.js';
 import { Wall } from './wall.js';
 
 const site = shell();
@@ -115,8 +116,8 @@ function dots(heads) {
   for (const h of heads) if (h.getBoundingClientRect().top > innerHeight) seen.observe(h);
 }
 function settle(h) {
-  const l = new Letters(h, { dot: true, cell: .088 }); h.classList.add('is-dots'); let t = 0, last = performance.now();
-  const go = (now) => { t += Math.min(.05, (now - last) / 1000) / .72; last = now; l.set(clamp(t)); if (t < 1) requestAnimationFrame(go); else { l.canvas.remove(); h.classList.remove('is-dots'); h.style.position = ''; } };
+  const l = new Letters(h, { dot: true, cell: .088 }); h.classList.add('is-dots'); let t = 0, last = performance.now(); const far = stride();
+  const go = (now) => { t += far((now - last) / 1000) / .72; last = now; l.set(clamp(t)); if (t < 1) requestAnimationFrame(go); else { l.canvas.remove(); h.classList.remove('is-dots'); h.style.position = ''; } };
   requestAnimationFrame(go);
 }
 

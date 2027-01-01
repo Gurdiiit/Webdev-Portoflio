@@ -4,6 +4,8 @@
 // should. All of them run on one clock, and that clock can be stepped by hand: open a page
 // with ?film and call __step(ms) to look at any moment of any move, however slow the machine.
 
+import { steps, stride } from '../stride.js';
+
 // response: seconds to first reach the target. damp: 1 lands dead, lower numbers ring longer.
 // The four names shared by the whole site are press, pop, settle and stretch.
 export const FEEL = {
@@ -20,7 +22,7 @@ const ticks = new Set();    // things that run every frame for a while
 let timers = [];
 
 export const clock = { now: 0, manual: typeof location !== 'undefined' && /[?&]film\b/.test(location.search) };
-let raf = 0, last = 0;
+let raf = 0, last = 0; const far = stride();
 
 const busy = () => live.size || dirty.size || ticks.size || timers.length;
 function wake() {
@@ -30,9 +32,9 @@ function wake() {
 }
 function frame(t) {
   // a tab that was asleep picks up where it left off instead of jumping
-  const dt = Math.min(0.05, Math.max(0.001, (t - last) / 1000));
+  const dt = Math.max(0.001, far((t - last) / 1000));
   last = t;
-  advance(dt);
+  steps(dt, advance);
   raf = busy() ? requestAnimationFrame(frame) : 0;
 }
 export function advance(dt) {

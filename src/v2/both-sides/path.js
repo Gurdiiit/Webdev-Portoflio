@@ -17,7 +17,11 @@ export class Path {
     else { this.flat = new Flat(this.host, this.nx, this.ny); this.blank = this.flat.board(); }
     this.board = this.blank.slice(); this.pen = new Pen(this.board, this.nx, this.ny); this.says(0, true);
     this.items.forEach((li, i) => { const b = li.firstElementChild; b.addEventListener('click', () => this.go(i, true)); if (mouse) b.addEventListener('pointerenter', () => { if (i !== this.at) this.go(i, true); }); });
-    if (mouse) { this.host.addEventListener('pointermove', (e) => { const r = this.host.getBoundingClientRect(); this.hand = [((e.clientX - r.left) / r.width - .5) * this.nx, (.5 - (e.clientY - r.top) / r.height) * this.ny]; this.lean = (e.clientX - r.left) / r.width * 2 - 1; }, { passive: true }); this.host.addEventListener('pointerleave', () => { this.hand = this.was = null; this.lean = 0; }); }
+    // a mouse or a finger drawn across it turns the discs to their dawn side, and a press sends a ring through them
+    const spot = (e) => { const r = this.host.getBoundingClientRect(); return [((e.clientX - r.left) / r.width - .5) * this.nx, (.5 - (e.clientY - r.top) / r.height) * this.ny]; };
+    for (const k of ['pointerdown', 'pointermove']) this.host.addEventListener(k, (e) => { this.hand = spot(e); if (mouse) this.lean = this.hand[0] / this.nx * 2; }, { passive: true });
+    for (const k of ['pointerleave', 'pointercancel']) this.host.addEventListener(k, () => { this.hand = this.was = null; this.lean = 0; });
+    if (wall) this.host.addEventListener('click', (e) => this.wall.ring(...spot(e), { reach: phone ? 62 : 90, speed: phone ? 110 : 170 }));
   }
   night(b) { for (let o = 0; o < b.length; o += 4) { b[o] = 15; b[o + 1] = 16; b[o + 2] = 22; } return b; } // darker metal than in the opening, so the letters stand out
   dawn(b) { for (let i = 0, o = 0; o < b.length; i++, o += 4) { const k = ((i % this.nx) / this.nx * .8 + (i / this.nx | 0) / this.ny * .2) * 3, n = Math.min(2, k | 0); for (let c = 0; c < 3; c++) b[o + c] = mix(DAWN[n][c], DAWN[n + 1][c], k - n); b[o + 3] = 255; } return b; }

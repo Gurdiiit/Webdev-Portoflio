@@ -30,6 +30,7 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 540; letter-spacing: -.042em
 
 /* ---- the opening */
 .hero { position: relative; height: calc(100svh + var(--walk, 340vh)); }
+.stage, .board, .ribbon { touch-action: pan-y pinch-zoom; -webkit-tap-highlight-color: transparent; } /* a finger drawn across turns the discs, up and down it scrolls */
 .stage { position: sticky; top: 0; height: 100vh; height: 100lvh; overflow: hidden; contain: strict; background: var(--ground); }
 .wall { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .wall.is-on { opacity: 1; transition: opacity .3s linear; } .wall.is-off { visibility: hidden; }
 .open { position: absolute; left: var(--edge); width: min(620px, 50vw); top: 0; bottom: calc(100lvh - 100svh); display: flex; flex-direction: column; justify-content: center; padding-top: 24px; transition: opacity .24s, transform .5s cubic-bezier(.2, .8, .2, 1); } .is-walking .open { opacity: 0; transform: translateX(-34px); pointer-events: none; }

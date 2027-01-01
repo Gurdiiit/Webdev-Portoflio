@@ -24,7 +24,9 @@ export class Ending {
     if (!wall) return; section.classList.add('has-wall'); const w = this.wall = new Wall(wall.canvas, { share: wall, phone, nx: this.nx = phone ? 64 : 128, ny: this.ny = phone ? 64 : 72 });
     w.tilt = new Float32Array(w.N); this.letter = new Uint8Array(w.N); this.when = new Float32Array(w.N).fill(-1); this.lean = new Float32Array(w.N); this.near_ = []; const b = w.board(); for (let o = 0; o < b.length; o += 4) { b[o] = 21; b[o + 1] = 23; b[o + 2] = 31; } w.show(b);
     Object.assign(w.look, { ring: .04, glow: 1.5, key: .50, breath: .30 }); w.cam.fov = phone ? 40 : 46;
-    if (mouse) { section.addEventListener('pointermove', (e) => { const r = section.getBoundingClientRect(); this.hand = [(e.clientX - r.left) / this.cell, (e.clientY - r.top) / this.cell]; }, { passive: true }); section.addEventListener('pointerleave', () => { this.hand = null; }); }
+    const spot = (e) => { const r = section.getBoundingClientRect(); return [(e.clientX - r.left) / this.cell, (e.clientY - r.top) / this.cell]; };
+    if (mouse) { section.addEventListener('pointermove', (e) => { this.hand = spot(e); }, { passive: true }); section.addEventListener('pointerleave', () => { this.hand = null; }); }
+    section.addEventListener('click', (e) => { if (e.target.closest('a, button')) return; const [x, y] = spot(e); w.ring(x - this.nx / 2, this.ny / 2 - y, { reach: phone ? 46 : 74, speed: phone ? 80 : 120 }); }); // a press lets a ring of light through
   }
   measure(y) {
     const r = this.host.getBoundingClientRect(); this.top = r.top + y; this.high = r.height; if (!this.wall) return;

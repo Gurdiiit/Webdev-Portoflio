@@ -104,7 +104,12 @@ async function begin() {
   if (mouse) {
     addEventListener('pointermove', (e) => { pointer = [e.clientX, e.clientY]; if (story) { story.lean[0].goal = (e.clientX / innerWidth) * 2 - 1; story.lean[1].goal = (e.clientY / innerHeight) * 2 - 1; } if (scrollY < page.h * .5) letters.point(e.clientX, e.clientY); }, { passive: true });
     document.addEventListener('pointerleave', () => { pointer = last_ = null; });
-  } else canvas.addEventListener('pointerdown', (e) => { const p = wall.hit(e.clientX, e.clientY); if (p) wall.touch(p[0], p[1], 8, 1.1); }, { passive: true });
+  } else if (wall) { // a finger turns the discs under it, and along its way when it is drawn across
+    let from = null; const on = (e) => { const p = story?.stop < 5 && story.opened >= 1 && !e.target.closest('a') ? wall.hit(e.clientX, e.clientY) : null; if (p) { const q = from || p, n = Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / 3) || 1; for (let i = 1; i <= n; i++) wall.touch(q[0] + (p[0] - q[0]) * i / n, q[1] + (p[1] - q[1]) * i / n, 7, .5); } from = p; };
+    stage.addEventListener('pointerdown', on, { passive: true }); stage.addEventListener('pointermove', (e) => { if (from) on(e); }, { passive: true }); for (const k of ['pointerup', 'pointercancel']) stage.addEventListener(k, () => { from = null; });
+  }
+  // a press anywhere on the wall sends a ring through it
+  if (wall) stage.addEventListener('click', (e) => { const p = story?.stop < 5 && story.opened >= 1 && !e.target.closest('a') ? wall.hit(e.clientX, e.clientY) : null; if (p) wall.ring(...p); });
   let lastY = scrollY;
   addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) < 6) return; top.classList.toggle('is-away', y > lastY && y > page.h * .6); top.classList.toggle('is-solid', y > page.edge); lastY = y; }, { passive: true });
   let glide = null;

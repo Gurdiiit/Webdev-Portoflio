@@ -20,7 +20,7 @@ class Board {
       if (all.mouse) { let wait = 0; r.addEventListener('pointerenter', () => { wait = setTimeout(() => this.pick(i), 110); }); r.addEventListener('pointerleave', () => clearTimeout(wait)); }
     });
     this.host.addEventListener('click', (e) => { this.touched = true; this.then = 0; this.show(this.at, !this.back, this.spot(e)); });
-    if (all.mouse) { this.host.addEventListener('pointermove', (e) => { this.hand = this.spot(e); }, { passive: true }); this.host.addEventListener('pointerleave', () => { this.hand = this.was = null; }); }
+    for (const k of ['pointerdown', 'pointermove']) this.host.addEventListener(k, (e) => { this.hand = this.spot(e); }, { passive: true }); for (const k of ['pointerleave', 'pointercancel']) this.host.addEventListener(k, () => { this.hand = this.was = null; });
   }
   get wall() { return this.all.wall; }
   near() { this.all.fetch(this); }

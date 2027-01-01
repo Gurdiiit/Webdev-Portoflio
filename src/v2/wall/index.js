@@ -80,10 +80,24 @@ export class Wall {
     const i0 = Math.max(0, Math.floor(x + this.nx / 2 - r)), i1 = Math.min(this.nx - 1, Math.ceil(x + this.nx / 2 + r)), j0 = Math.max(0, Math.floor(this.ny / 2 - y - r)), j1 = Math.min(this.ny - 1, Math.ceil(this.ny / 2 - y + r));
     for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const n = j * this.nx + i, d = Math.hypot(i + .5 - this.nx / 2 - x, this.ny / 2 - j - .5 - y) / r; if (d > .72 + .28 * this.r[n]) continue; if (!this.extra[n] && !this.busy[n] && this.reveal) this.dab(this.sideOf(n) ^ 1, this.reveal(n), n); this.extra[n] = 1; this.hold[n] = stay * (1.25 - d * .5) + this.r[n] * .35; this.busy[n] = 1; }
   }
+  // a press: a ring of discs turns over and back again, running out from it and thinning on its way
+  ring(x, y, { reach = 74, speed = 120, stay = .13, wide = 1.35 } = {}) { (this.rings ||= []).push({ x, y, reach, speed, stay, wide, r: 0 }); }
+  spread(dt) {
+    const { nx, ny, extra, hold, busy, r, at } = this;
+    this.rings = this.rings.filter((q) => {
+      const a = q.r, k = a / q.reach, b = q.r += q.speed * (1.15 - .75 * k) * dt, thin = q.wide * (1 - k), cx = q.x + nx / 2 - .5, cy = ny / 2 - q.y - .5;
+      for (let j = Math.max(0, Math.ceil(cy - b)); j <= Math.min(ny - 1, Math.floor(cy + b)); j++) {
+        const dy = (j - cy) ** 2, out = Math.sqrt(b * b - dy), into = a * a > dy ? Math.sqrt(a * a - dy) : 0;
+        for (const [i0, i1] of into ? [[cx - out, cx - into], [cx + into, cx + out]] : [[cx - out, cx + out]]) for (let i = Math.max(0, Math.ceil(i0)); i <= Math.min(nx - 1, Math.floor(i1)); i++) { const n = j * nx + i; if (r[n] > thin || at[n] >= 0) continue; if (!extra[n] && !busy[n] && this.reveal) this.dab(this.sideOf(n) ^ 1, this.reveal(n), n); extra[n] = 1; hold[n] = Math.max(hold[n], q.stay + r[n] * .1); busy[n] = 1; }
+      }
+      return q.r < q.reach;
+    });
+  }
   grow(to, { x = 0, y = 0, speed = 90, wait = 0, pick, jitter = .06 } = {}) { this.sizing = true; for (let i = 0; i < this.N; i++) { const X = this.px(i), Y = this.py(i); if (pick && !pick(i, X, Y)) continue; this.sizeAt[i] = this.time + wait + Math.hypot(X - x, Y - y) / speed + this.r[i] * jitter; this.sizeTo[i] = to; } }
 
   step(dt) {
     const { N, ang, vel, base, extra, hold, at, busy, job, k, pack } = this; this.far = !!this.eye && this.eye[2] < 0; this.time += dt; const T = this.time, n = Math.max(1, Math.ceil(dt * 120 - .01)), h = dt / n; let moved = false;
+    if (this.rings?.length) this.spread(dt);
     for (let i = 0; i < N; i++) {
       if (!busy[i]) continue;
       if (at[i] >= 0 && T >= at[i]) {

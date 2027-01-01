@@ -195,7 +195,7 @@ export class Story {
       this.laid = true; this.laidAt = this.time; const board = w.board();
       w.rects = Array.from({ length: 6 }, (_, i) => { const r = this.rects[i]; if (!r) return [1e6, 1e6, 1e6 + 1, 1e6 + 1]; const [x, y, a, c] = r; return [-(x + a - w.w / 2) / cell, (w.h / 2 - y - c) / cell, -(x - w.w / 2) / cell, (w.h / 2 - y) / cell]; });
       w.fits = this.rects.map(([, , a, c]) => { const k = a / c / 1.6; return k > 1 ? [1, 1 / k, 0, 0] : [k, 1, (1 - k) / 2, 0]; }); while (w.fits.length < 6) w.fits.push([1, 1, 0, 0]); // as the tile itself crops it
-      this.rects.forEach((r, i) => { const q = w.rects[i], I = w.pics[i], f = w.fits[i], x0 = Math.round(q[0] + w.nx / 2), x1 = Math.round(q[2] + w.nx / 2), y0 = Math.round(w.ny / 2 - q[3]), y1 = Math.round(w.ny / 2 - q[1]); w.lay(board, I, x0, y0, x1 - x0, y1 - y0, { flip: true, crop: [f[2] * I.width, 0, f[0] * I.width, f[1] * I.height] }); });
+      this.rects.forEach((r, i) => { const q = w.rects[i], I = w.less[i], f = w.fits[i], x0 = Math.round(q[0] + w.nx / 2), x1 = Math.round(q[2] + w.nx / 2), y0 = Math.round(w.ny / 2 - q[3]), y1 = Math.round(w.ny / 2 - q[1]); w.lay(board, I, x0, y0, x1 - x0, y1 - y0, { flip: true, crop: [f[2] * I.width, 0, f[0] * I.width, f[1] * I.height] }); });
       w.into(this.back = board, { x: this.phone ? 0 : 40, y: 20, speed: 210, jitter: .14 });
       w.look.round = (this.round || 4) / cell;
     }

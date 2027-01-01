@@ -148,7 +148,9 @@ export class Wall {
     const { gl } = this, [W, H] = size; const imgs = await Promise.all(pics.map(async (u) => { const i = new Image(); i.src = u; await i.decode(); return i; }));
     gl.deleteTexture(this.tex[2].t); this.tex[2] = texture(gl, 2, gl.TEXTURE_2D_ARRAY, (t) => { gl.texStorage3D(t, Math.floor(Math.log2(W)) + 1, gl.RGBA8, W, H, imgs.length); params(gl, t, { min: gl.LINEAR_MIPMAP_LINEAR }); });
     for (let i = 0; i < imgs.length; i++) { this.bind(); gl.activeTexture(gl.TEXTURE2); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, W, H, 1, gl.RGBA, gl.UNSIGNED_BYTE, imgs[i]); await new Promise((r) => setTimeout(r)); }
-    this.bind(); gl.activeTexture(gl.TEXTURE2); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); this.pics = imgs; return imgs;
+    this.bind(); gl.activeTexture(gl.TEXTURE2); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); this.pics = imgs;
+    // the same pictures small, for the discs: made now, so that the landing finds them ready
+    this.less = imgs.map((i) => { let src = i, w = W; while (w > 440) { const c = Object.assign(document.createElement('canvas'), { width: w / 2, height: w / 2 * H / W }), q = c.getContext('2d', { willReadFrequently: true }); q.imageSmoothingQuality = 'high'; q.drawImage(src, 0, 0, c.width, c.height); src = c; w /= 2; } return src; }); return imgs;
   }
 
   // ---------------------------------------------------------------- walls whose discs carry sharp pictures

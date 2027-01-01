@@ -1,5 +1,5 @@
 // The words of version 2, ready to import. One file for all three versions.
-// Made from home.md (draft 9) and shared.md (draft 5) and checked against them line by line.
+// Made from home.md (draft 9) and shared.md (draft 7) and checked against them line by line.
 // Change the order freely. For another wording, ask the content thread: the same words are on
 // the Work, Solutions and Contact pages. Visible text uses curly quotes, so check that the
 // fonts you ship contain ’ “ ” and ·.
@@ -94,12 +94,13 @@ export const SMALL = {
   home: 'Daybreak Labs, home', tab: 'opens in a new tab', // for screen readers
 };
 
-// Title and description of every page. About’s are in about.md.
+// Title and description of every page.
 export const PAGES = {
   home: { at: '/', title: 'Daybreak Labs · Online stores, websites, business software', line: 'We build Shopify stores, websites, dashboards and business software, set them up to be found on Google, and count every step to checkout.', shared: 'Daybreak Labs · What did your website do last night?' },
   solutions: { at: '/solutions/', title: 'Solutions: stores, software, SEO and speed · Daybreak Labs', line: 'Shopify stores, landing pages, websites, dashboards, CRM, ERP, HRMS, automation, SEO, speed and tracking. Find the problem that sounds like yours.' },
   work: { at: '/work/', title: 'Work: five websites and a sales dashboard · Daybreak Labs', line: 'A herbal store, an eyewear store, a restaurant, an industrial catalogue, a decor store and a sales dashboard. Open any of them and press things.' },
-  elements: { at: '/elements/', title: 'Elements: menus, carts, filters and buttons · Daybreak Labs', line: 'Sticky carts, mega menus, filters, cart drawers and enquiry trays from five projects. Press them, and see what each one does for a store’s customers.' },
+  elements: { at: '/elements/', title: 'Elements: menus, carts, filters and dashboards · Daybreak Labs', line: 'Sticky carts, mega menus, filters, enquiry trays and dashboard charts from our projects. Press any of them and see what it does.' },
+  about: { at: '/about/', title: 'About Gurdit Singh · Daybreak Labs', line: 'Gurdit Singh builds online stores, websites and the software that runs them: development, speed, cart and checkout, SEO, conversion tracking, dashboards and automation.' },
   contact: { at: '/contact/', title: 'Contact · Daybreak Labs', line: 'Tell Gurdit what you need: a store, a website, business software, SEO or speed. Three answers are enough, and your message writes itself.' },
   'khadi-india': { at: '/work/khadi-india/', title: 'Khadi India, herbal and beauty store · Daybreak Labs', line: 'A Shopify store with a menu by herb and need, quick add, a cart that opens over the page and a buy bar that follows the shopper down.' },
   'daybreak-dashboard': { at: '/work/daybreak-dashboard/', title: 'Daybreak Dashboard, sales dashboard · Daybreak Labs', line: 'Every sales channel on one screen, the day in one sentence and the reason a number moved. Weekly reports went from 60 hours to 5.' },

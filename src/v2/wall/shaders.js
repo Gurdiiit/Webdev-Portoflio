@@ -13,7 +13,7 @@ uniform vec4 uBox;             // where the picture lies on a wall whose discs c
 uniform vec3 uEye, uF, uX, uY, uSun, uGround;
 uniform vec2 uGrid, uGone;   // uGone: the cell whose disc has left its hole
 uniform vec4 uOne;             // the disc everything starts from: its place, its halo, and how far the wall has grown round it
-uniform float uPx, uDot, uT, uGlow, uKey, uRing, uBreath, uSlab, uPlain, uSharp, uSee, uSoft;
+uniform float uPx, uDot, uT, uGlow, uKey, uRing, uBreath, uSlab, uPlain, uSharp, uSee, uSoft, uPunch;
 uniform sampler2D uState;
 uniform sampler2DArray uBoard, uPics;
 uniform vec4 uRect[6], uFit[6]; uniform float uRound;   // where the pages lie, and which part of each shows
@@ -39,7 +39,7 @@ vec3 night(vec3 d) {
   float lamp = smoothstep(.62, .97, dot(d, normalize(vec3(-.50, .66, .56))));
   return c + vec3(.62, .72, 1.)*lamp*lamp*.62;
 }
-vec3 around(vec3 d) { return mix(night(d)*uKey, dawn(d)*uGlow, smoothstep(.22, -.30, d.z)); }
+vec3 around(vec3 d) { return mix(night(d)*uKey*(1. - .42*uPunch), dawn(d)*uGlow, smoothstep(.22, -.30, d.z)); }
 
 uint mixer(uvec2 q) { uint h = q.x*1597334677u ^ q.y*3812015801u; h = (h ^ (h >> 15))*2246822519u; return h ^ (h >> 13); }
 vec2 rnd(vec2 id) { uint h = mixer(uvec2(ivec2(id) + 4096)); return vec2(h & 65535u, h >> 16)/65535.; }
@@ -203,8 +203,9 @@ void main() {
     vec3 d = uFree.xyz - eye; float along = max(0., dot(d, rd)); float miss = length(d - rd*along)/uFree.w;
     if (along < hit + 2.) col += vec3(.50, .95, .05)*uFreeN.w*.05/(.25 + miss*miss*1.6);
   }
-  col = 1. - exp(-col*1.72);
+  col = 1. - exp(-col*1.72*(1. + .30*uPunch));
   col = pow(col, vec3(1./2.2));
+  if (uPunch > 0.) { col = mix(col, col*col*(3. - 2.*col), .58*uPunch); col = max(vec3(0.), mix(vec3(dot(col, vec3(.25, .60, .15))), col, 1. + .20*uPunch)); }   // lit discs lighter, the others darker
   uint h = mixer(uvec2(gl_FragCoord.xy)); col += (float(h & 255u)/255. - .5)/255.;
   o = vec4(mix(col, flat_/max(keep, 1e-4), keep), 1.);
 }`;

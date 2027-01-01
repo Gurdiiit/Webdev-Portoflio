@@ -42,7 +42,7 @@ export class Story {
     Object.assign(this, { wall, boards, phone, stop: 0, time: 0, since: 0, through: 0, queue: [] });
     this.cam = Object.fromEntries(['x', 'y', 'w', 'yaw', 'pitch', 'fov', 'sx', 'sy'].map((k) => [k, new Ease(0)]));
     this.lean = [new Ease(0, .7), new Ease(0, .7)];
-    this.look = { ring: new Ease(0, .9), plain: new Ease(0, .5), sharp: new Ease(0, .4), key: new Ease(1, 1), glow: new Ease(.12, .8) };
+    this.look = { ring: new Ease(0, .9), plain: new Ease(0, .5), sharp: new Ease(0, .4), key: new Ease(1, 1), glow: new Ease(.12, .8), punch: new Ease(0, .9) };
     this.stand(); this.opened = 0; this.free = null; this.up = 0; this.barsAt = 0; this.tiles = null; this.shore = null;
     wall.size.fill(0); wall.packed = false; wall.look.see = 2;
     const c = this.middle = this.closest(boards.at(...(phone ? [42, 88] : [176, 70]))); wall.size[c] = 1; // the one disc that loads the page
@@ -158,7 +158,7 @@ export class Story {
   eyeNow(dt) {
     const { wall: w, cam: c, look } = this, id = STOPS[this.stop];
     if (id === 'tiles') this.above(); else this.place(id);
-    for (const k of Object.values(c)) k.step(dt); for (const k in look) w.look[k] = look[k].step(dt);
+    for (const k of Object.values(c)) k.step(dt); look.punch.goal = id === 'tiles' ? 0 : id === 'rest' ? .5 * this.opened : 1; for (const k in look) w.look[k] = look[k].step(dt);
     const e = this.lean.map((l) => l.step(dt)), calm = id === 'rest' ? 1 : id === 'tiles' ? 0 : .35, o = w.cam;
     let r = { x: c.x.x, y: c.y.x, w: Math.exp(c.w.x), yaw: c.yaw.x + (e[0] * .07 + Math.sin(this.time * .21) * .012) * calm, pitch: c.pitch.x - e[1] * .035 * calm, fov: c.fov.x, sx: c.sx.x, sy: c.sy.x, d: null, zAt: 0 };
     // the pull back from one disc to the wall

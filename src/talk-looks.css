@@ -1,6 +1,7 @@
 /* The "Let's talk" button dressed for each hand (`feel('heavy')` in spring.js puts the hand's
    name on the page as data-hand). Import this after talk-button.js, then change what you like
-   in the page's own styles: --wide and --body are the page's typefaces. */
+   in the page's own styles: --wide and --body are the page's typefaces. (Written out, not as `font:`:
+   there a page without --body would lose the whole line, size and weight too, not just the typeface.) */
 
 /* First light: a block that stands on its side and goes down into the ground when pressed */
 :where([data-hand='heavy']) {
@@ -8,7 +9,7 @@
   --talk-lift: 5px; --talk-under: color-mix(in srgb, var(--lime) 66%, #0b0d12);
   --talk-ring: transparent; --talk-top: rgba(255, 255, 255, 0.5);
 }
-:where([data-hand='heavy'] .talk) { font: 600 16.5px/1 var(--wide, inherit); letter-spacing: -0.01em; text-transform: none; }
+:where([data-hand='heavy'] .talk) { font-family: var(--wide, inherit); font-weight: 600; font-size: 16.5px; line-height: 1; letter-spacing: -0.01em; text-transform: none; }
 
 /* Both sides: a disc that has turned over to its lime side. talk.enter({ x, y, size, turn: true }) */
 :where([data-hand='light']) {
@@ -16,7 +17,7 @@
   --talk-ring: color-mix(in srgb, var(--lime) 66%, #0d0e12); --talk-top: color-mix(in srgb, var(--lime) 30%, white);
   --talk-bg: linear-gradient(color-mix(in srgb, var(--lime) 80%, white), var(--lime) 46%, color-mix(in srgb, var(--lime) 92%, black));
 }
-:where([data-hand='light'] .talk) { font: 560 16px/1 var(--body, inherit); letter-spacing: -0.015em; text-transform: none; }
+:where([data-hand='light'] .talk) { font-family: var(--body, inherit); font-weight: 560; font-size: 16px; line-height: 1; letter-spacing: -0.015em; text-transform: none; }
 
 /* One drop: soft gel */
 :where([data-hand='soft']) {
@@ -24,5 +25,5 @@
   --talk-ring: transparent; --talk-top: transparent;
   --talk-bg: linear-gradient(color-mix(in srgb, var(--lime) 68%, white), var(--lime) 40%, var(--lime) 70%, color-mix(in srgb, var(--lime) 91%, black));
 }
-:where([data-hand='soft'] .talk) { font: 600 16.5px/1 var(--body, inherit); letter-spacing: -0.02em; text-transform: none; }
+:where([data-hand='soft'] .talk) { font-family: var(--body, inherit); font-weight: 600; font-size: 16.5px; line-height: 1; letter-spacing: -0.02em; text-transform: none; }
 :where([data-hand='heavy'], [data-hand='soft']) .talk__dot { display: none; }

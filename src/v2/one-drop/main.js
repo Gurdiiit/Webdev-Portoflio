@@ -1,3 +1,4 @@
+import '../../styled.js'; // first: Safari runs a script before the styles are in
 import './style.css';
 import { arriving as QUICK, head } from '../../site/head.js'; // QUICK, from another page of this site: no opening, the letters stand and the drop comes down once
 import { Gel } from '../drop/index.js';

@@ -1,3 +1,4 @@
+import '../../styled.js'; // first: Safari runs a script before the styles are in
 import '../shared/base.css';
 import { City, PAGES } from '../city/index.js';
 import { Story, LAST } from './story.js';

@@ -16,8 +16,8 @@ async function read(url, how) {
     for (const e of document.querySelectorAll('.is-lit, .is-near')) e.classList.remove('is-near'); document.documentElement.classList.add('is-near');
     document.getAnimations().forEach((a) => { try { a.finish(); } catch {} });
     const moving = /^(?:width|height|inline-size|block-size|.*-origin|-webkit-locale|animation.*|transition.*|opacity|transform|translate|scale|rotate|--.*|background-position.*|visibility)$/, out = [];
-    const name = (e) => [e.parentElement, e].map((n) => n.tagName.toLowerCase() + (typeof n.className === 'string' && n.className ? '.' + n.className.trim().replace(/\s+/g, '.') : '')).join(' > ');
-    for (const e of document.querySelectorAll('header, header *, main *, footer, footer *')) { if (e.closest('svg') && e.tagName !== 'svg') continue; const s = getComputedStyle(e), m = {}; for (const k of s) if (!moving.test(k)) m[k] = s.getPropertyValue(k).replace(/url\([^)]*\)/g, 'url'); out.push([name(e), m]); }
+    const name = (e) => [e.parentElement, e].map((n) => n.tagName.toLowerCase() + (typeof n.className === 'string' && n.className ? '.' + n.className.trim().split(/\s+/).filter((c) => !e.closest('.talk') || !c.startsWith('is-')).join('.') : '')).join(' > '), place = /^(?:top|left|right|bottom|inset.*|position|clip-path|pointer-events)$/; // the button is on its way while it is looked at
+    for (const e of document.querySelectorAll('header, header *, main *, footer, footer *, .talk, .talk *')) { if (e.closest('svg') && e.tagName !== 'svg') continue; const s = getComputedStyle(e), m = {}; for (const k of s) if (!moving.test(k) && !(place.test(k) && e.closest('.talk'))) m[k] = s.getPropertyValue(k).replace(/url\([^)]*\)/g, 'url'); out.push([name(e), m]); }
     return out;
   });
   await context.close(); return list;

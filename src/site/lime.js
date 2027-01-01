@@ -4,7 +4,6 @@ import '../styled.js';
 import { feel } from '../spring.js';
 import { createTalk } from '../talk-button.js';
 import { handed } from '../browse/carry.js';
-import '../talk-looks.css';
 
 const root = document.documentElement;
 /** how: what createTalk() takes. Nobody has to say any of it. */

@@ -59,7 +59,7 @@ export class Program {
     this.gl = gl; this.name = name;
     const make = (type, src) => { const s = gl.createShader(type); gl.shaderSource(s, `#version 300 es\n${src}`); gl.compileShader(s); return s; };
     this.vs = make(gl.VERTEX_SHADER, vs);
-    this.fs = make(gl.FRAGMENT_SHADER, `precision highp float;\nprecision highp sampler2DArray;\nprecision highp sampler2DShadow;\n${fs}`);
+    this.fs = make(gl.FRAGMENT_SHADER, `precision highp float;\nprecision highp int;\nprecision highp sampler2DArray;\nprecision highp sampler2DShadow;\n${fs}`);
     this.p = gl.createProgram();
     gl.attachShader(this.p, this.vs); gl.attachShader(this.p, this.fs);
     gl.linkProgram(this.p);

@@ -120,6 +120,9 @@ once everything stands.
 and `/v2/one-drop/elements/` are the three. When one direction is picked, its folder stays and
 the other two can go.
 
+Every page's script starts with `import '…/styled.js'`. Safari runs a script before the page's styles
+are there, and whatever is measured then is wrong: the headline came out tiny and black.
+
 How a look begins depends on how somebody gets there. It is settled once, in `looks/shell.js`:
 
 - **First visit:** the whole opening. The headline and the logo are held back for the first 0.45

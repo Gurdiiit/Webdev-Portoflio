@@ -1,6 +1,7 @@
 // One drop, the Elements page: letters, keys and pictures that give at the top, a soft tray for
 // each group, the small drop that goes down the page with the reader, and soft letters again at
 // the end. One canvas draws all the gel; near the end it is moved there.
+import '../../../styled.js'; // first: everything below is measured
 import { Gel } from '../../../v2/drop/index.js';
 import { Ending } from '../../../v2/one-drop/ending.js';
 import { clamp } from '../../../v2/lib/gl.js';

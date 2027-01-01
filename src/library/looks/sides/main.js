@@ -1,5 +1,6 @@
 // Both sides, the Elements page: the wall of discs at the top, headlines that settle out of dots,
 // and cards that turn over.
+import '../../../styled.js'; // first: everything below is measured
 import { Letters } from '../../../v2/lib/letters.js';
 import { clamp } from '../../../v2/lib/gl.js';
 import { play } from '../../../spring.js';

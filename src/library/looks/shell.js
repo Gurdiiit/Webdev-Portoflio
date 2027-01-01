@@ -13,11 +13,12 @@ export { arriving };
 export const FILM = new URLSearchParams(location.search).has('film');
 // The first headline is held back for a moment, because the opening writes it (`lb-late` in common.css).
 // When this script comes later than that, on a slow line, the visitor is reading it already: then it
-// stays as it is and is not taken away to be written again.
-export const read = arriving || (!FILM && Number(getComputedStyle(document.querySelector('[data-title]')).opacity) > .1);
+// stays as it is and is not taken away to be written again. (shell() settles it, once the styles are in)
+export let read = arriving;
 
 // Call it before anything is made with a spring.
 export function shell() {
+  if (!FILM && Number(getComputedStyle(document.querySelector('[data-title]')).opacity) > .1) read = true;
   const { top, talk, logo } = head();
 
   // the page has opened: the logo and the button come in. `from` is what the button grows out of

@@ -19,11 +19,14 @@
     <!--talk:full-->
     <!--talk:next-->
   </main>
+  <div class="dawn" aria-hidden="true"></div>
   <!--footer-->
   <script type="module">
     import look from '/src/talk/looks/both-sides.page.js';
     import { contact } from '/contact/page.js';
+    import { sunrise } from '/contact/sunrise.js';
     contact(look, 'both-sides');
+    sunrise(document.querySelector('.dawn'));
   </script>
 </body>
 </html>

@@ -11,7 +11,6 @@ body { position: relative; }
 /* no travelling button on this page, so the footer needs no room for it */
 .foot { padding-bottom: calc(40px + env(safe-area-inset-bottom, 0px)); }
 .foot [aria-current] { color: var(--text); }
-@media (scripting: enabled) { html:not(.is-near) .mm-panel img { display: none; } } /* see near() in page.js */
 /* The logo and the heading come in by themselves. They wait a moment for the script, and show
    anyway if it is late. */
 @media (scripting: enabled) { html:not(.is-dressed) .logo { visibility: hidden; animation: shows 0.01s 1.2s forwards; } }

@@ -18,9 +18,11 @@
 
   .tk-page { display: block; position: relative; }
   .tk-group { padding: 26px 0 6px; }
-  .tk-group { position: relative; }
-  .tk-group__more { position: absolute; right: var(--tk-inset); top: 34px; font-size: var(--tk-t-label); color: var(--tk-faint); }
+  /* the hint ("Optional") stands at the end of the heading's line, or under it where the line is too short */
+  .tk-group__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 12px; margin: 0 var(--tk-inset) 14px; }
+  .tk-group__more { font-size: var(--tk-t-label); line-height: 1.2; color: var(--tk-faint); }
   .tk-group__name { margin: 0 0 14px var(--tk-inset) !important; font-size: var(--tk-t-title); font-weight: 520; letter-spacing: -0.034em; line-height: 1.1; }
+  .tk-group__head .tk-group__name { margin: 0 !important; }
   .tk-grid { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; align-items: start; }
   .tk-grid > * { min-width: 0; grid-column: 1 / -1; }
   .tk-grid > [data-drop='trade'], .tk-grid > [data-drop='today'] { grid-column: auto; }
@@ -86,7 +88,6 @@
     .tk-scene--in { display: none; }
     /* a short window makes room for the message by drawing the scene smaller */
     .tk-scene--side { display: block; width: min(100% - 16px, (100vh - 470px) * 1.61); width: min(100% - 16px, (100svh - 470px) * 1.61); margin: 12px auto 0; }
-    .tk-group__more { top: 43px; }
     .tk-page .tk-letter { margin-top: 34px; }
     .tk-dock { grid-area: 1 / 2; bottom: 24px; align-self: end; margin-top: 0; }
     .tk-page > .tk-still { grid-area: 1 / 2; position: sticky; bottom: 24px; align-self: end; justify-self: start; max-width: 184px; }

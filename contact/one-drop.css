@@ -1,3 +1,17 @@
-/* The contact page in "One drop". */
+/* The contact page in "One drop": it ends with the drop coming up as the sun, over the soft
+   edge of the footer. */
 @import '../src/v2/one-drop/style.css';
 @import './page.css';
+
+.dawn { --sun: clamp(200px, 21vw, 300px); position: relative; height: clamp(262px, 26vw, 390px); margin-top: -34px; overflow: hidden; background: linear-gradient(var(--ground), #24243b 18%, #44426a 42%, #675383 60%, #93647f 78%, #b27c76); }
+.dawn__sun { position: absolute; left: 50%; bottom: calc(36px - var(--sun) * 0.36); width: var(--sun); margin-left: calc(var(--sun) / -2); transform-origin: 50% 100%; }
+.dawn__sun::before { content: ''; position: absolute; inset: -46%; background: radial-gradient(closest-side, rgba(255, 180, 190, 0.52) 48%, rgba(236, 144, 190, 0.2) 70%, transparent); }
+.dawn img { position: relative; display: block; width: 100%; height: auto; transform-origin: 50% 100%; cursor: pointer; }
+.foot { position: relative; margin-top: -36px; border-radius: 36px 36px 0 0; background: var(--ground); }
+/* It stretches on its way up and settles, under the visitor's own thumb. Where a browser can't
+   tie a movement to the scroll, it is up already. */
+@supports (animation-timeline: view()) and (animation-range: entry 24% entry calc(100% + 96px)) {
+  .dawn { view-timeline: --dawn block; view-timeline-inset: 0px; } /* or the page's scroll-padding is taken off */
+  .dawn__sun { animation: sun-up linear both; animation-timeline: --dawn; animation-range: entry 24% entry calc(100% + 96px); }
+}
+@keyframes sun-up { from { transform: translateY(74%) scale(1.08, 0.9); } 50% { transform: translateY(22%) scale(0.93, 1.08); } 80% { transform: translateY(-5%) scale(1.03, 0.97); } }

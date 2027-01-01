@@ -22,7 +22,7 @@
     --tk-t-title: 28px; --tk-t-value: 17px; --tk-t-name: 14.5px; --tk-t-label: 13px; --tk-t-small: 14px;
     --tk-ink: #eef0f6;
     --tk-soft: rgba(238, 240, 246, 0.64);
-    --tk-faint: rgba(238, 240, 246, 0.36);
+    --tk-faint: rgba(238, 240, 246, 0.54);
     /* the window the short form lives in */
     --tk-panel: linear-gradient(180deg, oklch(0.235 0.013 270), oklch(0.195 0.012 270) 60%);
     --tk-ring: rgba(238, 240, 246, 0.1);
@@ -51,7 +51,7 @@
     --tk-wrong: #ffb59a;
     --tk-focus: #d2ff3a;
     /* the slip the message is written on */
-    --tk-paper: linear-gradient(180deg, #fbfcff, #e6ebfb); --tk-paper-ink: #151824; --tk-paper-soft: rgba(21, 24, 36, 0.58); --tk-paper-edge: #a3aed3;
+    --tk-paper: linear-gradient(180deg, #fbfcff, #e6ebfb); --tk-paper-ink: #151824; --tk-paper-soft: rgba(21, 24, 36, 0.67); --tk-paper-edge: #a3aed3;
     /* corners */
     --tk-r-panel: 30px; --tk-r-key: 18px; --tk-r-field: 16px; --tk-r-go: 999px;
   }

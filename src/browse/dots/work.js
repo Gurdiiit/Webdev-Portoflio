@@ -11,6 +11,7 @@ import { still } from '../parts/stills.js';
 import { wall } from './wall.js';
 import { plate } from './plate.js';
 import { go, landing } from './go.js';
+import { plain } from './spell.js';
 import './dots.css';
 
 const page = $('#page'), names = [...WORK.map((w) => w.word), T.yours.word];
@@ -26,7 +27,7 @@ const { talk } = shell('work');
 onLinks(ours, (it, e, a) => go(it, a, e, { talk }));
 
 const scr = $('.scr'), inn = $('.scr__in'), sides = $('.sides'), say = $('.info__say'), open = $('.open'), like = $('.like'), field = $('.scr__field'), dials = $$('.dial');
-const W = wall(scr, { cell: isPhone() ? 7 : 9 });
+const W = wall(scr, { cell: isPhone() ? 7 : 9 }); // the same sizes stand in dots.css (--disc)
 let cur = -1, spot = null, tick = 0;
 
 // ---------- a window for each project, one on top of the other ----------
@@ -38,10 +39,11 @@ const film = W && W.sheet(), panes = WORK.map((w, r) => {
   });
   return Object.assign(p, { host, w });
 });
+const unlit = W && plain(W.sheet(1)); // what the page opens with
 /** the picture on the wall right now, and the picture a side starts with */
 const front = (p, n = p.now) => (n ? W.picture(still(p.w.key, p.list[n])) : W.picture(p.w.poster, p.w.trim));
 function nowOn(r) {
-  if (r < 0) return null; if (r === 6) return mine; const p = panes[r], v = p.film.el;
+  if (r < 0) return unlit; if (r === 6) return mine; const p = panes[r], v = p.film.el;
   if (p.shown === 0 && v.readyState >= 2 && v.videoWidth) { film.trim = p.w.trim || 0; return film.from(v, v.videoWidth, v.videoHeight); }
   return front(p, p.shown);
 }

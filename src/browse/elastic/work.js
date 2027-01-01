@@ -63,7 +63,7 @@ s.rows[6].press = () => { fit(); field.hidden = false; field.focus({ preventScro
 if (brand.get()) { field.value = brand.get(); s.rows[6].text = brand.get().toUpperCase().replace(/[^A-Z0-9&\-'. ]/g, ''); }
 
 letters(() => {
-  talk.update(); s.size(); after(1.4, () => panes[0].warm());
+  talk.update(); s.size(); after(1.4, () => panes[0].warm()); s.rest(3.6);
   if (!landing) { s.begin(); after(1.05, s.drip); return; }
   if (handed.lime) talk.enter(handed.lime); else after(0.9, s.drip);
   const r = WORK.findIndex((w) => w.id === handed.id);

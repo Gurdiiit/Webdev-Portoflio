@@ -32,7 +32,7 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
     if (o.win) pn.append(o.win); if (o.say) pn.append(o.say);
     stage.append(pn, link);
     link.addEventListener('click', (e) => { e.preventDefault(); if (focus !== r) go(r); if (me.press) me.press(); });
-    if (!touch) { link.addEventListener('pointerenter', () => { hover = r; place(); }); link.addEventListener('pointerleave', () => { if (hover === r) { hover = -1; place(); } }); }
+    if (!touch) { link.addEventListener('pointerenter', () => { hover = r; still(); place(); }); link.addEventListener('pointerleave', () => { if (hover === r) { hover = -1; place(); } }); }
     link.addEventListener('pointerdown', (e) => { const u = e.clientX / innerWidth * (C - 1); me.cols.forEach((s, c) => s.kick(-Math.max(0, 1 - Math.abs(c - u) / 3) * (phone ? 260 : 420))); });
     const me = { ...o, r, link, pn, text: spell(o.word), cols: Array.from({ length: C }, () => { const s = d.spring(0, PULL); s.rest = 0.05; return s; }), open: d.spring(0, PUSH), pop: d.spring(1, FEEL.pop), glow: d.spring(0, FEEL.settle), give: d.spring(0, PULL), air: d.spring(0, PULL), sayH: 0, held: false };
     if (o.head) stage.append(o.head);
@@ -106,11 +106,11 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
   function draw() {
     if (!W || !G) return;
     cx.setTransform(D, 0, 0, D, 0, 0); cx.clearRect(0, 0, W, S);
-    const mid = heights(0.5); let ym = G.top;
+    const mid = heights(0.5), low = heights(0.08); let ym = G.top, yl = G.top; // the small headings ride on the letters under them, not on the middle of the word
     let airs = 0;
     R.forEach((o, r) => {
-      const air = o.air.x; airs += air; ym += air;
-      if (o.head) { const v = clamp(air / (G.air[r] || (phone ? 20 : 28))); o.head.style.transform = `translate3d(0,${(ym - (phone ? 19 : 25)).toFixed(2)}px,0)`; o.head.style.opacity = (v * v * clamp(o.pop.x)).toFixed(3); }
+      const air = o.air.x; airs += air; ym += air; yl += air;
+      if (o.head) { const v = clamp(air / (G.air[r] || (phone ? 20 : 28))); o.head.style.transform = `translate3d(0,${(yl - (phone ? 19 : 25)).toFixed(2)}px,0)`; o.head.style.opacity = (v * v * clamp(o.pop.x)).toFixed(3); }
       const x = o.open.x, ww = Math.max(60, W - Math.max(o.give.x, phone || over || !o.winW ? 0 : x * (o.winW + 32)));
       const list = setWord(o.text, 0, ww), lw = list.reduce((s, b) => s + b.w, 0) / (list.length || 1);
       const [sv] = weight(lw, 1, { most: phone ? 26 : 56 }), cut = x * (o.push ? o.push + gap : 0), pop = o.pop.x, glow = clamp(o.glow.x);
@@ -141,7 +141,7 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
           if (o.say) o.say.style.transform = `translate3d(0,${(bottom - x * o.sayH).toFixed(2)}px,0)`;
         }
       }
-      ym += mid[r] + gap;
+      ym += mid[r] + gap; yl += low[r] + gap;
     });
   }
 
@@ -158,6 +158,29 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
     if (r >= 0) { if (shut) return; if (lit) R[r].glow.go(1); settle = after(was >= 0 ? 0.2 : 0.26, () => open(r)); } else onFocus(-1);
   }
   const stepPx = () => S * step, top = () => wrap.getBoundingClientRect().top;
+
+  // ---------- at rest ----------
+  // While nothing has been chosen, something rolls along under the words now and then, from the
+  // first to the last, and each of them lifts as it passes. It stops for good at the first touch.
+  let calm = null, rolls = 0;
+  const still = () => { if (!calm) return; calm(); calm = null; if (lit) R.forEach((o) => o.r !== focus && o.glow.go(0)); };
+  function roll() {
+    const ROW = 0.15, ALONG = 0.34; let t = 0;
+    const stop = every((dt) => {
+      const was = t; t += dt;
+      R.forEach((o, r) => {
+        const from = r * ROW, passed = (x) => was <= x && t > x;
+        o.cols.forEach((s, c) => { if (passed(from + c / (C - 1) * ALONG)) s.kick(phone ? 240 : 380); });
+        if (lit) { if (passed(from + 0.04)) o.glow.go(0.95, { response: 0.3, damp: 1 }); if (passed(from + 0.3)) o.glow.go(0, { response: 0.7, damp: 1 }); }
+      });
+      if (t > N * ROW + ALONG) { stop(); calm = ++rolls < 4 ? after(5.5, roll) : null; }
+    });
+    calm = stop;
+  }
+  /** start doing that, if nobody has chosen anything by then */
+  const rest = (wait) => { if (focus < 0 && !calm) calm = after(wait, () => { calm = null; if (focus < 0) roll(); }); };
+  const TOUCHED = ['pointerdown', 'keydown', 'wheel', 'touchstart'];
+  for (const e of TOUCHED) addEventListener(e, still, { passive: true });
   function look() {
     if (lock >= 0 && lock !== N + 1) return give(lock);
     const p = -top() / stepPx();
@@ -165,7 +188,7 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
     if (f !== focus) give(f); else if (f < 0) place();
   }
   let idle = 0;
-  const scrolled = () => { look(); if (lock >= 0) { clearTimeout(idle); idle = setTimeout(() => { lock = -1; look(); }, 140); } };
+  const scrolled = () => { still(); look(); if (lock >= 0) { clearTimeout(idle); idle = setTimeout(() => { lock = -1; look(); }, 140); } };
   addEventListener('scroll', scrolled, { passive: true });
   function go(r) { lock = r; give(r); scrollTo({ top: scrollY + top() + (r + 0.62) * stepPx(), behavior: 'smooth' }); clearTimeout(idle); idle = setTimeout(() => { lock = -1; look(); }, 1200); }
 
@@ -201,7 +224,7 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
     },
     /** give a row the size it is going to have, so that what is put into it finds its room */
     ready(r) { const o = R[r]; if (!W || !o || r === focus || o.held) return; dress(o, plan(r).h[r]); o.pn.style.opacity = 0; if (o.win) o.win.style.transform = `translate3d(0,${o.room + 60}px,0)`; },
-    ask: d.ask,
+    ask: d.ask, rest,
     /** the lime button falls past the words into its corner, and each of them gives way as it goes by */
     drip() {
       const c = talk.corner, edge = stage.getBoundingClientRect().top; let r = 0;
@@ -212,6 +235,6 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
         if (r >= N || !talk.moving) stop();
       });
     },
-    remove() { off(); removeEventListener('scroll', scrolled); removeEventListener('resize', moved); clearTimeout(idle); W = 0; },
+    remove() { off(); removeEventListener('scroll', scrolled); removeEventListener('resize', moved); still(); for (const e of TOUCHED) removeEventListener(e, still); clearTimeout(idle); W = 0; },
   };
 }

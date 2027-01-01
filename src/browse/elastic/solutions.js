@@ -85,7 +85,7 @@ springy($('.after .gel'), GEL);
 // past the nine the lime button is about nothing in particular again
 new IntersectionObserver(([e]) => { const u = units[on]; if (e.isIntersecting) talk.say('', null); else if (u) talk.say(u.s.talk, { need: u.s.id }); }, { rootMargin: '0px 0px -30% 0px' }).observe($('.first'));
 letters(() => {
-  talk.update(); S.size(); warm('store');
+  talk.update(); S.size(); warm('store'); S.rest(4);
   if (landing) { fall(landing); S.begin(0.07, 0.035); } else S.begin();
   if (handed?.lime) talk.enter(handed.lime); else after(1.15, S.drip);
   const f = SOLUTIONS.findIndex((s) => `#${s.id}` === location.hash); if (f >= 0) after(0.5, () => S.go(f)); }, () => { talk.update(); S.size(); });

@@ -52,7 +52,7 @@ export const ROOMS = {
   feel: {
     html: `<button class="f-btn" type="button" data-m="flat" aria-label="Try the next material"><span class="m-flat">Button</span>
       ${MATERIALS.map(([m, words]) => `<span class="m-${m} ${m === 'cloth' ? 'cloth-neem' : ''}">${m === 'cloth' ? stitched(290, 96, 26, 8) : ''}<em>${words}</em></span>`).join('')}</button>
-      <p class="f-name" aria-live="polite">Flat, like everyone's</p>
+      <p class="f-name" aria-live="polite">Flat, like everyone’s</p>
       <div class="f-row">${MATERIALS.map(([m, , name]) => `<button type="button" class="c-${m} ${m === 'cloth' ? 'cloth-neem' : ''} in0" data-to="${m}" aria-label="${name}" aria-pressed="false"></button>`).join('')}</div>`,
     ready({ $, $$ }) {
       const b = $('.f-btn'), name = $('.f-name');
@@ -203,7 +203,7 @@ export const ROOMS = {
   found: {
     html: `<div class="q-bar"><svg width="22" height="22" viewBox="0 0 21 21" fill="none" stroke="#5b6577" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="9" r="5.6"/><path d="M13.4 13.4 18 18"/></svg><span class="q-type in0">what you sell</span><i class="q-caret"></i></div>
       ${[0, 1, 2].map((i) => `<div class="q-hit in0" style="top:${200 + i * 84}px"><u></u><s></s></div>`).join('')}
-      <div class="q-hit q-you in0" style="top:96px"><i class="cloth-neem" data-first></i><strong data-brand="Your store"></strong><span>One title. One description. Every page.</span></div>`,
+      <div class="q-hit q-you in0" style="top:96px"><i class="cloth-neem" data-first></i><strong data-brand="Your store"></strong><span>A title and a description for every page.</span></div>`,
     async show({ $, $$, hand, go, wait, type }) {
       const hits = $$('.q-hit:not(.q-you)'), you = $('.q-you');
       await go($('.q-bar'), 0.62, 0.6);

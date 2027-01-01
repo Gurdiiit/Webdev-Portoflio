@@ -4,6 +4,7 @@ import { Program, Pace, context, params, shape, texture, m4, clamp, span, smooth
 import { force } from '../../../spring.js';
 import { unpack } from '../paint.js';
 import { DISC_VS, DISC_FS, SHEET_VS, SHEET_FS, R } from './shaders.js';
+import { letGo } from '../../../let-go.js';
 
 const PI = Math.PI, norm = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
 const cross = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]];
@@ -157,5 +158,5 @@ export class Wall {
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
     this.disc.use().set({ ...both, uView: this.view, uRight: this.axes.x, uUp: this.axes.y, uLamp: norm([-.5 + this.lean.x * .35, .66 - this.lean.y * .2, .56]), uKey: 1, uPics: { unit: 0 }, uGrid: this.grid || [1, 1] }); gl.bindVertexArray(this.mesh.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, line.length); gl.bindVertexArray(null);
   }
-  dispose() { this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
+  dispose() { letGo(this.gl); }
 }

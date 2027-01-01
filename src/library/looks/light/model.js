@@ -4,6 +4,7 @@ import { Program, Pace, context, shape, texture, params, m4, clamp, dice } from 
 import { force } from '../../../spring.js';
 import { unpack } from '../paint.js';
 import { BOX_VS, BOX_FS, GROUND_VS, GROUND_FS, DOT_VS, DOT_FS, LAMP_VS, LAMP_FS, MOST, STORES } from './shaders.js';
+import { letGo } from '../../../let-go.js';
 
 const HALF = 0.41, FLOOR = 0.105, LOW = 0.12; // half a building's side, one floor, the shop at its foot
 const lin = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 255) ** 2.2);
@@ -171,5 +172,5 @@ export class Model {
     gl.disable(gl.DEPTH_TEST); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); this.bulb.use().set({ uView: this.view, uAt: [l.x, l.y, l.z], uSize: px(this.phone ? 78 : 112), uOn: this.power }); gl.bindVertexArray(this.none); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.depthMask(true); gl.bindVertexArray(null);
   }
-  dispose() { this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
+  dispose() { letGo(this.gl); }
 }

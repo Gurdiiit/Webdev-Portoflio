@@ -5,6 +5,7 @@
 //
 // Two layers: `a` holds the panels, `b` what lies on them and travels with them.
 import { stage } from './stage.js';
+import { letGo } from '../../let-go.js';
 
 const MOST_A = 14, MOST_B = 32, MOST = MOST_A + MOST_B;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -260,5 +261,5 @@ export function gel(root, { ink, high = 62 } = {}) {
     paint?.draw({ W, H, dpr, unit: z, box, more, tone, nA, nB, kA, kB, time, up });
     return busy;
   }
-  return { a, b, show, wake, zoom(v) { zoomTo = v; }, pull(v) { pull = v; }, rise(v) { upTo = v; wake(); }, ok: !!st.ctx, gone() { st.ctx?.getExtension('WEBGL_lose_context')?.loseContext(); st.gone(); root.removeEventListener('pointermove', poke); root.removeEventListener('pointerdown', poke); } };
+  return { a, b, show, wake, zoom(v) { zoomTo = v; }, pull(v) { pull = v; }, rise(v) { upTo = v; wake(); }, ok: !!st.ctx, gone() { if (st.ctx) letGo(st.ctx); st.gone(); root.removeEventListener('pointermove', poke); root.removeEventListener('pointerdown', poke); } };
 }

@@ -2,6 +2,7 @@
 // the moving logo, presses, the lime button with the form that opens out of it, and the way to the
 // other pages. A page's own script calls head() before it makes anything with a spring.
 import '../styled.js'; // first: whatever a page measures, it measures with its styles on
+import '../let-go.js'; // a page that is left gives its graphics memory back; whoever comes back to one is `arriving` too
 import { createPress } from '../press.js';
 import { createPanel, createScreen } from '../panel.js';
 import { menu, daybreakLabel } from '../v2/shared/menu.js';
@@ -20,7 +21,7 @@ const FILM = new URLSearchParams(location.search).has('film'); // a test holds t
 /** what the page before left up, if the visitor came from one: see src/browse/carry.js */
 export { handed };
 /** A page that is opened by a visitor already on the site stands at once; only the first one of a visit takes its time. */
-export const arriving = !!handed;
+export const arriving = !!handed || root.classList.contains('is-arriving');
 
 /**
  * from    () => how far down the page the header begins to leave on the way down

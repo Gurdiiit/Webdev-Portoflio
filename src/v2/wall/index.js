@@ -3,6 +3,7 @@
 // paints, presses and looks; the story decides when.
 import { WALL_VS, WALL_FS } from './shaders.js';
 import { Program, Pace, context, texture, params, clamp, mix, dice } from '../lib/gl.js';
+import { letGo } from '../../let-go.js';
 
 const PI = Math.PI;
 export class Wall {
@@ -171,6 +172,6 @@ export class Wall {
     for (let i = 0; i < N; i++) { const to = (at[i] >= 0 && T > at[i] - .17) || T - went[i] < .36 || extra[i] ? 1 : 1.72; if (sizeTo[i] !== to) { sizeTo[i] = to; this.sizeAt[i] = T; this.sizing = true; } if (to === 1 || at[i] >= 0 || busy[i] || size[i] < 1.7) open++; }
     return open === 0;
   }
-  dispose() { this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
+  dispose() { letGo(this.gl); }
 }
 export { clamp, mix };

@@ -7,6 +7,7 @@
 // The new layer lies on top of the old one and is cut to a circle that grows under the steel
 // (cut), so two working pieces of a site can be the two sides of one wall.
 import { every, clamp } from '../springs.js';
+import { letGo } from '../../let-go.js';
 
 const VS = 'attribute vec2 p; void main(){ gl_Position = vec4(p, 0., 1.); }';
 const FS = `precision highp float;
@@ -140,7 +141,7 @@ export function wall(host, { cell = 9, spread = 0.5, speed = 1, glass = false, m
     /** stand on another part of the page */
     on(h) { host = h; h.append(cv); show(false); size(); },
     /** give the graphics memory back */
-    drop() { if (stop) stop(); a = b = null; cv.remove(); gl.getExtension('WEBGL_lose_context')?.loseContext(); },
+    drop() { if (stop) stop(); a = b = null; cv.remove(); letGo(gl); },
     get gone() { return gl.isContextLost(); },
     clampTo: (x, y) => [clamp(x, 0, W), clamp(y, 0, H)],
   };

@@ -46,7 +46,7 @@ function draw(a) {
     ${rowsOf.length ? '<section class="wrap"><div class="stage"></div></section>' : ''}
     <div class="inner"><section class="${a.dash ? 'day' : 'why'}"></section></div>
     <section class="way">
-      <div class="way__say"><h2>${T.end}</h2><a class="way__talk" data-talk-dock data-before="" href="${esc(a.talk)}">Let’s talk</a><a class="way__all" href="./elastic-work.html">${T.back}</a></div>
+      <div class="way__say"><h2 data-talk-clear="whole">${T.end}</h2><a class="way__talk" data-talk-dock data-before="" href="${esc(a.talk)}">Let’s talk</a><a class="way__all" href="./elastic-work.html">${T.back}</a></div>
       <a class="way__next" href="#${a.next.id}"><span class="way__label"><b>${T.next}</b><span class="sr">: ${esc(a.next.client)}</span>${esc(a.next.trade)}</span><span class="way__name"></span></a>
     </section></article>`;
 

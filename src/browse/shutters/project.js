@@ -6,7 +6,7 @@ import { drawing, after, clamp, flush } from '../springs.js';
 import { letters, make, esc, $, $$, watch, onWidth, isPhone, touch } from '../kit.js';
 import { shell, ours } from '../shell.js';
 import { PAGE as T } from '../project/words.js';
-import { pages, behind, dashboard, rest, aside } from '../project/core.js';
+import { pages, behind, dashboard, rest } from '../project/core.js';
 import { stand } from '../project/stand.js';
 import { shutter } from './shutter.js';
 import { sky } from './sky.js';
@@ -26,8 +26,10 @@ shell('project', { talk: false });
 const dawn = sky(), talk = form(createTalk({ words: 'Let’s talk', href: '/contact/' }));
 const signs = () => (isPhone() ? { max: 30, pad: 14, hold: 50 } : { max: 58, pad: 22, hold: 84 });
 
-const front = (cls = '') => `<div class="front ${cls}"><div class="front__in"></div><div class="front__dim"></div></div>`;
-const bay = (b) => `<section class="bay${b.wide ? ' bay--wide' : ''}${b.drawn ? ' bay--drawn' : ''}">${front()}<div class="bay__say"><h3 class="sr">${esc(b.name)}</h3><p class="bay__gain">${esc(b.gain)}</p><p class="bay__how">${esc(b.how)}</p></div></section>`;
+const front = (cls = '', clear = false) => `<div class="front ${cls}"${clear ? ' data-talk-clear="whole"' : ''}><div class="front__in"></div><div class="front__dim"></div></div>`;
+// the lime button has a place beside the words of every piece, so it goes along and never lies on one
+const spot = (cls, to) => `<a class="${cls}" data-talk-dock data-says href="${esc(to)}">Let’s talk</a>`;
+const bay = (b, to) => `<section class="bay${b.wide ? ' bay--wide' : ''}${b.drawn ? ' bay--drawn' : ''}">${front('', true)}<div class="bay__say"><h3 class="sr">${esc(b.name)}</h3><p class="bay__gain">${esc(b.gain)}</p><p class="bay__how">${esc(b.how)}</p>${spot('bay__talk', to)}</div></section>`;
 
 function draw(a, how) {
   const { w } = a, off = [];
@@ -44,12 +46,12 @@ function draw(a, how) {
       <button class="step__go" type="button" aria-label="${T.enter}"></button>
     </div></section>
     <div class="inside">
-      ${a.pieces.length ? `<section class="built"><h2>${T.built}</h2>${a.pieces.map(bay).join('')}</section>` : ''}
-      ${a.more.length ? `<section class="more"><h2>${T.also}</h2><div class="more__keys" role="group" aria-label="${T.also}">${a.more.map((m, i) => `<button class="feat" type="button" aria-pressed="${!i}"><span class="feat__in"><b>${esc(m.name)}</b><i></i></span></button>`).join('')}</div>${front('more__front')}<p class="more__line"></p><p class="more__rest">${esc(rest(a))}</p></section>` : ''}
+      ${a.pieces.length ? `<section class="built"><h2>${T.built}</h2>${a.pieces.map((b) => bay(b, a.talk)).join('')}</section>` : ''}
+      ${a.more.length ? `<section class="more"><h2>${T.also}</h2><div class="more__keys" role="group" aria-label="${T.also}">${a.more.map((m, i) => `<button class="feat" type="button" aria-pressed="${!i}"><span class="feat__in"><b>${esc(m.name)}</b><i></i></span></button>`).join('')}</div>${front('more__front', true)}<p class="more__line"></p><p class="more__rest">${esc(rest(a))}</p>${spot('more__talk', a.talk)}</section>` : ''}
       <section class="${a.dash ? 'day' : 'why'}"></section>
     </div>
     <section class="way" style="--tint:${a.next.tint}">
-      <div class="way__say"><h2>${T.end}</h2><a class="way__talk" data-talk-dock data-before="" href="${esc(a.talk)}">Let’s talk</a><a class="way__all" href="./shutters-work.html">${T.back}</a></div>
+      <div class="way__say"><h2 data-talk-clear="whole">${T.end}</h2><a class="way__talk" data-talk-dock data-before="" href="${esc(a.talk)}">Let’s talk</a><a class="way__all" href="./shutters-work.html">${T.back}</a></div>
       <a class="way__next" href="#${a.next.id}"><span class="way__label"><b>${T.next}</b><span class="sr">: ${esc(a.next.client)}</span>${esc(a.next.trade)}</span><span class="front"></span></a>
     </section></article>`;
 
@@ -104,9 +106,6 @@ function draw(a, how) {
   const fitIn = () => fronts.forEach((s) => s.fit(signs()));
   letters(fitIn, fitIn);
   off.push(a.dash ? dashboard($('.day', page), a, 'first-light', talk) : behind($('.why', page), a, 'first-light'));
-
-  // ---------- the lime button steps aside while a working piece is under it ----------
-  off.push(aside($$('.bay .front, .more__front', page), talk));
 
   // ---------- the way out ----------
   const way = $('.way', page), nextEl = $('.way__next', page), nx = shutter($('.front', nextEl), { word: a.next.client, onLight: (x) => nextEl.style.setProperty('--open', x.toFixed(3)) });

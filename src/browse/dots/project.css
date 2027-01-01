@@ -41,7 +41,7 @@
   /* in a row the words keep one height, so the panels stand level */
   .board__row { grid-template-rows: auto auto; row-gap: 0; } .pn { grid-row: span 2; grid-template-rows: subgrid; }
   .pn__say { padding: 0 0 22px; grid-template-rows: auto 1fr auto; } .pn__say h3 { font-size: clamp(26px, 1.75vw, 34px); line-height: 1.16; } .pn__say p { font-size: clamp(18px, 1.15vw, 21px); line-height: 1.38; margin-top: 4px; max-width: 46ch; } .pn__key { margin: 16px 0 0; } .pn__key > span { min-width: 166px; min-height: 52px; font-size: 16px; } .pn__key .disc { width: 16px; height: 16px; }
-  .pn__talk { width: 212px; height: 52px; margin: 16px 0 0; } .pn:not(:last-child) .pn__talk { display: none; }
+  .pn__talk { width: 212px; height: 52px; margin: 16px 0 0; } .pn:not(:last-child) .pn__talk { display: none; } .pn--t .pn__talk { width: clamp(122px, 14.6vw, 212px); }
   .pn--w .pn__say { grid-template: auto auto / auto 1fr auto; column-gap: 44px; } .pn--w .pn__say > :is(h3, p) { grid-column: 1; } .pn--w .pn__key { grid-area: 1 / 2 / 3; align-self: center; margin: 0; } .pn--w .pn__talk { grid-area: 1 / 3 / 3; margin: 0; }
   .made__rest { padding: 60px 0 0; font-size: 24px; line-height: 32px; }
 }
@@ -56,3 +56,5 @@
 .way__next { display: block; } .way__wall { position: relative; display: block; height: calc(100svh - var(--nav) - var(--say) - var(--strip)); border-radius: 4px; overflow: hidden; background: #07080b; box-shadow: 0 0 0 1px rgba(160, 166, 186, .12); } .way__wall .wall { pointer-events: none; }
 @media (min-width: 900px) { .way { gap: 120px; padding: 140px var(--g) 70px; } .way__say { grid-template-columns: 1fr auto; align-items: center; } .way h2 { font-size: clamp(52px, 6.2vw, 104px); } .way__talk { width: 200px; height: 66px; } .way__all { display: none; } .way__label { font-size: 18px; } .way__label i { font-size: 17px; } .way__wall { border-radius: 6px; } }
 .cover { position: fixed; z-index: 90; inset: 0; } .cover i { position: absolute; inset: 0; background: radial-gradient(70% 460px at 0 0, rgba(255, 170, 130, .13), transparent), radial-gradient(60% 420px at 42% 0, rgba(255, 140, 178, .07), transparent), radial-gradient(70% 520px at 100% 0, rgba(120, 146, 255, .14), transparent), var(--ground); } .cover__wall { position: absolute; border-radius: 4px; overflow: hidden; will-change: transform; } @media (min-width: 900px) { .cover__wall { border-radius: 6px; } }
+@media (min-width: 900px) and (max-width: 1120px) { .pn--t .pn__key > span { min-width: 0; padding-inline: 12px; } }
+@media (min-width: 900px) and (max-width: 1000px) { .pn--t .pn__talk { display: none; } }

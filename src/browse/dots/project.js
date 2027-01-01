@@ -50,7 +50,7 @@ function draw(a, how) {
       <div class="board"></div>${a.rest.length ? `<p class="made__rest">${esc(rest(a))}</p>` : ''}</section>` : ''}
     <section class="${a.dash ? 'day' : 'why'}"></section>
     <section class="way">
-      <div class="way__say"><h2>${T.end}</h2><a class="way__talk" data-talk-dock data-before="" href="${esc(a.talk)}">Let’s talk</a><a class="way__all" href="./dots-work.html">${T.back}</a></div>
+      <div class="way__say"><h2 data-talk-clear="whole">${T.end}</h2><a class="way__talk" data-talk-dock data-before="" href="${esc(a.talk)}">Let’s talk</a><a class="way__all" href="./dots-work.html">${T.back}</a></div>
       <a class="way__next" href="#${a.next.id}"><span class="way__label"><b>${T.next}</b><span class="sr">: ${esc(a.next.client)}</span><i>${esc(a.next.trade)}</i></span><span class="way__wall"></span></a>
     </section></article>`;
 

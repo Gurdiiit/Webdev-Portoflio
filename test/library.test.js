@@ -6,6 +6,7 @@ import { GROUPS, ELEMENTS } from '../src/library/list.js';
 import { PROJECTS } from '../src/library/projects.js';
 import { problems } from '../src/library/check.js';
 import { page } from '../src/library/markup.js';
+import { surplus } from '../src/library/near.js';
 
 const at = (path) => new URL(`../src/library/${path}`, import.meta.url);
 const read = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url)));
@@ -75,4 +76,20 @@ test('the words: plain, no status, nothing shouted', () => {
     assert.doesNotMatch(w, /\b(live (site|store)|concept|proposal|sample|prototype|coming soon|seamless\w*|elevate|unlock|cutting.edge|next.level|boost\w*)\b/i, w);
   }
   assert.equal(new Set(PROJECTS.map((p) => p.id)).size, PROJECTS.length);
+});
+
+test('a frame on the screen is never emptied, however many stand', () => {
+  const rows = (n, from, step, more = {}) => Array.from({ length: n }, (_, i) => ({ id: from + i * step, off: from + i * step, shown: Math.abs(from + i * step) < 400, used: false, ...more }));
+  const ids = (list) => list.map((s) => s.id);
+  assert.deepEqual(surplus(rows(7, -300, 100), 7), []);
+  // ten small ones on a tablet, all of them to be seen: the two that come next stay too
+  const seen = Array.from({ length: 10 }, (_, i) => ({ id: i, off: 0, shown: true, used: false }));
+  assert.deepEqual(surplus([...seen, { id: 'next', off: 500 }, { id: 'after', off: 700 }, { id: 'passed', off: -450 }], 7), [{ id: 'passed', off: -450 }]);
+  // going down, what has gone past goes first; going up, what is below
+  const nine = rows(9, -800, 200);
+  assert.deepEqual(ids(surplus(nine, 7, 1)), [-800, -600]);
+  assert.deepEqual(ids(surplus(nine, 7, -1)), [800, 600]);
+  // what somebody is in the middle of stays
+  nine[0].used = true;
+  assert.deepEqual(ids(surplus(nine, 7, 1)), [-600, -400]);
 });

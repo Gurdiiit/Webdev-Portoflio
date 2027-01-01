@@ -21,7 +21,9 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em
 .key:active, .ask:active, .mm-item:active { --lift: 1px; } .key:active .face, .ask:active .face, .mm-item:active .face { transition-duration: .09s, .1s; }
 
 /* ---- header */
-.top { transition: transform .5s var(--settle); } .top.is-away:not(.has-menu) { transform: translateY(-100%); }
+.top.is-away:not(.has-menu) { transform: translateY(-100%); }
+.top { color: var(--text); transition: transform .5s var(--settle), color .4s; } .is-day .top:not(.has-menu, .has-sheet, .is-solid) { color: #1d121a; } .is-day .top:not(.has-menu, .has-sheet, .is-solid) .top__link { color: inherit; }
+.logo svg :is(g, path) { transition: fill .4s; } .is-day .top:not(.has-menu, .has-sheet, .is-solid) .logo svg :is(g, path) { fill: #1d121a; }
 .top__link { color: var(--soft); border-radius: 8px; transition: color .2s; } .top__link:hover, .is-open > .top__link { color: var(--text); }
 .top::before { content: ''; position: absolute; inset: 0 0 auto; height: 200%; pointer-events: none; opacity: 0; transition: opacity .3s; background: linear-gradient(#0b0d12f2, #0b0d12b8 45%, #0b0d1200); z-index: -1; } .top.is-solid::before, .top.has-menu::before, .top.has-sheet::before { opacity: 1; }
 :root { --panel-bg: var(--raised); --panel-r: 16px; }
@@ -36,7 +38,7 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em
 .is-landed .stage { background: none; }
 .city { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .city.is-on { opacity: 1; transition: opacity .35s linear; } .city.is-off { visibility: hidden; }
 /* once the walk starts the words leave by themselves, however little was scrolled */
-.open { transition: opacity .3s, transform .6s var(--settle); } .is-walking .open { opacity: 0; transform: translateY(-46px); pointer-events: none; }
+.open { transition: opacity .35s .75s, transform .7s var(--settle) .75s; } .is-walking .open { opacity: 0; transform: translateY(-46px); pointer-events: none; transition: opacity .3s, transform .6s var(--settle); } /* and come back once the camera is home */
 .open { position: absolute; left: var(--edge); right: var(--edge); top: clamp(104px, 15svh, 168px); display: flex; flex-direction: column; align-items: center; text-align: center; will-change: transform; }
 .open h1 { font-size: clamp(33px, 5.5vw, 88px); --ink: 0; } .open h1 span { display: block; color: color-mix(in srgb, var(--text) calc(var(--ink) * 100%), transparent); }
 .open h1 .letters { position: absolute; max-width: none; pointer-events: none; }

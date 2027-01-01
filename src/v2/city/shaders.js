@@ -11,9 +11,9 @@ vec3 air(vec3 d){
   float h = abs(d.y), dawn = uAir.x, day = uAir.y;
   vec2 a = normalize(d.xz + 1e-5), s = normalize(uSun.xz + 1e-5);
   float az = max(0., dot(a, s)), n2 = az*az, near = n2*n2*n2;
-  vec3 c = mix(vec3(.0085,.0102,.0170), vec3(.0024,.0030,.0050), smoothstep(0., .50, h));
-  c += vec3(.026,.035,.090)*exp(-h*6.2)*(.30 + .70*n2);                       // blue before the light
-  c += vec3(.125,.062,.140)*exp(-h*9.)*(.08 + .92*near)*(.50 + .85*dawn);    // rose above the roofs
+  vec3 c = mix(vec3(.0085,.0102,.0170), vec3(.0020,.0028,.0056), smoothstep(0., .42, h));
+  c += mix(vec3(.016,.030,.098), vec3(.026,.035,.090), dawn)*exp(-h*mix(4.2, 6.2, dawn))*(.34 + .66*n2); // blue before the light
+  c += vec3(.125,.062,.140)*exp(-h*mix(13., 9., dawn))*(.08 + .92*near)*(.34 + 1.01*dawn);    // rose above the roofs
   c += vec3(.95,.300,.165)*exp(-h*mix(17., 9., dawn))*mix(near*near, near, dawn)*(.42 + .95*dawn);  // the band of light
   c += (vec3(.62,.215,.200)*exp(-h*5.4)*(.25 + .75*n2)*.50 + vec3(.030,.036,.105)*exp(-h*.9))*dawn*dawn; // and the whole sky answers it: coral low down, indigo above
   c += vec3(1.5,.74,.36)*exp(-h*46.)*pow(az, 40.)*(.75 + .9*dawn);             // where it will come up
@@ -25,7 +25,7 @@ vec3 air(vec3 d){
     g = mix(g, mix(vec3(.520,.330,.340), vec3(2.10,1.02,.440), w2*w), exp(-h*19.));
     c = mix(c, g, uGold);
   }
-  c += vec3(1.,.62,.36)*(pow(r, 9.)*.16 + pow(r, 60.)*.30 + pow(r, 420.)*.8)*dawn;
+  c += vec3(1.,.62,.36)*(pow(r, 9.)*.16*dawn + pow(r, 60.)*.30 + pow(r, 420.)*.8)*dawn;
   vec3 light = mix(vec3(.60,.63,.74), vec3(.20,.27,.46), smoothstep(0., .8, h));
   return mix(c, light, day);
 }
@@ -33,8 +33,8 @@ vec3 sky(vec3 d){ float r = max(0., dot(normalize(vec3(d.x, abs(d.y), d.z)), uSu
 vec3 mist(vec3 d){
   float dawn = uAir.x; vec2 a = normalize(d.xz + 1e-5), s = normalize(uSun.xz + 1e-5);
   float az = max(0., dot(a, s)), n2 = az*az;
-  vec3 c = vec3(.0085,.0102,.0170) + vec3(.016,.021,.060)*(.30 + .70*n2) + vec3(.090,.040,.096)*(.03 + .97*n2*n2*n2)*(.34 + .85*dawn);
-  c += vec3(.62,.215,.120)*n2*n2*n2*n2*az*(.22 + .60*dawn);
+  vec3 c = mix(vec3(.0050,.0078,.0170), vec3(.0085,.0102,.0170), dawn) + mix(vec3(.007,.014,.050), vec3(.016,.021,.060), dawn)*(.30 + .70*n2) + vec3(.090,.040,.096)*(.03 + .97*n2*n2*n2)*(.13 + 1.06*dawn);
+  c += vec3(.62,.215,.120)*n2*n2*n2*n2*az*mix(pow(az, 14.)*.20, .82, dawn*dawn*.9 + .1);
   float w = .5 + .5*dot(a, s);
   c = mix(c, mix(vec3(.235,.190,.290), vec3(1.30,.610,.340), w*w*w), uGold);
   return mix(c, vec3(.34,.33,.40), uAir.y);
@@ -129,15 +129,18 @@ void main(){
     float show = clamp(lit + day, 0., 1.);
     vec3 c = lin(pic);
     base = mix(base, mix(body*.62 + .015, c, top), max(day, show*.8));
-    glow = c*top*(lit*mix(.95, .34, uGold) + (page ? .055 : .035)*uLook.x)*(1. - day);
+    glow = c*top*(lit*mix(.95, .34, uGold) + (page ? .034 : .035)*uLook.x)*(1. - day);
     // the front of a block wears its own picture near the top, like a sign over a door
     float down = vS.z - vP.y, sh = clamp(vS.y*2., .10, .62);
     if (!page && vI.y < 1.5 && N.z > .7 && down < sh) {
       vec3 s = texture(uPics, vec3(vUV.x + (vSpot.x/vS.x*.5 + .5)*vUV.z, vUV.y + down/(vS.y*2.)*vUV.w, id)).rgb;
       float l = dot(s, vec3(.3,.6,.1)), tint = smoothstep(.10,.34, max(s.r, max(s.g, s.b)) - min(s.r, min(s.g, s.b)));
-      if (dot(body, vec3(.33)) > .30) s = mix(vec3(1.,.93,.84)*pow(max(0., 1. - l*1.12), 1.4), s, tint); // a light page reads as light letters at night
       float edge = smoothstep(0., .012, down)*smoothstep(sh, sh - .012, down);
-      glow += lin(s)*edge*(.50*uLook.x + lit)*(1. - day)*smoothstep(.62, .22, V.y)*(1. - .7*lit);
+      bool cut_ = vI.y > 1.1;                                                                            // a photo, or a shape cut out of a white page: the white round it is not its own
+      if (cut_) s *= mix(1., .05, smoothstep(.86, .95, l)*(1. - tint));
+      base = mix(base, cut_ ? mix(body*.62, lin(s), smoothstep(.03, .12, l)) : lin(s), edge*uGold*.92);  // by day it is paint
+      if (dot(body, vec3(.33)) > .30) s = mix(vec3(1.,.93,.84)*pow(max(0., 1. - l*1.12), 1.4), s, tint); // a light page reads as light letters at night
+      glow += lin(s)*edge*(.50*uLook.x + lit)*(1. - day)*(1. - .72*uGold)*smoothstep(.62, .22, V.y)*(1. - .7*lit);
     }
     glow += body*(1. - top)*lit*(.10 + .26*exp(-(vP.y - vI.w)*2.2))*(1. - day);
     if (vI.y > 1.5) { // the bar of the day shines in its own colour, whatever the hour
@@ -152,7 +155,7 @@ void main(){
     vec2 e = smoothstep(vec2(.16,.22) - w, vec2(.16,.22) + w, q)*smoothstep(vec2(.16,.20) - w, vec2(.16,.20) + w, 1. - q);
     float rows = step(1., g.y)*step(.05, vP.y), tone = hash(cell.yx + 7. + vI.z*31.);
     vec3 warm = mix(mix(vec3(1.,.50,.19), vec3(1.,.74,.44), tone), vec3(.50,.64,1.), step(.95, tone));
-    glow += warm*mix(.060, e.x*e.y*on*(.16 + .95*fract(r*91.)*fract(r*37.))*(1.15 - .6*q.y), fine)*rows*uLook.y*(1. - day)*(1. - min(1., lit*1.3))*.62;
+    glow += warm*mix(.020, e.x*e.y*on*(.16 + .95*fract(r*91.)*fract(r*37.))*(1.15 - .6*q.y), fine)*rows*uLook.y*(1. - day)*(1. - min(1., lit*1.3))*.62;
   }
   // light: the sky from above, the sun with real shadows, and the one light we follow
   float nl = max(0., dot(N, uBeam.xyz)), shade = 1.;
@@ -175,7 +178,7 @@ void main(){
   col += sun*pow(max(0., dot(N, normalize(uBeam.xyz + V))), 42.)*.10*shade*(1. - .75*day);
   vec3 b = uBall.xyz - vP; float bd = dot(b, b);
   col += (base*2.4 + .02)*vec3(.62,1.,.06)*max(0., dot(N, b/sqrt(bd + 1e-4))*.8 + .2)*uBall.w*.8/(.05 + bd*3.2);
-  col += glow + vec3(.052,.026,.014)*exp(-max(0., vP.y)*2.6)*(1. - top)*(1. - day)*uLook.y;
+  col += glow + vec3(.052,.026,.014)*exp(-max(0., vP.y)*4.2)*(1. - top)*(1. - day)*uLook.y;
   // haze
   float fog = 1. - exp(-pow(max(0., far - uFar)*uAir.z, 1.35)); fog *= mix(1., .40, smoothstep(0., 3.4, vP.y))*(1. - day*.75);
   vec3 hz = mist(-V); if (uGold > 0.) hz = mix(hz, air(normalize(vec3(-V.x, .004, -V.z))), uGold*fog*fog*.8);

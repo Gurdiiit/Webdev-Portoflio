@@ -45,7 +45,7 @@ function reached(y) { const p = y / page.walk; let i = 0; while (i < LAST && p >
 const says = $$('[data-stop]'), dots = $$('[data-dot]'), bead = $('[data-bead]'), line = $('.stops__line');
 let beadX = { x: 0, v: 0 };
 function say(stop) {
-  root.classList.toggle('is-walking', stop > 0); root.classList.toggle('is-above', stop >= LAST - 1);
+  root.classList.toggle('is-walking', stop > 0); root.classList.toggle('is-above', stop >= LAST - 1); root.classList.toggle('is-day', stop === LAST - 1);
   says.forEach((p, i) => { p.classList.toggle('is-on', i === stop - 1); p.classList.toggle('is-past', i < stop - 1); });
   dots.forEach((d, i) => { d.classList.toggle('is-on', i === stop - 1); d.classList.toggle('is-past', i < stop - 1); });
 }
@@ -91,7 +91,7 @@ function opening(dt) { // returns nothing; runs until the headline stands
   const most = T0.load >= 1 ? 1 : .30 + .45 * T0.load; story.rise = Math.min(most, story.rise + dt / 1.9);
   if (!T0.words && story.rise > .42) T0.words = T0.t;
   if (T0.words) { const t = clamp((T0.t - T0.words) / 1.25); letters.set(t); if (t > .72 && !awake) { awake = true; root.classList.add('is-awake'); talk.enter(); mark.arrive(); } if (t >= 1 && !mouse && letters.canvas.isConnected) { $('[data-title]').style.setProperty('--ink', 1); letters.canvas.remove(); } }
-  if (!story.start && story.rise > .8 && awake) { story.start = story.time; if (!FILM) setTimeout(() => city.furnish().catch(() => {}), 500); } // the products are fetched while the headline is read
+  if (!story.start && story.rise > .8 && awake) { story.start = story.time; if (!FILM) setTimeout(() => city.furnish(() => { for (const o of Object.values(story.out)) o.set(0); }).catch(() => {}), 500); } // the products are fetched while the headline is read
 }
 
 async function begin() {

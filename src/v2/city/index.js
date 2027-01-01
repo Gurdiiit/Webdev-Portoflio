@@ -41,7 +41,7 @@ function pageBlocks(id, k, rnd, story) {
   const out = [], stood = [], U = 1 / 100;
   out.push([[0, 0, PAGE_W / 2, PAGE_H / 2], [.1, 0, .06, rnd()], [0, 0, 1, 1], [k, 0, 0, 0]]);
   for (const [x, y, w, h, r, kind, name] of BLOCKS[id]) {
-    let foot = .06;
+    let foot = .06; const leaf = id === 'tanjore' && y > 200 && y < 230 && x < 50; // the one button that is not a rectangle
     for (const q of stood) if (x >= q[0] - 2 && y >= q[1] - 2 && x + w <= q[0] + q[2] + 2 && y + h <= q[1] + q[3] + 2) foot = Math.max(foot, q[4]);
     const [lo, hi] = TALL[kind] || [.3, .5];
     let tall = lo + (hi - lo) * rnd() ** 1.3;
@@ -56,7 +56,7 @@ function pageBlocks(id, k, rnd, story) {
     const turn = story ? .06 + .94 * clamp(Math.hypot((x + w / 2 - 494) / 640, (y + h / 2 - 36) / 330) / 1.12) : .1 + .5 * (x / 640) + .4 * (y / 400);
     const key = name ? KEYS.indexOf(name) + 1 : 0;
     out.push([[(x + w / 2) * U - PAGE_W / 2, (y + h / 2) * U - PAGE_H / 2, w * U / 2 - .004, h * U / 2 - .004],
-      [Math.max(.02, r * U), foot, tall, rnd()], [x / 640, y / 400, w / 640, h / 400], [k, kind === 'col' && name ? 2 : 1, turn, key]]);
+      [Math.max(.02, (leaf ? 21 : r) * U), foot, tall, rnd()], [x / 640, y / 400, w / 640, h / 400], [k, kind === 'col' && name ? 2 : kind === 'photo' || leaf ? 1.25 : 1, turn, key]]);
   }
   return out;
 }
@@ -323,7 +323,7 @@ export class City {
     const cars = (mirror) => {
       if (l.cars < .01) return;
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.CULL_FACE);
-      p.cars.use().set({ uVP: this.vp, uEye: this.eye, uCars: [l.time, mirror, l.cars * clamp(l.rise * 3 - 1.6), .0006 * (900 / Math.max(400, this.canvas.clientHeight))] });
+      p.cars.use().set({ uVP: this.vp, uEye: this.eye, uCars: [l.time, mirror, l.cars * clamp(l.rise * 3 - 1.6) * (1.5 - .5 * clamp(l.dawn)), .0006 * (900 / Math.max(400, this.canvas.clientHeight))] });
       gl.bindVertexArray(this.cars.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.cars.n);
       gl.enable(gl.CULL_FACE); gl.depthMask(true); gl.disable(gl.BLEND);
     };

@@ -19,8 +19,9 @@ import { setup } from '../../talk/index.js';
 setup({ look: () => import('../../talk/looks/first-light.js'), button: talk }); // talk = createTalk(…)
 ```
 
-Nothing else. The page loads about 1 KB. The form and its look (37 KB compressed) follow when the
-browser is idle, or as soon as a pointer, a finger or the keyboard reaches one of its links.
+Nothing else. The page loads about 1 KB. The form and its look (37 KB compressed) follow a few
+seconds after the page is there, or as soon as a pointer, a finger or the keyboard reaches one of
+its links. Somebody who presses before that sees the button knock until the form is there.
 
 - Call `setup()` straight after `createTalk()`, before the page's opening runs.
 - The contact pages don't need it: they have the whole form in view.
@@ -28,7 +29,8 @@ browser is idle, or as soon as a pointer, a finger or the keyboard reaches one o
 - `prepare()` fetches it early, `openTalk(element, '?need=seo')` opens it from your own code.
 
 The lines for the three home pages and the three About pages, as they were tried, are in
-`/mnt/project-files/v2/contact/wire-pages.patch`.
+`/mnt/project-files/v2/contact/wire-pages.patch`. If a page has changed since and the patch does not
+apply, put them in by hand: the import beside the others, `setup()` after `createTalk()`.
 
 ## Links that open it
 
@@ -40,7 +42,7 @@ The lines for the three home pages and the three About pages, as they were tried
 | `/contact/?side=tools` | answers nothing, but shows that group first: `websites`, `tools` or `marketing` |
 | `&kind=redesign` | the follow-up answer of that need (the ids are in `options.js`) |
 | `&trade=food` | what they do: `fashion food home beauty retail supply services property teach another`, or `clinic restaurant wholesaler agency shop store` |
-| `&from=khadi-india` | the project they came from; the message mentions it |
+| `?need=store&from=khadi-india` | "one like this": the answer reads "A new store, like Khadi India", and the message "Something like your Khadi India store". The projects are in `options.js` |
 | `/contact/#whatsapp`, `#email`, `#call` | straight to WhatsApp, mail or the phone, from any page |
 | `/contact/#privacy` | "Your details", at the end of the contact page |
 | `/contact/` without `data-talk`, or `data-talk="no"` | a plain link to the page |
@@ -116,11 +118,16 @@ last one:
 1. Merge the branch, don't copy files: it also repairs `src/panel.js` (phones fetched the wide
    menu's pictures).
 2. `contact/<look>/` becomes `/contact/` of that site. It imports that look's whole
-   `src/v2/<look>/style.css`, and the header, menu and footer from `src/v2/shared/blocks.js`.
-   `contact/build.js` and `src/talk/build.js` are the two Vite plugins that write them in.
+   `src/v2/<look>/style.css`, and the header, menu and footer from `src/v2/shared/blocks.js`, so it
+   follows when those change. What a look gives `header()` besides its logo (the small buildings of
+   "First light") stands in `contact/build.js`. That file and `src/talk/build.js` are the two Vite
+   plugins that write everything in.
 3. Add the two lines to every other page, with the look of that site.
 4. `<meta name="robots" content="noindex">` in the three pages goes when the site may be found.
 5. Scripts inside a page do nothing online (`script-src 'self'`): keep them in files.
+6. The wide menu's pictures (200 to 440 KB) come with every home page on a computer. Here they wait
+   until somebody is near the header: `is-near` in `contact/page.js` and `contact/page.css`. Worth
+   having on every page.
 
 ## Test it
 

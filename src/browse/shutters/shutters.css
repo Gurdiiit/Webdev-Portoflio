@@ -13,7 +13,7 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em
 .intro { padding: 8px var(--e) 20px; } .intro h1 { font-size: clamp(33px, 8.7vw, 40px); } .intro p { color: var(--soft); display: none; }
 .street { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; padding: 0 var(--g); }
 .stall { position: relative; display: block; -webkit-tap-highlight-color: transparent; }
-.stall .front { height: clamp(112px, calc((100svh - 326px) / 3), 210px); --slat: 12px; border-radius: 8px; }
+.stall .front { height: clamp(104px, calc((100svh - 348px) / 3), 210px); /* three rows, and the last name ends above the lime button */ --slat: 12px; border-radius: 8px; }
 .stall__name { display: block; padding: 7px 1px 0; font-size: 14px; line-height: 17px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stall--yours { grid-column: 1 / -1; } .stall--yours .front { height: 96px; }
 @media (min-width: 900px) {

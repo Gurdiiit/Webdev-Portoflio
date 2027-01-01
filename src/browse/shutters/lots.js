@@ -31,10 +31,10 @@ function land(canvas) {
 const STILL = import.meta.glob('../../v2/city/models/*.webp', { eager: true, query: '?url', import: 'default' });
 function stills(hosts) {
   const rows = hosts.map((el) => {
-    const i = new Image(); i.alt = ''; i.style.transformOrigin = '50% 88%'; el.append(i);
+    const i = new Image(); i.alt = ''; i.style.transformOrigin = '50% 88%'; i.style.transform = 'scaleY(0)'; i.onload = () => y.go(1, FEEL.pop); el.append(i);
     const d = drawing(() => { i.style.transform = `scale(${(1 + (1 - y.x) * 0.1).toFixed(3)},${Math.max(0, y.x).toFixed(3)})`; }), y = d.spring(0, FEEL.pop); return { i, y, id: '' };
   });
-  const o = { show(row, id) { const r = rows[row]; if (r.id === id) return o; r.id = id; r.y.go(0, FEEL.press); after(0.12, () => { r.i.src = STILL[`../../v2/city/models/${id}.webp`]; r.y.go(1, FEEL.pop); }); return o; }, light: () => o, of: (row) => rows[row].id, fit: () => o };
+  const o = { show(row, id) { const r = rows[row]; if (r.id === id) return o; r.id = id; r.y.go(0, FEEL.press); after(0.12, () => { r.i.src = STILL[`../../v2/city/models/${id}.webp`]; }); return o; }, light: () => o, of: (row) => rows[row].id, fit: () => o };
   return o;
 }
 

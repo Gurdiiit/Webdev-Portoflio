@@ -40,12 +40,13 @@ export const emptyPool = () => { for (const g of pool.splice(0)) g.W.drop(); };
 
 /**
  * host: where the panel stands. w: the project. r: the piece (words.js). at: 'w', 'p' or 't' for a
- * panel that has the whole row, half of it or a third.
+ * panel that has the whole row, half of it or a third. Its heading keeps a place for the lime button
+ * (talk: its address), which hops from one piece to the next instead of lying on top of them.
  */
-export function panel(host, w, r, { at = 'w', onTurn = () => {} } = {}) {
+export function panel(host, w, r, { at = 'w', onTurn = () => {}, talk = '' } = {}) {
   const words = r.gain || r.line;
-  const el = make(`<article class="pn pn--${at}" id="${r.id || r.key}"><header class="pn__say"><h3>${esc(r.name)}</h3><p>${esc(words)}</p><button class="plate pn__key" type="button" aria-pressed="false"><span><i class="disc"></i><b>${SIDES.back}</b></span></button></header>
-    <div class="pn__box"><div class="pn__side pn__front"></div><div class="pn__side pn__back" inert><div class="pn__wall"></div><p class="tag">${esc(r.how || words)}</p></div></div></article>`);
+  const el = make(`<article class="pn pn--${at}" id="${r.id || r.key}"><header class="pn__say"><h3>${esc(r.name)}</h3><p>${esc(words)}</p><button class="plate pn__key" type="button" aria-pressed="false"><span><i class="disc"></i><b>${SIDES.back}</b></span></button><a class="pn__talk" data-talk-dock data-says href="${esc(talk)}">Let’s talk</a></header>
+    <div class="pn__box" data-talk-clear="whole"><div class="pn__side pn__front"></div><div class="pn__side pn__back" inert><div class="pn__wall"></div><p class="tag">${esc(r.how || words)}</p></div></div></article>`);
   host.append(el);
   const box = $('.pn__box', el), front = $('.pn__front', el), back = $('.pn__back', el), key = $('.pn__key', el), label = $('b', key), lit = plate(key).flip, off = [];
   const zoom = at === 'w' ? (r.wide || r.key === 'mega-menu' || !r.zoom ? 1 : r.zoom) : at === 'p' ? half(r.key) : third;
@@ -65,6 +66,8 @@ export function panel(host, w, r, { at = 'w', onTurn = () => {} } = {}) {
 
   const o = {
     el, get side() { return side; },
+    /** the side it opens on, once it is reached */
+    first: 'front',
     /** turn it over from a place in the window. Without one it is simply on that side from now on. */
     async go(to, x, y) {
       if (to === side) return; const was = side, mine = ++turn; side = to;
@@ -84,7 +87,7 @@ export function panel(host, w, r, { at = 'w', onTurn = () => {} } = {}) {
 
   // ---------- it stands shut until it is reached, and turns over from below ----------
   let met = false;
-  const meet = () => { if (met) return; met = true; live.ready(1.4).then(() => { const S = box.getBoundingClientRect(); if (!side) o.go('front', S.left + S.width / 2, S.bottom + S.height * 0.16); }); };
+  const meet = () => { if (met) return; met = true; live.ready(1.4).then(() => { const S = box.getBoundingClientRect(); if (!side) o.go(o.first, S.left + S.width / 2, S.bottom + S.height * 0.16); }); };
   off.push(watch(box, (e) => { if (e.isIntersecting) meet(); }, { from: 0.32 }));
   const close = new IntersectionObserver(([e]) => { near = e.isIntersecting; if (side !== 'back') return; if (near) { raise(); } else lower(); }, { rootMargin: '60% 0px' }); close.observe(box); off.push(() => close.disconnect());
 

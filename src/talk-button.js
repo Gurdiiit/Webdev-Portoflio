@@ -18,6 +18,7 @@
 //   <section data-talk-away>                                   it goes while this is on screen
 //   <ul data-talk-clear>    it steps aside while it would lie on one of the links or buttons in
 //        this. With a place for it right below, it comes up again in that place
+//   <div data-talk-clear="whole">   the same, for something that is not to be covered anywhere
 //
 //   <a class="talk" data-talk href="/contact/">Let's talk</a>   the button itself, if the page
 //        wants it there from the start. Without one it is made.
@@ -187,7 +188,7 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
       const r = s.getBoundingClientRect();
       return { top: r.top + sy, end: r.bottom + sy, word: s.dataset.talkWord || '', href: s.dataset.talkHref || '', away: 'talkAway' in s.dataset };
     });
-    clears = [...document.querySelectorAll('[data-talk-clear]')].map((g) => [...g.querySelectorAll('a, button')].map((n) => n.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ l: r.left, r: r.right, top: r.top + sy, end: r.bottom + sy })));
+    clears = [...document.querySelectorAll('[data-talk-clear]')].map((g) => (g.dataset.talkClear === 'whole' ? [g] : [...g.querySelectorAll('a, button')]).map((n) => n.getBoundingClientRect()).filter((r) => r.width).map((r) => ({ l: r.left, r: r.right, top: r.top + sy, end: r.bottom + sy })));
     if (at && at.el && !places.includes(at)) at = null;
     if (!shown) return;
     const move = where();

@@ -46,7 +46,7 @@ function draw(a, how) {
       <div class="open__wall"><div class="open__side open__front"></div><div class="open__side open__back" inert><div class="open__num"></div><p class="tag tag--big">${esc(back.line)}</p></div></div>
       <p class="open__foot">${esc(w.client)}</p>
     </div></section>
-    ${all.length ? `<section class="made"><header class="made__top"><h2>${T.built}</h2><div class="both" role="group" aria-label="${T.built}"><button class="plate" type="button" aria-pressed="true"><span><i class="disc"></i><b>${SIDES.front}</b></span></button><button class="plate" type="button" aria-pressed="false"><span><i class="disc"></i><b>${SIDES.back}</b></span></button></div></header>
+    ${all.length ? `<section class="made"><header class="made__top"><h2>${T.built}</h2><div class="both" data-talk-clear role="group" aria-label="${T.built}"><button class="plate" type="button" aria-pressed="true"><span><i class="disc"></i><b>${SIDES.front}</b></span></button><button class="plate" type="button" aria-pressed="false"><span><i class="disc"></i><b>${SIDES.back}</b></span></button></div></header>
       <div class="board"></div>${a.rest.length ? `<p class="made__rest">${esc(rest(a))}</p>` : ''}</section>` : ''}
     <section class="${a.dash ? 'day' : 'why'}"></section>
     <section class="way">
@@ -103,14 +103,13 @@ function draw(a, how) {
   const made = [];
   if (all.length) {
     const board = $('.board', page), [ka, kb] = $$('.both .plate', page), fa = plate(ka).flip, fb = plate(kb).flip; fa.set(1);
-    const keys = () => { const n = made.filter((p) => p.side === 'back').length, b = n * 2 > made.length; ka.setAttribute('aria-pressed', !b); kb.setAttribute('aria-pressed', b); fa.go(b ? 0 : 1); fb.go(b ? 1 : 0); };
+    const keys = () => { const n = made.filter((p) => (p.side || p.first) === 'back').length, b = n * 2 > made.length; ka.setAttribute('aria-pressed', !b); kb.setAttribute('aria-pressed', b); fa.go(b ? 0 : 1); fb.go(b ? 1 : 0); };
     for (const row of ROWS[a.id]) {
       const line = make(`<div class="board__row board__row--${row.length}"></div>`); board.append(line);
-      for (const id of row) { const r = all.find((x) => (x.id || x.key) === id); made.push(panel(line, w, r, { at: row.length === 1 ? 'w' : row.length === 2 ? 'p' : 't', onTurn: keys })); }
+      for (const id of row) { const r = all.find((x) => (x.id || x.key) === id); made.push(panel(line, w, r, { at: row.length === 1 ? 'w' : row.length === 2 ? 'p' : 't', onTurn: keys, talk: a.talk })); }
     }
-    const turnAll = (to) => (e) => { const b = e.currentTarget.getBoundingClientRect(), x = e.clientX || b.left + b.width / 2, y = e.clientY || b.top + b.height / 2; made.forEach((p) => p.side && p.go(to, x, y)); };
+    const turnAll = (to) => (e) => { const b = e.currentTarget.getBoundingClientRect(), x = e.clientX || b.left + b.width / 2, y = e.clientY || b.top + b.height / 2; made.forEach((p) => { p.first = to; if (p.side) p.go(to, x, y); }); keys(); };
     ka.addEventListener('click', turnAll('front')); kb.addEventListener('click', turnAll('back'));
-    off.push(aside([$('.both', page), ...$$('.pn__box', board)], talk, 84));
   }
   off.push(a.dash ? dashboard($('.day', page), a, 'both-sides', talk, { hours: false }) : behind($('.why', page), a, 'both-sides'));
 

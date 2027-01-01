@@ -61,7 +61,9 @@ let cur = -1, now = null, tick = 0, spot = null, off = null;
 const mid = () => [scr.clientWidth / 2, scr.clientHeight / 2];
 const from = () => { const p = spot; spot = null; if (!p) return mid(); const b = scr.getBoundingClientRect(); return W.clampTo(p[0] - b.left, p[1] - b.top); };
 const calm = () => { if (off) off(); off = null; };
-const over = (to, way, done, wide) => { const a = W.turning && W.coming ? W.coming : ask || PAGE; ask = null; rest(true); W.turn(a, to, ...from(), way, () => { done(); W.show(false); }, wide); };
+// pressed again in the middle of a turn, the new one sweeps over the discs as they are; lies: which picture stands for the page under them
+const half = W && W.sheet(); let lies = null; const under = () => (lies ? pic(...lies) : null);
+const over = (to, page, way, side, done, wide) => { const a = W.turning ? W.still(half, page) : ask || PAGE; ask = null; rest(true); W.turn(a, to, ...from(), way, () => { lies = side; done(); W.show(false); }, wide); };
 
 async function choose(r, e) {
   if (r === cur) { if (now && now.ready) now.fixed ? hurt(e) : mend(e); return; }
@@ -69,10 +71,10 @@ async function choose(r, e) {
   keys.forEach((o) => o.el.setAttribute('aria-pressed', o.i === r)); k.fixed = false; k.over(false); say(r, false); visit.read(s.id);
   talk.say(s.talk, { need: s.id }); listed(); if (now && now.smp) now.smp.hold();
   const host = make(`<div class="scr__site" style="--tint:${s.tint}"></div>`), was = now, me = now = { r, host, smp: null, fixed: false, ready: false };
-  inn.append(host); const [smp, a] = await Promise.all([sample(host, s.id, { skin: 'dots' }), pic(r, 'a')]); pic(r, 'b');
+  inn.append(host); const [smp, a, page] = await Promise.all([sample(host, s.id, { skin: 'dots' }), pic(r, 'a'), under()]); pic(r, 'b');
   if (my !== tick) { smp.stop(); host.remove(); return; }
   me.smp = smp; const land = () => { if (was) clear(was); $$('.scr__site', inn).forEach((h) => { if (h !== host) h.remove(); }); host.classList.add('is-on'); me.ready = true; if (my === tick) auto(); };
-  if (W) over(a, 1, land, 0.3); else land();
+  if (W) over(a, page, 1, [r, 'a'], land, 0.3); else land();
   if (keys[r + 1]) after(1.5, () => { warm(SOLUTIONS[r + 1].id); pic(r + 1, 'a'); });
 }
 const clear = (o) => { if (o.smp) o.smp.stop(); o.host.remove(); };
@@ -81,14 +83,14 @@ const auto = () => { off = after(0.5, () => { keys[cur].tap(); off = after(0.1, 
 
 async function mend(e) {
   if (!now || !now.ready || now.fixed) return; calm(); const me = now, my = tick; if (e && e.clientX) spot = [e.clientX, e.clientY];
-  me.fixed = keys[me.r].fixed = true; const b = await pic(me.r, 'b'); if (my !== tick) return;
+  me.fixed = keys[me.r].fixed = true; const [b, page] = await Promise.all([pic(me.r, 'b'), under()]); if (my !== tick) return;
   keys[me.r].over(true); say(me.r, true);
   const land = () => { me.smp.fix(true); if (my === tick && seen) me.smp.demo(0.2); };
-  if (W) over(b, 1, land); else land();
+  if (W) over(b, page, 1, [me.r, 'b'], land); else land();
 }
 async function hurt(e) {
-  calm(); const me = now, my = tick; if (e && e.clientX) spot = [e.clientX, e.clientY]; me.smp.hold(); me.fixed = keys[me.r].fixed = false; const a = await pic(me.r, 'a'); if (my !== tick) return;
-  keys[me.r].over(false); say(me.r, false); const land = () => me.smp.undo(); if (W) over(a, -1, land); else land();
+  calm(); const me = now, my = tick; if (e && e.clientX) spot = [e.clientX, e.clientY]; me.smp.hold(); me.fixed = keys[me.r].fixed = false; const [a, page] = await Promise.all([pic(me.r, 'a'), under()]); if (my !== tick) return;
+  keys[me.r].over(false); say(me.r, false); const land = () => me.smp.undo(); if (W) over(a, page, -1, [me.r, 'a'], land); else land();
 }
 
 // ---------- the words beside it ----------

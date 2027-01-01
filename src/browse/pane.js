@@ -14,7 +14,7 @@ const FILM = 6; // seconds of the whole site before the first thing that was bui
  */
 export function pane(host, w, { change = (i, swap) => swap(), onTurn = () => {}, film: sec = FILM } = {}) {
   const film = filmIn(host, w), list = ['site', ...w.built.map((b) => b.id)];
-  let scene = null, now = 0, live = false, theirs = false, turn = 0, stopWait = null, shown = 0;
+  let scene = null, now = 0, live = false, held = false, theirs = false, turn = 0, stopWait = null, shown = 0;
   const took = (i) => (i ? TOOK[w.key][list[i]] + 0.9 : sec);
   const quiet = () => { if (stopWait) stopWait(); stopWait = null; };
 
@@ -36,16 +36,18 @@ export function pane(host, w, { change = (i, swap) => swap(), onTurn = () => {},
     scene = s; if (!live) s.freeze();
   }
   function go(i) { now = i; quiet(); onTurn(i, took(i), theirs); change(i, put); }
-  const next = () => { if (live && !theirs) go((now + 1) % list.length); };
+  const next = () => { if (live && !held && !theirs) go((now + 1) % list.length); };
 
   return {
     list, film,
     warm: () => warm(w.key),
     get now() { return now; }, get shown() { return shown; }, get theirs() { return theirs; },
     /** the visitor picked one: stay on it */
-    pick(i) { theirs = true; if (i === now) { onTurn(i, took(i), true); return; } go(i); },
+    pick(i) { theirs = true; if (i === now) { onTurn(i, took(i), true); return; } if (held) { held = false; live = true; } go(i); },
+    /** the visitor is on the way to another project: this one keeps moving, but changes nothing by itself any more */
+    hold() { held = true; quiet(); },
     /** on screen: carry on. Off screen: hold still. */
-    play() { if (live) return; live = true; onTurn(now, took(now), theirs); if (now === shown) put(); },
+    play() { if (live && !held) return; const back = held; live = true; held = false; onTurn(now, took(now), theirs); if (back || now === shown) return put(); },
     rest() { if (!live) return; live = false; quiet(); film.pause(); if (scene) scene.freeze(); },
   };
 }

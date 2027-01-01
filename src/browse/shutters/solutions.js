@@ -120,7 +120,8 @@ function move(was, now) {
   all.forEach((e) => { e.style.transform = ''; });
   // walk up to it: the page jumps there at once, and the springs carry everything along
   if (now >= 0) {
-    const u = units[now], b = box(isPhone() ? u.el : u.box), room = innerHeight - b.h, to = scrollY + b.y - (isPhone() ? 10 : Math.max(16, room / 2));
+    // in a low window it goes up as far as it takes to keep the corner free for the lime button
+    const u = units[now], b = box(isPhone() ? u.el : u.box), room = innerHeight - b.h, c = talk.corner, to = scrollY + b.y - (isPhone() ? 10 : Math.max(10, Math.min(room / 2, room - (c ? c.foot + c.h + 12 : 0))));
     scrollTo({ top: to, behavior: 'instant' });
   } else if (z) scrollTo({ top: y0, behavior: 'instant' });
   const B = all.map(box), near = (r) => r.y < innerHeight + 200 && r.y + r.h > -200;

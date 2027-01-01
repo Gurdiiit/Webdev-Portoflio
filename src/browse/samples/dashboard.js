@@ -13,7 +13,7 @@ export default {
     c.$$('.db-file').forEach((f, i) => c.p(f, { x: FILES[i][2], y: FILES[i][3] * (c.h / 225) + 12, r: FILES[i][4], s: 1.08 }));
     const words = () => {
       const out = FILES.map((f) => f[0]).filter((_, i) => !m.in.includes(i));
-      return !m.in.length ? 'Waiting for five files.' : out.length ? `${m.in.length} of 5 are in. Still to come: ${list(out)}.` : 'Up 12% on last month. Delivery apps explain most of it.';
+      return !m.in.length ? 'Waiting for five files.' : out.length ? `${m.in.length} of 5 ${m.in.length === 1 ? 'is' : 'are'} in. Still to come: ${list(out)}.` : 'Up 12% on last month. Delivery apps explain most of it.';
     };
     const paint = () => { c.say('.db-say', words()); c.say('.db-sum', `₹${m.sum.toFixed(1)} L`); c.$('.db-screen').classList.toggle('is-full', m.in.length === 5); };
     c.paint = paint;

@@ -27,7 +27,7 @@
 
 @media (min-width: 900px) {
   .con--nine { --w: clamp(43vw, calc((100svh - 396px) * 1.6), 62vw); grid-template: auto auto auto / var(--w) minmax(0, 1fr); column-gap: 26px; }
-  .con--nine h1 { grid-area: 1 / 1; font-size: clamp(38px, calc(var(--w) * .0665), 74px); padding: 6px 0 20px; } .con__line { grid-area: 1 / 2; display: block; align-self: end; padding-bottom: 24px; font-size: 18px; line-height: 24px; color: var(--soft); text-wrap: balance; }
+  .con--nine h1 { grid-area: 1 / 1; font-size: clamp(31px, calc(var(--w) * .0665), 74px); padding: 6px 0 20px; } .con__line { grid-area: 1 / 2; display: block; align-self: end; padding-bottom: 24px; font-size: 18px; line-height: 24px; color: var(--soft); text-wrap: balance; }
   .con--nine .scr { grid-area: 2 / 1; max-height: none; }
   .under { grid-area: 3 / 1; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 32px; padding-top: 20px; min-height: 213px; }
   .tell { height: 118px; padding: 0; } .tell h2 { font-size: 27px; line-height: 30px; } .tell p { font-size: 18px; line-height: 25px; padding-top: 5px; } .more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; align-self: start; padding-top: 12px; } .undo { display: block; flex: none; } .undo > span { height: 46px; padding: 0 18px; font-size: 16px; }
@@ -40,3 +40,4 @@
 }
 @media (min-width: 900px) and (max-height: 660px) { .num__s { padding: 11px 14px 10px; } .num .disc { width: 17px; height: 17px; } .num em { top: 10px; font-size: 22px; line-height: 22px; } .pad__group { padding-top: 6px; } }
 @media (min-width: 1180px) and (min-height: 780px) { .num__s b { margin-top: auto; } .num small { display: block; font-size: 14.5px; line-height: 18px; min-height: 58px; padding-top: 4px; font-weight: 400; letter-spacing: -.012em; white-space: normal; color: #a9afc3; text-wrap: pretty; } .num__b small { color: #c9cddb; } .num__s { padding: 14px 14px 10px; } }
+@media (min-width: 900px) and (max-width: 1199px) { .add > span { font-size: 15px; padding: 0 9px; gap: 7px; } .add .disc { width: 16px; height: 16px; } }

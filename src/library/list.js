@@ -464,6 +464,16 @@ export const ELEMENTS = [
     in: ['chothu-ram-sant-ram', 'tanjore'],
   },
   {
+    id: 'newsletter', group: 'asking', name: 'Letters by e-mail', lay: 'cards', tall: [600, 590],
+    does: 'Keeps the door open to a visitor who likes the store and is not buying today.',
+    also: 'newsletter, email, sign-up, subscribe, mailing list, envelope, field notes',
+    more: [
+      'Says what is missing, such as the @, instead of “invalid address”.',
+      'Khadi India’s letter begins with the name you type. Shiva Opticals’ frame is complete when the address is.',
+    ],
+    added: '2027-01-01', in: ['khadi-india', 'shiva-opticals'],
+  },
+  {
     id: 'whatsapp', group: 'asking', name: 'WhatsApp button', lay: 'cards', tall: [336, 310],
     does: 'Opens WhatsApp with the message already started.',
     also: 'chat, message, contact, click to chat',

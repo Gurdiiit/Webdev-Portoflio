@@ -1,0 +1,43 @@
+// The letter on the haldi cloth begins with the name you type. Subscribe, and it goes into its
+// envelope, the flap comes down and the wax closes it. The words are the theme's.
+import { again, css, fields, goTo, html } from '../../kit.js';
+import { herb } from './_herbs.js';
+import store, { sw } from './_store.js';
+
+const FLAP = 'M0 0H250L136 81Q125 89 114 81Z';
+export default {
+  store,
+  css: css`
+.ltb { position: absolute; inset: 0; margin: auto; width: min(860px, 100cqw - 28px); height: fit-content; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 26px 30px; align-items: end; padding: 34px; border-radius: 30px; --r: 30px; --si: 8px; color: #2a1703; }
+.wds { display: grid; gap: 10px; padding-bottom: 4px; } .wds .lab { color: #7a0e1e; } .wds h4 { font-size: 42px; line-height: 1.04; } .wds p { max-width: 42ch; margin: 2px 0 0; font-size: 16px; line-height: 1.55; }
+.ev { position: relative; width: 250px; height: 150px; margin-top: 84px; } .ev > * { position: absolute; } .ev::before { content: ''; position: absolute; inset: auto -12px -15px; height: 30px; background: radial-gradient(closest-side, #2a170366, transparent); }
+.ei { left: 0; bottom: calc(100% - 2px); width: 250px; height: 84px; background-color: #1f4d36; background-blend-mode: normal; clip-path: path('M0 84L114 7Q125-1 136 7L250 84Z'); transform-origin: 50% 100%; transition: transform .16s .5s cubic-bezier(0, .6, .5, 1); } .ei::after { content: ''; position: absolute; inset: 0; background: #0c211780; }
+.eb { inset: 0; border-radius: 3px 3px 12px 12px; background: #132f21; }
+.lt { left: 13px; top: -72px; width: 224px; height: 146px; padding: 14px 16px; border-radius: 5px; background: #fffdf8; box-shadow: 0 2px 10px #0000002e; transition: transform .5s .56s cubic-bezier(.3, 1.5, .5, 1); } .lt .lab { display: block; color: #a3122a; font-size: 9.5px; } .lt b { display: block; margin-top: 9px; max-width: 142px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: italic 600 20px/1.25 var(--hf); color: #10231a; } .lt u { display: block; height: 9px; border-bottom: 1.5px dotted #10231a59; } .lt u + u { width: 82%; } .lt .bot { position: absolute; right: 12px; top: 9px; width: 50px; height: 67px; } .pen b { animation: pen .32s; } @keyframes pen { 40% { transform: translateY(-1.5px) rotate(-.6deg); } }
+.ef { inset: 0; border-radius: 0 0 12px 12px; clip-path: path('M0 0L114 77Q125 84 136 77L250 0V138Q250 150 238 150H12Q0 150 0 138Z'); } .ev svg:not(.bot) { position: absolute; left: 0; top: 0; overflow: visible; fill: none; stroke: #fff3d3cc; stroke-width: 1.5; stroke-dasharray: 6 5; stroke-linecap: round; } .ef .cr { stroke: #0b2015; stroke-dasharray: none; opacity: .55; }
+.ec { left: 0; top: 0; width: 250px; height: 90px; transform: scaleY(0); transform-origin: 50% 0; filter: drop-shadow(0 2px 2px #0006); transition: transform .14s .36s ease-in; } .ec i { position: absolute; inset: 0; clip-path: path('${FLAP}'); } .ec i::after { content: ''; position: absolute; inset: 0; background: #ffffff12; }
+.ew { left: 101px; top: 56px; width: 48px; height: 48px; display: grid; place-items: center; border-radius: 47% 53% 50% 50% / 52% 48% 53% 47%; corner-shape: round; background: radial-gradient(circle at 36% 30%, #d34a5d, #a3122a 52%, #7a0e1e); box-shadow: 0 2px 5px #0007, inset 0 0 0 4px #7a0e1e66, inset 0 1px 2px #ffb9b9aa; opacity: 0; transform: scale(1.7); transition: opacity .16s, transform .16s; } .ew .bot { width: 22px; height: 30px; } .ew .bot path { stroke: #ffe3d8; stroke-width: 1.3; }
+.is-in .lt { transform: translateY(74px); transition: transform .34s cubic-bezier(.5, -.3, .8, .5); } .is-in .ei { transform: scaleY(0); transition: transform .13s .32s ease-in; } .is-in .ec { transform: none; transition: transform .46s .45s cubic-bezier(.3, 1.6, .5, 1); } .is-in .ew { opacity: 1; transform: rotate(-9deg); transition: opacity .1s .86s, transform .42s .86s cubic-bezier(.3, 1.9, .5, 1); } .is-in .ev { animation: hop .7s .9s cubic-bezier(.3, 0, .4, 1); } @keyframes hop { 20% { transform: translateY(3px) scale(1.03, .95); } 55% { transform: translateY(-13px) rotate(-2.4deg); } 82% { transform: translateY(0) scale(1.02, .97); } }
+.gof { grid-column: 1 / -1; position: relative; } .gof form { display: flex; gap: 10px; } .gof label { flex: 1; min-width: 0; position: relative; } .gof .field { width: 100%; height: 52px; font-size: 16px; } .gof .field::placeholder { color: #625b4f; opacity: 1; } .gof .btn { height: 52px; flex: none; } .gof em { position: absolute; left: 4px; top: calc(100% + 5px); font-size: 13.5px; font-style: normal; font-weight: 700; color: #7a0e1e; opacity: 0; transition: opacity .2s; } .is-bad em { opacity: 1; } .is-bad .field { box-shadow: inset 0 0 0 1.5px #a3122a; } label.nudge { animation: no .38s; } @keyframes no { 25% { transform: translateX(-6px); } 55% { transform: translateX(5px); } 80% { transform: translateX(-2px); } }
+.ty { position: absolute; inset: 0; display: flex; align-items: center; justify-content: space-between; gap: 6px 18px; visibility: hidden; opacity: 0; } .ty strong { font-size: 17px; line-height: 1.35; text-wrap: balance; } .ty button { min-height: 44px; font: 600 14.5px/1.2 var(--bf); text-decoration: underline; text-underline-offset: 4px; color: inherit; } .is-in .ty { visibility: visible; opacity: 1; transition: opacity .3s .5s; } .is-in form { visibility: hidden; }
+@container stage (max-width: 549px) { .ltb { grid-template-columns: 1fr; gap: 20px; padding: 26px 24px 34px; border-radius: 26px; --r: 26px; --si: 7px; } .ev { order: -1; justify-self: center; margin-top: 76px; } .wds { gap: 8px; } .wds h4 { font-size: 32px; } .wds p { font-size: 15.5px; line-height: 1.5; } .gof form { flex-wrap: wrap; } .gof label { flex: 1 0 100%; } .gof .btn { flex: 1; } .gof em { top: auto; bottom: -84px; } .ty { flex-direction: column; align-items: flex-start; justify-content: center; } }
+@container stage (min-width: 850px) { .ltb { gap: 34px 60px; padding: 52px; } .ev { margin-right: 26px; scale: 1.16; transform-origin: 100% 100%; } .wds h4 { font-size: 52px; } }`,
+  html: html`<div class="ltb fab-haldi st">${sw}<div class="wds"><span class="lab">Field notes</span><h4 class="hf">Letters from Kashipur</h4><p>New batches, seasonal herbs and first word on offers. One letter a month.</p></div>
+<div class="ev" aria-hidden="true"><i class="ei fab-green"></i><i class="eb"></i><div class="lt"><span class="lab">Field notes</span><b>Dear reader,</b><u></u><u></u>${herb('neem')}</div><i class="ef fab-green"><svg width="250" height="150"><path class="cr" d="M3 147 106 73M247 147 144 73"/><path d="M5 11 112 84Q125 92 138 84L245 11"/></svg></i><div class="ec"><i class="fab-green"><svg width="250" height="90"><path d="M13 4 115 75Q125 81 135 75L237 4"/></svg></i></div><span class="ew">${herb('tulsi')}</span></div>
+<div class="gof"><form novalidate><label data-f><span class="sr">Your email address</span><input class="field" name="email" type="email" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Your email address"><em data-err></em></label><button class="btn btn-red">${sw}Subscribe</button></form><p class="ty" role="status" tabindex="-1"><strong></strong><button type="button">Use another address</button></p></div></div>`,
+  start(c) {
+    const box = c.$('.ltb'), to = c.$('.lt b'), ty = c.$('.ty'), field = c.$('.field'), form = c.$('form');
+    // the name in front of the @, as a letter would say it
+    const dear = () => {
+      const name = field.value.split('@')[0].split(/[._+\d-]/)[0].slice(0, 16), text = `Dear ${name ? name[0].toUpperCase() + name.slice(1).toLowerCase() : 'reader'},`;
+      if (text !== to.textContent) { to.textContent = text; again(c.$('.lt'), 'pen'); }
+    };
+    fields(c, 'form', { email: (v) => (!v ? 'Please enter your email address.' : /^[^@\s]+@[^@\s]+\.[a-z]{2,}$/i.test(v) ? '' : v.includes('@') ? 'The part after the @ is not complete yet.' : 'The @ is still missing.') }, () => {
+      box.classList.add('is-in'); ty.firstElementChild.textContent = 'Thank you. The first letter is on its way.'; form.inert = true; c.hold(false);
+      if (c.root.activeElement) ty.focus({ preventScroll: true });
+    });
+    c.on(field, 'input', dear);
+    c.press('.ty button', (b, e) => { box.classList.remove('is-in'); form.inert = false; field.value = ''; form.querySelector('[data-f]').classList.remove('has', 'is-ok'); ty.firstElementChild.textContent = ''; dear(); goTo(e, field); });
+    c.demo(async (d) => { await d.wait(500); await d.type(field, 'asha@example.com'); await d.wait(350); await d.tap('.gof .btn'); await d.wait(2400); await d.tap('.ty button'); });
+  },
+};

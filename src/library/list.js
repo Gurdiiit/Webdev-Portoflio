@@ -242,7 +242,7 @@ export const ELEMENTS = [
       'Each number is worked out with the other filters taken into account, so it is exactly what a press would give. At 0 it can’t be pressed.',
       'Frames that stay glide to their new place, which lets the eye follow them.',
     ],
-    in: ['shiva-opticals', 'tanjore', 'woodizm-studio'],
+    in: ['khadi-india', 'shiva-opticals', 'tanjore', 'woodizm-studio'],
   },
   {
     id: 'compare', group: 'finding', name: 'Compare side by side', lay: 'wide', tall: [700, 640],

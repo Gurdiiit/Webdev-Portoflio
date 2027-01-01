@@ -20,8 +20,9 @@ createPress();
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const FILM = new URLSearchParams(location.search).has('film'), root = document.documentElement;
 const phone = matchMedia('(max-width: 860px)').matches, touch = matchMedia('(pointer: coarse)').matches, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const QUICK = root.classList.contains('is-arriving'); // from another page of this site: no opening, the letters stand and the drop comes down once
 const air = $('[data-air]'), stage = $('.stage'), space = $('[data-space]'), gelCanvas = $('[data-gel]'), pickStage = $('[data-pick-stage]'), top = $('[data-top]'), small = $('.open__small');
-const mark = headerLogo($('.logo'), 'two-soft-shapes', { still: FILM });
+const mark = headerLogo($('.logo'), 'two-soft-shapes', { still: FILM || QUICK });
 const capitals = OPENING.drop.title.map((t) => t.toUpperCase()), lines = phone ? capitals.flatMap((t) => { const w = t.split(' '), n = Math.ceil(w.length / 2); return [w.slice(0, n).join(' '), w.slice(n).join(' ')]; }) : capitals;
 
 let gel = null, bed = null, story = null, talk = null, end = null, work = null, way = null;
@@ -66,14 +67,13 @@ function picked(id, self) {
 const T = { load: 0, t: 0 }; let shown = false;
 function frame(dt, y) {
   if (!story) return; T.t += dt; const vh = innerHeight, near = (y + vh - end.top) / vh, last = near > (way ? .30 : 0), early = story.phase === 'load' || story.phase === 'fall';
-  if (last) { if (early) wake(dt); seat('end'); end.step(dt, near); end.draw(); return; }
-  story.view = [y, y + vh]; if (y >= page.end + 80 || (way.top - y < vh * .9 && y > page.end - 200)) { if (early) wake(dt); if (way.top - y < vh) { seat('way'); way.step(dt, y + vh * (phone ? .60 : .76), 1 - span(near, .10, .26)); way.draw(); } return; } seat('air');
+  if (early && y > vh * .8) story.stood(); // already further down: nothing waits for a scene nobody sees
+  if (last) { seat('end'); end.step(dt, near); end.draw(); return; }
+  story.view = [y, y + vh]; if (y >= page.end + 80 || (way.top - y < vh * .9 && y > page.end - 200)) { if (way.top - y < vh) { seat('way'); way.step(dt, y + vh * (phone ? .60 : .76), 1 - span(near, .10, .26)); way.draw(); } return; } seat('air');
   if (story.phase === 'load') story.open(T.load, dt);
   if (story.phase !== 'load' && story.phase !== 'fall') { const d = story.down ? y > page.h * .10 : y > page.h * .22; if (d !== story.down) story.go(d); }
   story.step(dt); draw();
 }
-// somebody was quicker than the opening: it ends by itself, unseen, and the button and the name come in
-function wake(dt) { story.open(T.load, dt); story.step(dt); }
 function draw() { story.draw(); if (!shown) { shown = true; root.classList.add('is-drawn'); } }
 
 // A device that can't draw in 3D gets pictures of it: the headline with the drop asleep on it, and a
@@ -96,8 +96,8 @@ async function begin() {
   bed = new Bed($('[data-bed]'), lines); story = new Story({ gel, bed, bits: $('[data-bits]'), phone, keys: $$('.wish'), asks: $$('.ask') });
   const ends = ENDING.drop.replace('’', "'").toUpperCase().split(' '); end = new Ending({ gel, section: $('[data-end]'), canvas: $('[data-end-bed]'), space: $('[data-end-space]'), lines: phone ? [ends.slice(0, 2).join(' '), ends[2], ends[3]] : [ends.slice(0, 2).join(' '), ends.slice(2).join(' ')], phone });
   work = row($('[data-row]'), $('[data-tabs]')); way = new Way({ gel, section: $('.path'), stops: $('[data-path-stops]'), phone }); seats.way.pieces = way.pieces; seats.end.pieces = end.pieces; measure();
-  story.onpick = picked; story.onawake = (at) => { root.classList.add('is-awake'); const y = at.y - scrollY; talk.enter(y > 0 && y < innerHeight ? { x: at.x, y, size: at.size } : undefined); mark.arrive(); }; story.onidle = () => { if (!story.touched) { root.classList.remove('has-pick'); say(OPENING.drop.small); } };
-  T.load = 1;
+  story.onpick = picked; story.onawake = (at) => { root.classList.add('is-awake'); const y = at.y - scrollY; talk.enter(y > 0 && y < innerHeight ? { x: at.x, y, size: at.size } : undefined); if (!QUICK) mark.arrive(); }; story.onidle = () => { if (!story.touched) { root.classList.remove('has-pick'); say(OPENING.drop.small); } };
+  T.load = 1; if (QUICK) story.stood();
 
   let width = innerWidth;
   addEventListener('resize', () => { if (innerWidth === width && (phone || touch)) return; width = innerWidth; measure(); talk.update(); });

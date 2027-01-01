@@ -10,6 +10,6 @@ const put = (x, y) => { const o = (y * w.nx + x) * 4; if (x < 0 || y < 0 || x >=
 write('Titled the way', 100, 60, put); write('people search', 100, 72, put); write('Every tap', 84, 92, put, 2); write('is counted', 84, 114, put, 2);
 w.paint(0, A); w.paint(1, B);
 // shot({cam, look, run:[[t, fn]]...})
-window.shot = (s) => { Object.assign(w.cam, s.cam || {}); Object.assign(w.look, s.look || {}); Object.assign(w.free, s.free || {}); Object.assign(w.drop, s.drop || {}); if (s.sun) w.sun = s.sun; if (s.wave) w.wave(s.wave); if (s.touch) w.touch(...s.touch); if (s.grow) w.grow(...s.grow); for (let i = 0; i < Math.round((s.dt || .02) * 60); i++) w.step(1 / 60); w.draw(); return w.gl.getError(); };
+window.shot = (s) => { Object.assign(w.cam, s.cam || {}); Object.assign(w.look, s.look || {}); Object.assign(w.free, s.free || {}); Object.assign(w.drop, s.drop || {}); if (s.sun) w.sun = s.sun; if (s.touch) w.touch(...s.touch); if (s.grow) w.grow(...s.grow); for (let i = 0; i < Math.round((s.dt || .02) * 60); i++) w.step(1 / 60); w.draw(); return w.gl.getError(); };
 window.ready = 1;
 </script>

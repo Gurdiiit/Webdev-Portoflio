@@ -42,7 +42,7 @@ ${group(GROUPS[2], `<ul class="jobs">${job('crsr')}${job('woodizm')}</ul>`, `<di
     <div class="ribbon" data-ribbon aria-hidden="true"></div>
     <ol class="path__stops" data-talk-clear>${PATH.map(([id, n, l], i) => `<li data-path="${id}"${i ? '' : ' class="is-on"'}><button type="button"><b>${n}</b><small>${l}</small></button></li>`).join('')}</ol>
     <p class="tell tell--path" data-path-line aria-hidden="true"><span class="is-on is-get"><b>${PATH[0][1]}.</b> ${PATH[0][2]}</span><span></span></p>
-    <p class="path__after"><a href="/solutions/#dashboard">${HEADS.after}</a></p></div>`)}
+    <p class="path__after" data-talk-clear><a href="/solutions/#dashboard">${HEADS.after}</a></p></div>`)}
 ${ending('sides').replace('<div class="end__talk" data-dock></div>', `<p class="end__talk"><a class="dock" href="/contact/" data-talk-dock>${talk}</a></p>`).replaceAll('<span class="face">', '<i class="disc" aria-hidden="true"></i><span class="face">')}
 </main>
 ${footer()}`;

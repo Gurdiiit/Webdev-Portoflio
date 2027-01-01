@@ -25,12 +25,13 @@ const phone = matchMedia('(max-width: 860px), (pointer: coarse) and (max-width: 
 const pics = import.meta.glob('../city/plates/*.webp', { eager: true, query: '?url', import: 'default' });
 
 const hero = $('[data-hero]'), stage = $('.stage', hero), canvas = $('[data-wall]'), first = $('.half'), top = $('[data-top]');
+const QUICK = root.classList.contains('is-arriving'); // from another page of this site: no opening, one wave turns the picture up
 const WALK = phone ? 2.3 : 3.4; // how many screens the telling is long
 root.style.setProperty('--walk', `${WALK * 100}vh`);
 createPress();
 // the pictures further down wait until the opening has what it needs, or until somebody scrolls (style.css)
 const up = () => root.classList.add('is-up'); addEventListener('scroll', up, { once: true, passive: true });
-const mark = headerLogo($('.logo'), 'smooth-over-dots', { still: FILM });
+const mark = headerLogo($('.logo'), 'smooth-over-dots', { still: FILM || QUICK });
 
 let story = null, wall = null, letters = null, talk = null, sides = null, path = null, end = null, blocks = [], on_ = null;
 const tiles = $$('.job__pic', first), tileImgs = tiles.map((t) => $('img', t));
@@ -83,7 +84,12 @@ const T0 = { load: 0, t: 0, seen: 0 };
 function opening(dt) {
   if (!story) return; T0.t += dt; T0.seen = Math.min(T0.load, T0.seen + dt / .9); if (story.opened < 1) story.open(T0.seen, dt);
   if (story.opened >= 1 && !T0.words) T0.words = T0.t + 1.35;
-  if (T0.words && T0.t > T0.words) { const t = clamp((T0.t - T0.words) / 1.15); letters.set(t); if (t > .70 && !awake) { awake = true; root.classList.add('is-awake'); up(); talk?.enter(); mark.arrive(); } if (t >= 1 && !mouse && letters.canvas.isConnected) { $('[data-title]').style.setProperty('--ink', 1); letters.canvas.remove(); } }
+  if (T0.words && T0.t > T0.words) words();
+}
+function words() {
+  const t = clamp((T0.t - T0.words) / 1.15); letters.set(t);
+  if (t > .70 && !awake) { awake = true; root.classList.add('is-awake'); up(); talk?.enter(); if (!QUICK) mark.arrive(); }
+  if (t >= 1 && !mouse && letters.canvas.isConnected) { $('[data-title]').style.setProperty('--ink', 1); letters.canvas.remove(); }
 }
 const image = async (src) => { const i = new Image(); i.src = src; await i.decode(); return i; };
 
@@ -93,10 +99,11 @@ async function begin() {
   talk = createTalk({ href: '/contact/' }); sides = new Sides({ wall, phone, mouse, onpick: (id) => talk.hop({ word: SOLUTIONS[id].word, href: `/contact/?need=${id}` }) }); path = new Path({ wall, el: $('[data-path-play]'), phone, mouse }); end = new Ending({ wall, section: $('.end'), phone, mouse }); blocks = [...sides.boards, path, end];
   daybreakLabel($('[data-now]')); menu(top, { onOpen: createPanel(top, { talk }).show }); createScreen(top, document.getElementById('sheet'), { talk }); window.talk = talk;
   measure();
+  if (QUICK && wall) { T0.words = -9; words(); } // the headline and the button don't wait for the wall
   if (wall) {
     first.classList.add('is-waiting');
     const [pg, photo, still] = await Promise.all([image(phone ? page1s : page1), image(photoUrl), image(phone ? still1s : still1)]); T0.load = .5;
-    story = new Story(wall, new Boards(wall, { page: pg, photo, still }, phone), { phone }); story.moved = (to, from) => { say(to); if (to === 6) tileImgs.forEach((i) => i.decode().catch(() => {})); }; measure(); story.place('rest', true);
+    story = new Story(wall, new Boards(wall, { page: pg, photo, still }, phone), { phone }); story.moved = (to, from) => { say(to); if (to === 6) tileImgs.forEach((i) => i.decode().catch(() => {})); }; measure(); story.place('rest', true); if (QUICK) story.stood();
     // while the lime disc is on its way there is no other lime thing on the screen; it ends as the button
     story.lime = (on, out) => talk.hold(on ? '' : 'away', { who: 'story', out }); story.corner = () => ({ x: page.w - Math.max(18, Math.min(52, page.w * .034)) - 62, y: innerHeight - 47, size: 50 });
     wall.load(['store', 'shiva', 'tanjore'].map((id) => pics[`../city/plates/${id}${phone ? '-s' : ''}.webp`]), phone ? [960, 600] : [1600, 1000]).then(() => { T0.load = 1; tileImgs.forEach((i) => { i.loading = 'eager'; }); return Promise.all([f1, f2, f3, f4].map(image)); }).then((frames) => { story.boards.further(frames); if (FILM) window.ready2 = 1; });
@@ -123,6 +130,7 @@ async function begin() {
   let last = performance.now();
   const loop = (now) => {
     const dt = clamp((now - last) / 1000, 0, .05); glide?.raf(now);
+    if (!awake && scrollY > page.h * .8) { T0.words = -9; words(); } // already further down: nothing waits for a scene nobody sees
     if (wall?.ready !== false) { opening(dt); frame(dt, scrollY); if (wall && shown && (!landed || on_) && wall.pace.frame((now - last) / 1000)) (landed && on_ ? on_.wall : wall).resize(); }
     last = now; requestAnimationFrame(loop);
   };

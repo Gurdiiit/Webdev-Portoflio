@@ -42,7 +42,7 @@ export default {
     c.press('[data-tray], .ask', box.open);
     c.press('[data-send]', () => { sheet.classList.add('is-sent'); c.hold(false); });
     c.press('[data-again]', () => { sheet.classList.remove('is-sent'); LIST.forEach((t) => tray.has(t.id) && tray.set(t.id, 0)); box.shut(); });
-    c.press('[data-compare-all]', () => c.note('Opens the compare view')); c.press('[data-menu]', () => c.note('Opens the menu'));
+    c.press('[data-compare-all]', () => c.note('Opens the compare view')); 
     c.on('.form input, .form textarea', 'input', () => c.hold(true)); // half filled in: do not take it away
     if (c.calm) { tray.add('f0', 1, true); tray.add('deskar', 1, true); box.open(); }
     c.demo(async (d) => { await d.tap('[data-add="deskar"]'); await d.wait(250); await d.tap('[data-add="f1"]'); await d.wait(250); await d.tap('[data-add="f2"]'); await d.wait(500); await d.tap('[data-tray]'); });

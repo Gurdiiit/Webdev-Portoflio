@@ -3,7 +3,7 @@ import { css, html, pic } from '../../kit.js';
 import store, { ic, sw } from './_store.js';
 
 const SHOP = ['Hair', 'Skin', 'Bath & Body', 'Ranges & Gifts'], MORE = ['Best Sellers', 'Our Story', 'Search', 'Your wishlist'];
-const list = (title, rows) => `<nav aria-label="${title}"><h5 class="lab">${title}</h5>${rows.map((r) => `<a href="#" data-note="Opens ${r}">${r.replace('&', '&amp;')}</a>`).join('')}</nav>`;
+const list = (title, rows) => `<nav aria-label="${title}"><h5 class="lab">${title}</h5>${rows.map((r) => `<a href="#">${r.replace('&', '&amp;')}</a>`).join('')}</nav>`;
 export default {
   store,
   css: css`

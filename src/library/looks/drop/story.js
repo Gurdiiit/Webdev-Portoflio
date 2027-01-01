@@ -6,6 +6,7 @@
 import { Bed } from '../../../v2/drop/bed.js';
 import { Ball, G, Play, Thing, shine } from '../../../v2/one-drop/story.js';
 import { clamp } from '../../../v2/lib/gl.js';
+import { Bounce, Ease } from '../../../v2/lib/move.js';
 
 // The headline, with letters that go down like keys
 export class Keyboard extends Bed {
@@ -31,7 +32,7 @@ class Show extends Play {
 export class Opening {
   // tiles(id): the HTML of a group's pictures. order: the groups it shows by itself, in turn
   constructor({ gel, bed, bits, phone, keys, tiles, order }) {
-    Object.assign(this, { gel, bed, phone, tiles, order, t: 0, cues: [], phase: 'load', seen: 0, id: null, turn: 0, touched: false });
+    Object.assign(this, { gel, bed, phone, tiles, order, t: 0, cues: [], phase: 'load', seen: 0, id: null, turn: 0, touched: false, sun: new Bounce(0, 1.0, .30), sunX: new Ease(0, 1.1), told: 0 });
     this.ball = new Ball(gel, phone ? 40 : 64); this.show = new Show({ gel, bits, phone });
     this.keys = keys.map((el) => ({ el, id: el.dataset.go, thing: new Thing(this.show, { bev: 13 }, { layer: 2.5 }) }));
   }
@@ -101,7 +102,15 @@ export class Opening {
   step(dt) {
     this.t += dt; const { ball, bed, show, gel } = this; while (this.cues.length && this.cues[0].t <= this.t) this.cues.shift().fn(); if (this.phase === 'load') this.load(dt);
     ball.step(dt, bed); bed.step(dt, ball.state === 'bed' && ball.deep > 0 ? { x: ball.x, reach: ball.R * 1.45, deep: ball.deep } : null); show.step(dt);
-    for (const k of this.keys) if (!k.off) k.thing.step(dt); gel.time += dt;
+    for (const k of this.keys) if (!k.off) k.thing.step(dt); gel.time += dt; this.dawn(dt);
+  }
+  // the line the letters stand on is the horizon, as on the home page: a first light before the
+  // drop falls, and a sunrise over the pressed key while its elements are shown
+  dawn(dt) {
+    const { sun, sunX, room: r, phase } = this, key = this.keys.find((k) => k.on), mid = r.x + r.w / 2, n = this.show.things.reduce((m, t) => m + (t.on && !t.gone ? 1 : 0), 0);
+    sun.goal = ({ load: .42 * this.seen, fall: .62, jump: .55, show: 1, gather: .45, idle: .24 })[phase] || 0; if (n > this.told && phase === 'show') sun.v += 1; this.told = n; sun.step(dt);
+    sunX.goal = phase === 'load' || phase === 'fall' ? this.ball.x : key ? mid + (key.thing.goal.x - mid) * .55 : mid; if (!sunX.x) sunX.set(sunX.goal); sunX.step(dt);
+    this.gel.dawn = { x: sunX.x, y: r.floor + 5, w: r.w * (this.phone ? .95 : .62), h: r.h * (this.phone ? 1.2 : 1.1), on: Math.max(0, sun.x) };
   }
   draw() {
     const { ball, bed, show, gel, room: r } = this; ball.draw(); show.draw(); gel.sky = [r.x, r.floor - r.h, r.w, r.h];

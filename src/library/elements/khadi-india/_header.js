@@ -30,4 +30,5 @@ export const headerCss = css`
 .spool .yarn, .spool .wind { transform: scale(calc(1 - .5 * var(--t))); }
 .spool .hub { transform: rotate(calc(var(--t) * 1080deg)); }
 @container stage (max-width: 749px) { .hdr .logo, .compact .hdr .logo { width: 126px; } .acts { gap: 5px; } .acts .ib { width: 40px; } .acts .btn-haldi { margin: 0; } .hdr-in { padding: 0 14px; } }
+@container stage (max-width: 349px) { .hdr .logo, .compact .hdr .logo { width: 108px; } .acts { gap: 2px; } .hdr-in { gap: 6px; padding: 0 10px; } }
 `;

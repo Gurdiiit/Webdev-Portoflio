@@ -11,7 +11,8 @@ export default {
 .f { display: block; margin-bottom: 4px; } .f b { display: block; margin: 0 0 6px 3px; font-size: 13.5px; font-weight: 600; } .in { position: relative; display: block; --si: 4px; --sr: 12px; --so: 0; --sc: #a3122acc; } .f .field { width: 100%; padding: 0 14px; font-size: 16px; } .in .ic { position: absolute; right: 14px; top: 15px; color: #1f4d36; transform: scale(0) rotate(-30deg); transition: transform .45s cubic-bezier(.3, 1.6, .5, 1); } .is-ok .ic { transform: none; } .f:focus-within .in { --so: 1; } .f:focus-within .sw rect { stroke-dashoffset: -34; } .f .field:focus { box-shadow: inset 0 0 0 1px #10231a40; }
 .f em { display: block; min-height: 21px; padding: 3px 3px 0; color: #a3122a; font-size: 12.5px; font-style: normal; font-weight: 600; opacity: 0; transform: translateY(-5px); transition: opacity .2s, transform .35s cubic-bezier(.3, 1.4, .5, 1); } .is-bad em { opacity: 1; transform: none; } .is-bad .field, .is-bad .field:focus { box-shadow: inset 0 0 0 1.5px #a3122a; } .nudge .in { animation: no .38s; } @keyframes no { 25% { transform: translateX(-6px); } 55% { transform: translateX(5px); } 80% { transform: translateX(-2px); } }
 .w .btn { width: 100%; height: 52px; margin-top: 6px; border-radius: 17px; } .w .btn b { font-weight: 700; }
-@container stage (max-width: 420px) { .w { padding: 18px 18px 18px; } .w h4 { font-size: 24px; } }`,
+@container stage (max-width: 420px) { .w { padding: 18px 18px 18px; } .w h4 { font-size: 24px; } }
+@container stage (max-width: 349px) { .two { gap: 9px; } .f .field { padding: 0 10px; } .in .ic { right: 7px; } }`,
   html: html`<form class="w" novalidate><h4 class="hf">Where should it go?</h4>${FIELD('name', 'Full name')}<div class="two">${FIELD('phone', 'Phone', 'inputmode="tel"')}${FIELD('pin', 'Pincode', 'inputmode="numeric" maxlength="7"')}</div><button class="btn btn-green">${sw}<b>Save the address</b></button></form>`,
   start(c) {
     const f = fields(c, '.w', {

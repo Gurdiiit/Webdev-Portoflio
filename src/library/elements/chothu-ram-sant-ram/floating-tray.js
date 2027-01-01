@@ -19,7 +19,7 @@ export default {
     const flip = (b, s) => { const on = b.getAttribute('aria-pressed') !== 'true'; b.setAttribute('aria-pressed', on); count(s, on ? 1 : -1); };
     c.pass('.page', null, c.narrow ? 360 : 300);
     c.press('[data-add]', (b) => flip(b, '[data-count]')); c.press('[data-compare]', (b) => flip(b, '[data-compared]'));
-    c.press('[data-tray]', () => c.note('Opens the enquiry')); c.press('[data-compare-all]', () => c.note('Opens the compare view')); c.press('[data-menu]', () => c.note('Opens the menu'));
+    c.press('[data-tray]', () => c.note('Opens the enquiry')); c.press('[data-compare-all]', () => c.note('Opens the compare view')); 
     c.demo(async (d) => { await d.tap('.two [data-add]'); await d.wait(420); await d.tap('[data-compare]'); await d.wait(500); await d.over('.wa', 900); });
   },
 };

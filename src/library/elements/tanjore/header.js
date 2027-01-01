@@ -13,6 +13,6 @@ export default {
     const page = c.pass('.page', (y) => slab.style.setProperty('--p', Math.min(1, y / 110).toFixed(3)));
     c.press('.mark', () => page.to(0));
     c.press('[data-shop]', () => page.to(560));
-    c.press('[data-menu]', () => c.note('Opens the menu'));
+    
   },
 };

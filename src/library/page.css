@@ -207,6 +207,15 @@
     .lb-browse .lb-index { display: grid; grid-template-columns: 1fr 1fr; grid-auto-flow: column; grid-template-rows: repeat(var(--rows), auto); column-gap: 36px; }
   }
 
+  /* a small computer, or a tablet on its side: from three frames on, the words go above them, so
+     that no frame is narrower than a phone */
+  @media (min-width: 1000px) and (max-width: 1279px) {
+    .lb-job:has(> :is([data-n='3'], [data-n='5'])) { grid-template-columns: minmax(0, 1fr) auto; row-gap: 20px; }
+    .lb-job:has(> :is([data-n='3'], [data-n='5'])) > .lb-row { grid-column: 1 / -1; grid-row: 2; }
+    .lb-job:has(> :is([data-n='3'], [data-n='5'])) .lb-words { position: relative; top: 0; }
+    .lb-job--cards > .lb-row[data-n='4'] { grid-template-columns: 1fr 1fr; }
+  }
+
   /* ---------- arriving, and being pointed at ---------- */
   .is-below { opacity: 0; }
   .is-in { animation: lb-arrive 0.45s var(--lb-out) var(--after, 0ms) both; }

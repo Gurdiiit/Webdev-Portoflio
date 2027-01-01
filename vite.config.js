@@ -66,7 +66,9 @@ export default defineConfig(({ mode }) => ({
     chunkSizeWarningLimit: 900,
     rollupOptions: {
       // khadi.html is the Khadi India hero as its own page; the Khadi mini site frames it
-      input: { main: 'index.html', khadi: 'khadi.html', lost: '404.html', elements: 'elements/index.html', ...Object.fromEntries(V2.map((n) => [n, `v2/${n}/index.html`])) },
+      input: { main: 'index.html', khadi: 'khadi.html', lost: '404.html', elements: 'elements/index.html', ...Object.fromEntries(V2.map((n) => [n, `v2/${n}/index.html`])),
+        // the Elements page in each look (src/library/looks)
+        ...Object.fromEntries(V2.filter((n) => existsSync(`v2/${n}/elements/index.html`)).map((n) => [`${n}-elements`, `v2/${n}/elements/index.html`])) },
     },
   },
 }));

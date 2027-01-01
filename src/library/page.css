@@ -84,6 +84,9 @@
   .lb-job--band .lb-row { display: grid; gap: 8px; overflow: visible; }
   .lb-job--band .lb-piece { flex: none; }
   .lb-job--band .lb-note { bottom: 10px; }
+  /* in its group, like any other */
+  .lb-group .lb-job--band { margin-top: 52px; flex-direction: column; }
+  .lb-group .lb-job--band .lb-words { padding: 0 2px 16px; }
 
   /* ---------- tabs and chips ---------- */
   .lb-tabs, .lb-stores { display: flex; flex-wrap: wrap; gap: 7px; }
@@ -106,6 +109,8 @@
 
   /* ---------- the tray ---------- */
   .lb-tray { position: fixed; z-index: 40; left: 12px; right: 130px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); color: var(--lb-ink); font: 400 var(--lb-t-read)/1.4 var(--lb-sans); }
+  .lb-tray { transition: opacity 0.2s, transform 0.5s var(--lb-out), visibility 0s; }
+  .lb-tray.is-done { opacity: 0; transform: translateY(28px); visibility: hidden; transition: opacity 0.16s, transform 0.25s, visibility 0s 0.25s; }
   .lb-bar { position: relative; display: flex; align-items: center; height: 52px; padding: 0 6px 0 20px; border-radius: var(--lb-r-tray); background: var(--lb-raised); box-shadow: 0 0 0 1px var(--lb-line), 0 14px 34px -10px rgba(0, 0, 0, 0.7); }
   .lb-where { flex: 1; display: flex; align-items: center; gap: 6px; min-width: 0; height: 100%; font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
   .lb-where span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -114,7 +119,7 @@
   .lb-seek { flex: none; display: grid !important; place-items: center; width: 40px; height: 40px; border-radius: 50%; transition: background-color 0.2s, transform 0.4s var(--lb-spring); }
   .lb-seek:hover { background: var(--lb-line); }
   .lb-seek:active { transform: scale(0.88); }
-  .lb-way { position: absolute; left: 22px; right: 22px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--lb-light) 22%, #fff 50%, var(--lb-light) 78%, transparent); transform: scaleX(0); pointer-events: none; }
+  .lb-way { position: absolute; left: 22px; right: 22px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--lb-light) 22%, #fff 50%, var(--lb-light) 78%, transparent); transform: scaleX(var(--p, 0)); pointer-events: none; }
   .lb-panel { position: absolute; left: 0; bottom: 62px; width: calc(100vw - 24px); max-height: calc(100svh - 150px); padding: 10px; overflow: auto; overscroll-behavior: contain; border-radius: var(--lb-r-tray); background: var(--lb-raised); box-shadow: 0 0 0 1px var(--lb-line), 0 30px 70px -10px rgba(0, 0, 0, 0.8); transform-origin: 30% 100%; }
   .lb-search { position: relative; display: flex; align-items: center; }
   .lb-search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
@@ -157,6 +162,7 @@
     .lb-job--band .lb-row { grid-template-columns: repeat(5, 1fr); gap: 10px; }
     .lb-job--band .lb-row[data-n='1'] { grid-template-columns: 1fr; }
     .lb-job--band .lb-words { padding-top: 20px; }
+    .lb-group .lb-job--band { margin-top: 64px; } .lb-group .lb-job--band .lb-words { padding: 2px 2px 0; }
     .lb-group { padding-top: clamp(110px, 10vw, 160px); }
     .lb-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 32px; padding-top: 30px; }
     .lb-line { margin: 0 0 0.35em; }

@@ -122,7 +122,9 @@ function edges(jobs) {
 }
 
 /* ---------- the page ---------- */
-export function elementsPage(page = document.querySelector('[data-elements]')) {
+// A look listens in with `onOnly(store)`, when one project is picked ('' for all), and with
+// `onHere(group)`, when another group is being read.
+export function elementsPage({ page = document.querySelector('[data-elements]'), onOnly = () => {}, onHere = () => {} } = {}) {
   if (!page) return;
   const jobs = [...page.querySelectorAll('.lb-job')], groups = [...page.querySelectorAll('.lb-group')], pieces = [...page.querySelectorAll('.lb-piece')];
   const tray = document.querySelector('[data-tray]'), panel = tray.querySelector('[data-panel]'), field = tray.querySelector('input');
@@ -157,6 +159,7 @@ export function elementsPage(page = document.querySelector('[data-elements]')) {
       if (!calm.matches) page.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
     }
     look();
+    onOnly(store);
   }
   const groupOf = (job) => job.closest('.lb-group')?.id ?? 'buttons';
 
@@ -272,9 +275,11 @@ export function elementsPage(page = document.querySelector('[data-elements]')) {
   });
 
   /* where on the page we are: the group's name in the tray, and the line of light that grows */
+  const last = page.querySelector('.lb-end'); // a look's own end: the tray has nothing left to say there
   let due = false, name = '';
   function look() {
     due = false;
+    if (last) tray.classList.toggle('is-done', !isOpen() && last.getBoundingClientRect().top < innerHeight * 0.55);
     const line = innerHeight * 0.42;
     let here = null;
     for (const g of groups) if (!g.hidden && g.getBoundingClientRect().top < line) here = g;
@@ -284,9 +289,11 @@ export function elementsPage(page = document.querySelector('[data-elements]')) {
       now.textContent = text;
       if (!calm.matches && here) now.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.9,.3,1)' });
       for (const a of document.querySelectorAll('a[data-go]')) a.classList.toggle('is-here', here !== null && a.dataset.go === here.id);
+      for (const g of groups) g.classList.toggle('is-here', g === here);
+      onHere(here?.id ?? '');
     }
     const far = document.documentElement.scrollHeight - innerHeight;
-    way.style.transform = `scaleX(${far > 0 ? Math.min(1, scrollY / far).toFixed(4) : 0})`;
+    way.style.setProperty('--p', far > 0 ? Math.min(1, scrollY / far).toFixed(4) : 0);
   }
   addEventListener('scroll', () => { if (!due) { due = true; requestAnimationFrame(look); } }, { passive: true });
   look();

@@ -1,0 +1,20 @@
+{
+  "main-button/shiva-opticals": [0.5, 0.5, 0.95],
+  "main-button/chothu-ram-sant-ram": [0.5, 0.5, 0.8],
+  "day-night/shiva-opticals": [0.92, 0.14, 0.3],
+  "brand-row/shiva-opticals": [0.44, 0.5, 1],
+  "quantity/shiva-opticals": [0.654, 0.5, 0.66],
+  "quantity/woodizm-studio": [0.533, 0.53, 0.6],
+  "header/khadi-india": [0.125, 0.1, 0.34],
+  "header/shiva-opticals": [0.11, 0.12, 0.34],
+  "header/tanjore": [0.12, 0.1, 0.34],
+  "cart-drawer/shiva-opticals": [0.84, 0.34, 0.68],
+  "cart-drawer/woodizm-studio": [0.84, 0.35, 0.69],
+  "offer-code/khadi-india": [0.385, 0.28, 0.55],
+  "sticky-cart/khadi-india": [0.79, 0.8, 0.4],
+  "sticky-cart/shiva-opticals": [0.33, 0.8, 0.4],
+  "back-to-top/khadi-india": [0.5, 0.2, 0.34],
+  "floating-tray/shiva-opticals": [0.365, 0.76, 0.5],
+  "floating-tray/chothu-ram-sant-ram": [0.72, 0.82, 0.4],
+  "one-enquiry/chothu-ram-sant-ram": [0.81, 0.42, 0.8]
+}

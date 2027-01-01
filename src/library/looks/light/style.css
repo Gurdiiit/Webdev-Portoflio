@@ -1,0 +1,75 @@
+/* First light: a room at night with one lamp in it. Whatever can be pressed is a block that
+   stands on its side and goes down into the ground. */
+@import '../common.css';
+@font-face { font-family: 'DL Wide'; src: url('../../../assets/fonts/dl-wide.woff2') format('woff2-variations'); font-weight: 400 700; font-display: block; }
+@font-face { font-family: 'DL Text'; src: url('../../../assets/fonts/dl-text.woff2') format('woff2-variations'); font-weight: 400 600; font-display: swap; }
+:root {
+  --ground: #0b0d12; --raised: #12151d; --raised2: #1a1e29; --edge2: #262c3b; --text: #eef0f8; --soft: #b9c0d6; --quiet: #9aa3bf; --dawn: #ffb27d; --dawn2: #ff7d5c; --lime: #d2ff3a; --under: #05070a;
+  --wide: 'DL Wide', 'DL Text', system-ui, sans-serif; --body: 'DL Text', system-ui, sans-serif;
+  --top: 76px; --side: clamp(18px, 3.2vw, 48px); --edge: var(--side); --r: 10px;
+  --press: cubic-bezier(.3, 1.5, .5, 1); --settle: cubic-bezier(.22, 1.18, .36, 1);
+  --panel-bg: var(--raised); --panel-r: 16px; --talk-side: clamp(18px, 3.2vw, 46px); --talk-foot: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px));
+}
+h1, h2, h3, .lb-title, .lb-name { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em; line-height: 1.03; text-wrap: balance; }
+
+/* ---- a block: the side is the thing itself, the face stands on it */
+.mm-item, .mm-pic > .face, .mm-job .face, .sheet__group > button { border-radius: var(--r); }
+.mm-item { position: relative; display: block; background: #07090d; --lift: 5px; }
+.face { display: block; border-radius: inherit; background: var(--raised2); transform: translateY(calc(var(--lift, 0px) * -1)); transition: transform .34s var(--press), background-color .2s; }
+.mm-item .face { padding: 12px 14px 13px; box-shadow: inset 0 1px 0 #ffffff14; }
+@media (hover: hover) { .mm-item:hover { --lift: 10px; } .mm-item:hover .face { background: #252b3a; } .mm-job:hover .face { transform: translateY(-5px); box-shadow: 0 10px 0 #07090d; } }
+.mm-item:active { --lift: 1px; } .mm-item:active .face { transition-duration: .09s, .1s; }
+.top { transition: transform .5s var(--settle); } .top__link { border-radius: 8px; }
+.mm-pic > .face { overflow: hidden; background: #07090d; } .mm-job { display: block; } .mm-job .face { overflow: hidden; box-shadow: 0 5px 0 #07090d; }
+.sheet__group { margin-top: 12px; } .sheet__group > button { background: #07090d; display: block; --lift: 4px; } .sheet__group > button .face { padding: 15px 16px 16px; font: 560 19px/1.2 var(--wide); letter-spacing: -.015em; } .sheet__group.is-open > button { --lift: 1px; } .sheet__list { padding: 0 16px; }
+
+/* ---- the opening: the name of the page, and the model on the table */
+.lb-open { position: relative; margin: 0 calc(var(--side) * -1); padding-top: var(--top); overflow: clip; }
+.lb-say { position: relative; z-index: 2; display: flex; align-items: flex-end; justify-content: space-between; gap: 20px 40px; padding: clamp(14px, 3svh, 34px) var(--side) 0; }
+.lb-say h1 { font-size: clamp(44px, 6.4vw, 112px); line-height: 1.03; letter-spacing: -.026em; font-weight: 560; } .lb-say h1 .letters { position: absolute; max-width: none; pointer-events: none; } .is-lettered .lb-say h1 { color: transparent; }
+.lb-say p { max-width: 42ch; margin: 0 0 .9em; font-size: clamp(15.5px, 1.18vw, 18px); line-height: 1.5; color: var(--soft); text-wrap: pretty; }
+.room { position: relative; height: clamp(440px, 46vw, 900px); margin-top: clamp(-30px, -1.6vw, -8px); }
+.room__model { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; touch-action: pan-y; -webkit-tap-highlight-color: transparent; } .is-drawn .room__model { opacity: 1; transition: opacity .25s linear; }
+/* the streets' names are painted on the road; these are the links that lie over them */
+.room .lb-index { position: absolute; left: 0; top: 0; width: 0; height: 0; } .room .lb-index li { position: absolute; left: 0; top: 0; } .room .lb-index a { display: block; height: 100%; padding: 0; border-radius: 6px; } .room .lb-index a :is(span, i) { opacity: 0; } .room .lb-index a:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+.sign { position: absolute; left: 0; top: 0; z-index: 2; border-radius: 8px; background: #05070a; --lift: 3px; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s; } .sign.is-on { opacity: 1; }
+.sign .face { padding: 8px 12px 9px; background: #1a1e29; } .sign b { font: 560 15px/1.2 var(--wide); letter-spacing: -.01em; } .sign small { margin-left: 9px; font-size: 13.5px; color: var(--soft); }
+.sign::after { content: ''; position: absolute; left: var(--foot, 50%); top: 100%; width: 1.5px; height: 16px; background: #05070a; }
+/* without the drawing: the list itself */
+.is-flat .room { height: auto; margin-top: 30px; padding: 0 var(--side) 20px; } .is-flat .room :is(canvas, .sign) { display: none; } .is-flat .room .lb-index { position: static; display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 0 36px; width: auto; height: auto; } .is-flat .room .lb-index li { position: static; transform: none !important; width: auto !important; height: auto !important; } .is-flat .room .lb-index a { display: flex; padding: 9px 0; } .is-flat .room .lb-index a :is(span, i) { opacity: 1; }
+
+/* ---- the page */
+.lb, .lb-tray, .lb-said {
+  --lb-ground: var(--ground); --lb-raised: var(--raised2); --lb-high: var(--edge2); --lb-ink: var(--text); --lb-soft: var(--soft); --lb-faint: var(--quiet); --lb-line: #ffffff17; --lb-light: var(--dawn);
+  --lb-r: var(--r); --lb-r-tray: 12px; --lb-r-chip: 8px; --lb-sans: var(--body); --lb-spring: var(--press); --lb-out: var(--settle);
+  --lb-t-head: clamp(44px, 6.4vw, 112px); --lb-t-say: clamp(36px, 5vw, 84px); --lb-t-item: clamp(21px, 1.7vw, 27px); --lb-t-read: 16.5px;
+}
+.lb-stores--page { margin-top: clamp(26px, 3.4vw, 54px); }
+/* the lamp over the group that is being read */
+.lb-group { position: relative; } .lb-head::before { content: none; }
+.lb-group::before { content: ''; position: absolute; z-index: -1; left: calc(var(--side) * -1); right: calc(var(--side) * -1); top: -40px; height: 620px; background: radial-gradient(46% 62% at 22% 34%, #ffb27d2b, #ff7d5c12 48%, transparent 72%); opacity: 0; transition: opacity .7s; pointer-events: none; } .lb-group.is-here::before { opacity: 1; }
+.lb-title { line-height: 1.03; letter-spacing: -.026em; font-weight: 560; } .lb-name { line-height: 1.16; letter-spacing: -.018em; }
+/* a stage is a block on its side as well */
+.lb-piece::before { content: ''; position: absolute; left: 0; top: 0; width: var(--at, 100%); height: calc(var(--h) + 7px); border-radius: var(--lb-r); background: var(--under); } .is-narrow.lb-piece::before { height: calc(var(--hp) + 7px); }
+.lb-from { padding-top: 17px; }
+.lb-stage.is-dark::after { box-shadow: inset 0 1px 0 #ffffff24, inset 0 0 0 1px #ffffff12; }
+.is-in .lb-stage { animation: lb-stand .62s var(--press) calc(var(--after, 0ms) + 60ms) backwards; } @keyframes lb-stand { from { transform: translateY(7px); } }
+/* keys: store tabs, filters, the tray */
+.lb-tabs, .lb-stores { gap: 10px 8px; padding-top: 4px; }
+.lb-tabs button, .lb-stores button { height: 36px; background: var(--raised2); box-shadow: inset 0 1px 0 #ffffff14, 0 4px 0 var(--under); transform: translateY(-4px); transition: transform .3s var(--press), box-shadow .3s var(--press), color .2s, background-color .2s; }
+.lb-tabs button:hover, .lb-stores button:hover { background: #252b3a; }
+.lb-tabs button:active, .lb-stores button:active, .lb-tabs button[aria-pressed='true'], .lb-stores button[aria-pressed='true'] { transform: translateY(-1px); box-shadow: inset 0 1px 0 #ffffff3d, 0 1px 0 var(--under); }
+.lb-tabs button[aria-pressed='true'], .lb-stores button[aria-pressed='true'] { background: linear-gradient(#ffc08f, #ff9a6e); color: #2b1208; font-weight: 500; }
+.lb-bar { box-shadow: inset 0 1px 0 #ffffff1a, 0 5px 0 var(--under), 0 18px 34px -12px #000c; } .lb-panel { background: var(--raised); box-shadow: inset 0 1px 0 #ffffff14, 0 7px 0 var(--under), 0 30px 70px -10px #000c; bottom: 70px; border-radius: 16px; }
+.lb-search input { border-radius: 10px; } .lb-seek { border-radius: 8px; } .lb-found a { border-radius: 10px; } .lb-way { background: linear-gradient(90deg, transparent, var(--dawn) 22%, #ffe3cd 50%, var(--dawn) 78%, transparent); }
+.lb-new { background: #ffb27d26; }
+
+/* ---- the end: the lamp goes out and the sky begins */
+.lb-end { position: relative; margin: clamp(80px, 9vw, 140px) calc(var(--side) * -1) 0; padding: clamp(110px, 13vw, 210px) var(--side) clamp(90px, 9vw, 150px); text-align: center; background: linear-gradient(#0b0d12, #171828 34%, #33263f 64%, #7c4152 88%, #a4574d); } .lb-end__go { justify-content: center; } .lb-end .dock { width: min(300px, 54vw); height: 62px; border-radius: 12px; } .lb-end .see { color: #ffe9de; }
+.foot { background: #a4574d; color: #ffe1d3; } .foot a:hover { color: #fff; }
+
+@media (max-width: 860px) {
+  :root { --top: 60px; }
+  .lb-say { display: block; padding-top: 2.6svh; } .lb-say h1 { font-size: clamp(44px, 15.4vw, 72px); } .lb-say p { margin: 16px 0 0; max-width: 36ch; }
+  .room { height: calc(100vw * 2.3); margin-top: 6px; }
+}

@@ -2,8 +2,12 @@
 // Each stands in a shadow root, so a store's own stylesheet can be used as it is and never
 // touches the page or its neighbours.
 import base from './stage.css?inline';
-import { Spring } from '../spring.js';
+import { Spring, SPRINGS } from '../spring.js';
 import { takeTurns } from './turns.js';
+
+// The page round an element may have a hand of its own (spring.js, `feel`). What stands on a
+// stage belongs to a store and moves the way it does there, so the plain springs are kept here.
+const OWN = { ...SPRINGS };
 
 const files = import.meta.glob(['./elements/*/*.js', '!./elements/*/_*.js'], { import: 'default' });
 export const known = (key) => `./elements/${key}.js` in files;
@@ -121,7 +125,7 @@ function context(act, host, root) {
     // c.glide('land', 0, 1, (x) => ...): from one number to another on one of the site's springs.
     // What it returns stops it, and says how far it got.
     glide(kind, from, to, set, done) {
-      const s = new Spring(kind, from);
+      const s = new Spring(OWN[kind] ?? kind, from);
       const end = c.frame((dt) => { s.step(dt, to); set(s.x); if (s.still) { end(); done?.(); } });
       set(from);
       return () => { end(); return s.x; };

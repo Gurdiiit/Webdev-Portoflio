@@ -7,7 +7,7 @@ const BLOCKS = {
   home: '.stage, .open > *',
   about: '.roof__say > *, .lobby__room, .board > *, .board',
   elements: '.lb-say > *, .room, .lb-stores--page',
-  contact: '.tk-intro > *, .tk-scene, .tk-say, .tk-form > *',
+  contact: '.tk-intro > *, .tk-watch > .tk-scene, .tk-group > *, .tk-page__side > *, .tk-dock',
 };
 if (handed) {
   const list = [...document.querySelectorAll(BLOCKS[page])];

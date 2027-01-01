@@ -62,7 +62,7 @@ export function enter(id, href, { from = null, talk, dawn, street = false } = {}
 /** The blocks of a page come up out of the ground in a wave, the ones next to the press first. at: where on the screen that was. */
 export function rise(list, at = [0, 0]) {
   for (const el of list) {
-    const b = el.getBoundingClientRect(); if (b.top > innerHeight * 1.2) continue;
+    const b = el.getBoundingClientRect(); if (b.top > innerHeight * 1.2) { el.style.opacity = ''; continue; } // nobody sees it: it stands
     const far = Math.hypot(Math.max(b.left - at[0], 0, at[0] - b.right), Math.max(b.top - at[1], 0, at[1] - b.bottom));
     const s = new Spring(0, { response: 0.5, damp: 0.66 }, (t) => { el.style.translate = t === 1 ? '' : `0 ${((1 - t) * 34).toFixed(2)}px`; el.style.opacity = t >= 1 ? '' : clamp(t * 2.2).toFixed(3); el.style.transition = t === 1 ? '' : 'none'; });
     s.set(0); after(0.03 + Math.min(0.22, far / 5200), () => s.go(1));
@@ -71,8 +71,8 @@ export function rise(list, at = [0, 0]) {
 
 /** Any other page of this look, or the street again with a shop to step out of. at: the place of the press. */
 export function away(href, { id = '', at = [0, 0], talk, dawn } = {}) {
-  const night = !/\/(work|solutions)\//.test(href); // only those have a sky
-  if (!id) return leave(href, (on) => { root.add('is-sinking'); root.toggle('is-night', night); after(0.17, () => on({ spot: at, sky: dawn?.now, lime: limeNow(talk) })); }, () => root.remove('is-sinking', 'is-night'));
+  const night = !/\/(work|solutions)\//.test(href); // only those have a sky. Under a phone's menu it could not be seen, so there the next page lets it come up
+  if (!id) return leave(href, (on) => { root.add('is-sinking'); root.toggle('is-night', night); after(0.17, () => on({ spot: at, sky: root.contains('is-sheet') ? undefined : dawn?.now, lime: limeNow(talk) })); }, () => root.remove('is-sinking', 'is-night'));
   let c = null;
   leave(href, (on) => { c = cover(id, all()); c.shut(); after(0.44, () => on({ id, sky: dawn?.now, lime: limeNow(talk) })); }, () => { c.door.x.go(1.2); after(0.5, c.remove); });
 }

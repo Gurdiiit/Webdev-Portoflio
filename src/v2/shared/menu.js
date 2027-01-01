@@ -37,9 +37,11 @@ export function menu(top, { onOpen = () => {}, onItem = () => {} } = {}) {
 
   // on a phone: a full screen, three groups that open in place
   const burger = top.querySelector('.burger'), sheet = document.getElementById('sheet'), root = document.documentElement;
+  let leaving = false; // the page behind it is being left: it stays up until something has closed over both
+  const word = (on) => { burger.setAttribute('aria-expanded', on); top.classList.toggle('has-sheet', on); };
   const toggle = (on) => {
-    burger.setAttribute('aria-expanded', on); top.classList.toggle('has-sheet', on); root.classList.toggle('is-sheet', on);
-    clearTimeout(sheet.wait);
+    word(on); root.classList.toggle('is-sheet', on);
+    leaving = false; clearTimeout(sheet.wait);
     if (on) { sheet.hidden = false; void sheet.offsetWidth; sheet.classList.add('is-in'); } else { sheet.classList.remove('is-in'); sheet.wait = setTimeout(() => { sheet.hidden = true; }, 420); }
   };
   burger.addEventListener('click', () => toggle(burger.getAttribute('aria-expanded') !== 'true'));
@@ -49,8 +51,12 @@ export function menu(top, { onOpen = () => {}, onItem = () => {} } = {}) {
     const was = g.classList.contains('is-open');
     for (const o of groups) { const on = o === g && !was; o.classList.toggle('is-open', on); o.querySelector('button').setAttribute('aria-expanded', on); }
   });
-  sheet.addEventListener('click', (e) => { if (e.target.closest('a')) toggle(false); });
-  return { set, get open() { return open; }, close: () => { set(null); toggle(false); } };
+  sheet.addEventListener('click', (e) => { if (e.target.closest('a') && !leaving) toggle(false); });
+  return {
+    set, get open() { return open; }, close: () => { set(null); toggle(false); },
+    /** a link in one of the two was pressed and leads to another page: the phone's sheet goes with the page it lies on, so nobody sees that again */
+    leave: () => { if (sheet.hidden) return set(null); leaving = true; word(false); },
+  };
 }
 
 // "It's daybreak in Lisbon, 07:47." Always true, and left out when it can't be.

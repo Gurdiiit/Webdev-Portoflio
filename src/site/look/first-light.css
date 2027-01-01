@@ -27,5 +27,5 @@
 
 /* ---- from one page to the next: it sinks into the ground, and the next one comes up out of it (src/browse/shutters/go.js) */
 .crossing { --ground: #0b0d12; --steel: #343a4c; --wide: 'Mona Wide', 'DL Wide', system-ui, sans-serif; }
-.is-sinking :is(main, .foot, .foot__who) { opacity: 0; translate: 0 14px; transition: opacity .16s ease-in, translate .16s ease-in; } .is-night .sky { opacity: 0; transition: opacity .16s ease-in; }
+.is-sinking :is(main, .foot, .foot__who, .sheet__in) { opacity: 0; translate: 0 14px; transition: opacity .16s ease-in, translate .16s ease-in; } .is-night .sky { opacity: 0; transition: opacity .16s ease-in; }
 @media (max-width: 860px) { :root { --top: 60px; } }

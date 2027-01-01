@@ -75,8 +75,9 @@ h1 + .read, h2 + .read { margin-top: 18px; }
 /* The wall stays for as long as there are words. When the last block has come up under it, it
    lets go and the two leave together. */
 .sides { position: relative; isolation: isolate; padding-top: var(--nav); }
-:root { --high: 44svh; }
-@media (max-height: 640px) { :root { --high: 36svh; } }
+/* As high as leaves the heading and its paragraph on the first screen, and the lime button free under them. */
+:root { --high: clamp(30svh, 100svh - 420px, 44svh); }
+@media (max-width: 599px) { :root { --t-head: clamp(28px, 8.5vw, 36px); } }
 .wall { top: var(--nav); height: var(--high); }
 .wall::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--nav); background: var(--ground); } /* nothing shows between it and the header */
 .wall::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 26px; background: linear-gradient(var(--ground), transparent); pointer-events: none; }

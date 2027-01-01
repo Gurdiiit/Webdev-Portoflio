@@ -30,7 +30,8 @@ export function leave(href, close, open = () => {}) {
     after(8, () => { if (gone === mine) back(); });
   });
 }
-function back() { const g = gone; gone = null; if (g) g.open(); }
+/** the visitor is on this page after all: whatever was put up for leaving it goes too, here and in src/site/ways.js ('stays') */
+function back() { const g = gone; gone = null; if (g) g.open(); dispatchEvent(new Event('stays')); }
 addEventListener('pageshow', (e) => { if (e.persisted) back(); });
 
 const warmed = new Set();

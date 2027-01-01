@@ -6,6 +6,8 @@
 (function () {
   // a page change that the browser cuts short is no fault: nothing of it goes to the console
   ['pageswap', 'pagereveal'].forEach(function (when) { addEventListener(when, function (e) { var t = e.viewTransition; if (t) [t.ready, t.finished, t.updateCallbackDone].forEach(function (p) { if (p) p.catch(function () {}); }); }); });
+  // Chrome gives one of these promises to nobody: a page that it has revealed without the change still hears that the change was cut short
+  addEventListener('unhandledrejection', function (e) { if (/ViewTransition|Transition was/.test(e.reason && e.reason.message)) e.preventDefault(); });
   var root = document.documentElement, me = document.currentScript, it = null, how = (performance.getEntriesByType('navigation')[0] || {}).type;
   try { it = JSON.parse(sessionStorage.getItem('carry')); sessionStorage.removeItem('carry'); } catch (e) { /* a private window */ }
   if (!it || it.look !== root.dataset.look || it.to !== location.href || how === 'reload' || how === 'back_forward' || Date.now() - it.at > 9000) return;

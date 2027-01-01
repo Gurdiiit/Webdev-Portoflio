@@ -24,6 +24,7 @@ function walk(from = 'home') {
 function wrong([path, contact]) {
   const out = [], root = document.documentElement, seen = (e) => { if (!e) return 0; let o = 1; for (let n = e; n && n !== document; n = n.parentElement) { const s = getComputedStyle(n); if (s.visibility === 'hidden' || s.display === 'none') return 0; o *= +s.opacity; } const r = e.getBoundingClientRect(); return r.width && r.height ? o : 0; };
   if (location.pathname !== path) out.push(`it is ${location.pathname}`);
+  if (!performance.getEntriesByType('paint').length) out.push('not drawn yet'); // what covers it while it arrives comes with its first picture
   if (/is-leaving|is-sheet|is-sinking/.test(root.className)) out.push(`still "${root.className}"`);
   if (scrollY > 4 && !location.hash) out.push(`stands at ${Math.round(scrollY)} px`);
   const h1 = document.querySelector('main h1'), lit = h1?.querySelector('canvas') || root.querySelector('.letters'); if (!h1) out.push('no headline'); else if (seen(h1) < .9 && !(lit && seen(lit) > .9)) out.push(`headline at ${seen(h1).toFixed(2)}`);

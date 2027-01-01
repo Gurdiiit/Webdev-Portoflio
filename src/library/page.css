@@ -120,7 +120,8 @@
   .lb-seek:hover { background: var(--lb-line); }
   .lb-seek:active { transform: scale(0.88); }
   .lb-way { position: absolute; left: 22px; right: 22px; top: -1px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, transparent, var(--lb-light) 22%, #fff 50%, var(--lb-light) 78%, transparent); transform: scaleX(var(--p, 0)); pointer-events: none; }
-  .lb-panel { position: absolute; left: 0; bottom: 62px; width: calc(100vw - 24px); max-height: calc(100svh - 150px); padding: 10px; overflow: auto; overscroll-behavior: contain; border-radius: var(--lb-r-tray); background: var(--lb-raised); box-shadow: 0 0 0 1px var(--lb-line), 0 30px 70px -10px rgba(0, 0, 0, 0.8); transform-origin: 30% 100%; }
+  .lb-panel { position: absolute; left: 0; bottom: 62px; width: calc(100vw - 24px); max-height: calc(100svh - 134px); padding: 10px; overflow: auto; overscroll-behavior: contain; border-radius: var(--lb-r-tray); background: var(--lb-raised); box-shadow: 0 0 0 1px var(--lb-line), 0 30px 70px -10px rgba(0, 0, 0, 0.8); transform-origin: 30% 100%; }
+  @media (max-width: 999px) { .lb-panel::after { content: ''; position: sticky; z-index: 2; bottom: -10px; display: block; height: 52px; margin: -14px -10px -10px; background: inherit; -webkit-mask: linear-gradient(transparent, #000 88%); mask: linear-gradient(transparent, #000 88%); pointer-events: none; } } /* there is more below */
   .lb-search { position: relative; display: flex; align-items: center; }
   .lb-search label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .lb-search > svg { position: absolute; left: 15px; color: var(--lb-faint); pointer-events: none; }

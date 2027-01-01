@@ -6,7 +6,7 @@ import { PROJECTS, project } from './projects.js';
 // The page's own words, in one place.
 export const WORDS = {
   title: 'Press anything.',
-  line: 'Menus, carts, filters and buttons from our projects, all working. Each one says what it does for the customer.',
+  line: 'Menus, carts, filters and dashboards from our projects, all working. Each one says what it does for your customers or your team.',
   all: 'All projects',
   find: 'Find an element',
   search: 'Search',

@@ -400,7 +400,7 @@ export const ELEMENTS = [
     also: 'dashboard, headline, summary, goal, greeting, kpi, clinic, restaurant, wholesaler, agency',
     more: [
       'The sun is the week’s goal. Its height, its figure and the warmth of the sky are one number.',
-      'Each trade is five short lines in a file, so a new one takes minutes and no design.',
+      'Each trade is a few lines of text in one file, so a new one needs no design.',
     ],
     in: ['daybreak-dashboard'],
   },
@@ -430,7 +430,7 @@ export const ELEMENTS = [
     also: 'dashboard, treemap, heat map, chart, analytics, stock, inventory, report',
     more: [
       'The tiles are worked out for the room there is, each one as close to a square as it can be.',
-      'When a reason opens, the map gets narrower and all ten find a new place.',
+      'When a reason opens, the map makes room and all ten find a new place.',
     ],
     in: ['daybreak-dashboard'],
   },
@@ -438,7 +438,7 @@ export const ELEMENTS = [
     id: 'one-filter', group: 'team', name: 'One filter for every chart', lay: 'wide', tall: [640, 420],
     does: 'Pick a product and the total, the share, the channels and the days all follow.',
     also: 'dashboard, chart, graph, ring, bars, analytics, report, segment',
-    more: ['Every figure is added up from one small table. Press twice quickly and the charts turn round from where they are.'],
+    more: ['The total, the share and the channels all come from one small table. Press twice quickly and the charts turn round from where they are.'],
     in: ['daybreak-dashboard'],
   },
   {

@@ -69,7 +69,7 @@ h1, h2, h3, .lb-title, .lb-name { font-family: var(--wide); font-weight: 640; le
 @media (max-width: 860px) {
   :root { --top: 58px; --side: clamp(14px, 4.1vw, 18px); --r: 24px; }
   /* the headline takes what the line, the keys and the lime button leave of the first screen */
-  .space { --high: clamp(78px, calc((100svh - 440px) / 2.66), 40vw); height: calc(var(--high) * 2.66 + 9px); } .lb-end .space { height: 74vw; }
+  .space { --high: clamp(74px, calc((100svh - 440px) / 2.66), 40vw); height: calc(var(--high) * 2.66 + 9px); } .lb-end .space { height: 74vw; }
   .lb-open__line { margin-top: 14px !important; font-size: 15.5px !important; line-height: 1.42; } .lb-open .lb-index { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 16px; } .lb-open .lb-index li { flex: 1 1 auto; } .lb-open .lb-index__find { display: none; } .lb-open .lb-index :is(a, button) { justify-content: center; height: 46px; padding: 0 clamp(11px, 3.5vw, 16px); border-radius: 23px; font-size: clamp(13px, 3.75vw, 16px); letter-spacing: -.035em; } .lb-open .lb-index :is(a, button) i { display: none; }
   .tile { padding: 6px; } .tile img { height: 100%; border-radius: 18px; } .tile :is(b, small) { display: none; }
   .lb-group { --out: 6px; --pad: 12px; padding: 40px var(--pad) 26px; border-radius: 34px; margin-top: 8px; } .lb-head { padding-left: 8px; } .lb-words { padding-left: 8px; } .lb-tabs { padding-left: 2px; }

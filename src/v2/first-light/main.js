@@ -35,7 +35,15 @@ const firstTiles = $$('.job__pic img').slice(0, phone ? 3 : 4); let ripe = false
 let story = null, city = null, letters = null;
 const talk = createTalk(), mark = headerLogo($('.logo'), 'breaking-line', { still: FILM });
 
-try { city = new City(canvas, { phone, size: phone ? '-s' : '' }); } catch { root.classList.add('is-still'); }
+try { city = new City(canvas, { phone, size: phone ? '-s' : '' }); } catch { still(); }
+// A device that can't draw in 3D gets the same page with pictures: the sleeping city, the nine models, the morning street.
+function still() {
+  root.classList.add('is-still'); const scene = $('[data-scene]'), model = (id) => $(`.mm-models [data-pic="${id}"]`).src;
+  $$('.solve__col').forEach((col) => {
+    const cards = $$('.ask', col), i = Object.assign(new Image(720, 536), { src: model(cards[0].dataset.need), alt: '', className: 'solve__model' }); scene.append(i);
+    const show = (c) => { cards.forEach((o) => o.classList.toggle('is-lit', o === c)); i.src = model(c.dataset.need); }; show(cards[0]); cards.forEach((c) => { c.addEventListener('pointerenter', () => show(c)); c.addEventListener('focus', () => show(c)); });
+  });
+}
 
 // ---------------------------------------------------------------- what the scroll has reached
 // Nine steps: rest, six stops, morning, above. The first comes at a touch of the wheel; the last leaves

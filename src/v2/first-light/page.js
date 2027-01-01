@@ -5,7 +5,7 @@ import { header, work, solutions, ending, footer, talk } from '../shared/blocks.
 const logo = readFileSync('src/v2/shared/brand/light-logo.svg', 'utf8');
 const { title, small } = OPENING.light;
 
-export default () => `${header({ mark: logo, name: '' })}
+export default () => `${header({ mark: logo, name: '', models: (id) => `/src/v2/city/models/${id}.webp` })}
 <main>
 <section class="hero" id="top" data-hero>
   <div class="stage">

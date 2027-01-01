@@ -384,6 +384,16 @@ export const ELEMENTS = [
     in: ['woodizm-studio', 'shiva-opticals'],
   },
   {
+    id: 'pincode', group: 'buying', name: 'Delivery by pincode', lay: 'cards', tall: [440, 450],
+    does: 'Answers “does it come to me?” on the product page, before anyone has to ask.',
+    also: 'pincode, postcode, delivery check, cash on delivery, returns, assurances, shipping',
+    more: [
+      'Takes six digits and nothing else, so a typing slip is caught before the order is placed.',
+      'Cash on delivery and returns stand right under it: the two questions that come next.',
+    ],
+    added: '2027-01-01', in: ['khadi-india'],
+  },
+  {
     id: 'free-delivery', group: 'buying', name: 'Free delivery bar', lay: 'cards', tall: [280, 280],
     does: 'Shows how much more makes delivery free.',
     also: 'shipping, progress, threshold, upsell',

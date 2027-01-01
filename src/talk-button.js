@@ -28,6 +28,9 @@
 //                     something round the page was showing there (a light, a disc, a drop);
 //                     with turn: true it begins edge-on, as a disc half way over
 //   talk.update();    the page was laid out anew
+//   const on = talk.keep(); … on();   the page under it is swapped for another one, and the window
+//                     jumps to the top of that: between the two calls it stays where it was on the
+//                     glass, and then it goes on from there
 //   talk.hold('away');  something else needs the screen (a form, another lime thing). 'corner'
 //                     keeps it in the corner whatever is under it (a layer over the page), and
 //                     '' lets it be. 'away' wins over 'corner', and 'above' (in the corner of a
@@ -390,6 +393,11 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
       shown = true;
       el.classList.add('is-in');
       appear(out);
+    },
+    keep() {
+      if (!shown || !goal) return update;
+      const from = now();
+      return () => { shown = false; update(); shown = true; const place = where(); if (place !== 'away') speak(place); go(place, { from }); };
     },
     hop({ word, href: to = '' } = {}) {
       if (!shown || at === 'away' || pressed) return;

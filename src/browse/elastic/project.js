@@ -122,7 +122,7 @@ function draw(a) {
   off.push(onWidth(() => { fit(); fitNext(); talk.update(); }));
   return () => { off.forEach((f) => f()); stands.forEach((s) => s.destroy()); };
 }
-const P = pages('elastic', draw);
+const P = pages('elastic', draw, undefined, talk);
 if (handed?.lime) talk.enter(handed.lime); else after(1.35, () => talk.enter());
 // back to Work means back to the word of this project
 onLinks((a) => { const it = ours(a); return it && it.page !== 'project' ? it : null; }, (it, e, a) => go(it, a, { id: it.page === 'work' ? P.at : '', talk }));

@@ -1,5 +1,5 @@
 // Five files and one screen. Press a file, or drag it over, and the screen counts it.
-const FILES = [['Amazon', 10.2, 14, 10, -9], ['Flipkart', 7.4, 122, 20, 7], ['Own store', 5.8, 226, 6, -4], ['Blinkit', 4.3, 40, 74, 8], ['Meesho', 3.1, 196, 82, -7]];
+const FILES = [['Marketplaces', 10.2, 14, 10, -9], ['Website', 7.4, 122, 20, 7], ['Stores', 5.8, 226, 6, -4], ['Delivery apps', 4.3, 40, 74, 8], ['Trade', 3.1, 196, 82, -7]];
 const list = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} and ${a[a.length - 1]}`);
 
 export default {
@@ -13,7 +13,7 @@ export default {
     c.$$('.db-file').forEach((f, i) => c.p(f, { x: FILES[i][2], y: FILES[i][3] * (c.h / 225) + 12, r: FILES[i][4], s: 1.08 }));
     const words = () => {
       const out = FILES.map((f) => f[0]).filter((_, i) => !m.in.includes(i));
-      return !m.in.length ? 'Waiting for five files.' : out.length ? `${m.in.length} of 5 are in. ${list(out)} ${out.length > 1 ? 'are' : 'is'} missing.` : 'Up 12% on last month. Blinkit explains most of it.';
+      return !m.in.length ? 'Waiting for five files.' : out.length ? `${m.in.length} of 5 are in. Still to come: ${list(out)}.` : 'Up 12% on last month. Delivery apps explain most of it.';
     };
     const paint = () => { c.say('.db-say', words()); c.say('.db-sum', `₹${m.sum.toFixed(1)} L`); c.$('.db-screen').classList.toggle('is-full', m.in.length === 5); };
     c.paint = paint;

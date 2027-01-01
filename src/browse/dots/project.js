@@ -8,7 +8,7 @@ import { letters, make, esc, $, $$, watch, onWidth, isPhone, touch } from '../ki
 import { shell, ours } from '../shell.js';
 import { onLinks, handed } from '../carry.js';
 import { PAGE as T, BACK, SIDES } from '../project/words.js';
-import { pages, behind, dashboard, rest, aside } from '../project/core.js';
+import { pages, behind, dashboard, rest } from '../project/core.js';
 import { stand } from '../project/stand.js';
 import { wall, PAGE } from './wall.js';
 import { plate } from './plate.js';
@@ -141,7 +141,7 @@ function draw(a, how) {
   off.push(onWidth(() => { fit(); fitNext(); was = -1; onScroll(); talk.update(); }));
   return () => { off.forEach((f) => f()); made.forEach((p) => p.destroy()); site.destroy(); for (const o of [G, N, X]) o?.drop(); emptyPool(); };
 }
-const P = pages('dots', draw, landing ? 'landed' : '');
+const P = pages('dots', draw, landing ? 'landed' : '', talk);
 if (handed?.lime) talk.enter(handed.lime); else after(1.3, () => talk.enter());
 onLinks((a) => { const it = ours(a); return it && it.page !== 'project' ? it : null; }, (it, e, a) => go(it, a, e, { id: it.page === 'work' ? P.at : '', talk }));
 window.__project = { P, talk };

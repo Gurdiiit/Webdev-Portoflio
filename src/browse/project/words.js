@@ -11,13 +11,13 @@
 // REST: what is in it besides, in words.
 export const PAGE = {
   hint: 'Its first screen, working. Press anything.', hintFilm: 'Its first screen. Press the buttons further down.',
-  built: 'What we built', also: 'Also in it', and: 'And', behind: 'The work behind it',
+  built: 'What we built', also: 'Also in it', and: 'Plus', behind: 'The work behind it',
   end: 'Want one like this?', next: 'Next project', back: 'All work', enter: 'Go in',
 };
 
 // The number on the back of the first screen (third look): what was behind the work, not a result.
 export const BACK = {
-  'khadi-india': { n: '9', line: 'problems we found by shopping like a customer, each with what to do instead.' },
+  'khadi-india': { n: '9', line: 'problems we found when we shopped for it on a marketplace, each with what to do instead.' },
   'daybreak-dashboard': { n: '60', then: '5', line: 'Weekly reports went from 60 hours to 5.' },
   'shiva-opticals': { n: '46', line: 'checks of our own, and then Shopify’s.' },
   tanjore: { n: '80', line: 'dishes in nine groups. A few letters bring up the right one.' },
@@ -75,7 +75,7 @@ export const MORE = {
     { key: 'kits', zoom: 1.45, name: 'Kits', line: 'Three bottles tied together and bought with one press.', how: 'The set has one price, and the thread ties itself once all three are in.' }],
   'shiva-opticals': [
     { key: 'sticky-cart', name: 'Sticky buy bar', line: 'The frame, its colour code and the price stay at the foot of the page.', how: 'It comes up once the button on the page has gone, and follows a change of colour.' },
-    { key: 'mega-menu', phone: 'phone-menu', name: 'Menu by wearer and brand', line: 'Men, women, nine shapes and the brands people ask for by name.', how: 'Eyeglasses and sunglasses each have lists of their own.' },
+    { key: 'mega-menu', phone: 'phone-menu', name: 'Menu by wearer and brand', line: 'Men, women, eight shapes and the brands people ask for by name.', how: 'Eyeglasses and sunglasses each have lists of their own.' },
     { key: 'day-night', name: 'Day and night looks', line: 'One press turns the whole store dark.', how: 'The other look opens out of the button that was pressed.' },
     { key: 'cart-drawer', name: 'Cart drawer', line: 'Every frame keeps its colour code all the way in.', how: 'Each line has its own count, and the total rolls to the new sum.' }],
   tanjore: [
@@ -96,8 +96,8 @@ export const MORE = {
 export const REST = {
   'khadi-india': ['search', 'wishlist', 'policy pages'],
   'shiva-opticals': ['home testing requests'],
-  tanjore: ['an 80 dish menu, loaded', 'a franchise form'],
-  'chothu-ram-sant-ram': ['compare', 'form consent and policies'],
+  tanjore: ['a franchise form', 'an 80 dish menu, loaded'],
+  'chothu-ram-sant-ram': ['a compare table', 'consent on the enquiry form', 'a privacy notice'],
   'woodizm-studio': ['two looks to choose from', 'search', 'a gifting page'],
 };
 

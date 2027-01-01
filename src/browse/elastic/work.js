@@ -44,7 +44,7 @@ const panes = WORK.map((w, r) => {
     change: (n, swap) => s.through(r, n ? w.built[n - 1].name : w.word, swap),
     onTurn(n, sec, theirs) {
       keys.forEach((k, j) => { const me = j === n; k.classList.toggle('is-on', me); k.classList.toggle('is-theirs', me && theirs); k.setAttribute('aria-pressed', me); if (me) k.style.setProperty('--sec', `${sec}s`); });
-      gain.textContent = n ? w.built[n - 1].gain : `${T.also}: ${w.also.slice(0, isPhone() ? 3 : 5).join(', ').toLowerCase().replace(/whatsapp/g, 'WhatsApp')}.${w.note ? ` ${w.note}` : ''}`;
+      gain.textContent = n ? w.built[n - 1].gain : `${T.also}: ${w.also.slice(0, isPhone() ? 3 : 5).join(', ').toLowerCase().replace(/whatsapp/gi, 'WhatsApp')}.${w.note ? ` ${w.note}` : ''}`;
     },
   });
   keys.forEach((k, n) => k.addEventListener('click', () => p.pick(n)));

@@ -33,7 +33,7 @@ page.innerHTML = `
         <h2><span class="sr">${esc(w.trade)}. </span>${esc(w.line)}</h2>
         <div class="feats" role="group" aria-label="${T.built}">${feats(w).map((f, i) => `<button class="feat" type="button" aria-pressed="${!i}"><span class="feat__in"><b>${esc(f.name)}</b>${f.gain ? `<span>${esc(f.gain)}</span>` : ''}<i></i></span></button>`).join('')}</div>
         <p class="shop__gain" aria-live="off"></p>
-        <p class="shop__also">${T.also}: ${esc(w.also.join(', ').replace(/^(.)|, (.)/g, (m, a, b) => (a ? a.toLowerCase() : `, ${b.toLowerCase()}`)).replace(/whatsapp/g, 'WhatsApp').replace(/^an? /, ''))}.${w.note ? ` ${esc(w.note)}` : ''}</p>
+        <p class="shop__also">${T.also}: ${esc(w.also.join(', ').replace(/^(.)|, (.)/g, (m, a, b) => (a ? a.toLowerCase() : `, ${b.toLowerCase()}`)).replace(/whatsapp/gi, 'WhatsApp').replace(/^an? /, ''))}.${w.note ? ` ${esc(w.note)}` : ''}</p>
         <div class="keys"><a class="key key--main" href="/work/${w.id}/"><span>${T.open}</span></a><a class="key" href="${talkTo({ need: w.need, kind: w.needKind, from: w.id })}"><span>${T.like}</span></a></div>
       </div></div>
     </article>`).join('')}

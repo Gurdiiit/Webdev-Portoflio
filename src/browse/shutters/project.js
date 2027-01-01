@@ -118,14 +118,14 @@ function draw(a, how) {
 
   /** the next shutter comes down over everything, and behind it the street moves on by one shop */
   function leave(p) {
-    const at = all(), c = cover(p.id, at); c.shut(); c.el.style.zIndex = 90;
+    const at = all(), c = cover(p.id, at); c.shut();
     after(0.44, () => { P.go(p.id, at); dawn.set(0); after(0.04, c.remove); });
   }
 
   off.push(onWidth(() => { fit(); fitIn(); fitWay(); talk.update(); }));
   return () => { off.forEach((f) => f()); stands.forEach((s) => s.destroy()); };
 }
-const P = pages('shutters', draw, handed?.rect);
+const P = pages('shutters', draw, handed?.rect, talk);
 if (handed) { dawn.from(handed.sky); const root = document.documentElement.classList; root.add('is-arriving'); after(0.3, () => root.remove('is-arriving')); }
 if (handed?.lime) talk.enter(handed.lime); else after(1.15, () => talk.enter());
 onLinks((a) => { const it = ours(a); return it && it.page !== 'project' ? it : null; }, (it, e) => (it.page === 'work' ? away(`${it.href.split('#')[0]}#${P.at}`, { id: P.at, talk, dawn }) : away(it.href, { at: [e.clientX, e.clientY], talk, dawn })));

@@ -86,7 +86,7 @@ export function nameplate(host, id, hole = null, skin = null) {
   // is cut along the middle of the stroke, so its corners never show outside.
   function see(c, x, y, w, h, sv, sh, o) {
     const ix = sv * 0.94 * (1 - p), iy = sh * 0.94 * (1 - p), s = Math.max((w - 2 * ix) / W, (h - 2 * iy) / full, 0.001), cut = (a) => `${(a / s).toFixed(2)}px`;
-    const r = Math.min(sv * 2.1, w / 3, h / 3), l = c === 'D' ? sv * 0.8 : r, tx = x + (w - W * s) / 2, ty = y + iy;
+    const r = Math.min(sv * 2.1, w / 3, h / 3), l = c === 'D' ? sv * 0.8 : r, tx = x + ix, ty = y + iy; // what does not fit is cut off on the right: words begin on the left
     hole.style.transform = p >= 0.9995 ? 'none' : `translate3d(${tx.toFixed(2)}px,${ty.toFixed(2)}px,0) scale(${s.toFixed(5)})`;
     hole.style.clipPath = `inset(${cut(y + sh / 2 - ty)} ${(W - (x + w - sv / 2 - tx) / s).toFixed(2)}px ${(full - (y + h - sh / 2 - ty) / s).toFixed(2)}px ${cut(x + sv / 2 - tx)} round ${cut(l)} ${cut(r)} ${cut(r)} ${cut(l)})`;
     hole.style.opacity = clamp(o * 2.2 - 0.12).toFixed(3);

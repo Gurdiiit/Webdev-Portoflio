@@ -18,7 +18,9 @@ import tanjoreD from '../sites/films/tanjore.webp';
 
 const films = import.meta.glob('../sites/films/*.mp4', { query: '?url', import: 'default', eager: true });
 const posters = import.meta.glob('../sites/films/*.webp', { query: '?url', import: 'default', eager: true });
-const film = (id) => ({ film: films[`../sites/films/${id}.mp4`], poster: posters[`../sites/films/${id}.webp`] });
+// phones get the same films and pictures 800 wide, at a third of the weight
+const small = import.meta.glob('./films/*', { query: '?url', import: 'default', eager: true }), little = innerWidth < 600;
+const film = (id) => (little ? { film: small[`./films/${id}.mp4`], poster: small[`./films/${id}.webp`] } : { film: films[`../sites/films/${id}.mp4`], poster: posters[`../sites/films/${id}.webp`] });
 
 export const WORK_PAGE = {
   title: 'Find the one closest to yours.',
@@ -72,7 +74,7 @@ export const WORK = [
       { id: 'search', name: 'Search by code', gain: 'Four digits are enough to find the tool.' },
       { id: 'filter', name: 'Filters by spec', gain: 'Seven of them, diameter and grade included.' },
       { id: 'tray', name: 'One enquiry', gain: 'Buyers collect a list and send it once.' }],
-    also: ['Compare', 'WhatsApp button', 'Menu by family and brand', 'Form consent and policies'],
+    also: ['Compare', 'WhatsApp button', 'Menu by family and brand', 'Consent on the enquiry form'],
     tint: '#e2583f', deep: '#1d292f', wide: crsrD, tall: crsrP, ...film('crsr'), need: 'store', needKind: 'new' },
   { id: 'woodizm-studio', key: 'woodizm', at: '36%', trade: 'Home and decor store', word: 'Decor', client: 'Woodizm Studio', kind: 'Store design',
     line: 'The old store’s 27 products came across with their photos and prices.',
@@ -128,7 +130,7 @@ export const SOLUTIONS = [
   { id: 'automation', group: 'tool', name: 'Automation and AI', short: 'Automation', talk: 'automation', pain: 'Someone types the same order into three places.', menu: 'Reports, reminders and data entry, done',
     line: 'An order is typed once and the rest fills itself in. AI writes the draft, a person approves it.',
     gets: ['Sheets, store and stock kept in step', 'Reports and reminders on a schedule', 'AI drafts the reply, a person approves it', 'Photos sorted and matched to products'],
-    proof: [], kinds: [['workflow', 'A workflow'], ['ai', 'An AI assistant']], before: 'Typed thrice', after: 'Automation', tint: '#b78cff' },
+    proof: [], kinds: [['workflow', 'A workflow'], ['ai', 'An AI assistant']], before: 'Typed 3 times', after: 'Automation', tint: '#b78cff' },
   { id: 'seo', group: 'market', name: 'SEO', short: 'SEO', talk: 'SEO', pain: 'People search for what you sell and land on someone else.', menu: 'Get found for what you sell',
     line: 'Titles, pages and product data written for what your customers type into Google.',
     gets: ['A page for each thing people search', 'Titles written for what they type', 'Price and stock shown in the result', 'Old links sent on to the new pages', 'Guides that answer a question'],

@@ -27,6 +27,7 @@
 .say { opacity: 0.34; transition: opacity 0.35s ease-out; }
 .say.is-on, .say:focus-within, .say:hover { opacity: 1; }
 .no-wall .say { opacity: 1; }
+@media (scripting: none) { .say { opacity: 1; } }
 h1 { font-size: var(--t-head); line-height: 1.03; }
 h2 { font-size: var(--t-say); line-height: 1.04; }
 h1 + .read, h2 + .read { margin-top: 18px; }

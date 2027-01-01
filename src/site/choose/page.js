@@ -15,7 +15,7 @@ export const ROWS = [
 const names = Object.keys(SITES), at = (n, page = '') => `/${n}/${page}`, pic = (n, id, size) => `/src/site/choose/pictures/${n}-${id}-${size}.webp`;
 
 export const choose = () => `<main>
-  <header><h1>Three sites. One stays.</h1><p>Every one is complete, with the same pages and the same words. Open one and click through it, or go down the list and compare them page by page.</p></header>
+  <header><h1>Three sites. One stays.</h1><p>Each one is complete and has the same pages. Open one and click through it, or go down the list and compare them page by page.</p></header>
   <section class="ways">${names.map((n) => `<article class="way way--${n}"><h2>${SITES[n].name}</h2><p>${SAY[n].line}</p><a class="open" href="${at(n)}">Open ${SITES[n].name}</a></article>`).join('')}</section>
   <div class="bar" aria-hidden="true">${names.map((n) => `<b class="way--${n}">${SITES[n].name}</b>`).join('')}</div>
   ${ROWS.map(([id, name, page], i) => `<section class="row"><h3>${name}</h3><div class="row__in">${names.map((n) => `<a href="${at(n, page)}" aria-label="${name}, ${SITES[n].name}"><picture><source media="(min-width: 861px)" srcset="${pic(n, id, 'desk')}" width="640" height="400"><img src="${pic(n, id, 'phone')}" width="260" height="507" alt=""${i > 1 ? ' loading="lazy"' : ''}></picture></a>`).join('')}</div></section>`).join('\n  ')}

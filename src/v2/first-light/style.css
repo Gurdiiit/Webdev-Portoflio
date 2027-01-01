@@ -46,6 +46,13 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em
 .cue { position: absolute; left: 0; right: 0; width: max-content; margin: 0 auto; bottom: calc(100lvh - 100svh + 14px); font-size: 14px; color: var(--soft); padding: 10px 16px; } 
 .is-walking .cue { opacity: 0; transform: translateY(10px); pointer-events: none; }
 
+/* what each project is, on a post beside it, while the sun comes up */
+.signs { position: absolute; inset: 0; pointer-events: none; } .is-above .signs { pointer-events: auto; } .is-landed .signs { display: none; }
+.sign { position: absolute; left: 0; top: 0; visibility: hidden; transform-origin: var(--foot, 50%) calc(100% + var(--post, 0px)); background: #05070a; border-radius: 7px; --lift: 3px; font: 560 13.5px/1 var(--wide); letter-spacing: -.005em; white-space: nowrap; will-change: transform; }
+.sign .face { padding: 8px 11px 9px; background: #12151d; color: #fff; } .sign.is-off { opacity: 0; pointer-events: none; }
+.sign::before { content: ''; position: absolute; inset: -9px -4px -7px; } .sign::after { content: ''; position: absolute; left: var(--foot, 50%); top: 100%; width: 1.5px; height: var(--post, 0px); background: #05070a; }
+@media (hover: hover) { .sign:hover, .sign.is-over { --lift: 7px; } }
+
 /* the stops: one line across the bottom, as on a city's metro map */
 .stops { position: absolute; left: var(--edge); right: var(--edge); bottom: calc(100lvh - 100svh + 34px); pointer-events: none; opacity: 0; transition: opacity .35s; } .is-walking .stops { opacity: 1; } .is-above .stops { opacity: 0; }
 .stops::before { content: ''; position: absolute; inset: -120px calc(var(--edge) * -1) -40px; background: linear-gradient(#0b0d1200, #0b0d12c4 55%, #0b0d12e6); }

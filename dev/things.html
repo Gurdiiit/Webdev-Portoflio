@@ -7,6 +7,6 @@ const phone = innerWidth < innerHeight, city = window.city = new City(document.g
 city.look.rise = 1.2; const pics = import.meta.glob('../src/v2/city/plates/*.webp', { eager: true, query: '?url', import: 'default' });
 await city.load((id) => pics[`../src/v2/city/plates/${id}${phone ? '-s' : ''}.webp`]); await city.furnish();
 // shot({ cam, look, sun, ball, pages, keys, out }): one still picture
-window.shot = (s) => { const { cam, look, sun, ball, pages, keys, out, ...more } = s; Object.assign(city.cam, cam); Object.assign(city.look, look); if (sun) city.sun = sun; Object.assign(city.ball, ball); if (pages) for (const [k, v] of Object.entries(pages)) Object.assign(city.pages[k], v); if (keys) for (const [k, v] of Object.entries(keys)) city.keys[KEYS.indexOf(k)] = v; Object.assign(city.things.out, out); Object.assign(city.things, more); city.draw(); return city.gl.getError(); };
+window.shot = (s) => { const { cam, look, sun, beam, bright, ball, pages, keys, out, ...more } = s; if (beam !== undefined) city.beam = beam; if (bright) city.bright = bright; Object.assign(city.cam, cam); Object.assign(city.look, look); if (sun) city.sun = sun; Object.assign(city.ball, ball); if (pages) for (const [k, v] of Object.entries(pages)) Object.assign(city.pages[k], v); if (keys) for (const [k, v] of Object.entries(keys)) city.keys[KEYS.indexOf(k)] = v; Object.assign(city.things.out, out); Object.assign(city.things, more); city.draw(); return city.gl.getError(); };
 window.shot({}); window.ready = 1;
 </script>

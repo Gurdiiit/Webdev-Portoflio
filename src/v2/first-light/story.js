@@ -23,6 +23,8 @@ class Bounce {
 const [SX, SZ] = HOME[0], [DX, DZ] = HOME[1];
 const on = (x, y, X = SX, Z = SZ) => [X + x / 100 - PAGE_W / 2, Z + y / 100 - PAGE_H / 2]; // px on a page to a place in the city
 const WAIT = [0, 1.0]; // where the light waits for the first scroll
+const LIGHT = [0, 0, .55, .30, 1.0, .80]; // in the morning the pages take their colours one after the other, from the dashboard outward
+const DUCK = [0, 0, .5, .75, .9, 1.05];    // and their blocks stand up once the camera has gone over them
 
 // what the camera looks at, from where, and how much of the city has to fit: [wide, tall]
 const CAMERA = {
@@ -34,10 +36,17 @@ const CAMERA = {
   buy: { at: [...ins(on(330, 330), .25)], yaw: .10, pitch: .60, fit: [4.7, 2.7], fov: 36, t: 1.0 },
   pay: { at: [...ins(on(540, 300), .3)], yaw: -.26, pitch: .58, fit: [3.5, 2.9], fov: 36, t: 1.0 },
   bar: { at: [DX + .55, .78, DZ + 1.05], yaw: .10, pitch: .17, far: 3.5, fov: 50, sx: .10, sy: -.06, tall: { at: [DX + .9, .80, DZ + 1.15], far: 4.0, fov: 58, sx: 0, sy: .12 }, t: 1.35 },
-  morning: { at: [-.35, .35, .7], yaw: .36, pitch: .40, fit: [13.4, 8.6], fov: 44, sx: 0, sy: -.10, t: 1.9, tall: { at: [-.4, .5, .9], yaw: .30, pitch: .56, fit: [9.6, 14.5], sy: -.02 } },
+  morning: { at: [-.1, .35, 1.2], yaw: .36, pitch: .28, fit: [16.2, 11.3], fov: 44, sx: -.02, sy: -.10, t: 1.8, tall: { at: [-2.2, .6, .2], yaw: .20, pitch: .30, far: 17, fit: 0, fov: 46, sx: 0, sy: -.05 } },
 };
 function ins([x, z], y) { return [x, y, z]; }
 
+// Where the name of each project stands in the morning: a place on its page (px), how high over the
+// street, how long its post is (px) and which side of the post it hangs on (0 left, .5 middle, 1 right).
+// `tall`: the same on a phone held upright, where three projects stand in a row.
+export const SIGNS = [
+  { at: [162, 247], high: 2.18, post: 22, hang: .5, wait: .50 }, { at: [560, 70], high: .55, post: 46, hang: .5, wait: .75 }, { at: [128, 60], high: .72, post: 30, hang: .3, wait: 1.15, tall: { at: [618, 300], high: .1, post: 22, hang: .12 } },
+  { at: [397, 214], high: 1.35, post: 24, hang: .5, wait: .95 }, { at: [455, 176], high: 2.66, post: 22, hang: .5, wait: 1.75, tall: { at: [392, 400], high: .05, post: -18, hang: .2, still: 1 } }, { at: [40, 392], high: .05, post: -14, hang: 0, wait: 1.45, tall: { off: 1 } },
+];
 // the taps, in order. `at` is where the light lands.
 export const STOPS = [
   { id: 'rest' },
@@ -58,10 +67,11 @@ export class Story {
     this.cam = Object.fromEntries(['x', 'y', 'z', 'yaw', 'pitch', 'far', 'fov', 'sx', 'sy'].map((k) => [k, new Ease(0)]));
     this.keys = KEYS.map(() => ({ push: new Bounce(0, .34, .5), lit: new Ease(0, .35) }));
     this.load = PAGES.map(() => 0);
-    this.sky = { dawn: new Ease(.12, 2.4), day: new Ease(0, 1.5), high: new Ease(-.03, 2.6), turn: new Ease(0, 1.6), beam: new Ease(0, 1.3), gold: new Ease(1, 1.4), far: new Ease(0, 1.2) };
-    this.up = { grid: new Ease(0, .95), tall: new Ease(1, .75), plain: new Ease(1, .85), page: new Ease(0, .8), exact: new Ease(0, .55), cars: new Ease(1, .7) };
+    this.sky = { dawn: new Ease(.12, 2.4), day: new Ease(0, 1.5), high: new Ease(-.03, 2.6), turn: new Ease(0, 1.6), beam: new Ease(0, 1.3), gold: new Ease(0, 1.3), far: new Ease(0, 1.2) };
+    this.up = { grid: new Ease(0, .95), side: new Ease(0, .80), tall: new Ease(1, .75), plain: new Ease(1, .85), page: new Ease(0, .8), exact: new Ease(0, .55), cars: new Ease(1, .7) };
     this.duck = PAGES.map(() => new Bounce(1, .55, .25));
     this.out = Object.fromEntries(Object.entries(OUT).map(([n, o]) => [n, new Bounce(0, o.time, o.bounce)])); this.arms = new Bounce(0, .5, .38); this.spin = 0;
+    this.names = SIGNS.map((q) => (phone ? { ...q, ...q.tall } : q)); this.signs = SIGNS.map(() => new Bounce(0, .42, .34));
     this.rise = 0;                        // the city coming up behind the loader
     this.ball = { at: [WAIT[0], .07, WAIT[1] - 60], squash: new Bounce(1, .32, .55), moves: [], on: 0, v: [0, 0, 0] };
     this.tiles = null; this.lean = [new Ease(0, .7), new Ease(0, .7)]; this.start = 0;
@@ -117,7 +127,7 @@ export class Story {
   step(dt, want) {
     this.time += dt; const { city, ball: b, cam, sky, up } = this;
     if (want !== this.stop) {
-      const from = this.stop; this.stop = want; this.since = 0;
+      const from = this.from = this.stop; this.stop = want; this.since = 0;
       if (Math.sign(want - from) !== this.dir) b.moves.length = 0; // turned round: start again from where it is
       this.dir = Math.sign(want - from);
       this.go(b.moves.length ? b.moves[b.moves.length - 1].stop : from, want);
@@ -155,10 +165,10 @@ export class Story {
     for (const k of Object.values(cam)) k.step(dt);
     const loose = id === 'above' ? 0 : 1, lx = this.lean[0].step(dt), ly = this.lean[1].step(dt);
     const drift = id === 'rest' ? 1 : .4;
-    Object.assign(city.cam, { at: [cam.x.x, cam.y.x, cam.z.x], yaw: cam.yaw.x + loose * (lx * .055 * drift + Math.sin(this.time * .23) * .010), pitch: clamp(cam.pitch.x - loose * ly * .018 * drift, 0, Math.PI / 2), far: cam.far.x + (id === 'rest' ? (1 - smooth(clamp(this.rise * .72))) * 1.6 : 0), fov: cam.fov.x, sx: cam.sx.x, sy: cam.sy.x });
+    const over = (id === 'morning' && this.from === want - 1) || (id === 'bar' && this.from === want + 1) ? smooth(span(this.since, 0, .55)) * (1 - smooth(span(this.since, .55, 2.0))) * 1.1 : 0;
+    Object.assign(city.cam, { at: [cam.x.x, cam.y.x + over, cam.z.x], yaw: cam.yaw.x + loose * (lx * .055 * drift + Math.sin(this.time * .23) * .010), pitch: clamp(cam.pitch.x - loose * ly * .018 * drift, 0, Math.PI / 2), far: cam.far.x + (id === 'rest' ? (1 - smooth(clamp(this.rise * .72))) * 1.6 : 0), fov: cam.fov.x, sx: cam.sx.x, sy: cam.sy.x });
 
     // the pages: the store loads at its stop, the dashboard as the order flies in, the rest with the day
-    const LIGHT = [0, 0, .42, .20, .74, .58]; // the pages take their colours one after the other, from the dashboard outward
     const goal = PAGES.map((p, i) => (id === 'above' ? 1 : id === 'morning' ? (this.dir < 0 || this.since > LIGHT[i] ? 1 : 0) : i === 0 ? (want >= 2 && !(want === 2 && m && m.stop < 2) ? 1 : 0) : i === 1 ? (want >= 6 && !(m && m.stop < 6) ? 1 : 0) : 0));
     this.load = this.load.map((l, i) => l + clamp(goal[i] - l, -dt / .6, dt / (i === 0 ? 1.45 : i === 1 ? 1.1 : 1.0)));
     this.keys.forEach((k, i) => {
@@ -175,26 +185,37 @@ export class Story {
     if (this.nod) { this.out.bottle.v -= .55; this.nod = 0; }
     this.arms.goal = this.out.glasses.x > .55 ? 1 : 0; this.arms.step(dt); this.spin += dt * .32; if (T) { T.open = this.arms.x; T.spin = this.spin - (1 - Math.min(1, this.out.drill.x)) * 11; T.lit = clamp(this.keys[KEYS.indexOf('photo')].lit.x, .82, 1.25); }
 
-    this.duck.forEach((d, i) => { d.goal = id === 'bar' && i >= 2 ? .12 : 1; city.duck[i] = Math.max(.05, d.step(dt)); });
+    this.signs.forEach((g, i) => { g.goal = id === 'morning' && (this.dir < 0 ? since > .5 + i * .05 : since > SIGNS[i].wait && !this.names[i].off) ? 1 : 0; if (!g.goal) g.kind(.26, 0); else g.kind(.42, .34); g.step(dt); if (!g.goal && g.x < .01) g.set(0); });
+
+    this.duck.forEach((d, i) => { d.goal = (id === 'bar' && i >= 2) || (id === 'morning' && this.dir > 0 && this.since < DUCK[i]) ? .12 : 1; city.duck[i] = Math.max(.05, d.step(dt)); });
 
     // night, sunrise, morning
     const sunUp = want >= 6 && !(want === 6 && b.moves.length), am = id === 'morning';
-    sky.dawn.goal = id === 'above' ? 1 : sunUp ? 1 : .12; sky.day.goal = id === 'above' ? 1 : am ? .30 : 0; sky.high.goal = id === 'above' ? .95 : am ? .205 : sunUp ? .17 : -.03; sky.turn.goal = id === 'above' ? .62 : 0; sky.beam.goal = high ? 1 : 0; sky.gold.goal = am ? 1.75 : 1; sky.far.goal = am ? 1 : 0;
+    sky.dawn.goal = id === 'above' ? 1 : sunUp ? 1 : .12; sky.day.goal = id === 'above' ? 1 : 0; sky.high.goal = am ? .075 : id === 'above' ? .4 : sunUp ? .17 : -.03; sky.turn.goal = high ? (this.phone ? -.07 : .12) : 0; sky.beam.goal = high ? 1 : 0; sky.gold.goal = am ? 1 : id === 'bar' && sunUp ? .30 : 0; sky.far.goal = am ? 1 : 0;
     for (const s of Object.values(sky)) s.step(dt);
     const el = sky.high.x, tn = sky.turn.x; city.sun = [Math.sin(tn) * Math.cos(el), Math.sin(el), -Math.cos(tn) * Math.cos(el)];
-    const be = mix(el, id === 'above' ? .95 : .60, sky.beam.x), bt = mix(tn, .62, sky.beam.x); city.beam = [Math.sin(bt) * Math.cos(be), Math.sin(be), -Math.cos(bt) * Math.cos(be)]; city.bright = sky.gold.x;
+    const be = mix(mix(el, .475, sky.beam.x), .95, sky.day.x), bt = mix(mix(tn, 1.0, sky.beam.x), .62, sky.day.x); city.beam = [Math.sin(bt) * Math.cos(be), Math.sin(be), -Math.cos(bt) * Math.cos(be)]; city.bright = mix(1, 1.15, sky.gold.x);
 
     // from above: the streets close, the blocks sink, and the pages are where the page wants them
     const a = id === 'above', w = this.since;
-    up.grid.goal = a && w > .26 ? 1 : 0; up.plain.goal = a && w > .34 ? 0 : 1; up.tall.goal = a && w > .66 ? 0 : 1; up.page.goal = a && w > .48 ? 1 : 0; up.exact.goal = a && w > .90 ? 1 : 0; up.cars.goal = a ? 0 : 1;
+    up.grid.goal = a && w > .22 ? 1 : 0; up.side.goal = a && w > (this.phone ? .62 : .26) ? 1 : 0; up.plain.goal = a && w > .34 ? 0 : 1; up.tall.goal = a && w > .66 ? 0 : 1; up.page.goal = a && w > .48 ? 1 : 0; up.exact.goal = a && w > .90 ? 1 : 0; up.cars.goal = a ? 0 : 1;
     for (const s of Object.values(up)) s.step(dt);
-    const g = clamp(up.grid.x), tiles = this.tiles; city.pages.forEach((p, i) => {
-      const [x, z] = HOME[i], t = tiles?.[i]; p[0] = t ? mix(x, t[0], g) : x; p[1] = t ? mix(z, t[1], g) : z; p[2] = t ? mix(1, t[2], g) : 1; p[3] = this.load[i];
+    const g = clamp(up.grid.x), gs = clamp(up.side.x), tiles = this.tiles; city.pages.forEach((p, i) => {
+      const [x, z] = HOME[i], t = tiles?.[i]; p[0] = t ? mix(x, t[0], gs) : x; p[1] = t ? mix(z, t[1], g) : z; p[2] = t ? mix(1, t[2], g) : 1; p[3] = this.load[i];
     });
-    Object.assign(city.look, { rise: this.rise, dawn: sky.dawn.x, day: sky.day.x, tall: clamp(up.tall.x), plain: clamp(up.plain.x), page: clamp(up.page.x), exact: clamp(up.exact.x), windows: (1 - clamp(up.page.x)) * (1 - .72 * clamp(sky.dawn.x - .12)), wet: 1 - clamp(sky.day.x * 2), cars: clamp(up.cars.x), haze: mix(.030, .021, sky.far.x), clear: a ? 14 : mix(mix(6, 7.5, clamp(want)), 15, sky.far.x), time: city.look.time + dt });
-    this.settled = a && w > 1.2 && up.exact.x > .996 && up.tall.x < .004 && up.grid.x > .9985 && Math.abs(cam.pitch.x - Math.PI / 2) < .002 && Math.abs(cam.pitch.v) < .01;
+    Object.assign(city.look, { rise: this.rise, dawn: sky.dawn.x, day: sky.day.x, tall: clamp(up.tall.x), plain: clamp(up.plain.x), page: clamp(up.page.x), exact: clamp(up.exact.x), windows: (1 - clamp(up.page.x)) * (1 - .72 * clamp(sky.dawn.x - .12)) * (1 - .7 * clamp(sky.gold.x)), wet: (1 - clamp(sky.day.x * 2)) * mix(1, .4, clamp(sky.gold.x)), cars: clamp(up.cars.x), gold: clamp(sky.gold.x), haze: mix(.030, .024, sky.far.x), clear: a ? 14 : mix(mix(6, 7.5, clamp(want)), 13, sky.far.x), time: city.look.time + dt });
+    this.settled = a && w > 1.2 && up.exact.x > .996 && up.tall.x < .004 && up.grid.x > .9985 && up.side.x > .9985 && Math.abs(cam.pitch.x - Math.PI / 2) < .002 && Math.abs(cam.pitch.v) < .01;
     city.step(dt);
   }
+
+  // where a project's name belongs on the screen right now: x, y, how far it is out
+  sign(i) {
+    const q = this.names[i], p = this.city.pages[i], o = this.out, up = q.still ? 1 : i === 0 ? clamp(o.bottle.x) : i === 3 ? clamp(o.coffee.x) : i === 4 ? clamp(o.drill.x) : 1;
+    const [x, y, w] = this.city.project([p[0] + (q.at[0] / 100 - PAGE_W / 2) * p[2], q.high * up, p[1] + (q.at[1] / 100 - PAGE_H / 2) * p[2]]); return [x, y, w > 0 ? this.signs[i].x : 0];
+  }
+  // the page under a point of the screen, in the morning
+  pageAt(x, y) { const q = this.stop === LAST - 1 && this.city.under(x, y, .3); return q ? HOME.findIndex(([a, b]) => Math.abs(q[0] - a) < PAGE_W / 2 && Math.abs(q[2] - b) < PAGE_H / 2) : -1; }
+  nudge(i) { const n = ['bottle', '', 'glasses', 'coffee', 'drill', 'coasters'][i]; if (n) this.out[n].v += n === 'drill' ? 1.2 : 2.4; else this.keys[KEYS.indexOf('bar')].push.v += 5; this.city.push(HOME[i][0], HOME[i][1], 1.6, 1.1); }
 
   // Straight above, at the height where a page is exactly as wide as its tile on the screen.
   above() {

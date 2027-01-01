@@ -75,13 +75,15 @@ h1 + .read, h2 + .read { margin-top: 18px; }
 /* The wall stays for as long as there are words. When the last block has come up under it, it
    lets go and the two leave together. */
 .sides { position: relative; isolation: isolate; padding-top: var(--nav); }
-.wall { top: var(--nav); height: 44svh; }
+:root { --high: 44svh; }
+@media (max-height: 640px) { :root { --high: 36svh; } }
+.wall { top: var(--nav); height: var(--high); }
 .wall::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: var(--nav); background: var(--ground); } /* nothing shows between it and the header */
 .wall::after { content: ''; position: absolute; left: 0; right: 0; top: calc(100% - 1px); height: 26px; background: linear-gradient(var(--ground), transparent); pointer-events: none; }
 .turn { right: 10px; bottom: 3px; height: 34px; padding: 0 13px 0 11px; font-size: 13px; }
 .turn::after { content: ''; position: absolute; inset: -8px; }
 .words { padding: 26px var(--e) 66px; }
-.step { scroll-margin-top: calc(var(--nav) + 44svh + 34px); }
+.step { scroll-margin-top: calc(var(--nav) + var(--high) + 34px); }
 .say--back { margin-top: 52px; }
 .step + .step { margin-top: 104px; }
 .step--top .say + .say { margin-top: 64px; }

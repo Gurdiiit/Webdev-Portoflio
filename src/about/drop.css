@@ -4,13 +4,14 @@
 @import './chrome/drop.css';
 @font-face { font-family: 'Onest'; src: url('../assets/fonts/onest-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
 :root {
+  --e: var(--edge);
   --ground: #14161d; --raised: #232734; --tray: #1a1d26;
   --ink: #f4f1f6; --soft: rgba(244, 241, 246, 0.72); --faint: rgba(244, 241, 246, 0.6); --line: rgba(244, 241, 246, 0.13);
   --on: #21121a; /* words on the light */
   --peach: #ffcfa0;
   --sans: 'Onest', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --t-name: 17.2vw; --t-does: clamp(25px, 7vw, 40px); --t-say: clamp(38px, 11vw, 72px);
-  --stage: calc(100vw - 2 * var(--e)); --u: calc(var(--stage) / 100);
+  --stage: calc(100vw - 2 * var(--e));
 }
 body { font-weight: 430; }
 h1, h2 { font-weight: 690; letter-spacing: -0.052em; line-height: 0.98; }
@@ -25,23 +26,26 @@ h1, h2 { font-weight: 690; letter-spacing: -0.052em; line-height: 0.98; }
 .say h2 { font-size: var(--t-say); }
 .more { color: rgba(244, 241, 246, 0.54); }
 p.more { font-size: 15px; line-height: 1.5; margin-top: 10px; }
+.me__at { display: flex; gap: 22px; margin-top: 14px; font-size: 16px; }
 .link { color: var(--ink); text-decoration: underline; text-decoration-color: rgba(244, 241, 246, 0.34); text-underline-offset: 0.22em; text-decoration-thickness: 1px; }
 
-.fall { max-width: 1400px; margin: 0 auto; padding: var(--nav) var(--e) 0; }
+.fall { max-width: 1920px; margin: 0 auto; padding: var(--nav) var(--e) 0; }
 .step { display: grid; gap: 16px; margin-bottom: 58px; scroll-margin-top: calc(var(--nav) + 12px); }
-.stage { position: relative; width: var(--stage); height: calc(var(--u) * 72); user-select: none; -webkit-user-select: none; }
+.stage { --u: calc(var(--stage) / 100); position: relative; width: var(--stage); height: calc(var(--u) * 72); user-select: none; -webkit-user-select: none; }
+html:not(.js) .stage[role='img'] { display: none; } /* the pictures are drawn by the script */
 .stage[role='img'] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* Trays are where the drop will settle. Lit, they are under the light. Afterwards they stay
    filled, quietly. */
 .tray { position: absolute; z-index: 1; background: var(--tray); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.42), inset 0 -1px 0 rgba(255, 255, 255, 0.045); transition: background-color 0.3s; }
 .late > .tray { opacity: 0; }
+.no-gel .late.is-lit > .tray { opacity: 1; }
 .is-set > .tray { opacity: 1; background: var(--raised); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06); }
 .on { position: absolute; z-index: 3; display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.12s, color 0.3s; font-size: calc(var(--u) * 4.3); font-weight: 620; letter-spacing: -0.03em; line-height: 1; color: var(--on); white-space: nowrap; pointer-events: none; }
 .on.is-on { opacity: 1; }
 .is-set > .on { color: var(--soft); }
 .is-set .good.is-on, .is-set .photo.is-on, .is-set .shop span, .is-set .phone { opacity: 0.42; }
-.no-gel .is-lit > .tray { background: linear-gradient(165deg, #ffd6a3, #ff946b 40%, #e86b9e 72%, #8c7dff); }
+.no-gel .is-lit > .tray, .no-gel .kit.is-lit .is-under::before { background: linear-gradient(165deg, #ffd6a3, #ff946b 40%, #e86b9e 72%, #8c7dff); }
 
 /* The first screen: the drop lands on the name, then opens behind him. */
 .step--me { position: relative; margin-bottom: 56px; gap: 12px; }
@@ -50,7 +54,6 @@ p.more { font-size: 15px; line-height: 1.5; margin-top: 10px; }
 .me span { position: absolute; left: 50%; bottom: -1%; width: 121%; margin-left: -60.5%; transform-origin: 50% 100%; }
 .me img { width: 100%; height: auto; }
 /* the same picture twice: in the dark, and in the light that comes up behind it */
-.me img:first-child { filter: brightness(0.4) saturate(0.9); }
 .me img + img { position: absolute; inset: 0; transition: opacity 0.34s; }
 .js .me img + img { opacity: 0; }
 .js .is-lit .me img + img { opacity: 1; }
@@ -58,6 +61,8 @@ p.more { font-size: 15px; line-height: 1.5; margin-top: 10px; }
 .step--me h1 > span { display: block; }
 .step--me h1 small { display: block; font-size: var(--t-does); font-weight: 600; letter-spacing: -0.04em; line-height: 1.12; margin-top: 14px; text-wrap: balance; }
 .step--me .read { margin-top: 14px; }
+
+@media (max-height: 640px) { .step--me .stage { --stage: min(100vw - 2 * var(--e), 33svh); } }
 
 /* Nine words, each its own drop */
 .step--list { gap: 16px; margin-bottom: 78px; }
@@ -167,36 +172,32 @@ p.more { font-size: 15px; line-height: 1.5; margin-top: 10px; }
 .kit.is-lit .is-under, .kit.is-lit .is-under b { color: var(--on); }
 
 /* The last question */
-.step--close { margin-bottom: 0; padding-bottom: calc(120px + env(safe-area-inset-bottom)); }
+.step--close { margin-bottom: 0; padding-bottom: 54px; }
 .step--close .read { margin-top: 14px; }
 .step--close .stage { height: auto; }
 .field { position: relative; z-index: 3; display: block; }
-.field input { width: 100%; height: 84px; padding: 0 28px; border-radius: 42px; font-size: 28px; font-weight: 680; letter-spacing: -0.045em; color: var(--ink); background: none; outline: none; text-overflow: ellipsis; }
+.field input { width: 100%; height: 84px; padding: 0 28px; border-radius: 42px; font-size: clamp(23px, 7.2vw, 28px); font-weight: 680; letter-spacing: -0.045em; color: var(--ink); background: none; outline: none; text-overflow: ellipsis; }
 .field input::placeholder { color: inherit; opacity: 0.62; }
 .is-lit .field input { color: var(--on); caret-color: var(--on); }
 .field input:focus-visible { box-shadow: 0 0 0 3px var(--ink); }
 .ends { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 12px; }
-.dock { width: 172px; height: 64px; border-radius: 32px; }
+.dock { width: clamp(148px, 44vw, 172px); height: 64px; border-radius: 32px; }
 .ends .quiet { height: 64px; }
-.ends .links { flex-basis: 100%; }
-.links { display: flex; flex-wrap: wrap; gap: 2px 20px; font-size: 16px; color: var(--soft); }
-.links a { display: inline-block; padding: 10px 0; }
-
-/* the light has landed in it */
+.or { flex-basis: 100%; margin-top: 4px; color: var(--soft); }
+/* the lime button stands in the last block by now, so nothing waits in the corner */
+.foot { padding-bottom: calc(40px + env(safe-area-inset-bottom)); }
 
 /* Keys are soft: round on top, and lit from the upper left like the drop */
 .quiet { height: 56px; font-size: 17px; font-weight: 620; letter-spacing: -0.03em; background: var(--raised); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1), inset 0 -4px 8px -4px rgba(0, 0, 0, 0.4); }
-.top { font-weight: 560; letter-spacing: -0.02em; font-size: 16px; }
 
 @media (hover: hover) {
   .link:hover, .kit .from a:hover { text-decoration-color: currentColor; }
-  .links a:hover { color: var(--ink); }
 }
 
 /* On a computer the page is a staircase: the drop falls from each picture on to the heading
    straight below it, and hops across to the next picture. */
-@media (min-width: 861px) {
-  :root { --e: clamp(32px, 5vw, 88px); --stage: clamp(400px, 41vw, 640px); --t-name: clamp(84px, 10vw, 164px); --t-does: clamp(32px, 3.35vw, 54px); --t-say: clamp(50px, 5.5vw, 88px); }
+@media (min-width: 861px), (min-width: 600px) and (orientation: landscape) {
+  :root { --stage: clamp(400px, 41vw, 760px); --t-name: clamp(76px, min(9.9vw, 20.6vw - 95px), 190px); --t-does: clamp(32px, 3.35vw, 54px); --t-say: clamp(50px, 5.5vw, 88px); }
   .step { grid-template-columns: minmax(0, 1fr) var(--stage); grid-template-areas: 'say stage' 'tell stage'; column-gap: clamp(40px, 6vw, 110px); row-gap: 26px; margin-bottom: clamp(110px, 13vh, 170px); }
   .step > .say { grid-area: say; align-self: end; }
   .step > .stage { grid-area: stage; align-self: center; }
@@ -209,7 +210,6 @@ p.more { font-size: 15px; line-height: 1.5; margin-top: 10px; }
   .step--me { min-height: calc(100svh - var(--nav)); grid-template-areas: 'say stage'; align-items: center; margin-bottom: 24px; }
   .step--me > .say { align-self: center; }
   .step--me .stage { --stage: min(41vw, 640px, 78svh); margin: 0; }
-  .step--me .name { margin-right: -16vw; }
   .step--me h1 small { margin-top: 26px; max-width: 16em; }
   .step--me .read { margin-top: 22px; max-width: 33em; }
   .step--list, .step--open { display: block; }
@@ -223,19 +223,37 @@ p.more { font-size: 15px; line-height: 1.5; margin-top: 10px; }
   .keys { gap: 10px; margin-bottom: 26px; }
   .key svg { width: 26px; height: 26px; }
   .key { gap: 10px; height: 64px; border-radius: 32px; font-size: 22px; padding: 0 28px 0 18px; }
-  .step--kit { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
+  .step--kit { grid-template-columns: minmax(0, 0.62fr) minmax(0, 1fr); grid-template-rows: auto 1fr; align-items: start; }
   .step--kit > .say { align-self: start; }
   .step--kit > .stage { width: auto; align-self: start; }
   .step--kit > .tell { max-width: 30em; }
-  .kit summary { display: grid; grid-template-columns: 11.4em minmax(0, 1fr); align-items: baseline; padding: 17px 62px 17px 26px; }
-  .kit summary b { font-size: 23px; }
-  .kit summary span { font-size: 15px; margin: 0; }
-  .kit details > p { padding: 0 26px 18px calc(26px + 11.4em); }
-  .kit summary { font-size: 16px; }
-  .step--close { grid-template-columns: 1fr; grid-template-areas: 'say' 'stage' 'ends'; padding-bottom: 150px; }
+  .kit summary { padding: 15px 62px 15px 26px; }
+  .kit summary span { font-size: 15px; }
+  .kit details > p { padding: 0 26px 18px; }
+  .step--close { grid-template-columns: 1fr; grid-template-areas: 'say' 'stage' 'ends'; padding-bottom: 60px; }
   .step--close > .say { align-self: start; }
-  .step--close .say h2 { font-size: clamp(80px, 9.6vw, 150px); }
+  .step--close .say h2 { font-size: clamp(76px, 8.9vw, 170px); }
   .step--close .stage { width: 100%; }
   .step--close .read { margin-top: 28px; }
   .field input { height: clamp(110px, 11vw, 160px); border-radius: 80px; font-size: clamp(48px, 5.4vw, 84px); padding: 0 clamp(40px, 4.4vw, 68px); }
+}
+@media (min-width: 1180px) {
+  .kit summary { display: grid; grid-template-columns: 14.4em minmax(0, 1fr); align-items: baseline; padding: 17px 62px 17px 26px; font-size: 16px; }
+  .kit summary span { margin: 0; }
+  .kit details > p { padding: 0 26px 18px calc(26px + 14.4em); }
+}
+/* a phone held sideways */
+@media (min-width: 600px) and (max-height: 520px) and (orientation: landscape) {
+  :root { --stage: min(43vw, 122svh); --t-name: 62px; --t-does: 23px; --t-say: 38px; }
+  .step { column-gap: 40px; row-gap: 16px; margin-bottom: 84px; }
+  .kind { font-size: 15px; margin-bottom: 9px; }
+  .tell .read, .step--me .read { font-size: 16px; }
+  .read .more { font-size: 15px; }
+  .step--me .stage { --stage: min(41vw, 82svh); }
+  .step--me h1 small { margin-top: 14px; } .step--me .read { margin-top: 12px; }
+  .jump a { height: 50px; padding: 0 20px; font-size: 18px; } .jump { gap: 10px; }
+  .step--open .stage { height: 86svh; } .day { padding: 24px 30px; } .day h2 { font-size: 64px; max-width: none; } .day .read { font-size: 17px; }
+  .key { height: 46px; font-size: 17px; padding: 0 18px 0 12px; } .key svg { width: 20px; height: 20px; } .keys { margin-bottom: 14px; }
+  .step--close .say h2 { font-size: 58px; } .step--close .read { margin-top: 12px; }
+  .field input { height: 76px; font-size: 32px; padding: 0 30px; }
 }

@@ -1,6 +1,7 @@
 // What the drop becomes, step by step. Sizes are in hundredths of the picture's width; a box is
 // [middle x, middle y, width, height, corner]. A scene is a list of beats: at a second, either a
 // new set of boxes for the drop to pour into, or something the trays and cards do by themselves.
+import { halt } from '../spring.js';
 import { spring, squash, mix, now } from './spring.js';
 import { brand } from './common.js';
 
@@ -14,6 +15,8 @@ const ICON = {
 const u = (n) => `calc(var(--u) * ${n})`;
 const place = (x, y, w, h) => `left:${u(x)};top:${u(y)};width:${u(w)};height:${u(h)}`;
 const seen = (x) => (x > 0 ? 1 : 0);
+// back to how it begins, also when it was still moving
+const set = (el, style) => { for (const k in style) { halt(el, k); el.style[k] = style[k]; } };
 // one set of boxes. `step`: seconds between one box and the next. `soft`: how far they pull at each other
 const P = (at, o = {}) => ({ at, step: 0, kind: 'drop', soft: 4, ...o });
 const slide = (el, x0, y0, x1, y1, kind = 'land', delay = 0, more = () => ({})) => spring(el, (x) => ({ transform: `translate(${u(mix(x0, x1, x))}, ${u(mix(y0, y1, x))})`, ...more(x) }), kind, delay);
@@ -58,7 +61,7 @@ export const SCENES = {
   gap: {
     mouth: [50, 9], late: true,
     html: RIVALS.map(([t, x, y, w]) => `<b class="rival" style="left:${u(x)};top:${u(y)};width:${u(w)}">${t}</b>`).join(''),
-    begin: ({ $$ }) => $$('.rival').forEach((r) => { r.style.transform = ''; }),
+    begin: ({ $$ }) => $$('.rival').forEach((r) => set(r, { transform: '' })),
     labels: [[0, 'The maker’s story', 'on--big']],
     beats: [
       // in between the two on top
@@ -86,12 +89,12 @@ export const SCENES = {
       s.$$('.pick').forEach((b, i) => b.setAttribute('aria-pressed', i === n));
     },
     ready(s) { this.dress(s, 0); s.$$('.pick').forEach((b, i) => b.addEventListener('click', (e) => { e.stopPropagation(); squash(b, 0.12); s.again(() => { this.now = i; }); })); },
-    begin({ $ }) { $('.look').style.opacity = 0; },
+    begin({ $ }) { set($('.look'), { opacity: 0, transform: '' }); },
     light() { return LOOKS[this.now].light; },
     beats: [
       [0, (s) => { const n = s.scene.now; s.scene.dress(s, n); return P({ 0: [10 + n * 20, 9, 19, 19, 9.5] }); }],
-      [0.18, (s) => s.scene.end()],
-      [0.42, ({ $ }) => spring($('.look'), (x) => ({ opacity: seen(x), transform: `translateY(${mix(0.5, 0, x)}em)` }), 'land')],
+      [0.1, (s) => s.scene.end()],
+      [0.3, ({ $ }) => spring($('.look'), (x) => ({ opacity: seen(x), transform: `translateY(${mix(0.5, 0, x)}em)` }), 'land')],
     ],
   },
 
@@ -99,7 +102,7 @@ export const SCENES = {
     mouth: [50, 20],
     html: ['January', 'February', 'March', 'April'].map((m) => `<p class="bill"><b>Cart app</b><i>${m}</i></p>`).join(''),
     // the bills come in while the drop is still on its way
-    begin({ $$ }) { $$('.bill').forEach((b, i) => { b.style.top = u(55 - i * 10.5); if (now.fast) { b.style.opacity = 0; return; } spring(b, (x) => ({ opacity: seen(x), transform: `translateY(${u(Math.min(0, mix(-34, 0, x)))}) rotate(${mix(i % 2 ? 9 : -9, [-2, 2.4, -1.4, 1.8][i], x)}deg)` }), 'land', 0.12 + i * 0.17); }); },
+    begin({ $$ }) { $$('.bill').forEach((b, i) => { b.style.top = u(55 - i * 10.5); set(b, { opacity: 0, transform: '' }); if (now.fast) return; spring(b, (x) => ({ opacity: seen(x), transform: `translateY(${u(Math.min(0, mix(-34, 0, x)))}) rotate(${mix(i % 2 ? 9 : -9, [-2, 2.4, -1.4, 1.8][i], x)}deg)` }), 'land', 0.12 + i * 0.17); }); },
     labels: [[0, '<span>Your store</span><i><span>New</span><span>Men</span><span>Gifts</span></i>', 'on--bar'], [1, `${ICON.find}Search`, 'on--left'], [2, 'Coupon'], [3, pic('khadi-shampoo'), 'photo goods', 1.8], [4, pic('shiva-prada-02v'), 'photo goods', 1.8], [5, 'Compare'], [6, '<b>Cart</b><u></u><u></u><em>Checkout</em>', 'cart']],
     beats: [
       [0, P({ 0: [50, 18, 30, 10] }, { kind: 'squeeze' })],
@@ -131,7 +134,7 @@ export const SCENES = {
   buy: {
     mouth: [49, 40],
     html: `<div class="phone"><div><span style="top:${u(3)};height:${u(33)}">${pic('khadi-shampoo')}</span><u style="top:${u(38.4)};width:${u(30)}"></u><b style="top:${u(44)}"></b><u style="top:${u(59)};width:${u(40)}"></u><u style="top:${u(64)};width:${u(36)}"></u><u style="top:${u(69)};width:${u(39)}"></u><span style="top:${u(74)};height:${u(38)}">${pic('shiva-prada-02v')}</span></div></div>`,
-    begin: ({ $ }) => { $('.phone > div').style.transform = ''; },
+    begin: ({ $ }) => set($('.phone > div'), { transform: '' }),
     trays: P({ 0: [50, 63.6, 45, 13], 1: [11, 16, 22, 13], 2: [89, 28, 22, 13], 3: [88, 47, 24, 13] }), bare: [0],
     labels: [[0, 'Add to cart', '', 0, button], [0, '<i></i><span>Add to cart</span>', 'on--thumb', 0, [bar, helpers]],
       ...['Search', 'Coupon', 'WhatsApp'].map((t, i) => [i + 1, t, '', 0, [helpers, press, paid]]), [0, `${ICON.tick}Paid`]],
@@ -165,7 +168,7 @@ export const SCENES = {
     mouth: [50, 4],
     trays: fixed,
     html: `<i class="ring" style="${place(19, 43.6, 62, 13.4)}"></i>`,
-    begin: ({ $ }) => { $('.ring').style.opacity = 0; },
+    begin: ({ $ }) => set($('.ring'), { opacity: 0, transform: '' }),
     labels: [...['Visit', 'Product', 'Cart'].map((t, i) => [i, t, '', 0, [leaky, fixed]]), [3, 'Long form', '', 0, leaky], [3, 'Short form'], [4, 'Paid']],
     beats: [
       [0, leaky],
@@ -179,7 +182,7 @@ export const SCENES = {
   // The one big moment: light along the ground, and then it is day.
   open: {
     whole: true, mouth: [50, 88], trays: P({ 0: [50, 50, 100, 100, 36] }),
-    begin(s) { s.sun = null; s.$('.day').classList.remove('is-day'); s.$('.read').classList.remove('is-in'); s.$$('.key').forEach((k) => { k.style.opacity = 0; }); },
+    begin(s) { s.sun = null; s.$('.day').classList.remove('is-day'); s.$('.read').classList.remove('is-in'); s.$$('.key').forEach((k) => set(k, { opacity: 0, transform: '' })); },
     beats: [
       [0, P({ 0: [50, 97, 46, 8, 24] }, { kind: 'squeeze' })],
       [0.14, P({ 0: [50, 98.5, 98, 5, 24] })],
@@ -206,7 +209,7 @@ export const SCENES = {
     trays: P({ 0: [50, 8.5, 100, 15] }),
     html: `<div class="cells">${['Order', 'Name', 'Item', 'Stock', 'Status', '104', 'Asha', 'Clock', '3', 'Packed?', '105', 'Ravi', 'Table', '1', '', '106', 'Meena', 'Frame', '', 'Call back', '107', 'Dev', 'Frame', '4', 'Sent??', '', '', '', '', '', '', '', '', '', ''].map((t) => `<i>${t}</i>`).join('')}</div><b class="hours">hours</b>
       ${[['Orders', 0, 19.4, ''], ['Stock', 51, 19.4, ''], ['Tasks', 0, 46.5, ['Pack the order', 'Send the invoice'].map((t, i) => `<p style="top:${u(12 + i * 6.6)}"><i>${ICON.tick}</i>${t}</p>`).join('')], ['Follow-ups', 51, 46.5, '']].map(([t, x, y, more]) => `<div class="tile" style="left:${u(x)};top:${u(y)}"><b>${t}</b>${more}</div>`).join('')}`,
-    begin({ $, $$ }) { $('.cells').style.transform = ''; $('.cells').style.opacity = 1; $('.hours').style.opacity = 0; $$('.tile').forEach((t) => { t.style.opacity = 0; }); $$('.tile p i').forEach((t) => { t.style.transform = 'scale(0)'; }); },
+    begin({ $, $$ }) { set($('.cells'), { transform: '', opacity: 1 }); set($('.hours'), { opacity: 0, transform: '' }); $$('.tile').forEach((t) => set(t, { opacity: 0, transform: '' })); $$('.tile p i').forEach((t) => set(t, { transform: 'scale(0)' })); },
     labels: [[0, '60 hours for the weekly reports', 'on--mid', 0, long], [0, '5', 'on--five', 0, [short, board]], [9, 'Packed today', 'on--tiny'], [10, 'How was it?', 'on--tiny']],
     beats: [
       [0, P({ 0: [50, 5, 22, 10] }, { kind: 'squeeze' })],

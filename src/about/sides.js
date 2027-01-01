@@ -5,6 +5,7 @@ import { lettersReady, loaded } from './pen.js';
 import * as pictures from './pictures.js';
 import { brand, onBrand, wireBrand } from './common.js';
 import { spring, squash } from './spring.js';
+import { rows } from './rows.js';
 import { shell } from './shell.js';
 
 const beside = () => getComputedStyle(document.documentElement).getPropertyValue('--side').trim() === '1';
@@ -87,10 +88,11 @@ root.querySelector('[data-picks]').addEventListener('click', (e) => {
   up(at, side ? 0 : (r.left + r.width / 2) / w.width, side ? (r.top + r.height / 2) / w.height : 1);
 });
 // the tools of whichever row is open
+rows(root.querySelector('[data-kit]'), () => (side ? 72 : canvas.getBoundingClientRect().bottom));
 root.querySelectorAll('[data-tools]').forEach((d) => d.addEventListener('toggle', () => {
   const open = root.querySelector('[data-tools][open]'); pictures.setRow(open?.dataset.tools);
   if (says[at]?.name === 'kit' && (d.open || !open)) { const r = d.getBoundingClientRect(); up(at, side ? 0 : 0.5, side ? r.top / window.innerHeight : 1); }
-  measure();
+  measure(); setTimeout(measure, 800); // once more when everything has slid to its place
 }));
 // a glance at a kind of work, before going there
 const list = root.querySelector('[data-jump]'); let glance;

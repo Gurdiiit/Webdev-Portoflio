@@ -8,10 +8,11 @@ import { shell } from './shell.js';
 import { brand, onBrand, wireBrand } from './common.js';
 import { DAWN, Gel, MOST } from './gel.js';
 import { Letters } from './letters.js';
+import { rows } from './rows.js';
 import { SCENES, address } from './scenes.js';
 
 // how a drop moves: [seconds, bounce]
-Object.assign(SPRINGS, { drop: [0.5, 0.42], squeeze: [0.2, 0.2], dash: [0.2, 0.25], plunge: [0.2, 0.05], swell: [0.66, 0.38], sunrise: [0.95, 0.34], rise: [0.6, 0.36], shut: [0.26, 0.05] });
+Object.assign(SPRINGS, { drop: [0.5, 0.42], squeeze: [0.2, 0.2], dash: [0.2, 0.25], plunge: [0.2, 0.05], swell: [0.66, 0.38], sunrise: [0.95, 0.34], rise: [0.6, 0.36], shut: [0.26, 0.05], row: [0.38, 0.08] });
 
 const { talk } = shell('soft');
 const html = document.documentElement, $ = (q) => document.querySelector(q);
@@ -86,17 +87,18 @@ const real = (s, g) => (s.own ? [s.x + g[0], s.y + g[1], g[2], g[3], g[4]]
 // The boxes of links, rows and the field are wherever the page has put them.
 function own(s) {
   const box = (e) => [e.offsetLeft + e.offsetWidth / 2, e.offsetTop + e.offsetHeight / 2, e.offsetWidth, e.offsetHeight, s.scene.rows ? 22 : 9999];
-  if (s.scene.rows) return { at: { 0: box(s.own[s.row || 0]) }, kind: 'drop', step: 0 };
+  if (s.scene.rows) return { at: { 0: box(s.own[s.row || 0]) }, kind: 'row', step: 0 };
   return { at: Object.fromEntries(s.own.map((e, i) => [i, box(e)])), kind: 'drop', step: s.scene.step || 0 };
 }
 const last = (s) => (s.own ? (s.pose ||= own(s)) : s.lastPose());
 
 function measure() {
-  wide = matchMedia('(min-width: 861px)').matches;
+  wide = matchMedia('(min-width: 861px), (min-width: 600px) and (orientation: landscape)').matches; // as in drop.css
   R = clamp(innerWidth * 0.026, 25, 38);
   for (const s of stages) {
-    const b = s.el.getBoundingClientRect();
-    Object.assign(s, { x: b.left + scrollX, y: b.top + scrollY, w: b.width, h: b.height, u: b.width / 100, pose: null });
+    // where it belongs, also while a row above it is still making room
+    const b = s.el.getBoundingClientRect(), way = s.step.style.transform ? new DOMMatrix(getComputedStyle(s.step).transform).m42 : 0;
+    Object.assign(s, { x: b.left + scrollX, y: b.top + scrollY - way, w: b.width, h: b.height, u: b.width / 100, pose: null });
     s.letters?.close();
   }
   for (const s of stages) {
@@ -130,8 +132,7 @@ const drop = {
     if (n === this.at) return;
     const from = this.s, s = stages[n], down = n > this.at;
     this.at = n; this.s = null; this.to = s;
-    // on the last fall the button goes: this drop is about to become it
-    if (n || this.awake) { this.wake(); delete this.toTalk; bodies.forEach((b) => { if (b.flight) { b.flight = null; b.on = 0; } }); talk.hold(s.id === 'name' ? 'away' : '', { who: 'drop' }); }
+    if (n || this.awake) { this.wake(); delete this.toKnock; bodies.forEach((b) => { if (b.flight) { b.flight = null; b.on = 0; } }); }
     if (from) this.rest(from);
     stages.forEach((o) => { if (o.letters) o.letters.waiting = false; });
     if (down || !s.seen) s.scene.begin?.(s);
@@ -208,7 +209,7 @@ const drop = {
     this.s = s; this.t = 0; this.beat = 0; this.first = true; this.pose = null;
     bodies.forEach((b, i) => { if (i < 4) { b.x.v = this.ball.vx * 0.25; b.y.v = this.ball.vy * 0.25; } });
     s.el.classList.remove('is-set'); s.el.classList.add('is-lit'); s.seen = true;
-    if (s.own) { this.pour(last(s)); if (s.id === 'name') this.toTalk = 0.5; return; }
+    if (s.own) { this.pour(last(s)); if (s.id === 'name') this.toKnock = 0.3; return; }
     if (final) { this.play(true); this.pour(last(s), 0.02); }
   },
   play(fast) {
@@ -247,7 +248,7 @@ const drop = {
     s.labels.forEach((l) => { l.live = false; l.el.classList.remove('is-on'); });
     if (s.id === 'feel') fit(s);
     const [mx, my] = this.mouth(s);
-    this.lt = 0; this.legs = [{ melt: { x: mix(x, mx, 0.5), y: mix(y, my, 0.4) }, T: 0.16 }, { plan: () => [{ hop: hop(this.ball.x, this.ball.y, mx, my, 40, 0.42) }] }];
+    this.lt = 0; this.legs = [{ melt: { x: mix(x, mx, 0.5), y: mix(y, my, 0.4) }, T: 0.13 }, { plan: () => [{ hop: hop(this.ball.x, this.ball.y, mx, my, 34, 0.3) }] }];
   },
   leak(s, a, b, d) {
     if (now.fast) return;
@@ -283,8 +284,8 @@ const drop = {
     this.clock = (this.clock || 0) + dt;
     if (this.legs.length) this.fly(dt);
     else if (this.s) { this.t += dt; if (!this.s.own) this.play(false); }
-    if (!this.awake && !bodies[15].flight && this.s?.id === 'me' && this.t > 1.1) this.greet();
-    if (this.toTalk !== undefined && this.s?.id === 'name') { this.toTalk -= dt; if (this.toTalk < 0) { delete this.toTalk; this.last(); } }
+    if (!this.awake && !bodies[15].flight && this.s?.id === 'me' && this.t > 0.42) this.greet(); // as wide as it gets
+    if (this.toKnock !== undefined && this.s?.id === 'name') { this.toKnock -= dt; if (this.toKnock < 0) { delete this.toKnock; talk.knock(4); } } // the button under it feels it
     const b0 = bodies[0], p = this.pointer;
     bodies.forEach((b, i) => {
       if (b.wait >= 0) { b.wait -= dt; if (b.wait < 0) { if (!b.on) { b.on = 1; if (!this.first && i && b.x.x !== b0.x.x && this.pose !== this.s?.beats?.[0]?.[1]) { /* it comes out of where it was put */ } } b.release(); } }
@@ -297,21 +298,19 @@ const drop = {
     });
   },
 
-  // A piece of the light jumps out of `i`, turns lime on its way, and is the button where it lands.
-  become(i, x, y, up, done) {
-    const d = dock.getBoundingClientRect(), seen = d.top > 20 && d.bottom < innerHeight - 20, a = seen ? d : talk.el.getBoundingClientRect();
-    const b = bodies[i], size = R * 1.7, way = hop(x, y, a.left + a.width / 2, a.top + a.height / 2 + scrollY, up, 0.62);
+  // The first thing the light does on the page is let go of the button: a piece of it jumps out,
+  // turns lime on its way, and is the button where it lands.
+  greet() {
+    const sun = bodies[0], b = bodies[15], a = talk.el.getBoundingClientRect(), x = sun.x.x + sun.w.x * 0.32, y = sun.y.x + sun.h.x * 0.3;
+    const way = hop(x, y, a.left + a.width / 2, a.top + a.height / 2 + scrollY, 70, 0.62);
     b.put(x, y, R, R); b.on = 1; b.soft = R; b.goal = null;
-    b.flight = { t: 0, y0: scrollY, hop: way, end: () => done({ x: a.left + a.width / 2, y: a.top + a.height / 2, size, fall: way.at(way.T)[3] }) };
+    b.flight = { t: 0, y0: scrollY, hop: way, end: () => this.wake({ x: a.left + a.width / 2, y: a.top + a.height / 2, size: R * 1.7, fall: way.at(way.T)[3] }) };
   },
-  last() { const b = bodies[0]; this.become(1, b.x.x + b.w.x * 0.3, b.y.x, 90, (out) => talk.hold('', { who: 'drop', out })); },
-  // The same at the start of the page: the first thing the light does is let go of the button.
-  greet() { const b = bodies[0]; this.become(15, b.x.x + b.w.x * 0.32, b.y.x + b.h.x * 0.3, 70, (out) => this.wake(out)); },
   wake(out) { if (!this.awake) { this.awake = true; talk.enter(out); } },
 };
 
 // ------------------------------------------------------------------ the canvas goes along in steps
-const dock = $('[data-talk-dock]'), canvas = $('[data-gel]'), gel = new Gel(canvas);
+const canvas = $('[data-gel]'), gel = new Gel(canvas);
 let anchor = 0, tall = 0;
 if (!gel.gl) html.classList.add('no-gel');
 function follow(force) {
@@ -350,8 +349,10 @@ function frame(t) {
 stages.forEach((s) => {
   if (s.el.getAttribute('role') === 'img') s.el.addEventListener('click', () => s.again());
   if (!s.scene.rows) return;
+  rows(s.el);
   const move = (i) => { s.row = i; s.pose = null; if (drop.s === s) { drop.pour(last(s)); under(); } };
-  const under = () => s.own.forEach((e, i) => e.classList.toggle('is-under', drop.s === s && i === (s.row || 0)));
+  // words turn dark when the light is under them, not before
+  let ink; const under = () => { clearTimeout(ink); s.own.forEach((e, i) => { if (i !== (s.row || 0) || drop.s !== s) e.classList.remove('is-under'); }); ink = setTimeout(() => { if (drop.s === s) s.own[s.row || 0].classList.add('is-under'); }, 100); };
   s.own.forEach((e, i) => {
     e.addEventListener('pointerenter', (ev) => { if (ev.pointerType === 'mouse' && !s.own.some((o) => o.open)) move(i); });
     e.addEventListener('toggle', () => { const open = s.own.findIndex((o) => o.open); measure(); move(open < 0 ? i : open); });
@@ -371,7 +372,7 @@ Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]).th
   size(); stages.slice(1).forEach((s) => s.scene.begin && !s.own && (now.fast = true, s.scene.begin(s), now.fast = false));
   started = true;
   const n = reading();
-  if (n) { if (n === stages.length - 1) talk.hold('away', { who: 'drop' }); drop.wake(); drop.go(n, 'now'); } else { drop.ball = { x: stages[0].x + stages[0].w * 0.4, y: -R * 3, vx: 0, vy: 0 }; drop.go(0); }
+  if (n) { drop.wake(); drop.go(n, 'now'); } else { drop.ball = { x: stages[0].x + stages[0].w * 0.4, y: -R * 3, vx: 0, vy: 0 }; drop.go(0); }
 });
 addEventListener('resize', () => { if (innerWidth === width) return; width = innerWidth; size(); if (drop.s) { drop.pour(last(drop.s), 0); } });
 addEventListener('load', () => { size(); if (drop.s) drop.pour(last(drop.s), 0); });

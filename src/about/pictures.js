@@ -15,7 +15,7 @@ const go = (t, stops) => { // follow a path: [seconds, x, y]
 // ---------------------------------------------------------------- who: the portrait, and everything behind it
 export const me = {
   front(p) {
-    const { cols, rows, side, free } = p, s = side ? Math.max(Math.min((cols - 22) / 122, rows / 146) * 152, rows * 0.98) : Math.max(cols * 1.218, rows * 1.284);
+    const { cols, rows, side, free } = p, s = side ? Math.max(Math.min((cols - 22) / 122, rows / 146) * 152, rows * 0.98) : Math.min(Math.max(cols * 1.218, rows * 1.284), rows * 1.36); // down to the chin at least
     const x = free - 0.484 * s, y = side ? rows - s * 0.985 : 0;
     p.c.drawImage(photos, ...PHOTOS.me, Math.round(x), Math.round(y), Math.round(s), Math.round(s));
   },

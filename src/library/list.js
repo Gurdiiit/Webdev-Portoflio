@@ -316,6 +316,17 @@ export const ELEMENTS = [
     also: 'about, address, made in, since, heritage',
     in: ['khadi-india', 'shiva-opticals', 'chothu-ram-sant-ram'],
   },
+  {
+    id: 'privacy-choice', group: 'trust', name: 'Privacy choice', lay: 'cards', tall: [620, 600],
+    does: 'Asks before anything extra is remembered, and no is as easy to press as yes.',
+    also: 'cookie banner, consent, dpdp, gdpr, cookies, tracking',
+    more: [
+      'The line at the foot of the page brings the card back, with the last choice still in it.',
+      'It says what each choice is for, in words a customer knows.',
+    ],
+    added: '2027-01-01',
+    in: ['shiva-opticals', 'chothu-ram-sant-ram'],
+  },
 
   /* ---------- buying ---------- */
   {
@@ -375,6 +386,28 @@ export const ELEMENTS = [
       'The catalogue at Chothu Ram Sant Ram is a WooCommerce plugin of our own, apart from the theme, so the look can change without touching a product.',
     ],
     in: ['chothu-ram-sant-ram'],
+  },
+  {
+    id: 'ask-for-a-day', group: 'asking', name: 'Asking for a day', lay: 'wide', tall: [680, 590],
+    does: 'The customer says when and what, and knows the day is fixed only when the store agrees.',
+    also: 'booking, appointment, date, calendar, visit, catering, gathering, eye test',
+    more: [
+      'Shiva Opticals’ form takes no day that has passed, and a mistake is named beside its field.',
+      'Tanjore’s card fills itself from the pictures, and turns over into a brief with the blanks marked.',
+    ],
+    added: '2027-01-01',
+    in: ['tanjore', 'shiva-opticals'],
+  },
+  {
+    id: 'enquiry-status', group: 'asking', name: 'Where an enquiry stands', lay: 'wide', tall: [720, 560],
+    does: 'The customer opens their account and sees how far it is, without calling to ask.',
+    also: 'order status, progress, account, portal, conversation, reply',
+    more: [
+      'At Chothu Ram Sant Ram the team picks the step and can add a note the customer reads.',
+      'Tanjore keeps the whole conversation under the enquiry, and the badge says whose turn it is.',
+    ],
+    added: '2027-01-01',
+    in: ['chothu-ram-sant-ram', 'tanjore'],
   },
   {
     id: 'whatsapp', group: 'asking', name: 'WhatsApp button', lay: 'cards', tall: [336, 310],

@@ -46,6 +46,10 @@ export const fold = (c, box, kind = 'land') => {
   };
 };
 
+// Moves the keyboard on to where it is needed next. Only after a real press: an element that plays by
+// itself must not take the focus away from the page.
+export const goTo = (e, el) => { if (e?.isTrusted) el?.focus({ preventScroll: true }); };
+
 // Things that come in one after another: enter(c.$$('h4, p'), { step: 70, y: 18 }).
 export const enter = (all, { step = 70, y = 16, ms = 620, wait = 0 } = {}) => all.forEach((el, i) => el?.animate([{ opacity: 0, translate: `0 ${y}px` }, { opacity: 1, translate: '0 0' }], { duration: ms, delay: wait + i * step, easing: 'cubic-bezier(.16, 1, .3, 1)', fill: 'backwards' }));
 // A thing that can be picked up and thrown a little, and springs back to its place.
@@ -213,7 +217,7 @@ export const fields = (c, form, rules, onDone) => {
     e.preventDefault();
     const bad = all.filter((el) => !check(el));
     bad.forEach((el) => again(el.closest('[data-f]'), 'nudge'));
-    if (bad.length) bad[0].focus({ preventScroll: true }); else onDone?.(Object.fromEntries(all.map((el) => [el.name, value(el)])));
+    if (bad.length) { if (c.root.activeElement) bad[0].focus({ preventScroll: true }); } else onDone?.(Object.fromEntries(all.map((el) => [el.name, value(el)])));
   });
   return { check: () => all.forEach((el) => check(el)), all };
 };

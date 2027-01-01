@@ -400,8 +400,9 @@ export const ELEMENTS = [
     more: [
       'The choice follows a rule the store can read: the next step first, then a shared herb, then the price.',
       'Never two products for the same step, and never one that is in the cart already.',
+      'Shiva Opticals keeps the frames that were looked at within reach, and only if the visitor allowed it.',
     ],
-    added: '2027-01-01', in: ['khadi-india'],
+    added: '2027-01-01', in: ['khadi-india', 'shiva-opticals'],
   },
   {
     id: 'free-delivery', group: 'buying', name: 'Free delivery bar', lay: 'cards', tall: [280, 280],

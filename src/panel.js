@@ -48,9 +48,14 @@ export function createPanel(header, { talk, items = ITEMS, come = handed(), face
   const all = [...header.querySelectorAll('[data-menu]')], bodyOf = (m) => m.querySelector(':scope > [id]'), onIt = (m) => bodyOf(m).firstElementChild;
   const looks = typeof come === 'function' ? come : COME[come];
   let on = null, cap = 0;
-  // the pictures on it are made ready as soon as the pointer comes near, or the first press waits for them
-  const ready = () => { for (const i of header.querySelectorAll('[data-menu] img')) { i.loading = 'eager'; i.decode().catch(() => {}); } };
-  for (const e of ['pointerenter', 'focusin']) header.addEventListener(e, ready, { once: true });
+  // the pictures on it are made ready as soon as the pointer comes near, or the first press waits for them.
+  // A phone's menu has no pictures: there a touch on the header must not fetch them.
+  const ready = () => {
+    if (!all[0]?.offsetWidth) return;
+    for (const e of ['pointerenter', 'focusin']) header.removeEventListener(e, ready);
+    for (const i of header.querySelectorAll('[data-menu] img')) { i.loading = 'eager'; i.decode().catch(() => {}); }
+  };
+  for (const e of ['pointerenter', 'focusin']) header.addEventListener(e, ready);
 
   // A spring that is still on its way can be sent somewhere else with the speed it has.
   const live = (kind) => ({ kind, x: 0, to: 0, v: 0, since: -1e9 });

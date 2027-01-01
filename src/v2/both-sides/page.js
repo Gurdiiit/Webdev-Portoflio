@@ -21,7 +21,7 @@ const group = (g, jobs, then = '', words = said(g)) => `<section class="half" id
   ${both(g)}${then}
 </section>`;
 
-export default () => `${header({ mark: logo, name: '' })}
+export default () => `${header({ mark: logo, name: '', models: (id) => `/src/v2/both-sides/sides/${id.endsWith('-s') ? id : `${id}-b`}.webp`, size: [1080, 675], small: [312, 195] })}
 <main>
 <section class="hero" id="top" data-hero>
   <div class="stage">

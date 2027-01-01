@@ -3,6 +3,10 @@
 // press outside. The words themselves are real links, so they work before this file arrives.
 export function menu(top, { onOpen = () => {}, onItem = () => {} } = {}) {
   const items = [...top.querySelectorAll('[data-menu]')]; let open = null, wait = 0;
+  // the menu's pictures are fetched when somebody comes near the header, not with the page (base.css)
+  const near = () => { document.documentElement.classList.add('is-near'); removeEventListener('pointermove', close); }, close = (e) => { if (e.pointerType === 'mouse' && e.clientY < 220) near(); };
+  addEventListener('pointermove', close, { passive: true });
+  for (const e of ['pointerenter', 'focusin']) top.addEventListener(e, near, { once: true, passive: true });
   const set = (m) => {
     if (m === open) return; const was = open; open = m;
     for (const i of items) { const on = i === m; i.classList.toggle('is-open', on); i.querySelector('.top__link').setAttribute('aria-expanded', on); }

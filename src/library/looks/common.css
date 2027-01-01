@@ -19,6 +19,9 @@ body { overflow-x: clip; }
 /* ---- the page under it */
 .lb { --edge: var(--side); --head: var(--top); max-width: none; padding-bottom: 0; overflow-x: clip; }
 .lb-tray { z-index: 38; left: var(--talk-side, 18px); right: calc(var(--talk-side, 18px) + var(--talk-wide, 122px) + 8px); bottom: var(--talk-foot, 18px); } .lb-bar { height: var(--talk-h, 52px); } .lb-panel { width: calc(100vw - 2 * var(--talk-side, 18px)); } .is-sheet .lb-tray { visibility: hidden; }
+/* it waits below the screen until the opening has been read, and comes up with a bounce */
+.lb-tray { transition: opacity .12s, transform var(--pop, .4s), visibility 0s; }
+.lb-tray.is-done { opacity: 0; transform: translateY(calc(100% + 40px)); transition: opacity .1s .14s, transform .24s cubic-bezier(.5, 0, .9, .4), visibility 0s .24s; }
 .lb-from a, .lb-more summary { min-height: 24px; }
 
 /* ---- the end */

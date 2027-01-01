@@ -7,7 +7,8 @@
     "build": "vite build",
     "dev:group": "vite --mode group",
     "build:group": "vite build --mode group",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "test": "node --test"
   },
   "repository": {
     "type": "git",

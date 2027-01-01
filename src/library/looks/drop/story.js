@@ -4,7 +4,7 @@
 // drop hops over to it. Point at a key and the drop bursts into the elements of that group,
 // which lie down on the letters as soft pictures. The pieces come from the home page's story.
 import { Bed } from '../../../v2/drop/bed.js';
-import { Ball, Play, Thing, shine } from '../../../v2/one-drop/story.js';
+import { Ball, G, Play, Thing, shine } from '../../../v2/one-drop/story.js';
 import { clamp } from '../../../v2/lib/gl.js';
 
 // The headline, with letters that go down like keys
@@ -20,7 +20,7 @@ class Show extends Play {
   start(list, room, from) {
     this.clear(); Object.assign(this, { t: 0, cues: [], room, from, firsts: 0 });
     const { w, h, narrow } = room, n = list.length, gap = narrow ? 8 : 14, across = narrow ? Math.min(2, n) : n, rows = Math.ceil(n / across), words = narrow ? 0 : 54;
-    const side = Math.min((w - (across - 1) * gap) / across, (h - (rows - 1) * gap) / rows - words, narrow ? 168 : 248), high = side + words;
+    const side = Math.min((w - (across - 1) * gap) / across, (h - (rows - 1) * gap) / rows - words, narrow ? 168 : 320), high = side + words;
     const tiles = list.map((t, i) => { const r = Math.floor(i / across), c = i % across, many = Math.min(across, n - r * across); return this.day([(c - (many - 1) / 2) * (side + gap), -((rows - 1 - r) * (high + gap) + high / 2), side, high], t, 'bit--tile', { layer: 1 + (rows - r) * .1, feet: true, r: narrow ? 23 : 30, bev: narrow ? 8 : 11 }); });
     // a droplet lands at the foot of its place and the picture grows up from there
     for (const t of tiles) { const fly = t.fly.bind(t); t.fly = (at, how) => fly(at, { ...how, then: () => { t.now.y = t.goal.y; t.v.y = 0; } }); }
@@ -85,12 +85,13 @@ export class Opening {
 
   /* ----- hands */
   point(x) { if (this.phase === 'idle') this.ball.to = x; }
-  // a letter goes down, and the drop hops over to it: higher the further it has to go
+  // a letter goes down, and the drop hops over to it: higher the further it has to go, but never
+  // out of sight at the top
   press(x, y) {
     const b = this.phase === 'idle' ? this.bed.at(x, y) : null; if (!b) return false; this.up(); if (!this.bed.press(b)) return false; this.held = b; this.hop(b.m); return true;
   }
   up() { if (this.held) this.bed.let_go(this.held); this.held = null; }
-  hop(x) { const b = this.ball, far = Math.abs(x - b.x); b.to = x; b.vy = -clamp(620 + far * .75, 660, 1240); b.y -= 6; b.air = true; b.awake = 1; this.cues = []; this.after(7, () => { b.to = null; this.self(); }); }
+  hop(x) { const b = this.ball, far = Math.abs(x - b.x), most = Math.sqrt(2 * G * Math.max(70, b.y - b.R * .35)); b.to = x; b.vy = -Math.min(most, clamp(620 + far * .75, 660, 1240)); b.y -= 6; b.air = true; b.awake = 1; this.cues = []; this.after(7, () => { b.to = null; this.self(); }); }
   // a key of the keyboard: the same letter in the headline, or the drop hops where it is
   type(c) {
     if (this.phase !== 'idle') return; const mine = this.bed.letters.filter((b) => b.c === c && b.up > .9), b = mine.sort((a, z) => (a === this.typed) - (z === this.typed) || Math.abs(a.m - this.ball.x) - Math.abs(z.m - this.ball.x))[0];

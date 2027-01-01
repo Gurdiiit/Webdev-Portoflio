@@ -10,7 +10,9 @@ export function paint(canvas, thing, { shown = () => {} } = {}) {
   const frame = (now) => {
     raf = 0;
     if (!seen || gone) return;
-    const real = (now - last) / 1000, dt = clamp(real, 0, 0.05);
+    // (the first frame can carry an earlier time than the moment that asked for it: never 0 or less,
+    // because a step of no time divides by nothing and the drop falls through the letters)
+    const real = (now - last) / 1000, dt = clamp(real, 0.001, 0.05);
     last = now;
     if (thing.ready) {
       thing.step(dt);

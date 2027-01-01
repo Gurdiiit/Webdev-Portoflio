@@ -71,7 +71,8 @@ export const groupsWithSome = () => GROUPS.filter((g) => ofGroup(g.id).length);
 export const index = () => `<ol class="lb-index">${groupsWithSome().map((g) => `<li><a href="#${g.id}" data-go="${g.id}"><span>${esc(g.name)}</span><i data-count="${g.id}">${ofGroup(g.id).length}</i></a></li>`).join('')}</ol>`;
 const stores = (cls) => `<div class="${cls}" role="group" aria-label="Project"><button type="button" data-only="" aria-pressed="true">${WORDS.all}</button>${PROJECTS.filter((p) => countOf(p.id)).map((p) => `<button type="button" data-only="${p.id}" aria-pressed="false" style="--ground:${p.ground}"><i></i>${esc(p.name)}</button>`).join('')}</div>`;
 
-const tray = () => `<div class="lb-tray" data-tray>
+// under a look's own opening the tray is not there yet: page.js brings it in with the first group
+const tray = (later) => `<div class="lb-tray${later ? ' is-done' : ''}" data-tray>
 <div class="lb-panel" data-panel hidden>
 <div class="lb-search"><label for="lb-find">${WORDS.find}</label>${icon.find}<input id="lb-find" type="search" placeholder="${WORDS.hint}" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="go"><button type="button" class="lb-shut" data-shut aria-label="Close">${icon.close}</button></div>
 <div class="lb-found" data-found hidden><ol></ol><p hidden>${WORDS.none}</p></div>
@@ -100,6 +101,6 @@ ${stores('lb-stores lb-stores--page')}
 ${GROUPS.map((g) => group(g, set)).join('\n')}
 ${end}
 </main>
-${tray()}
+${tray(opening)}
 <div class="lb-said" data-said role="status" aria-live="polite"></div>`;
 }

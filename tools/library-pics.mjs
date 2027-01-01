@@ -4,8 +4,9 @@
 //   node tools/library-pics.mjs [http://localhost:5173] [id/project ...]
 // WHOLE=/tmp/stages in front of it also saves each whole stage there, to aim by (see AIM).
 // Writes src/library/looks/pics/all.webp, all-s.webp for phones, and where.json, which says
-// which square is whose, and pics/big/<id>--<project>.webp, the same square large, for One drop. Name some elements and only those are taken again. An element without
-// a picture shows its project's colour, so nothing breaks before this has run.
+// which square is whose, and pics/big/<id>--<project>.webp for One drop: larger, and with more of
+// what is around the element. Name some elements and only those are taken again. An element
+// without a picture shows its project's colour, so nothing breaks before this has run.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { ELEMENTS } from '../src/library/list.js';
@@ -13,10 +14,12 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const [base = 'http://localhost:5173', ...only] = process.argv.slice(2);
 const out = new URL('../src/library/looks/pics/', import.meta.url).pathname;
-const SIDE = 160, ACROSS = 11, BIG = 400; // one square in pixels, how many stand in a row, and a large one
+const SIDE = 160, ACROSS = 11; // one square in pixels, and how many stand in a row
+const BIG = 400, AROUND = 1.45; // a large one, and how much more of the stage it shows
 
 // Where to look, for the ones where the middle of what is there is not the best part:
-// [across, down, side], as shares of the stage's width, height and height.
+// [across, down, side, wait, large], as shares of the stage's width, height and height; then how
+// many milliseconds to wait first (or null), and another [across, down, side] for the large one.
 const AIM = JSON.parse(readFileSync(new URL('./library-pics.json', import.meta.url)));
 
 const all = ELEMENTS.filter((e) => e.show !== false).flatMap((e) => e.in.map((store) => `${e.id}/${store}`));
@@ -26,7 +29,7 @@ await bench.setContent('<!doctype html><title>bench</title>');
 
 // Cuts the square out of a photograph of the stage. Without an aim it looks for the part that
 // differs most from the ground it stands on.
-const cut = (png, aim) => bench.evaluate(async ([png, aim, side, big]) => {
+const cut = (png, aim) => bench.evaluate(async ([png, aim, side, big, around]) => {
   const img = new Image(); img.src = `data:image/png;base64,${png}`; await img.decode();
   const W = img.width, H = img.height, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
   let x, y, s;
@@ -54,11 +57,14 @@ const cut = (png, aim) => bench.evaluate(async ([png, aim, side, big]) => {
   }
   x = Math.max(0, Math.min(W - s, x)); y = Math.max(0, Math.min(H - s, y));
   c.width = c.height = side; g.imageSmoothingQuality = 'high'; g.drawImage(img, x, y, s, s, 0, 0, side, side);
-  const l = document.createElement('canvas'), q = l.getContext('2d'); l.width = l.height = big; q.imageSmoothingQuality = 'high'; q.drawImage(img, x, y, s, s, 0, 0, big, big);
+  const l = document.createElement('canvas'), q = l.getContext('2d'), [a, b, r] = aim?.[4] || [(x + s / 2) / W, (y + s / 2) / H, (s / H) * around], R = Math.min(W, H, r * H), keep = (v, most) => Math.max(0, Math.min(most - R, v - R / 2));
+  l.width = l.height = big; q.imageSmoothingQuality = 'high'; q.drawImage(img, keep(a * W, W), keep(b * H, H), R, R, 0, 0, big, big);
+  const seen = g.getImageData(0, 0, side, side).data; let low = 765, high = 0; for (let i = 0; i < seen.length; i += 4) { const v = seen[i] + seen[i + 1] + seen[i + 2]; low = Math.min(low, v); high = Math.max(high, v); }
+  if (high - low < 60) throw new Error('there is nothing to see in the picture');
   return [c.toDataURL('image/png'), [(x + s / 2) / W, (y + s / 2) / H, s / H].map((n) => +n.toFixed(3)), l.toDataURL('image/webp', .78)];
-}, [png, aim, SIDE, BIG]);
+}, [png, aim, SIDE, BIG, AROUND]);
 
-const taken = new Map(), queue = only.length ? all.filter((id) => only.includes(id)) : [...all];
+const taken = new Map(), larger = new Map(), again = new Set(), queue = only.length ? all.filter((id) => only.includes(id)) : [...all];
 async function take(id) {
   const [job, store] = id.split('/'), x = await browser.newContext({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 3, reducedMotion: 'reduce' }), p = await x.newPage();
   try {
@@ -71,12 +77,14 @@ async function take(id) {
     const shot = await el.screenshot();
     if (process.env.WHOLE) { mkdirSync(process.env.WHOLE, { recursive: true }); writeFileSync(`${process.env.WHOLE}/${id.replace('/', '--')}.png`, shot); }
     const [pic, at, large] = await cut(shot.toString('base64'), AIM[id]);
-    writeFileSync(`${out}big/${id.replace('/', '--')}.webp`, Buffer.from(large.split(',')[1], 'base64')); taken.set(id, pic); if (!AIM[id]) console.log(id, at.join(' '));
-  } catch (e) { console.error(id, String(e.message).split('\n')[0]); }
+    taken.set(id, pic); larger.set(id, large); if (!AIM[id]) console.log(id, at.join(' '));
+  } catch (e) { if (!again.has(id)) { again.add(id); queue.push(id); } else console.error(id, String(e.message).split('\n')[0]); } // a busy computer gets a second try
   await x.close();
 }
+await Promise.all(Array.from({ length: 7 }, async () => { while (queue.length) await take(queue.shift()); }));
+// written only now: the dev server would reload every page for each one
 mkdirSync(`${out}big`, { recursive: true });
-await Promise.all(Array.from({ length: 5 }, async () => { while (queue.length) await take(queue.shift()); }));
+for (const [id, large] of larger) writeFileSync(`${out}big/${id.replace('/', '--')}.webp`, Buffer.from(large.split(',')[1], 'base64'));
 
 // what was there before stays, unless it was taken again or its element has gone
 const kept = only.length && existsSync(`${out}where.json`) ? [`data:image/webp;base64,${readFileSync(`${out}all.webp`).toString('base64')}`, JSON.parse(readFileSync(`${out}where.json`))] : null;

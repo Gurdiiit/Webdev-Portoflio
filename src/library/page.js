@@ -209,7 +209,7 @@ export function elementsPage({ page = document.querySelector('[data-elements]'),
   const isOpen = () => !panel.hidden;
   function open(where) {
     panel.hidden = false;
-    tray.classList.add('is-open');
+    tray.classList.add('is-open'); tray.classList.remove('is-done');
     for (const b of bar.querySelectorAll('[data-open]')) b.setAttribute('aria-expanded', 'true');
     if (!calm.matches) {
       const s = new Spring('land', 0); let last = performance.now();
@@ -225,6 +225,7 @@ export function elementsPage({ page = document.querySelector('[data-elements]'),
     field.value = ''; search();
     for (const b of bar.querySelectorAll('[data-open]')) b.setAttribute('aria-expanded', 'false');
     if (back) bar.querySelector('[data-open]').focus({ preventScroll: true });
+    look();
   }
   tray.addEventListener('click', (e) => {
     const b = e.target.closest('[data-open]');
@@ -275,11 +276,13 @@ export function elementsPage({ page = document.querySelector('[data-elements]'),
   });
 
   /* where on the page we are: the group's name in the tray, and the line of light that grows */
-  const last = page.querySelector('.lb-end'); // a look's own end: the tray has nothing left to say there
+  // While a look's own opening or end is on the screen the tray has nothing to say, and stays away.
+  const opening = page.querySelector('.lb-open'), last = page.querySelector('.lb-end');
+  const idle = () => opening?.getBoundingClientRect().bottom > innerHeight * 0.66 || last?.getBoundingClientRect().top < innerHeight * 0.55;
   let due = false, name = '';
   function look() {
     due = false;
-    if (last) tray.classList.toggle('is-done', !isOpen() && last.getBoundingClientRect().top < innerHeight * 0.55);
+    tray.classList.toggle('is-done', !isOpen() && idle() && !tray.querySelector(':focus-visible'));
     const line = innerHeight * 0.42;
     let here = null;
     for (const g of groups) if (!g.hidden && g.getBoundingClientRect().top < line) here = g;

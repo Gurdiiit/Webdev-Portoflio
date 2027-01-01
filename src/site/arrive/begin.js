@@ -6,8 +6,12 @@ import { lime } from '../lime.js';
 
 export { handed };
 export const page = document.documentElement.dataset.page;
-// the button goes on from where it was: it is there before the page's own script is
-if (handed?.lime && page !== 'contact') lime();
+// The button goes on from where it was: it is there before the page's own script is. The Contact page
+// has none; whoever comes from there sees this page first, and then the button comes up.
+if (handed && page !== 'contact') {
+  const talk = lime();
+  if (!handed.lime) { talk.hold('away', { who: 'arrival' }); ready(() => setTimeout(() => talk.hold('', { who: 'arrival' }), 420), 1.6); }
+}
 
 /** Runs fn once the page under the cover can be seen: its own script has run, and it has been drawn. On a slow line after a moment all the same. */
 export function ready(fn, most = 1.1) {

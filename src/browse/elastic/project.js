@@ -4,7 +4,7 @@
 // gets the room, and the piece comes up under it, working. At the end the next name stands
 // squashed at the foot of the page, and fills the screen when it is pressed.
 import { drawing, after, clamp } from '../springs.js';
-import { make, esc, $, $$, watch, onWidth, isPhone, touch, springy } from '../kit.js';
+import { letters, make, esc, $, $$, watch, onWidth, isPhone, touch, springy } from '../kit.js';
 import { shell } from '../shell.js';
 import { PAGE as T } from '../project/words.js';
 import { pages, behind, dashboard } from '../project/core.js';
@@ -65,11 +65,11 @@ function draw(a, how) {
   stage.addEventListener('pointermove', (e) => name.over(e)); stage.addEventListener('pointerleave', () => name.out());
   stage.addEventListener('pointerdown', (e) => { if (scrollY / long < 0.86) name.press(e); });
   stage.addEventListener('click', (e) => { if (scrollY / long < 0.86 && name.inWindow(e)) scrollTo({ top: long, behavior: 'smooth' }); });
-  document.fonts.ready.then(() => {
+  letters(() => {
     fit(); talk.update();
     if (how !== 'grown') name.rise(0.12);
     site.ready(1.8).then(() => after(how === 'grown' ? 0.72 : 0.75, () => name.open.go(1)));
-  });
+  }, () => { fit(); talk.update(); });
 
   // ---------- every piece is a word, and the word that is read has the room ----------
   let st = null; const stands = [site];
@@ -97,7 +97,7 @@ function draw(a, how) {
   const nextEl = $('.way__next', page), box = $('.way__name', page), next = nameplate(box, a.next.id);
   const low = () => (isPhone() ? 0.5 : 0.46);
   const fitNext = () => { const h = box.clientHeight; next.size(box.clientWidth, h, h); next.box(h * (1 - low()), h * low()); };
-  document.fonts.ready.then(fitNext);
+  letters(fitNext, fitNext);
   const up = (v) => { const h = box.clientHeight; next.box(h * (1 - v), h * v, { response: 0.6, damp: 0.5 }); };
   off.push(watch(nextEl, (e) => up(e.isIntersecting ? 1 : low()), { from: 0.5 }));
   if (!touch) { nextEl.addEventListener('pointermove', (e) => next.over(e)); nextEl.addEventListener('pointerleave', () => next.out()); }

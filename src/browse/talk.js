@@ -31,7 +31,7 @@ export function toss(from, talk, id, { colour } = {}) {
   const a = from.getBoundingClientRect(), dot = make('<i class="toss" aria-hidden="true"></i>');
   if (colour) dot.style.background = colour;
   document.body.append(dot);
-  talk.hold('corner', { who: 'list' }); after(1.8, () => talk.hold('', { who: 'list' })); // it has to be there to catch it
+  if (talk.place === 'away') { talk.hold('corner', { who: 'list' }); after(1.8, () => talk.hold('', { who: 'list' })); } // it has to be there to catch it
   const x0 = a.left + a.width / 2, y0 = a.top + a.height / 2, lift = Math.min(180, 60 + Math.abs(x0 - innerWidth) * 0.12);
   const s = new Spring(0, { response: 0.62, damp: 1 }, (t, v) => {
     const r = talk.rect(), x1 = r.left + r.width / 2, y1 = r.top + r.height / 2;

@@ -3,7 +3,7 @@
 // and the word becomes the name of the feature before the window opens on it again.
 import { WORK, WORK_PAGE as T, SOLUTIONS, talkTo } from '../content.js';
 import { after } from '../springs.js';
-import { make, esc, $, $$, springy, isPhone, brand } from '../kit.js';
+import { letters, make, esc, $, $$, springy, isPhone, brand } from '../kit.js';
 import { shell } from '../shell.js';
 import { pane } from '../pane.js';
 import { stack } from './stack.js';
@@ -59,5 +59,5 @@ field.addEventListener('keydown', (e) => { if (e.key === 'Enter') field.blur(); 
 s.rows[6].press = () => { fit(); field.hidden = false; field.focus({ preventScroll: true }); };
 if (brand.get()) { field.value = brand.get(); s.rows[6].text = brand.get().toUpperCase().replace(/[^A-Z0-9&\-'. ]/g, ''); }
 
-document.fonts.ready.then(() => { talk.update(); s.size(); s.begin(); after(1.05, s.drip); after(1.4, () => panes[0].warm()); });
+letters(() => { talk.update(); s.size(); s.begin(); after(1.05, s.drip); after(1.4, () => panes[0].warm()); }, () => { talk.update(); s.size(); });
 window.__work = { s, panes };

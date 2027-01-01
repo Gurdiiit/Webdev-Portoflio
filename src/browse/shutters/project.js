@@ -3,7 +3,7 @@
 // until the site is the whole screen. In there every piece has a shutter of its own. The way
 // out leads into the morning, and to the next shop.
 import { drawing, after, clamp, FEEL } from '../springs.js';
-import { make, esc, $, $$, watch, onWidth, isPhone, touch } from '../kit.js';
+import { letters, make, esc, $, $$, watch, onWidth, isPhone, touch } from '../kit.js';
 import { shell } from '../shell.js';
 import { PAGE as T } from '../project/words.js';
 import { pages, behind, dashboard, rest, aside } from '../project/core.js';
@@ -77,7 +77,7 @@ function draw(a, how) {
   };
   const onScroll = () => d.ask(); addEventListener('scroll', onScroll, { passive: true }); off.push(() => removeEventListener('scroll', onScroll));
   go.addEventListener('click', () => scrollTo({ top: long, behavior: 'smooth' }));
-  document.fonts.ready.then(() => { fit(); talk.update(); });
+  const lay = () => { fit(); talk.update(); }; letters(lay, lay);
   after(how === 'shut' ? 0.05 : 0.2, () => { back.go(0); door.leak(0.03); });
   site.ready(1.6).then(() => after(how === 'shut' ? 0.75 : 0.45, () => door.open()));
 
@@ -98,7 +98,7 @@ function draw(a, how) {
     off.push(watch(f, (e) => { if (e.isIntersecting && !seen) { seen = true; sh.leak(0.04); st.ready(1).then(() => after(0.14, () => sh.open())); } }, { from: 0.4 }));
   }
   const fitIn = () => fronts.forEach((s) => s.fit(signs()));
-  document.fonts.ready.then(fitIn);
+  letters(fitIn, fitIn);
   off.push(a.dash ? dashboard($('.day', page), a, 'first-light', talk) : behind($('.why', page), a, 'first-light'));
 
   // ---------- the lime button steps aside while a working piece is under it ----------
@@ -107,7 +107,7 @@ function draw(a, how) {
   // ---------- the way out ----------
   const way = $('.way', page), nextEl = $('.way__next', page), nx = shutter($('.front', nextEl), { word: a.next.client, onLight: (x) => nextEl.style.setProperty('--open', x.toFixed(3)) });
   const fitWay = () => nx.fit(isPhone() ? { max: 44, pad: 16, hold: 58 } : { max: 88, pad: 26, hold: 104 });
-  document.fonts.ready.then(fitWay);
+  letters(fitWay, fitWay);
   off.push(watch(way, (e) => { dawn.rise(e.isIntersecting ? 1 : 0); }, { from: 0.35 }));
   off.push(watch(nextEl, (e) => { nx.leak(e.isIntersecting ? 0.06 : 0); }, { from: 0.4 }));
   if (!touch) { nextEl.addEventListener('pointerenter', () => nx.leak(0.13)); nextEl.addEventListener('pointerleave', () => nx.leak(0.06)); }

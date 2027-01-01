@@ -21,6 +21,19 @@ export function watch(el, fn, { from = 0.5, margin = '0px' } = {}) {
   return () => io.disconnect();
 }
 
+const FIRST = { shutters: ['560 40px "Mona Wide"', '400 17px "Mona Sans"'], dots: ['560 40px Geist', '800 13px Doto'], elastic: ['500 17px Onest'] };
+let first = null;
+/**
+ * fn runs once the letters of the first screen are here, or after 1.2 seconds without them: the
+ * page's whole set of fonts can take far longer on a slow line. late measures again when they
+ * come after all.
+ */
+export function letters(fn, late = null) {
+  first ||= Promise.all((FIRST[document.documentElement.dataset.look] || []).map((f) => document.fonts.load(f).catch(() => null)));
+  let begun = false; const go = () => { if (!begun) { begun = true; fn(); } };
+  first.then(() => { if (begun) late?.(); else go(); }); setTimeout(go, 1200);
+}
+
 /** A width that is safe to lay out by: phones change height all the time, so only width counts. */
 export function onWidth(fn) {
   let w = innerWidth, id = 0;

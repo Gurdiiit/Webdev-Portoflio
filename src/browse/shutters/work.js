@@ -4,7 +4,7 @@
 // on that feature at work.
 import { WORK, WORK_PAGE as T, SOLUTIONS, talkTo } from '../content.js';
 import { Spring, after, FEEL } from '../springs.js';
-import { esc, $, $$, watch, onWidth, springy, isPhone, touch, brand } from '../kit.js';
+import { letters, esc, $, $$, watch, onWidth, springy, isPhone, touch, brand } from '../kit.js';
 import { shell } from '../shell.js';
 import { pane } from '../pane.js';
 import { shutter, wave } from './shutter.js';
@@ -56,10 +56,10 @@ const stalls = $$('.stall').map((el, i) => {
   return { el, s };
 });
 const fitStalls = () => stalls.forEach(({ s }, i) => s.fit(i === 6 ? { max: isPhone() ? 54 : 132 } : { max: isPhone() ? 40 : 66 }));
-document.fonts.ready.then(() => { fitStalls(); wave(stalls.slice(0, 6).map((o) => o.s)); after(1.1, () => stalls[6].s.leak(isPhone() ? 0.14 : 0.06));
+letters(() => { fitStalls(); wave(stalls.slice(0, 6).map((o) => o.s)); after(1.1, () => stalls[6].s.leak(isPhone() ? 0.14 : 0.06));
   // the lime button slides out from under the shop that is still to come
   talk.update(); after(1.3, () => { const r = stalls[6].el.getBoundingClientRect(); talk.enter({ x: r.right - 70, y: Math.min(innerHeight - 90, r.bottom - 14), size: 30, fall: 520 }); });
-});
+}, fitStalls);
 
 // ---------- the walk ----------
 const shops = $$('.shop').map((el, i) => {
@@ -80,7 +80,7 @@ const shops = $$('.shop').map((el, i) => {
   return { el, s, p };
 });
 const fitShops = () => shops.forEach(({ s }) => s.fit(isPhone() ? { max: 30, pad: 14, hold: 50 } : { max: 58, pad: 22, hold: 84 }));
-document.fonts.ready.then(fitShops);
+letters(fitShops, fitShops);
 function go(id) { const el = document.getElementById(id), y = el.getBoundingClientRect().top + scrollY - (isPhone() ? 16 : Math.max(24, (innerHeight - el.offsetHeight) / 2)); scrollTo({ top: y, behavior: 'smooth' }); }
 
 // ---------- theirs ----------
@@ -101,7 +101,7 @@ function paint(v) {
   mine.fit({ max: isPhone() ? 130 : 230, pad: isPhone() ? 16 : 28, base: 26 });
   openIt.hidden = v.trim().length < 2; hint.hidden = !openIt.hidden;
 }
-document.fonts.ready.then(() => { paint(brand.get()); field.value = name; });
+letters(() => { paint(brand.get()); field.value = name; }, () => paint(name));
 field.addEventListener('input', () => { paint(field.value.replace(/\s+/g, ' ')); brand.set(name.trim()); });
 field.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); show(); } });
 openIt.addEventListener('click', show);

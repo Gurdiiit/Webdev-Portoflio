@@ -4,7 +4,7 @@
 // what is left on the screen is the fix, working, to be played with.
 import { SOLUTIONS, SOLUTIONS_PAGE as T, project, talkTo } from '../content.js';
 import { Spring, drawing, after, every, clamp, FEEL } from '../springs.js';
-import { make, esc, $, $$, onWidth, watch, isPhone, touch } from '../kit.js';
+import { letters, make, esc, $, $$, onWidth, watch, isPhone, touch } from '../kit.js';
 import { toss } from '../talk.js';
 import { shell } from '../shell.js';
 import { sample, warm } from '../samples/index.js';
@@ -137,14 +137,14 @@ let ask = null;
 if (W) {
   const c = document.createElement('canvas'), w = c.width = 960, h = c.height = 600, g = c.getContext('2d'); g.fillStyle = '#23262f'; g.fillRect(0, 0, w, h);
   const q = g.createLinearGradient(w * 0.3, 0, w * 0.7, h); ['#ffb685', '#ff8ca8', '#bd8cff', '#739aff'].forEach((v, i) => q.addColorStop(i / 3, v));
-  ask = W.sheet(1); document.fonts.ready.then(() => { g.fillStyle = q; g.font = '700 560px Geist'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', w / 2, h / 2 + 26); ask && W.lay(ask.from(c, w, h)); });
+  ask = W.sheet(1); letters(() => { g.fillStyle = q; g.font = '700 560px Geist'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', w / 2, h / 2 + 26); ask && W.lay(ask.from(c, w, h)); });
 }
 let seen = true; watch(scr, (e) => { seen = e.isIntersecting; if (!now || !now.smp || !now.fixed) return; if (!seen) now.smp.hold(); }, { from: 0.3 });
 onWidth(() => { if (W) W.size(); talk.update(); });
-document.fonts.ready.then(() => {
+letters(() => {
   talk.update(); after(0.8, () => { const r = scr.getBoundingClientRect(); talk.enter({ x: r.right - 46, y: r.bottom - 40, size: 20, turn: true }); });
   if (W) W.size(); keys.forEach((o, i) => after(0.12 + i * 0.05, () => o.over(o.fixed)));
   const n = SOLUTIONS.findIndex((s) => `#${s.id}` === location.hash); after(0.95, () => { if (cur < 0) choose(Math.max(0, n)); });
-});
+}, () => talk.update());
 addEventListener('hashchange', () => { const n = SOLUTIONS.findIndex((s) => `#${s.id}` === location.hash); if (n >= 0) choose(n); });
 window.__sol = { keys, W, choose, mend, hurt, clamp, show: (i) => choose(i), get now() { return now; } };

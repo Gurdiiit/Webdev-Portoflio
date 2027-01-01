@@ -4,7 +4,7 @@
 // Every shop that opens lets a little more morning into the sky.
 import { SOLUTIONS, SOLUTIONS_PAGE as T, project, talkTo } from '../content.js';
 import { drawing, after, clamp, lerp } from '../springs.js';
-import { esc, $, $$, onWidth, springy, isPhone, touch } from '../kit.js';
+import { letters, esc, $, $$, onWidth, springy, isPhone, touch } from '../kit.js';
 import { toss } from '../talk.js';
 import { shell } from '../shell.js';
 import { sample, warm } from '../samples/index.js';
@@ -124,13 +124,13 @@ function show(i) {
 }
 
 const layAll = () => units.forEach((u) => { fit(u, u.i === open); });
-document.fonts.ready.then(() => {
+letters(() => {
   layAll(); units.forEach((u, i) => after(0.2 + i * 0.05, () => u.sh.leak(REST)));
   // one of them lifts for a moment, so it is plain that they open
   after(1.5, () => { if (open < 0) { units[0].sh.leak(0.24); after(0.7, () => { if (open < 0) units[0].sh.leak(REST); }); } });
   talk.update(); after(1, () => { const r = units.at(-1).front.getBoundingClientRect(); talk.enter({ x: r.right - 70, y: Math.min(innerHeight - 90, r.bottom - 14), size: 30, fall: 520 }); });
   const from = units.findIndex((u) => `#${u.s.id}` === location.hash); if (from >= 0) after(0.6, () => show(from));
-});
+}, () => layAll());
 addEventListener('hashchange', () => { const n = units.findIndex((u) => `#${u.s.id}` === location.hash); if (n >= 0) show(n); });
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { visit.read(e.target.id); io.unobserve(e.target); } }), { threshold: 0.9 }); units.forEach((u) => io.observe(u.el));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && open >= 0) { const u = units[open]; show(-1); u.press.focus({ preventScroll: true }); } });

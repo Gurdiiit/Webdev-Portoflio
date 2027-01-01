@@ -403,7 +403,8 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
       held = all.includes('above') ? 'corner' : all.includes('away') ? 'away' : all.length ? 'corner' : '';
       if (out && shown && at === 'away' && where() !== 'away') appear(out); else look();
     },
-    rect() { const f = now(), high = size.tall * f.k, up = lift * f.k; return { left: f.L, top: f.Y - high / 2 - up, width: f.R - f.L, height: high + up }; },
+    // (before it has come in there is nowhere it is yet: then it is the corner, where it will be)
+    rect() { const f = goal ? now() : still(box('corner')), high = size.tall * f.k, up = lift * f.k; return { left: f.L, top: f.Y - high / 2 - up, width: f.R - f.L, height: high + up }; },
     get place() { return at && at.el ? 'dock' : at; },
     get moving() { return !!trip; },
     get trip() { return trip; },

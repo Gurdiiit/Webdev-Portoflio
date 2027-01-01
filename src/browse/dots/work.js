@@ -3,7 +3,7 @@
 // see, the back is what was built to make it work.
 import { WORK, WORK_PAGE as T, SOLUTIONS, talkTo } from '../content.js';
 import { Spring, after, every, clamp, FEEL } from '../springs.js';
-import { make, esc, $, $$, onWidth, watch, isPhone, touch, brand } from '../kit.js';
+import { letters, make, esc, $, $$, onWidth, watch, isPhone, touch, brand } from '../kit.js';
 import { shell } from '../shell.js';
 import { pane } from '../pane.js';
 import { still } from '../parts/stills.js';
@@ -123,5 +123,5 @@ scr.addEventListener('click', (e) => { if (cur >= 6 || cur < 0 || (W && W.turnin
 let seen = true; watch(scr, (e) => { seen = e.isIntersecting; const p = panes[cur]; if (!p) return; if (seen) p.play(); else p.rest(); }, { from: 0.3 });
 onWidth(() => { if (W) W.size(); talk.update(); });
 // the lime button is a disc of the wall that came loose: it drops into its place among the keys
-document.fonts.ready.then(() => { if (W) W.size(); choose(0); talk.update(); after(1, () => { const r = scr.getBoundingClientRect(); talk.enter({ x: r.right - 46, y: r.bottom - 40, size: 20, turn: true }); }); });
+letters(() => { if (W) W.size(); choose(0); talk.update(); after(1, () => { const r = scr.getBoundingClientRect(); talk.enter({ x: r.right - 46, y: r.bottom - 40, size: 20, turn: true }); }); }, () => talk.update());
 window.__work = { choose, panes, W };

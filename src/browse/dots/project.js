@@ -4,7 +4,7 @@
 // piece of the site has a front for customers and a back that shows how it was made. The next
 // project's name waits on a wall at the foot, and that wall becomes its first screen.
 import { drawing, after, clamp } from '../springs.js';
-import { make, esc, $, $$, watch, onWidth, isPhone, touch } from '../kit.js';
+import { letters, make, esc, $, $$, watch, onWidth, isPhone, touch } from '../kit.js';
 import { shell } from '../shell.js';
 import { PAGE as T, BACK, SIDES } from '../project/words.js';
 import { pages, behind, dashboard, rest, aside } from '../project/core.js';
@@ -87,7 +87,7 @@ function draw(a, how) {
   };
   addEventListener('scroll', onScroll, { passive: true }); off.push(() => removeEventListener('scroll', onScroll));
   front.style.visibility = 'hidden'; rear.style.visibility = 'hidden';
-  document.fonts.ready.then(async () => {
+  letters(async () => {
     fit(); talk.update(); if (scrollY > 24) { onScroll(); return; }
     if (!G) { front.style.visibility = 'visible'; say(a.hint); return; }
     G.lay(how === 'grown' ? sheets.name : sheets.steel);
@@ -95,7 +95,7 @@ function draw(a, how) {
     await Promise.all([site.ready(2.4), new Promise((ok) => after(how === 'grown' ? 0.35 : 1.85, ok))]);
     if (state !== 'name') return; front.style.visibility = 'visible';
     G.turn(sheets.name, PAGE, S.w * 0.5, S.h * 0.5, 1, () => { G.show(false); state = 'site'; }, 0.7); say(a.hint);
-  });
+  }, () => talk.update());
   if (N && !touch) {
     const d = drawing(() => { N.ptr.k = Math.max(0, k.x); N.draw(); }), k = d.spring(0, { response: 0.4, damp: 1 });
     rear.addEventListener('pointermove', (e) => { if (N.turning || was < 0.9) return; const b = box.getBoundingClientRect(); N.ptr.x = e.clientX - b.left; N.ptr.y = e.clientY - b.top; if (k.to !== 1) k.go(1); else d.ask(); });
@@ -121,7 +121,7 @@ function draw(a, how) {
   const nextEl = $('.way__next', page), spot = $('.way__wall', page), X = wall(spot, { cell: CELL() }); let up = false;
   const ends = {};
   const fitNext = () => { if (!X) return; X.size(); ends.steel = plain(X.sheet(1)); ends.name = spell(X.sheet(1), nameOf(a.next.id), spot.clientWidth, spot.clientHeight, { high: HIGH() }); X.lay(up ? ends.name : ends.steel); ends.lit = plain(X.sheet(1), spot.clientWidth, spot.clientHeight, true); X.under(ends.lit); };
-  document.fonts.ready.then(fitNext);
+  letters(fitNext, fitNext);
   off.push(watch(spot, (e) => { if (!X || up || !e.isIntersecting || !ends.steel) return; up = true; X.turn(ends.steel, ends.name, spot.clientWidth * 0.1, spot.clientHeight, 1, () => X.under(ends.lit), 0.75); }, { from: 0.3 }));
   if (X && !touch) {
     const d = drawing(() => { X.ptr.k = Math.max(0, k.x); if (!X.turning) X.draw(); }), k = d.spring(0, { response: 0.4, damp: 1 });

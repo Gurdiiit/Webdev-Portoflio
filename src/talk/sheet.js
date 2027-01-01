@@ -70,7 +70,7 @@ class Sheet {
   // idle. After that it opens without a late picture.
   async warm() {
     const { el } = this, idle = () => new Promise((r) => { (window.requestIdleCallback || requestAnimationFrame)(r); });
-    if (this.isOpen || this.warming) return;
+    if (this.seen || this.warming) return; // opened before this came round: it has all been drawn
     this.warming = [...el.querySelectorAll('[data-skin], [data-top], [data-step="need"] :is(.tk-title, .tk-group__name, .tk-group__more, [data-key]), [data-foot]')];
     this.show('need'); this.draw(this.full());
     el.inert = true; el.classList.add('is-warming'); el.setAttribute('open', '');
@@ -88,7 +88,7 @@ class Sheet {
   // `button` is the site's own travelling button, if it has one: { el, rect(), hold(), moving }
   open(from, { need, side, href, button } = {}) {
     if (this.isOpen || this.closing) return;
-    this.cool();
+    this.cool(); this.seen = true;
     this.from = from || null; this.button = button || null;
     if (from?.matches(':focus-visible')) keys = true; // the very first press, before this was here to see it
     this.isOpen = true;

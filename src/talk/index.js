@@ -22,7 +22,21 @@ export function setup(more) { Object.assign(options, more); }
 let code = null;
 // Fetches it now. A page may call this itself when its opening has finished.
 export const prepare = () => (code ||= Promise.all([import('./form.js'), options.look?.()]).then(([form, look]) => form.ready({ ...options, look: look?.default })));
-export async function openTalk(from, search = '') { (await prepare()).open(from, search); }
+export async function openTalk(from, search = '') {
+  const still = stir(from);
+  try { (await prepare()).open(from, search); } finally { still(); }
+}
+// Someone who presses at once on a slow line has to wait for the form a moment. Whatever they
+// pressed keeps stirring meanwhile, so it is plain that it was heard.
+function stir(el) {
+  if (!el?.animate) return () => {};
+  const { button } = options; let move, n;
+  const first = setTimeout(() => {
+    if (button?.el !== el) { move = el.animate([{}, { opacity: 0.6, translate: '0 -2px' }, {}], { duration: 720, easing: 'ease-in-out', iterations: Infinity }); return; }
+    button.knock?.(2.6); n = setInterval(() => button.knock?.(2.6), 620);
+  }, 170);
+  return () => { clearTimeout(first); clearInterval(n); move?.cancel(); };
+}
 
 // "WhatsApp" in a footer goes straight there. Without a script it leads to the same three
 // links at the top of the contact page.

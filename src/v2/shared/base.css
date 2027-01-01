@@ -17,6 +17,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .mm-panel { position: absolute; left: var(--edge); right: var(--edge); top: calc(var(--top) - 4px); visibility: hidden; pointer-events: none; }
 .mm.is-open .mm-panel { visibility: visible; pointer-events: auto; }
 .mm-panel::before { content: ''; position: absolute; left: 0; right: 0; bottom: 100%; height: 24px; } /* the way from the word to the panel stays open */
+@media (scripting: enabled) { html:not(.is-near) .mm-panel img { display: none; } } /* fetched when the pointer comes near: menu.js */
 .mm-in { display: grid; gap: 28px 24px; padding: 26px; }
 .mm-panel--solutions .mm-in { grid-template-columns: repeat(3, minmax(0, 1fr)) minmax(0, 1.15fr); }
 .mm-panel--work .mm-in { grid-template-columns: minmax(180px, .8fr) minmax(0, 3fr); }
@@ -43,3 +44,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 :root { --talk-z: 45; }
 .foot { padding: 36px var(--edge) calc(100px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 8px 40px; justify-content: space-between; font-size: 14px; color: var(--quiet); }
 .foot nav { display: flex; flex-wrap: wrap; gap: 0 22px; } .foot a { display: inline-flex; align-items: center; min-height: 40px; } .foot a:hover { color: var(--text); } .foot__now { flex-basis: 100%; }
+
+/* Where a long opening lands. The first section waits at the top of the window while the opening
+   comes down on it, and only then moves on with the page: whoever stops scrolling a little early
+   finds it exactly where the opening has put it. --late is how much of the walk that takes. */
+.land { --hold: calc((var(--walk, 0vh) + 100svh - 100lvh) * var(--late, 0)); position: relative; z-index: 2; margin-top: calc(-100vh - var(--hold)); margin-top: calc(-100lvh - var(--hold)); pointer-events: none; } .land::after { content: ''; display: block; height: var(--hold); }
+.land > * { position: sticky; top: 0; pointer-events: auto; } .land > .land__said { position: absolute; top: 60vh; bottom: 0; width: 1px; pointer-events: none; } .is-still .land { --hold: 0px; margin-top: 0; }

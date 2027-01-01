@@ -6,11 +6,13 @@ import { Program, Pace, context, texture, params, clamp, mix, dice } from '../li
 
 const PI = Math.PI;
 export class Wall {
-  // nx by ny discs have a memory; beyond them the wall goes on, dark
-  constructor(canvas, { phone = false, nx = 288, ny = 184 } = {}) {
-    const gl = context(canvas, { antialias: false }); if (!gl) throw new Error('no webgl2');
-    const N = nx * ny; Object.assign(this, { canvas, gl, phone, nx, ny, N });
-    this.pace = new Pace(phone); this.time = 0;
+  // nx by ny discs have a memory; beyond them the wall goes on, dark. `share`: a further wall on the
+  // same canvas as an earlier one (one of them draws at a time). `faces`: its discs carry pieces of
+  // sharp pictures on both sides, see face() and turn()
+  constructor(canvas, { phone = false, nx = 288, ny = 184, share = null, faces = false } = {}) {
+    const gl = share ? share.gl : context(canvas, { antialias: false }); if (!gl) throw new Error('no webgl2');
+    const N = nx * ny; Object.assign(this, { canvas, gl, phone, nx, ny, N, faces });
+    this.pace = share ? share.pace : new Pace(phone); this.time = 0;
     this.ang = new Float32Array(N); this.vel = new Float32Array(N); this.base = new Int16Array(N); this.extra = new Int8Array(N); this.hold = new Float32Array(N);
     this.at = new Float32Array(N).fill(-1); this.job = new Array(N).fill(null); this.goal = new Uint8Array(N * 4); this.far = false; this.busy = new Uint8Array(N);
     this.size = new Float32Array(N).fill(1); this.sizeV = new Float32Array(N); this.sizeAt = new Float32Array(N).fill(-1); this.sizeTo = new Float32Array(N).fill(1); this.sizing = false;
@@ -22,10 +24,11 @@ export class Wall {
     this.look = { glow: 1, key: 1, ring: 1, breath: 1, plain: 0, sharp: 0, see: 2, ground: [0.0037, 0.0044, 0.0060], round: 1 };
     this.sun = [.10, -.10, -1]; this.free = { x: 0, y: 0, z: 0, size: 0, n: [0, 0, 1], glow: 0 }; this.drop = { x: 0, y: 0, run: 0, high: 0 };
     this.rects = Array.from({ length: 6 }, () => [1e6, 1e6, 1e6 + 1, 1e6 + 1]); this.fits = Array.from({ length: 6 }, () => [1, 1, 0, 0]);
-    this.program = new Program(gl, WALL_VS, WALL_FS(phone ? 12 : 16), 'wall'); this.vao = gl.createVertexArray();
-    texture(gl, 0, gl.TEXTURE_2D, (t) => { gl.texStorage2D(t, 1, gl.RGBA8, nx, ny); params(gl, t, { min: gl.NEAREST, mag: gl.NEAREST }); });
-    texture(gl, 1, gl.TEXTURE_2D_ARRAY, (t) => { gl.texStorage3D(t, 1, gl.SRGB8_ALPHA8, nx, ny, 2); params(gl, t, { min: gl.NEAREST, mag: gl.NEAREST }); });
-    texture(gl, 2, gl.TEXTURE_2D_ARRAY, (t) => { gl.texStorage3D(t, 1, gl.RGBA8, 1, 1, 6); params(gl, t); });
+    this.program = share && !faces ? share.program : new Program(gl, WALL_VS, WALL_FS(faces ? 3 : phone ? 12 : 16, faces), 'wall'); this.vao = share ? share.vao : gl.createVertexArray();
+    this.tex = [texture(gl, 0, gl.TEXTURE_2D, (t) => { gl.texStorage2D(t, 1, gl.RGBA8, nx, ny); params(gl, t, { min: gl.NEAREST, mag: gl.NEAREST }); }),
+      texture(gl, 1, gl.TEXTURE_2D_ARRAY, (t) => { gl.texStorage3D(t, 1, gl.SRGB8_ALPHA8, nx, ny, 2); params(gl, t, { min: gl.NEAREST, mag: gl.NEAREST }); }),
+      texture(gl, 2, gl.TEXTURE_2D_ARRAY, (t) => { gl.texStorage3D(t, 1, gl.RGBA8, 1, 1, 6); params(gl, t); })];
+    this.went = new Float32Array(N).fill(-9); this.tilt = null; // when each disc last turned, and how far it leans open
     this.bare = [31, 33, 42, 0]; for (const s of this.side) for (let i = 0; i < N * 4; i++) s[i] = this.bare[i & 3];
     this.resize();
   }
@@ -34,6 +37,7 @@ export class Wall {
     const { canvas: c, gl } = this, r = this.pace.ratio, w = Math.round(c.clientWidth * r), h = Math.round(c.clientHeight * r);
     if (c.width !== w || c.height !== h) { c.width = w; c.height = h; } gl.viewport(0, 0, w, h); this.w = c.clientWidth; this.h = c.clientHeight;
   }
+  bind() { const { gl } = this; for (const { t, unit, target } of this.tex) { gl.activeTexture(gl.TEXTURE0 + unit); gl.bindTexture(target, t); } }
   index(x, y) { return Math.floor(this.ny / 2 - y) * this.nx + Math.floor(x + this.nx / 2); }
   px(i) { return (i % this.nx) - this.nx / 2 + .5; }
   py(i) { return this.ny / 2 - .5 - ((i / this.nx) | 0); }
@@ -84,11 +88,11 @@ export class Wall {
       if (!busy[i]) continue;
       if (at[i] >= 0 && T >= at[i]) {
         if (extra[i]) { extra[i] = 0; at[i] = T + .10; } else if (Math.abs(base[i] * PI - ang[i]) > .7 && this.size[i] > .5) at[i] = T + .03; // still on its way from the last time
-        else { if (job[i]) { this.dab(this.sideOf(i) ^ 1, job[i], i); job[i] = null; } base[i]++; at[i] = -1; vel[i] += 2.2; }
+        else { if (job[i]) { this.dab(this.sideOf(i) ^ 1, job[i], i); job[i] = null; } base[i]++; at[i] = -1; vel[i] += 2.2; this.went[i] = T; }
       } else if (at[i] >= 0 && this.size[i] < .01) continue; // not there yet
       moved = true;
       if (extra[i] && (hold[i] -= dt) <= 0) extra[i] = 0;
-      const goal = (base[i] + extra[i]) * PI, K = 232 * k[i], C = 2 * .60 * Math.sqrt(K); let a = ang[i], v = vel[i];
+      const goal = (base[i] + extra[i]) * PI + (this.tilt ? this.tilt[i] : 0), K = 232 * k[i], C = 2 * .60 * Math.sqrt(K); let a = ang[i], v = vel[i];
       for (let s = 0; s < n; s++) { v += ((goal - a) * K - v * C) * h; a += v * h; }
       if (at[i] < 0 && !extra[i] && Math.abs(v) < .02 && Math.abs(goal - a) < .002) { a = goal; v = 0; busy[i] = 0; if (base[i] > 60) { base[i] -= 60; a -= 60 * PI; } }
       ang[i] = a; vel[i] = v;
@@ -112,13 +116,13 @@ export class Wall {
   project(x, y, z = 0) { const { axes: a, cam: c } = this, d = [x - this.eye[0], y - this.eye[1], z - this.eye[2]], dot = (p) => d[0] * p[0] + d[1] * p[1] + d[2] * p[2], w = -dot(a.z); return [(dot(a.x) / (w * a.tx) + c.sx + 1) / 2 * this.w, (1 - (dot(a.y) / (w * a.ty) + c.sy)) / 2 * this.h, w]; }
 
   draw() {
-    const { gl, look: l, free: f, drop: q } = this; this.setCamera();
+    const { gl, look: l, free: f, drop: q } = this; this.setCamera(); this.bind();
     if (this.fresh) { this.fresh = false; gl.activeTexture(gl.TEXTURE0); gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, this.nx, this.ny, gl.RGBA, gl.UNSIGNED_BYTE, this.pack); }
     for (const s of [0, 1]) if (this.dirty[s]) { this.dirty[s] = false; gl.activeTexture(gl.TEXTURE1); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, s, this.nx, this.ny, 1, gl.RGBA, gl.UNSIGNED_BYTE, this.side[s]); }
     const sl = Math.hypot(...this.sun), un = [f.n[0], f.n[1], f.n[2]];
     gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND);
     this.program.use().set({
-      uEye: this.eye, uF: this.F, uX: this.X, uY: this.Y, uSun: this.sun.map((v) => v / sl), uGround: l.ground, uGrid: [this.nx, this.ny], uGone: this.gone || [1e6, 1e6], uOne: this.one || [0, 0, 0, 1e6], uPx: 2 * this.axes.ty / this.canvas.height, uDot: this.canvas.height / this.h, uT: this.time,
+      uEye: this.eye, uF: this.F, uX: this.X, uY: this.Y, uSun: this.sun.map((v) => v / sl), uGround: l.ground, uGrid: [this.nx, this.ny], uGone: this.gone || [1e6, 1e6], uOne: this.one || [0, 0, 0, 1e6], uPx: 2 * this.axes.ty / this.canvas.height, uDot: this.canvas.height / this.h, uT: this.time, uBox: this.box || [-this.nx / 2, -this.ny / 2, this.nx / 2, this.ny / 2],
       uGlow: l.glow, uKey: l.key, uRing: l.ring, uBreath: l.breath, uSlab: this.lifting ? .97 : .47, uPlain: l.plain, uSharp: l.sharp, uSee: l.see, uSoft: 1.15, uRound: l.round,
       uState: { unit: 0 }, uBoard: { unit: 1 }, uPics: { unit: 2 }, 'uRect[0]': { many: '4', list: this.rects.flat() }, 'uFit[0]': { many: '4', list: this.fits.flat() },
       uFree: [f.x, f.y, f.z, f.size], uFreeN: [...un, f.glow], uDrop: [q.x, q.y, q.run, q.high],
@@ -128,9 +132,28 @@ export class Wall {
   // the pages, sharp, for the moment the discs close up into them
   async load(pics, size) {
     const { gl } = this, [W, H] = size; const imgs = await Promise.all(pics.map(async (u) => { const i = new Image(); i.src = u; await i.decode(); return i; }));
-    texture(gl, 2, gl.TEXTURE_2D_ARRAY, (t) => { gl.texStorage3D(t, Math.floor(Math.log2(W)) + 1, gl.RGBA8, W, H, imgs.length); params(gl, t, { min: gl.LINEAR_MIPMAP_LINEAR }); });
-    for (let i = 0; i < imgs.length; i++) { gl.activeTexture(gl.TEXTURE2); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, W, H, 1, gl.RGBA, gl.UNSIGNED_BYTE, imgs[i]); await new Promise((r) => setTimeout(r)); }
-    gl.activeTexture(gl.TEXTURE2); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); this.pics = imgs; return imgs;
+    gl.deleteTexture(this.tex[2].t); this.tex[2] = texture(gl, 2, gl.TEXTURE_2D_ARRAY, (t) => { gl.texStorage3D(t, Math.floor(Math.log2(W)) + 1, gl.RGBA8, W, H, imgs.length); params(gl, t, { min: gl.LINEAR_MIPMAP_LINEAR }); });
+    for (let i = 0; i < imgs.length; i++) { this.bind(); gl.activeTexture(gl.TEXTURE2); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, i, W, H, 1, gl.RGBA, gl.UNSIGNED_BYTE, imgs[i]); await new Promise((r) => setTimeout(r)); }
+    this.bind(); gl.activeTexture(gl.TEXTURE2); gl.generateMipmap(gl.TEXTURE_2D_ARRAY); this.pics = imgs; return imgs;
+  }
+
+  // ---------------------------------------------------------------- walls whose discs carry sharp pictures
+  // Closed up, the discs are larger than their holes and the picture is whole and exact. To change it
+  // they draw in just ahead of a wave, turn over with the next picture on their backs, and close again.
+  // Each of `slots` places holds one picture, drawn at the very size it is seen at.
+  pictures(slots, W, H) { const { gl } = this; if (this.sheetOf && this.sheetOf[0] === W && this.sheetOf[1] === H) return false; this.sheetOf = [W, H]; gl.deleteTexture(this.tex[2].t); this.tex[2] = texture(gl, 2, gl.TEXTURE_2D_ARRAY, (t) => { gl.texStorage3D(t, 1, gl.RGBA8, W, H, slots); params(gl, t); }); return true; }
+  picture(slot, img) {
+    const { gl } = this, [W, H] = this.sheetOf, c = Object.assign(document.createElement('canvas'), { width: W, height: H }), g = c.getContext('2d', { willReadFrequently: true }); g.imageSmoothingQuality = 'high'; g.drawImage(img, 0, 0, W, H);
+    this.bind(); gl.activeTexture(gl.TEXTURE2); gl.texSubImage3D(gl.TEXTURE_2D_ARRAY, 0, 0, 0, slot, W, H, 1, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  }
+  // the board that shows the picture in a slot on every disc
+  face(slot) { const b = this.boards ||= []; if (!b[slot]) { b[slot] = new Uint8Array(this.N * 4); for (let i = 3; i < this.N * 4; i += 4) b[slot][i] = 20 * (slot + 1); } return b[slot]; }
+  get closed() { return 1.72; }
+  // which discs are drawn in, which close up again; call it after step()
+  close() {
+    const { N, at, went, busy, extra, size, sizeTo, time: T } = this; let open = 0;
+    for (let i = 0; i < N; i++) { const to = (at[i] >= 0 && T > at[i] - .17) || T - went[i] < .36 || extra[i] ? 1 : 1.72; if (sizeTo[i] !== to) { sizeTo[i] = to; this.sizeAt[i] = T; this.sizing = true; } if (to === 1 || at[i] >= 0 || busy[i] || size[i] < 1.7) open++; }
+    return open === 0;
   }
   dispose() { this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
 }

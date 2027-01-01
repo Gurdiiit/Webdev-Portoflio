@@ -67,7 +67,7 @@ h1, h2, h3, .lb-title, .lb-name { font-family: var(--wide); font-weight: 560; le
 
 /* ---- the end: the lamp goes out and the sky begins */
 .lb-end { position: relative; margin: clamp(80px, 9vw, 140px) calc(var(--side) * -1) 0; padding: clamp(110px, 13vw, 210px) var(--side) clamp(90px, 9vw, 150px); text-align: center; background: linear-gradient(#0b0d12, #171828 34%, #33263f 64%, #7c4152 88%, #a4574d); } .lb-end__go { justify-content: center; } .lb-end .dock { width: min(300px, 54vw); height: 62px; border-radius: 12px; } .lb-end .see { color: #ffe9de; }
-.foot { background: #a4574d; color: #ffe1d3; } .foot a:hover { color: #fff; }
+.foot { background: #a4574d; color: #fff1ea; } .foot a:hover { color: #fff; }
 
 @media (max-width: 860px) {
   :root { --top: 60px; }

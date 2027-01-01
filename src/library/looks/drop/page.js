@@ -4,7 +4,7 @@ import home from '../../../v2/one-drop/page.js';
 import { WORDS, index } from '../../markup.js';
 import { around, end } from '../around.js';
 
-const keys = () => index().replace('</ol>', `<li class="lb-index__find"><button type="button" data-find aria-label="${WORDS.find}"><span>${WORDS.search}</span><i>/</i></button></li></ol>`);
+const keys = () => index().replace('</ol>', `<li class="lb-index__find"><button type="button" data-find><span>${WORDS.search}</span><i aria-hidden="true">/</i></button></li></ol>`);
 const opening = () => `<header class="lb-open" data-open-room>
 <canvas class="bed" data-bed aria-hidden="true"></canvas>
 <h1 class="title" data-title>${WORDS.title}</h1>

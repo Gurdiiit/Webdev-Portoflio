@@ -221,7 +221,19 @@ const goes = (el, store) => {
   if (el.matches('[data-cart]')) return `Opens the ${t.replace(/^your /i, '').toLowerCase()}`;
   return t === store ? 'Opens the home page' : t && t.length < 36 ? `Opens “${t}”` : 'Opens that page';
 };
+// "Cart" with a 2 on it is read out as "Cart 2". A label alone would hide the number, and everything
+// else that is written on the button, from whoever can't see it.
+function names(root) {
+  let n = 0;
+  const id = (el) => (el.id ||= `says-${n++}`), plain = (t) => t.replace(/\s+/g, ' ').trim().toLowerCase();
+  for (const el of root.querySelectorAll('button[aria-label], a[aria-label]')) {
+    const label = plain(el.getAttribute('aria-label')), says = (k) => plain(k.textContent);
+    const on = [...el.children].filter((k) => !k.matches('svg, img, br, [aria-hidden="true"]') && !(says(k) && label.includes(says(k))));
+    if (on.length) el.setAttribute('aria-labelledby', [...(on.some((k) => says(k).includes(label)) ? [] : [el]), ...on].map(id).join(' '));
+  }
+}
 function basics(c, store) {
+  names(c.root);
   c.root.addEventListener('click', (e) => {
     const el = e.target.closest?.('a[href], [data-note], [data-menu], [data-cart]');
     if (!el) return;

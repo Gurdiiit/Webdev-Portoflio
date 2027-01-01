@@ -224,7 +224,12 @@ class Sheet {
     this.at = name;
     const i = ORDER.indexOf(name);
     this.el.dataset.at = name;
-    if (name === 'plan') this.step().querySelector('[data-title]').textContent = this.greet ? `${this.greet}. ${words.plan}` : words.plan;
+    if (name === 'plan') {
+      // not sure what they need: then the first thing asked is what is going on
+      const open = this.brief.get('need').includes('other'), title = open ? words.tell : words.plan;
+      this.$('[data-slot="problem"]').hidden = !open;
+      this.step().querySelector('[data-title]').textContent = this.greet ? `${this.greet}. ${title}` : title;
+    }
     this.$('[data-back]').hidden = i < 1;
     this.$('[data-count]').textContent = i < 0 ? '' : words.step(i + 1, ORDER.length);
     this.el.setAttribute('aria-labelledby', this.step().getAttribute('aria-labelledby'));
@@ -336,7 +341,7 @@ class Sheet {
   /* ---------- the words on the lime button ---------- */
   saying() {
     const b = this.brief.all;
-    if (this.at === 'plan') return b.when || b.budget !== '' ? words.next : words.skip;
+    if (this.at === 'plan') return b.when || b.budget !== '' || (b.need.includes('other') && b.problem.trim()) ? words.next : words.skip;
     if (this.at === 'who') return words.send[b.reply] || words.send.email;
     if (this.at === 'after') return words.done;
     return words.next;
@@ -346,10 +351,10 @@ class Sheet {
   /* ---------- the keyboard ---------- */
   focus() {
     const title = this.step().querySelector('[data-title]'), touch = matchMedia('(pointer: coarse)').matches;
-    const first = this.step().querySelector('[data-key], input:not([type="range"]), a[href], button:not([data-goto])');
+    const first = [...this.step().querySelectorAll('[data-key], input:not([type="range"]), textarea, a[href], button:not([data-goto])')].find((el) => el.getClientRects().length);
     // on a phone the question is read out first, and no keyboard jumps up uninvited; with a mouse
     // a line to write on is ready, and no key wears a ring as if it had been chosen
-    const go = !touch && this.at !== 'after' && (keys || first?.matches('input:not([type="radio"])'));
+    const go = !touch && this.at !== 'after' && (keys || first?.matches('input:not([type="radio"]), textarea'));
     (go ? first : title)?.focus({ preventScroll: true });
   }
   // On a phone the window stands on top of the keyboard, not behind it.

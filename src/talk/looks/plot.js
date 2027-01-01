@@ -148,6 +148,7 @@ export function plot(root, brief) {
     const b = brief.all, out = b.need.map((id) => `need:${id}`);
     if (Object.values(b.kind).some(Boolean)) out.push('kind');
     for (const key of ['business', 'trade', 'today', 'size', 'site', 'when', 'name', 'reply', 'note']) if (String(b[key]).trim()) out.push(key);
+    if (b.need.includes('other') && b.problem.trim()) out.push('problem');
     if (b.matters.length) out.push('matters');
     if (b.budget !== '') out.push('budget');
     return out;

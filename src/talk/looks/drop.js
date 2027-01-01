@@ -189,10 +189,13 @@ const asked = {
     const h = { morning: 9, afternoon: 14.5, evening: 18.500, any: 12 }[b.hours] ?? 10, big = (h % 1) * 360 - 90, small = (h % 12) * 30 - 90, hand = (deg, l, w, t) => s(50 + (Math.cos((deg * Math.PI) / 180) * l) / 2, 31 + (Math.sin((deg * Math.PI) / 180) * l) / 2, l, w, w / 2, t, { a: deg });
     return { id: `hours-${b.hours}`, a: [dot(50, 31, 54, G)], b: [...range(12, (i) => dot(50 + Math.cos(i * 0.5236) * 21.500, 31 + Math.sin(i * 0.5236) * 21.5, i % 3 ? 2 : 3.6, W)), hand(big, 18, 2.6, W), hand(small, 13, 3.6, D), dot(50, 31, 6, W)] };
   },
-  note(b) {
-    const n = Math.max(1, Math.min(8, Math.ceil(b.note.trim().length / 14)));
-    return { id: 'note', a: [s(50, 31, 54, 54, 7, W)], b: range(n, (i) => bar(31, 12 + i * 5.7, i === n - 1 ? 10 + ((b.note.length * 2) % 26) : [38, 34, 37, 30][i % 4], 2.200, i ? K : D)) };
-  },
+  note: (b) => sheet('note', b.note),
+  problem: (b) => sheet('problem', b.problem),
+};
+// a sheet of paper that fills with lines as it is written on
+const sheet = (id, text) => {
+  const n = Math.max(1, Math.min(8, Math.ceil(text.trim().length / 14)));
+  return { id, a: [s(50, 31, 54, 54, 7, W)], b: range(n, (i) => bar(31, 12 + i * 5.7, i === n - 1 ? 10 + ((text.length * 2) % 26) : [38, 34, 37, 30][i % 4], 2.200, i ? K : D)) };
 };
 const ring = (a, b) => { a[0].kick({ w: 90, h: 90 }); b.slice(0, 3).forEach((p) => p.go({}, [0.34, 0.8]).kick({ a: 5, x: 44, y: -30 })); };
 const at = { phone: 'reply', email: 'reply', from: null, own: null, kind: 'need' };

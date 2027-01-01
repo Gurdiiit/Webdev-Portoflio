@@ -8,7 +8,7 @@ const KEPT = 'talk';
 const BRAND = 'brand'; // shared with the "Yours" window at the end of the Work page
 
 const blank = () => ({
-  need: [], kind: {}, size: '', today: '', trade: '', matters: [], when: '', budget: '',
+  need: [], kind: {}, problem: '', size: '', today: '', trade: '', matters: [], when: '', budget: '',
   name: '', business: '', site: '', reply: '', phone: '', email: '', hours: '', note: '',
   from: '', own: null, // own: the message as the visitor rewrote it by hand
 });
@@ -148,8 +148,10 @@ export function letter(b, here) {
 
   const wants = b.need.filter((id) => id !== 'other').map((id) => needSaid(b, id));
   const else_ = b.need.includes('other');
-  if (wants.length) add('need', `I need ${list(wants)}${else_ ? `, and ${needs.other.say}` : ''}.`);
-  else if (else_) add('need', `I need ${needs.other.say}.`);
+  const own = else_ && b.problem.trim(), told = own && (/[.!?…:;]$/.test(own) ? own : `${own}.`);
+  if (wants.length) add('need', `I need ${list(wants)}${else_ && !own ? `, and ${needs.other.say}` : ''}.`);
+  else if (else_) add('need', own ? `What I need help with: ${told}` : 'I would like to talk through what I need.');
+  if (wants.length && own) add('problem', `I also need help with this: ${told}`);
   add('trouble', b.need.map((id) => by(needs[id].kinds, b.kind[id])?.tell).filter(Boolean).join(' '));
 
   const does = said(by(trade.choices, b.trade)), has = said(by(today[side], b.today));

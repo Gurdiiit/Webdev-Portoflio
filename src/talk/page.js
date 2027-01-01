@@ -34,7 +34,7 @@ export function contactPage(root, { scene, art, springs: own, moves: ownMoves, d
   if (details && page.details[ways.kind]) details.textContent = page.details[ways.kind];
 
   /* ---------- each thing you need brings its own question ---------- */
-  const holder = $('[data-kinds]');
+  const holder = $('[data-kinds]'), tell = $('[data-slot="problem"]');
   fields.kinds = {};
   function kinds(now) {
     const need = brief.get('need').filter((id) => needs[id].kinds);
@@ -52,14 +52,17 @@ export function contactPage(root, { scene, art, springs: own, moves: ownMoves, d
       if (!now) arrive([el], { y: -14, name: 'land' });
     }
     holder.hidden = !need.length;
+    // not sure yet, or not on the list: room to tell it
+    const open = brief.get('need').includes('other');
+    if (tell.hidden === open) { tell.hidden = !open; if (open) { fields.slots.problem.set(brief.get('problem')); if (!now) arrive([tell], { y: -14, name: 'land' }); } }
     before();
   }
   // what is below a question that comes or goes slides to its new place
   function follow(now) {
-    const els = now ? [] : [...holder.querySelectorAll(':scope > *'), ...form.querySelectorAll('.tk-group:not([data-group="need"])')];
+    const els = now ? [] : [...holder.querySelectorAll(':scope > *'), tell, ...form.querySelectorAll('.tk-group:not([data-group="need"])')];
     const was = els.map((el) => el.getBoundingClientRect());
     return () => els.forEach((el, i) => {
-      if (!el.isConnected) return;
+      if (!el.isConnected || !was[i].height || el.hidden) return;
       const r = el.getBoundingClientRect(), x = was[i].left - r.left, y = was[i].top - r.top;
       if (Math.abs(x) + Math.abs(y) > 1) move(el, { x: 0, y: 0 }, 'land', { from: { x, y } });
     });

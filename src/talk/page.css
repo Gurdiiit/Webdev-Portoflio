@@ -24,7 +24,7 @@
   .tk-grid { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; align-items: start; }
   .tk-grid > * { min-width: 0; grid-column: 1 / -1; }
   .tk-grid > [data-drop='trade'], .tk-grid > [data-drop='today'] { grid-column: auto; }
-  [data-kinds] { margin-top: 12px; }
+  [data-kinds], .tk-group > [data-slot='problem'] { margin-top: 12px; }
   .tk-budget { padding: 10px var(--tk-inset) 0; }
   .tk-page .tk-pick { padding: 6px 0 0; }
   .tk-page .tk-pick > .tk-label { padding: 0 var(--tk-inset); }

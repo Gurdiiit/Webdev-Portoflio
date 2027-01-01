@@ -139,7 +139,8 @@ export const needs = {
       { id: 'none', name: 'Nothing is counted yet', tell: 'Nothing is counted yet.' },
     ],
   },
-  other: { side: null, name: 'Something else', say: 'something that is not on your list' },
+  // for those who are not sure yet too: then they are asked to tell it in their own words
+  other: { side: null, short: 'Something else, or not sure yet', name: 'Something else', say: 'something that is not on your list' },
 };
 
 export const sides = [
@@ -269,10 +270,15 @@ export const fields = {
   site: { label: 'Website or Instagram', hint: 'If you have one' },
   phone: { label: 'Your number' },
   email: { label: 'Your email' },
+  // starters: pressing one writes it into the box, with the cursor where the gap is
+  problem: {
+    label: 'The problem, or what you have in mind',
+    hint: 'In your own words',
+    starters: ['Orders get lost in …', 'We type … by hand', 'People visit but …'],
+  },
   note: {
     label: 'Anything else?',
     hint: 'A line is plenty',
-    // starters: pressing one writes it into the box, with the cursor where the gap is
     starters: ['I like how … looks', 'It has to be live before …', 'The problem right now is …'],
   },
 };
@@ -281,6 +287,7 @@ export const fields = {
 export const words = {
   need: 'What do you need?',
   plan: 'When, and how much?',
+  tell: 'Tell me about it.', // in its place for those who are not sure what they need
   who: 'Where do I reply?',
   more: 'Pick one or more',
   next: 'Next', skip: 'Skip', back: 'Back', close: 'Close', unset: 'Not chosen yet',

@@ -98,13 +98,14 @@ export function kit(id = 'tk', art = drawings) {
       <span class="tk-slot__why" id="${id}-${name}-e" data-why></span>
     </div>`;
 
-  const note = () => `
-    <div class="tk-slot tk-slot--note" data-slot="note">
-      <label class="tk-label" for="${id}-note">${esc(fields.note.label)}</label>
-      <textarea class="tk-slot__input" id="${id}-note" name="note" rows="2" placeholder="${esc(fields.note.hint)}" aria-describedby="${id}-note-e"></textarea>
-      <div class="tk-starters" data-starters>${fields.note.starters.map((s) => `<button type="button" class="tk-small" data-tk-press data-starter="${esc(s)}"><span data-face>${esc(s)}</span></button>`).join('')}</div>
+  // room for a few lines, with starters to press
+  const area = (name) => `
+    <div class="tk-slot tk-slot--area" data-slot="${name}"${name === 'problem' ? ' hidden' : ''}>
+      <label class="tk-label" for="${id}-${name}">${esc(fields[name].label)}</label>
+      <textarea class="tk-slot__input" id="${id}-${name}" name="${name}" rows="2" placeholder="${esc(fields[name].hint)}" aria-describedby="${id}-${name}-e"></textarea>
+      <div class="tk-starters" data-starters>${fields[name].starters.map((s) => `<button type="button" class="tk-small" data-tk-press data-starter="${esc(s)}"><span data-face>${esc(s)}</span></button>`).join('')}</div>
       <i class="tk-ray" aria-hidden="true"></i>
-      <span class="tk-slot__why" id="${id}-note-e" data-why></span>
+      <span class="tk-slot__why" id="${id}-${name}-e" data-why></span>
     </div>`;
 
   const letter = () => `
@@ -147,6 +148,7 @@ export function kit(id = 'tk', art = drawings) {
           <h2 class="tk-title" id="${id}-plan" tabindex="-1" data-title>${words.plan}</h2>
           <ul class="tk-sofar" data-sofar aria-label="${words.sofar}"></ul>
           <div class="tk-stack">
+            ${area('problem')}
             ${pick('when', when, true)}
             ${slider()}
           </div>
@@ -203,7 +205,7 @@ export function kit(id = 'tk', art = drawings) {
         </header>
         <div class="tk-watch">
         <div class="tk-scene tk-scene--in" data-scene aria-hidden="true"></div>
-        ${group('need', `${keys()}<div class="tk-grid" data-kinds></div>`, words.more)}
+        ${group('need', `${keys()}<div class="tk-grid" data-kinds></div>${area('problem')}`, words.more)}
         ${group('about', `<div class="tk-grid">${slot('business')}${drop('trade', trade.label)}${drop('today', today.label)}${drop('size', needs.store.size.label)}${drop('matters', matters.label, { multi: true })}${slot('site')}</div>`, page.optional)}
         ${group('plan', `<div class="tk-grid">${drop('when', when.label)}${slider()}</div>`, page.optional)}
         </div>
@@ -214,7 +216,7 @@ export function kit(id = 'tk', art = drawings) {
             <div data-for="email" hidden>${slot('email')}</div>
             <div class="tk-grid" data-for="call" hidden>${slot('phone')}${drop('hours', hours.label)}</div>
           </div>
-          ${note()}</div>`)}
+          ${area('note')}</div>`)}
       </div>
       <div class="tk-page__side">
         <div class="tk-scene tk-scene--side" data-scene aria-hidden="true"></div>
@@ -250,5 +252,5 @@ export function kit(id = 'tk', art = drawings) {
       <li><a class="tk-small" id="call" data-tk-press href="${reach.call}"><span data-face>${icon.call}Call</span></a></li>
     </ul>`;
 
-  return { key, keys, pick, drop, slider, slot, note, letter, go, sheet, full, direct, next, after, icon };
+  return { key, keys, pick, drop, slider, slot, area, letter, go, sheet, full, direct, next, after, icon };
 }

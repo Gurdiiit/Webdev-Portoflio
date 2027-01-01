@@ -115,8 +115,20 @@ test('the fullest message', () => {
   ].join('\n'));
 });
 test('something else, alone and along with a need', () => {
-  assert.match(text(make({ need: ['other'] })), /I need something that is not on your list\./);
+  assert.match(text(make({ need: ['other'] })), /\nI would like to talk through what I need\.$/);
   assert.match(text(make({ need: ['store', 'other'] })), /I need a Shopify store, and something that is not on your list\./);
+});
+test('someone who is not sure can tell the problem instead', () => {
+  assert.match(text(make({ need: ['other'], problem: ' orders get lost in WhatsApp ' })), /\nWhat I need help with: orders get lost in WhatsApp\.$/);
+  assert.match(text(make({ need: ['other'], problem: 'Can you help?' })), /help with: Can you help\?$/);
+  assert.match(text(make({ need: ['store', 'other'], problem: 'We type bills by hand.' })), /\nI need a Shopify store\.\nI also need help with this: We type bills by hand\.$/);
+});
+test('the problem stays out of the message once they know what they need, and is kept', () => {
+  const b = make({ need: ['other'], problem: 'Orders get lost.' });
+  b.set('need', ['systems']);
+  assert.doesNotMatch(text(b), /Orders get lost/);
+  b.set('need', ['other']);
+  assert.match(text(b), /Orders get lost\./);
 });
 test('a message rewritten by hand is sent as it was written', () => {
   const b = make({ need: ['store'], own: 'Call me.' });

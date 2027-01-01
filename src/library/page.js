@@ -174,15 +174,21 @@ export function elementsPage({ page = document.querySelector('[data-elements]'),
     const at = id && byId(id);
     if (!at || !page.contains(at)) return false;
     if (at.hidden || at.closest('[hidden]')) only('');
+    let p = null;
     if (store && at.matches('.lb-job')) {
-      const p = at.querySelector(`.lb-piece[data-store="${CSS.escape(store)}"]`);
+      p = at.querySelector(`.lb-piece[data-store="${CSS.escape(store)}"]`);
       if (p) {
         turnTo(at, store);
         const row = p.parentElement;
         if (row.scrollWidth > row.clientWidth + 4) row.scrollTo({ left: p.offsetLeft - row.offsetLeft - parseFloat(getComputedStyle(row).paddingLeft), behavior: 'instant' });
       }
     }
-    const top = at.getBoundingClientRect().top + scrollY - (parseFloat(getComputedStyle(page).getPropertyValue('--head')) || 76) - 14;
+    const head = (parseFloat(getComputedStyle(page).getPropertyValue('--head')) || 76) + 14, floor = innerHeight - 84;
+    let top = at.getBoundingClientRect().top + scrollY - head;
+    if (p) { // on a phone the fifth small frame would lie below the screen: then as far down as it takes
+      const r = p.getBoundingClientRect(), y = r.top + scrollY;
+      if (y + r.height / 2 - top > floor) top = Math.min(y - head, y + r.height - floor);
+    }
     scrollTo({ top, behavior: smooth && !calm.matches ? 'smooth' : 'instant' });
     if (note && at.matches('.lb-job')) { at.classList.remove('is-found'); void at.offsetWidth; at.classList.add('is-found'); }
     return true;

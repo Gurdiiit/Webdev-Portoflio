@@ -68,6 +68,8 @@ export default {
   under everything that moves on a stage, so an open menu could not be seen. And give a drawing in
   a grid `position: absolute` with its `grid-area` instead of `height: 100%`, which Safari measures
   against the whole grid.
+- Centre a box with `inset: 0; margin: auto; height: fit-content`, not with `translate: -50% -50%`.
+  Half of an odd height puts it between two pixels, and Firefox then leaves out a line of a field.
 - `start(c)` runs when it is put up. Use what `c` offers instead of page-wide listeners, and
   everything is cleaned up by itself when the element is taken down again:
 
@@ -86,6 +88,8 @@ export default {
   | `hold()` | keep it standing while something is half filled in |
 
 - A button that would leave the page carries `data-note="Opens the cart"`.
+- A button with a picture on it needs an `aria-label`. Put the number beside it in a tag of its own,
+  `<b>2</b>`: then it is read out as "Cart 2", and follows by itself (`names` in `stage.js`).
 - Files that start with `_` are shared between a project's elements. `_store.js` is the project.
 
 ## A new project

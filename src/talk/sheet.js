@@ -18,6 +18,11 @@ const wait = (ms) => new Promise((r) => { setTimeout(r, ms); });
 const wording = (el) => (el.getAttribute('aria-label') || el.textContent).trim();
 const round = (el) => Math.min(parseFloat(getComputedStyle(el).borderTopLeftRadius) || 0, el.offsetHeight / 2);
 
+// is this being done with keys, or with a hand?
+let keys = false;
+addEventListener('keydown', () => { keys = true; }, true);
+addEventListener('pointerdown', () => { keys = false; }, true);
+
 let one = null;
 // Built ahead of time, out of sight, so that the first press opens it at once.
 export const makeSheet = ({ brief, art }) => (one ||= new Sheet(brief, art));
@@ -85,6 +90,7 @@ class Sheet {
     if (this.isOpen || this.closing) return;
     this.cool();
     this.from = from || null; this.button = button || null;
+    if (from?.matches(':focus-visible')) keys = true; // the very first press, before this was here to see it
     this.isOpen = true;
     const all = this.$('[data-all]');
     if (href) all.href = href;
@@ -339,10 +345,12 @@ class Sheet {
 
   /* ---------- the keyboard ---------- */
   focus() {
-    const touch = matchMedia('(pointer: coarse)').matches;
+    const title = this.step().querySelector('[data-title]'), touch = matchMedia('(pointer: coarse)').matches;
     const first = this.step().querySelector('[data-key], input:not([type="range"]), a[href], button:not([data-goto])');
-    // on a phone the question is read out first, and no keyboard jumps up uninvited
-    (touch || this.at === 'after' ? this.step().querySelector('[data-title]') : first)?.focus({ preventScroll: true });
+    // on a phone the question is read out first, and no keyboard jumps up uninvited; with a mouse
+    // a line to write on is ready, and no key wears a ring as if it had been chosen
+    const go = !touch && this.at !== 'after' && (keys || first?.matches('input:not([type="radio"])'));
+    (go ? first : title)?.focus({ preventScroll: true });
   }
   // On a phone the window stands on top of the keyboard, not behind it.
   watchKeyboard() {

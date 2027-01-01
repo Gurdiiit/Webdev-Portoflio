@@ -10,6 +10,7 @@
 //        data-pinned          the place is held still while the page scrolls (inside a pin);
 //                             a place inside anything fixed to the window is found out by itself
 //        data-before="..."    words it only wears here, before its own
+//        data-after="..."     and after them. With this it also takes the address of the place
 //   <section data-talk-word="websites" data-talk-href="...">   its words while this is read
 //   <section data-talk-away>                                   it goes while this is on screen
 //   <ul data-talk-clear>    it steps aside while it would lie on one of the links or buttons in
@@ -169,7 +170,7 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
     places = [...document.querySelectorAll(docks)].map((d) => {
       d.classList.add('is-kept');
       const p = places.find((o) => o.el === d) || { el: d };
-      return Object.assign(p, spot(d), { w: d.offsetWidth, h: d.offsetHeight, until: +d.dataset.until || 0, before: d.dataset.before || '', on: d.offsetWidth > 0 });
+      return Object.assign(p, spot(d), { w: d.offsetWidth, h: d.offsetHeight, until: +d.dataset.until || 0, before: d.dataset.before || '', after: d.dataset.after || '', to: d.dataset.after ? d.getAttribute('href') : '', on: d.offsetWidth > 0 });
     });
     reads = [...document.querySelectorAll(sections)].map((s) => {
       const r = s.getBoundingClientRect();
@@ -322,8 +323,8 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
   function speak(place) {
     const dock = place.el ? place : null, r = dock ? null : reading();
     clearTimeout(wait); next = null;
-    el.href = (r && r.href) || href;
-    return say({ before: dock ? dock.before : '', after: r ? r.word : '' });
+    el.href = (dock ? dock.to : r && r.href) || href;
+    return say({ before: dock ? dock.before : '', after: dock ? dock.after : r ? r.word : '' });
   }
   // In the corner its words wait until the visitor has settled on something: flicking past
   // five sections is not five changes of mind.

@@ -8,14 +8,14 @@
 @font-face { font-family: 'Tiro Devanagari Hindi'; src: url('../assets/fonts/tiro-devanagari-khadi.woff2') format('woff2'); font-display: swap; }
 
 /* ---------- the window and its fixed-size stage ---------- */
-.mini { overflow: hidden; background: #fff; isolation: isolate; contain: layout paint; }
+.mini { overflow: hidden; overflow: clip; background: #fff; isolation: isolate; contain: layout paint; }
 .mini__film { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
 .mini__stage {
   position: absolute; left: 0; top: 0;
   width: 640px; height: 400px;
   transform-origin: 0 0;
   transform: scale(var(--k, 1));
-  overflow: hidden;
+  overflow: hidden; overflow: clip; /* clip, so that a Tab key can never scroll it */
   pointer-events: none;
   user-select: none; -webkit-user-select: none;
   text-align: left;

@@ -6,7 +6,8 @@
     "dev": "vite",
     "build": "vite build",
     "dev:group": "vite --mode group",
-    "build:group": "vite build --mode group",
+    "serve:group": "node tools/serve-sites.mjs",
+    "build:group": "node tools/build-sites.mjs",
     "preview": "vite preview",
     "test": "node --test"
   },

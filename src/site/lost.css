@@ -1,1 +1,15 @@
-.lost { min-height: 70svh; display: grid; align-items: center; padding: calc(var(--top) + 40px) var(--edge) 60px; }
+/* The page for an address that leads nowhere: one screen, the same in all three looks but for the thing
+   that has 404 on it. */
+.lost { display: flex; flex-direction: column; min-height: calc(100svh - var(--nav)); padding: 10px var(--g) calc(88px + env(safe-area-inset-bottom, 0px)); gap: 20px; }
+.lost__say { display: grid; gap: 12px; padding: 0 calc(var(--e) - var(--g)); }
+.lost__say h1 { font-size: clamp(33px, 8.7vw, 40px); }
+.lost__say p { color: var(--soft); font-size: 17px; max-width: 32ch; }
+.lost__say .lost__go { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; max-width: none; }
+.lost__sign { position: relative; flex: 1; display: block; width: 100%; min-height: 220px; touch-action: manipulation; cursor: pointer; }
+@media (min-width: 900px) {
+  .lost { padding-bottom: 30px; gap: 30px; }
+  .lost__say { grid-template-columns: 1fr auto; align-items: end; gap: 12px 40px; }
+  .lost__say h1 { grid-column: 1 / -1; font-size: clamp(44px, 4.7vw, 76px); }
+  .lost__say p { font-size: 18px; }
+  .lost__say .lost__go { margin: 0; }
+}

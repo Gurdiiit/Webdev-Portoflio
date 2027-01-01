@@ -2,6 +2,7 @@
 // (tools/build-sites.mjs): one folder per site, and a page to choose between them.
 import { resolve } from 'node:path';
 import { site } from './src/site/build.js';
+import { choose } from './src/site/choose/page.js';
 
 const here = import.meta.dirname, out = resolve(here, 'dist-group');
 const common = { root: here, base: './', configFile: false, logLevel: 'warn' };
@@ -17,5 +18,6 @@ export const one = (which, folder) => ({
 });
 /** what stands beside them: the page to choose on, and the Khadi India theme's first screen, which some pieces open in a frame */
 export const rest = (chooser = true) => ({
-  ...common, build: { ...build, emptyOutDir: true, rollupOptions: { input: { khadi: resolve(here, 'khadi.html'), ...(chooser ? { choose: resolve(here, 'index.sites.html') } : {}) } } },
+  ...common, plugins: [{ name: 'choose', transformIndexHtml: { order: 'pre', handler: (html) => html.replace('<!--choose-->', choose) } }],
+  build: { ...build, emptyOutDir: true, rollupOptions: { input: { khadi: resolve(here, 'khadi.html'), ...(chooser ? { choose: resolve(here, 'index.sites.html') } : {}) } } },
 });

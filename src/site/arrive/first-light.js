@@ -8,7 +8,6 @@ const BLOCKS = {
   about: '.roof__say > *, .lobby__room, .board > *, .board',
   elements: '.lb-say > *, .room, .lb-stores--page',
   contact: '.tk-intro > *, .tk-scene, .tk-say, .tk-form > *',
-  missing: '.lost__say > *',
 };
 if (handed) {
   const list = [...document.querySelectorAll(BLOCKS[page])];

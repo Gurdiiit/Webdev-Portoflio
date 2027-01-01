@@ -54,7 +54,8 @@ export const PAGE = { page: true, w: 16, h: 10 };
 const EDGE = 0.1175; // seconds after a disc lets go it is steel through and through, and stands on its edge
 /** grid: [x, y], where one corner of a disc's square lies, from the lower left: two walls on top of each other can have their discs in the same places */
 export function wall(host, { cell = 9, spread = 0.5, speed = 1, glass = false, most = 2, grid = [0, 0] } = {}) {
-  const cv = document.createElement('canvas'); cv.className = 'wall'; cv.setAttribute('aria-hidden', 'true'); host.append(cv);
+  const cv = document.createElement('canvas'); cv.className = 'discs'; // every page of this look has a wall of its own, called .wall
+  cv.setAttribute('aria-hidden', 'true'); host.append(cv);
   const keep = /[?&]film\b/.test(location.search);
   const gl = cv.getContext('webgl', { alpha: glass, antialias: false, depth: false, preserveDrawingBuffer: keep });
   if (!gl) return null;

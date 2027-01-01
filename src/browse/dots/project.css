@@ -12,7 +12,7 @@
 .open__kind { display: flex; gap: 14px; font: 800 15px/22px var(--dot); color: var(--soft); margin-bottom: 8px; } .open__kind span + span::before { content: ''; display: inline-block; width: 6px; height: 6px; border-radius: 50%; margin-right: 14px; vertical-align: 2px; background: linear-gradient(90deg, #ffb685, #bd8cff); }
 .open__talk { display: none; }
 .open__wall { position: absolute; left: var(--g); right: var(--g); top: calc(var(--nav) + var(--say)); bottom: var(--strip); border-radius: 4px; overflow: hidden; background: #07080b; box-shadow: 0 0 0 1px rgba(160, 166, 186, .12), 0 22px 60px -24px rgba(189, 140, 255, .32); isolation: isolate; }
-.open__side { position: absolute; inset: 0; } .open__front { z-index: 0; } .open__back { z-index: 1; background: #07080b; } .open__num { position: absolute; inset: 0; } .open__wall > .wall { z-index: 3; }
+.open__side { position: absolute; inset: 0; } .open__front { z-index: 0; } .open__back { z-index: 1; background: #07080b; } .open__num { position: absolute; inset: 0; } .open__wall > .discs { z-index: 3; }
 .open__foot { position: absolute; left: 0; right: 0; bottom: 0; height: var(--strip); display: flex; align-items: center; padding: 0 168px 8px var(--e); font-size: 15px; line-height: 20px; }
 @media (min-width: 900px) {
   .open__say { display: grid; grid-template: auto 1fr / minmax(0, 1fr) auto; column-gap: 40px; } .open__say h1 { max-width: 32ch; } .open__kind { grid-column: 1 / -1; font-size: 17px; line-height: 26px; margin-bottom: 10px; }
@@ -28,7 +28,7 @@
 .made { padding: 76px var(--g) 30px; } .made__top { display: grid; gap: 18px; padding: 0 calc(var(--e) - var(--g)) 22px; } .made h2, .way h2 { font-size: clamp(36px, 9.8vw, 46px); }
 .both { display: grid; grid-template-columns: 1.28fr 1fr; gap: 6px; margin: 0 calc(var(--g) - var(--e)); } .both .plate > span { min-height: 48px; } .both .plate[aria-pressed='true'] > span { background: linear-gradient(#343a4a, #232732); }
 .board, .board__row { display: grid; gap: 52px; }
-.pn { display: grid; min-width: 0; align-content: start; } .pn__box { position: relative; height: min(540px, 70svh); border-radius: 4px; overflow: hidden; background: var(--shut); isolation: isolate; } .pn__box > .wall { z-index: 4; }
+.pn { display: grid; min-width: 0; align-content: start; } .pn__box { position: relative; height: min(540px, 70svh); border-radius: 4px; overflow: hidden; background: var(--shut); isolation: isolate; } .pn__box > .discs { z-index: 4; }
 /* (something inside may make itself visible again, a chat that opens for one: see-through holds for all of it) */
 .pn__side { position: absolute; inset: 0; visibility: hidden; opacity: 0; } .pn__side[style*='visible'] { opacity: 1; } .pn__back { background: #07080b; } .pn__wall { position: absolute; inset: 0; }
 /* the key stands by the words it belongs to, and never where the lime button rests */

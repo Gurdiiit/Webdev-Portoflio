@@ -58,11 +58,7 @@ const KINDS = {
     const main = between(html, '<!--header', '<!--footer-->').replace(/^<!--header.*?-->/, '').replace(/<!--talk:(full|next)-->/g, (_, what) => form[what]()).replace('<!--skyline-->', skyline);
     return { main: onContact(main), styles: [`/contact/${site}.css`], scripts: [`/src/site/contact/${site}.js`], body: ' id="top"', viewport: ', interactive-widget=resizes-content' };
   },
-  missing() {
-    const { missing: m } = SMALL;
-    return { main: `<main class="lost"><div class="lost__say"><h1>${m.title}</h1><p>${m.line}</p><p class="lost__go"><a class="dock" href="/">${m.home}</a><a class="see" href="/work/">${m.work}</a></p></div></main>`, styles: ['/src/site/lost.css'], scripts: ['/src/site/lost.js'] };
-  },
-  ...Object.fromEntries(['work', 'solutions', 'project'].map((kind) => [kind, (site) => ({ main: '<main id="page"></main>', styles: [], scripts: [`/src/browse/${SITES[site].look}/${kind}.js`], early: true })])),
+  ...Object.fromEntries(['work', 'solutions', 'project', 'missing'].map((kind) => [kind, (site) => ({ main: '<main id="page"></main>', styles: [], scripts: [`/src/browse/${SITES[site].look}/${kind === 'missing' ? 'lost' : kind}.js`] })])),
 };
 
 /** One page, whole. Its links are the plain addresses (/work/, /about/ …); build.js puts the site's folder in front. */
@@ -98,4 +94,5 @@ ${part.scripts.map((f) => `<script type="module" src="${f}"></script>`).join('\n
 </html>
 `;
 }
-export const early = (page) => ['work', 'solutions', 'project'].includes(page.kind);
+/** these draw themselves: nothing of them is shown before their script has */
+export const early = (page) => ['work', 'solutions', 'project', 'missing'].includes(page.kind);

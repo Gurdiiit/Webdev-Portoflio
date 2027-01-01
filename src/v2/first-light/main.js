@@ -28,8 +28,9 @@ function measure() {
   // each tile, measured from the top of its section: that is where it will be when the opening lets go
   const top0 = work.getBoundingClientRect().top;
   if (story) { story.rects = $$('.job__pic', work).map((p) => { const b = p.getBoundingClientRect(); return [b.left, b.top - top0, b.width, b.height]; }); if (story.stop === LAST) story.above(); story.wait(); }
-  talk.update();
+  streets?.measure(); talk.update();
 }
+let streets = null;
 const firstTiles = $$('.job__pic img').slice(0, phone ? 3 : 4); let ripe = false;
 let story = null, city = null, letters = null;
 const talk = createTalk(), mark = headerLogo($('.logo'), 'breaking-line', { still: FILM });
@@ -65,6 +66,7 @@ function nameThem() {
 // ---------------------------------------------------------------- one frame of everything
 let shown = false, landed = false, pointer = null, awake = false;
 function frame(dt, y) {
+  if (streets && streets.frame(dt, y)) return; // the canvas is further down the page
   if (story) {
     const walking = y < page.edge + page.h * .1;
     if (walking || !story.settled) {
@@ -91,7 +93,14 @@ function opening(dt) { // returns nothing; runs until the headline stands
   const most = T0.load >= 1 ? 1 : .30 + .45 * T0.load; story.rise = Math.min(most, story.rise + dt / 1.9);
   if (!T0.words && story.rise > .42) T0.words = T0.t;
   if (T0.words) { const t = clamp((T0.t - T0.words) / 1.25); letters.set(t); if (t > .72 && !awake) { awake = true; root.classList.add('is-awake'); talk.enter(); mark.arrive(); } if (t >= 1 && !mouse && letters.canvas.isConnected) { $('[data-title]').style.setProperty('--ink', 1); letters.canvas.remove(); } }
-  if (!story.start && story.rise > .8 && awake) { story.start = story.time; if (!FILM) setTimeout(() => city.furnish(() => { for (const o of Object.values(story.out)) o.set(0); }).catch(() => {}), 500); } // the products are fetched while the headline is read
+  if (!story.start && story.rise > .8 && awake) { story.start = story.time; if (!FILM) setTimeout(() => city.furnish(() => { for (const o of Object.values(story.out)) o.set(0); }).catch(() => {}).then(further), 500); } // the products are fetched while the headline is read
+}
+
+// The rest of the page's scenes: fetched once the opening stands, built when there is time.
+const scenePics = { store: 0, tanjore: 3, crsr: 4, woodizm: 5 };
+async function further() {
+  const imgs = $$('.job__pic img'), pictures = {}, [{ Streets }] = await Promise.all([import('./streets.js'), document.fonts.load("500 20px 'DL Text'"), ...Object.entries(scenePics).map(async ([id, i]) => { imgs[i].loading = 'eager'; await imgs[i].decode().catch(() => {}); pictures[id] = imgs[i]; })]);
+  streets = new Streets({ city, story, phone, mouse, stage, pictures }); if (FILM) window.streets = streets;
 }
 
 async function begin() {
@@ -144,11 +153,11 @@ function film() {
   document.head.append(Object.assign(document.createElement('style'), { textContent: '*,*::before,*::after{transition-duration:1ms!important;transition-delay:0s!important;animation-duration:1ms!important;animation-delay:0s!important}.talk,.talk *{transition:none!important}' }));
   window.film = (to, screens, hand) => {
     const y0 = y, t0 = t, y1 = screens * page.h; if (hand) { pointer = hand; story.lean[0].goal = hand[0] / innerWidth * 2 - 1; story.lean[1].goal = hand[1] / innerHeight * 2 - 1; letters.point(...hand); }
-    const real = city.draw.bind(city); let left = Math.round((to - t0) * 60); city.draw = () => { city.setCamera(); };
-    while (left-- > 0) { t += 1 / 60; y = y0 + (y1 - y0) * span(t, t0, to); if (hand) letters.point(...hand); if (left === 0) city.draw = real; opening(1 / 60); frame(1 / 60, y); }
+    const real = city.draw.bind(city); let left = Math.round((to - t0) * 60); city.draw = () => { city.setCamera(); }; if (streets) streets.blind = true;
+    while (left-- > 0) { t += 1 / 60; y = y0 + (y1 - y0) * span(t, t0, to); if (hand) letters.point(...hand); if (left === 0) { city.draw = real; if (streets) streets.blind = false; } opening(1 / 60); frame(1 / 60, y); }
     city.draw = real; scrollTo(0, y1); y = y1; talk.look(); document.getAnimations().forEach((a) => { try { a.finish(); } catch {} }); return [story.stop, story.settled, story.ball.moves.length];
   };
   Object.assign(window, { story, city, letters, page, measure });
-  const wait = setInterval(() => { if (T0.load >= 1 && city.ready) { clearInterval(wait); (new URLSearchParams(location.search).has('bare') ? Promise.resolve() : city.furnish()).then(() => { window.ready = 1; }); } }, 50);
+  const wait = setInterval(() => { if (T0.load >= 1 && city.ready) { clearInterval(wait); (new URLSearchParams(location.search).has('bare') ? Promise.resolve() : city.furnish()).then(further).then(() => { window.ready = 1; }); } }, 50);
 }
 begin();

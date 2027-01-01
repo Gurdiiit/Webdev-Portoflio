@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { OPENING, STOPS, PROJECTS } from '../shared/words.js';
+import { OPENING, STOPS, PROJECTS, ENDING } from '../shared/words.js';
 import { header, work, solutions, ending, footer, talk } from '../shared/blocks.js';
 
 const logo = readFileSync('src/v2/shared/brand/light-logo.svg', 'utf8');
@@ -24,8 +24,8 @@ export default () => `${header({ mark: logo, name: '' })}
   </div>
 </section>
 ${work()}
-${solutions()}
-${ending('light').replace('<div class="end__talk" data-dock></div>', `<a class="end__talk" href="/contact/" data-talk-dock>Let’s talk</a>`)}
+${solutions().replace('data-scene></div>', 'data-scene><p class="solve__say" data-say aria-hidden="true"></p></div>')}
+${ending('light').replace('<div class="end__talk" data-dock></div>', `<a class="end__talk" href="/contact/" data-talk-dock>Let’s talk</a>`).replace('<h2', '<div class="end__sky" data-sky aria-hidden="true"></div>\n  <h2').replace(/\n  <p class="end__who">.*?<\/p>/, '')}
 </main>
-${footer()}
+${footer().replace('<nav', `<p class="foot__who">${ENDING.who} <a href="/about/">${ENDING.about}</a></p>\n  <nav`)}
 ${talk()}`;

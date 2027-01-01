@@ -1,0 +1,57 @@
+// How the menu behaves, in any look: a press opens it at once, a mouse resting on the word for
+// 0.3 s opens it too, it closes half a second after the pointer has left, on Escape, or on a
+// press outside. The words themselves are real links, so they work before this file arrives.
+export function menu(top, { onOpen = () => {}, onItem = () => {} } = {}) {
+  const items = [...top.querySelectorAll('[data-menu]')]; let open = null, wait = 0;
+  const set = (m) => {
+    if (m === open) return; const was = open; open = m;
+    for (const i of items) { const on = i === m; i.classList.toggle('is-open', on); i.querySelector('.top__link').setAttribute('aria-expanded', on); }
+    top.classList.toggle('has-menu', !!m); top.classList.toggle('is-swap', !!(m && was)); onOpen(m, was);
+  };
+  const soon = (m, s) => { clearTimeout(wait); wait = setTimeout(() => set(m), s * 1000); };
+  for (const m of items) {
+    const word = m.querySelector('.top__link');
+    word.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') soon(m, open ? .12 : .3); });
+    m.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && open === m) clearTimeout(wait); });
+    m.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') soon(null, .5); });
+    word.addEventListener('click', (e) => { if (open !== m) { e.preventDefault(); clearTimeout(wait); set(m); } });
+    m.addEventListener('keydown', (e) => {
+      const all = [word, ...m.querySelectorAll('.mm-panel a')], k = all.indexOf(document.activeElement);
+      if (e.key === 'ArrowDown') { e.preventDefault(); if (open !== m) set(m); requestAnimationFrame(() => all[Math.min(all.length - 1, k + 1)].focus()); }
+      if (e.key === 'ArrowUp') { e.preventDefault(); all[Math.max(0, k - 1)].focus(); }
+    });
+    m.addEventListener('focusout', (e) => { if (open === m && e.relatedTarget && !m.contains(e.relatedTarget)) set(null); });
+    // the picture follows the column under the pointer
+    for (const c of m.querySelectorAll('[data-shows]')) {
+      const show = () => m.querySelectorAll('[data-pic]').forEach((p) => p.classList.toggle('is-on', p.dataset.pic === c.dataset.shows));
+      c.addEventListener('pointerenter', show); c.addEventListener('focusin', show);
+    }
+    for (const a of m.querySelectorAll('.mm-item, .mm-job')) { a.addEventListener('pointerenter', () => onItem(a, true)); a.addEventListener('pointerleave', () => onItem(a, false)); }
+  }
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { const w = open.querySelector('.top__link'); set(null); w.focus(); } });
+  addEventListener('pointerdown', (e) => { if (open && !open.contains(e.target)) set(null); });
+
+  // on a phone: a full screen, three groups that open in place
+  const burger = top.querySelector('.burger'), sheet = document.getElementById('sheet'), root = document.documentElement;
+  const toggle = (on) => {
+    burger.setAttribute('aria-expanded', on); top.classList.toggle('has-sheet', on); root.classList.toggle('is-sheet', on);
+    clearTimeout(sheet.wait);
+    if (on) { sheet.hidden = false; void sheet.offsetWidth; sheet.classList.add('is-in'); } else { sheet.classList.remove('is-in'); sheet.wait = setTimeout(() => { sheet.hidden = true; }, 420); }
+  };
+  burger.addEventListener('click', () => toggle(burger.getAttribute('aria-expanded') !== 'true'));
+  addEventListener('keydown', (e) => { if (e.key === 'Escape' && !sheet.hidden) { toggle(false); burger.focus(); } });
+  const groups = [...sheet.querySelectorAll('.sheet__group')];
+  for (const g of groups) g.querySelector('button').addEventListener('click', () => {
+    const was = g.classList.contains('is-open');
+    for (const o of groups) { const on = o === g && !was; o.classList.toggle('is-open', on); o.querySelector('button').setAttribute('aria-expanded', on); }
+  });
+  sheet.addEventListener('click', (e) => { if (e.target.closest('a')) toggle(false); });
+  return { set, get open() { return open; }, close: () => { set(null); toggle(false); } };
+}
+
+// "It's daybreak in Lisbon, 07:47." Always true, and left out when it can't be.
+export async function daybreakLabel(el) {
+  if (!el) return; const { daybreakNow } = await import('./daybreak-now.js');
+  const write = () => { const d = daybreakNow(); el.hidden = !d; if (d) el.textContent = `It's daybreak in ${d.city}, ${d.time}.`; };
+  write(); setInterval(write, 30000);
+}

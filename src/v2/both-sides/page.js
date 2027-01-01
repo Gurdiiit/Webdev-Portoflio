@@ -1,0 +1,35 @@
+import { readFileSync } from 'node:fs';
+import { OPENING, BACKS, GROUPS, SOLUTIONS, PROJECTS, PATH, HEADS } from '../shared/words.js';
+import { header, ending, footer } from '../shared/blocks.js';
+
+const logo = readFileSync('src/v2/shared/brand/sides-logo.svg', 'utf8');
+const { title, small, talk, more } = OPENING.sides;
+const P = Object.fromEntries(PROJECTS.map((p) => [p.id, p])), pic = (p, eager) => `<picture><source media="(max-width: 860px)" srcset="/src/v2/city/plates/${p.plate}-s.webp"><img src="/src/v2/city/plates/${p.plate}.webp" width="1600" height="1000" alt="${p.kind} for ${p.client}" ${eager ? '' : 'loading="lazy"'} decoding="async"></picture>`;
+const job = (id, big = '', eager) => { const p = P[id]; return `<li class="job ${big}" data-job="${id}"><a href="/work/${p.page}/"><span class="job__pic">${pic(p, eager)}</span><span class="job__words"><b>${p.kind}</b><i>${p.client}</i><small>${p.line}</small></span></a></li>`; };
+const ask = (id) => `<li><a class="ask" href="/contact/?need=${id}" data-need="${id}"><i class="disc" aria-hidden="true"></i><b>${SOLUTIONS[id].name}</b><small>${SOLUTIONS[id].get}</small></a></li>`;
+const group = (g, jobs, then = '') => `<section class="half" id="${g.id}" data-half="${g.id}" aria-labelledby="${g.id}-h" data-talk-word="${g.word}" data-talk-href="/contact/${g.ask}">
+  <header class="head"><h2 id="${g.id}-h">${g.name}</h2><p>${g.line}</p></header>
+  ${jobs}
+  <ul class="asks">${g.items.map(ask).join('')}</ul>${then}
+</section>`;
+
+export default () => `${header({ mark: logo, name: '' })}
+<main>
+<section class="hero" id="top" data-hero>
+  <div class="stage">
+    <canvas class="wall" data-wall aria-hidden="true"></canvas>
+    <div class="open" data-open-words>
+      <h1 data-title><span>${title[0]}</span> <span>${title[1]}</span></h1>
+      <p class="open__small">${small}</p>
+      <p class="open__go"><a class="dock" href="/contact/" data-talk-dock data-pinned data-until="0.03">${talk}</a><a class="see" href="#websites">${more}</a></p>
+    </div>
+    <ul class="said">${Object.values(BACKS).map((t) => `<li>${t}</li>`).join('')}</ul>
+    <ol class="turns" data-turns aria-hidden="true">${Object.values(BACKS).map(() => '<li><i></i></li>').join('')}</ol>
+  </div>
+</section>
+${group(GROUPS[0], `<ul class="jobs">${job('khadi', 'is-large', true)}${job('shiva', '', true)}${job('tanjore', '', true)}</ul>`)}
+${group(GROUPS[1], `<ul class="jobs">${job('daybreak', 'is-large says')}</ul>`)}
+${group(GROUPS[2], '', `<div class="path" id="path"><header class="head"><h3>${HEADS.path[0]}</h3><p>${HEADS.path[1]}</p></header><ol class="path__stops">${PATH.map(([id, n, l]) => `<li data-path="${id}"><i class="disc" aria-hidden="true"></i><b>${n}</b><small>${l}</small></li>`).join('')}</ol></div>`)}
+${ending('sides').replace('<div class="end__talk" data-dock></div>', `<p class="end__talk"><a class="dock" href="/contact/" data-talk-dock>${talk}</a></p>`)}
+</main>
+${footer()}`;

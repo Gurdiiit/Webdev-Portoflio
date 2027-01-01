@@ -1,0 +1,30 @@
+import { readFileSync } from 'node:fs';
+import { OPENING, STOPS } from '../shared/words.js';
+import { header, work, solutions, ending, footer, talk } from '../shared/blocks.js';
+
+const logo = readFileSync('src/v2/shared/brand/light-logo.svg', 'utf8');
+const { title, small } = OPENING.light;
+
+export default () => `${header({ mark: logo, name: '' })}
+<main>
+<section class="hero" id="top" data-hero>
+  <div class="stage">
+    <canvas class="city" data-city aria-hidden="true"></canvas>
+    <div class="open" data-open-words>
+      <h1 data-title><span>${title[0]}</span> <span>${title[1]}</span></h1>
+      <p class="open__small">${small}</p>
+      <a class="open__talk" href="/contact/" data-talk-dock data-pinned data-until="0.09">Let’s talk</a>
+    </div>
+    <a class="cue" href="#work" data-cue>See the work</a>
+    <div class="stops" data-stops aria-label="From search to dashboard">
+      <div class="stops__say">${STOPS.map(([id, name, line]) => `<p data-stop="${id}"><small>${name}</small><b>${line}</b></p>`).join('')}</div>
+      <ol class="stops__line">${STOPS.map(([id, name]) => `<li data-dot="${id}"><span>${name}</span></li>`).join('')}<i data-bead></i></ol>
+    </div>
+  </div>
+</section>
+${work()}
+${solutions()}
+${ending('light').replace('<div class="end__talk" data-dock></div>', `<a class="end__talk" href="/contact/" data-talk-dock>Let’s talk</a>`)}
+</main>
+${footer()}
+${talk()}`;

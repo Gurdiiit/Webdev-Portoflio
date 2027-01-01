@@ -13,7 +13,7 @@ export const img = (name) => urls[`./img/${name}.webp`];
 export const stitch = (w, h, r, cls = '', inset = 4) =>
   `<svg class="sw ${cls}" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" aria-hidden="true"><rect x="${inset}" y="${inset}" width="${w - inset * 2}" height="${h - inset * 2}" rx="${Math.max(0, r - inset)}"/></svg>`;
 
-const STOP = Symbol('stop');
+const STOP = Symbol('stop'), SKIP = Symbol('skip');
 const minis = new Set();
 let ticking = false;
 // In the work grid only one film plays at a time: the one nearest the middle of the
@@ -50,31 +50,46 @@ export function enroll(mini) {
 
 const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
-export function createMini(host, site) {
+// `tall` draws a site that has one in its phone shape (see the stage it names for itself).
+// `from` is the scene it begins with, for a demo that is cut into scenes.
+export function createMini(host, site, { tall = false, from = 0 } = {}) {
+  const size = tall ? site.tall : STAGE;
   host.classList.add('mini', `m-${site.id}`);
   host.innerHTML = `<div class="mini__stage">${site.html}<i class="mini__cursor" aria-hidden="true"></i></div>`;
   const stage = host.firstElementChild;
   stage.inert = true;
+  stage.style.width = `${size.w}px`; stage.style.height = `${size.h}px`;
+  stage.classList.toggle('is-tall', tall);
   const cursor = stage.lastElementChild;
+  if (tall) cursor.style.transform = `translate3d(${size.w / 2}px, ${size.h + 60}px, 0)`;
   const waiters = [];
+  let share = 0; // how much of it can be seen, 0 to 1
   const ctx = {
     id: site.id, host, stage,
     $: (s) => stage.querySelector(s),
     $$: (s) => [...stage.querySelectorAll(s)],
-    t: 0, k: 1, alive: true, inView: false, grid: !!host.closest('.card'),
-    cur: { x: 320, y: 460, fx: 320, fy: 460, tx: 320, ty: 460, t0: 0, dur: 0 },
+    t: 0, k: 1, alive: true, grid: !!host.closest('.card'),
+    // it plays while a good part of it can be seen; in the visitor's hands, while any of it can
+    get inView() { return share >= (this.yours ? 0.02 : 0.3); },
+    cur: { x: size.w / 2, y: size.h + 60, fx: size.w / 2, fy: size.h + 60, tx: size.w / 2, ty: size.h + 60, t0: 0, dur: 0 },
   };
+  // A demo cut into scenes says which one is on, so words outside the window can follow it.
+  // Once it is the visitor's, it says which of the same things they have done.
+  const say = (name, detail) => host.dispatchEvent(new CustomEvent(name, { detail, bubbles: true }));
+  ctx.from = from; ctx.scene = from; ctx.since = 0;
+  ctx.tell = (scene) => { ctx.scene = scene; ctx.since = ctx.t; say('mini-scene', scene); };
+  ctx.did = (scene) => say('mini-did', scene);
 
   const fit = () => {
     const w = host.clientWidth;
     if (!w) return;
-    ctx.k = w / STAGE.w;
+    ctx.k = w / size.w;
     stage.style.setProperty('--k', ctx.k.toFixed(5));
   };
   const ro = new ResizeObserver(fit);
   ro.observe(host);
   fit();
-  const io = new IntersectionObserver(([en]) => { ctx.inView = en.isIntersecting; }, { threshold: 0.3 });
+  const io = new IntersectionObserver((list) => { share = list.at(-1).intersectionRatio; }, { threshold: [0, 0.02, 0.3] });
   io.observe(host);
 
   ctx.wait = (s) => new Promise((res, rej) => { waiters.push({ at: ctx.t + s, res, rej }); });
@@ -82,7 +97,7 @@ export function createMini(host, site) {
   ctx.at = (target, ox = 0.5, oy = 0.5) => {
     const el = typeof target === 'string' ? ctx.$(target) : target;
     const a = stage.getBoundingClientRect(), b = el.getBoundingClientRect();
-    const k = a.width / STAGE.w || 1;
+    const k = a.width / size.w || 1;
     return { x: (b.left - a.left + b.width * ox) / k, y: (b.top - a.top + b.height * oy) / k, el };
   };
   ctx.go = async (target, dur = 0.75, ox = 0.5, oy = 0.6) => {
@@ -110,7 +125,7 @@ export function createMini(host, site) {
   };
   ctx.away = (dur = 0.6) => {
     const c = ctx.cur;
-    Object.assign(c, { fx: c.x, fy: c.y, tx: STAGE.w * 0.5, ty: STAGE.h + 50, t0: ctx.t, dur });
+    Object.assign(c, { fx: c.x, fy: c.y, tx: size.w * 0.5, ty: size.h + 50, t0: ctx.t, dur });
     return ctx.wait(dur);
   };
   ctx.set = (name, on) => stage.classList.toggle(name, on);
@@ -132,6 +147,21 @@ export function createMini(host, site) {
         cursor.style.transform = `translate3d(${c.x.toFixed(1)}px, ${c.y.toFixed(1)}px, 0)`;
       }
       for (let i = waiters.length - 1; i >= 0; i--) if (waiters[i].at <= ctx.t) waiters.splice(i, 1)[0].res();
+      if (ctx.frame) ctx.frame(dt);
+    },
+    // the scene that is on, and how many seconds it has run
+    get now() { return [ctx.scene, ctx.t - ctx.since]; },
+    // jumps to one scene of a demo that has them
+    show(scene) {
+      ctx.from = scene;
+      for (const w of waiters.splice(0)) w.rej(SKIP);
+    },
+    // hands the site to the visitor, who can then press and drag things in it, and takes it back
+    hand(yours) {
+      ctx.yours = yours; ctx.frame = null;
+      stage.inert = !yours;
+      stage.classList.toggle('is-yours', yours);
+      for (const w of waiters.splice(0)) w.rej(SKIP);
     },
     destroy() {
       ctx.alive = false;
@@ -145,11 +175,16 @@ export function createMini(host, site) {
   const leave = enroll(mini);
 
   (async () => {
-    try {
-      await ctx.wait(0.5);
-      while (ctx.alive) await site.loop(ctx, api);
-    } catch (e) {
-      if (e !== STOP) console.error(e);
+    let first = true;
+    while (ctx.alive) {
+      try {
+        if (first) { first = false; await ctx.wait(0.5); }
+        await (ctx.yours ? site.yours : site.loop)(ctx, api);
+      } catch (e) {
+        if (e === SKIP) continue;
+        if (e !== STOP) console.error(e);
+        return;
+      }
     }
   })();
 

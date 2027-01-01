@@ -15,6 +15,17 @@ export const PAGE = {
   end: 'Want one like this?', next: 'Next project', back: 'All work', enter: 'Go in',
 };
 
+// The number on the back of the first screen (third look): what was behind the work, not a result.
+export const BACK = {
+  'khadi-india': { n: '9', line: 'problems we found by shopping like a customer, each with what to do instead.' },
+  'daybreak-dashboard': { n: '60', then: '5', line: 'Weekly reports went from 60 hours to 5.' },
+  'shiva-opticals': { n: '46', line: 'checks of our own, and then Shopify’s.' },
+  tanjore: { n: '80', line: 'dishes in nine groups. A few letters bring up the right one.' },
+  'chothu-ram-sant-ram': { n: '7', line: 'specs to filter by, because a near match is the wrong tool.' },
+  'woodizm-studio': { n: '2', line: 'complete looks, built as working pages. One press changes between them.' },
+};
+export const SIDES = { front: 'What customers see', back: 'How it works', see: 'See it working' };
+
 // The dashboard's page has its own order: the result, the demo in the visitor's hands, what it
 // saves, how it was made, and the same first line for five other trades (words: daybreak.words.js).
 export const DASH = {
@@ -55,30 +66,31 @@ export const PIECES = {
   },
 };
 
+// thumb: what is different on a phone, where nothing can be pointed at
 export const MORE = {
   'khadi-india': [
-    { key: 'mega-menu', phone: 'phone-menu', name: 'Menu by herb', line: 'By problem, by herb or by best seller, from any page.' },
-    { key: 'garland', name: 'Best sellers on a thread', line: 'Push one and the whole thread swings.' },
-    { key: 'ingredients', name: 'Herbs by name', line: 'Every herb is drawn for this store and stands beside its Latin name.' },
-    { key: 'kits', zoom: 1.45, name: 'Kits', line: 'Three bottles tied together and bought with one press.' }],
+    { key: 'mega-menu', phone: 'phone-menu', name: 'Menu by herb', line: 'By problem, by herb or by best seller, from any page.', how: 'Point at a word and its sheet drops down. Move to the next one and it stays open.', thumb: { how: 'Press a word and its list opens underneath, in the same menu.' } },
+    { key: 'garland', name: 'Best sellers on a thread', line: 'Push one and the whole thread swings.', how: 'Each bottle hangs from its own knot, and the ones beside it feel the push.' },
+    { key: 'ingredients', name: 'Herbs by name', line: 'Every herb is drawn for this store and stands beside its Latin name.', how: 'Press a herb and it is drawn in front of you, line by line.' },
+    { key: 'kits', zoom: 1.45, name: 'Kits', line: 'Three bottles tied together and bought with one press.', how: 'The set has one price, and the thread ties itself once all three are in.' }],
   'shiva-opticals': [
-    { key: 'sticky-cart', name: 'Sticky buy bar', line: 'The frame, its colour code and the price stay at the foot of the page.' },
-    { key: 'mega-menu', phone: 'phone-menu', name: 'Menu by wearer and brand', line: 'Men, women, nine shapes and the brands people ask for by name.' },
-    { key: 'day-night', name: 'Day and night looks', line: 'One press turns the whole store dark.' },
-    { key: 'cart-drawer', name: 'Cart drawer', line: 'Every frame keeps its colour code all the way in.' }],
+    { key: 'sticky-cart', name: 'Sticky buy bar', line: 'The frame, its colour code and the price stay at the foot of the page.', how: 'It comes up once the button on the page has gone, and follows a change of colour.' },
+    { key: 'mega-menu', phone: 'phone-menu', name: 'Menu by wearer and brand', line: 'Men, women, nine shapes and the brands people ask for by name.', how: 'Eyeglasses and sunglasses each have lists of their own.' },
+    { key: 'day-night', name: 'Day and night looks', line: 'One press turns the whole store dark.', how: 'The other look opens out of the button that was pressed.' },
+    { key: 'cart-drawer', name: 'Cart drawer', line: 'Every frame keeps its colour code all the way in.', how: 'Each line has its own count, and the total rolls to the new sum.' }],
   tanjore: [
-    { key: 'mega-menu', phone: 'phone-menu', name: 'Mega menu', line: 'Food, cafés, catering and franchise in one panel.' },
-    { key: 'header', name: 'Header that makes room', line: 'It gets smaller on the way down, so the food keeps the screen.' },
-    { key: 'tabs', zoom: 1.5, name: 'Dishes by group', line: 'One press goes from the dosas to breakfast.' },
-    { key: 'whatsapp', zoom: 1.5, name: 'A message, started', line: 'Pick what it is about, and WhatsApp opens with the first line written.' },
-    { key: 'form-fields', zoom: 1.4, name: 'Catering form', line: 'A mistake is pointed out next to the field it is in, before anything is sent.' }],
+    { key: 'mega-menu', phone: 'phone-menu', name: 'Mega menu', line: 'Food, cafés, catering and franchise in one panel.', how: 'Two short lists hang from the header, and the page behind them stays where it was.' },
+    { key: 'header', name: 'Header that makes room', line: 'It gets smaller on the way down, so the food keeps the screen.', how: 'It gives up its height with the page, pixel by pixel.' },
+    { key: 'tabs', zoom: 1.5, name: 'Dishes by group', line: 'One press goes from the dosas to breakfast.', how: 'The list changes in place, one dish after another.' },
+    { key: 'whatsapp', id: 'message', zoom: 1.5, name: 'A message, started', line: 'Pick what it is about, and WhatsApp opens with the first line written.', how: 'The guest reads the message first, then sends it or closes it.' },
+    { key: 'form-fields', zoom: 1.4, name: 'Catering form', line: 'A mistake is pointed out next to the field it is in, before anything is sent.', how: 'It asks for a name, ten digits and a head count, and says which one is missing.' }],
   'chothu-ram-sant-ram': [
-    { key: 'mega-menu', phone: 'phone-menu', name: 'Menu by family and brand', line: 'Drills, inserts and taps, one press from any page.' },
-    { key: 'product-card', zoom: 1.12, name: 'Specs on the card', line: 'Material, size, pack and grade can be read before opening anything.' },
-    { key: 'floating-tray', name: 'WhatsApp button', line: 'WhatsApp, the enquiry list and compare share one corner.' }],
+    { key: 'mega-menu', phone: 'phone-menu', name: 'Menu by family and brand', line: 'Drills, inserts and taps, one press from any page.', how: 'One sheet holds two lists: tools by family and tools by brand.', thumb: { how: 'Catalogue and Brands open where they stand. The other lines go straight to their page.' } },
+    { key: 'product-card', zoom: 1.12, name: 'Specs on the card', line: 'Material, size, pack and grade can be read before opening anything.', how: 'The plus puts the tool in the enquiry, and the count at the top goes up.' },
+    { key: 'floating-tray', name: 'WhatsApp button', line: 'WhatsApp, the enquiry list and compare share one corner.', how: 'The list and compare each show how many tools are in them.' }],
   'woodizm-studio': [
-    { key: 'product-row', name: 'The range in one row', line: 'Drag it along, and the picture under the pointer leans in.' },
-    { key: 'added-note', zoom: 1.5, name: 'Added to bag', line: 'A small note with the piece on it and the way to the bag.' }],
+    { key: 'product-row', name: 'The range in one row', line: 'Drag it along, and the picture under the pointer leans in.', how: 'Let go and it settles on the nearest piece.', thumb: { line: 'Pull it along with a thumb to see all of it.' } },
+    { key: 'added-note', zoom: 1.5, name: 'Added to bag', line: 'A small note with the piece on it and the way to the bag.', how: 'It leaves by itself after three seconds, and waits while the pointer is on it.', thumb: { how: 'It leaves by itself after three seconds, so there is nothing to close.' } }],
 };
 
 export const REST = {

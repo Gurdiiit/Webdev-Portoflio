@@ -102,7 +102,7 @@ const sheets = await bench.evaluate(async ([here, taken, kept, S, A]) => {
     if (taken[id]) g.drawImage(await load(taken[id]), x, y); else { const o = kept[1].where[id]; g.drawImage(old, (o % A) * S, Math.floor(o / A) * S, S, S, x, y, S, S); }
   }
   const small = document.createElement('canvas'), q = small.getContext('2d'); small.width = c.width / 2; small.height = c.height / 2; q.imageSmoothingQuality = 'high'; q.drawImage(c, 0, 0, small.width, small.height);
-  return [c.toDataURL('image/webp', .82), small.toDataURL('image/webp', .82)];
+  return [c.toDataURL('image/webp', .78), small.toDataURL('image/webp', .72)];
 }, [here, Object.fromEntries(taken), kept, SIDE, ACROSS]);
 mkdirSync(out, { recursive: true });
 for (const [name, url] of [['all', sheets[0]], ['all-s', sheets[1]]]) { const b = Buffer.from(url.split(',')[1], 'base64'); writeFileSync(`${out}${name}.webp`, b); console.log(`${name}.webp`, `${Math.round(b.length / 1024)} KB`); }

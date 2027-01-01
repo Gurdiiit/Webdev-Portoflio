@@ -218,10 +218,14 @@ export const ELEMENTS = [
     added: '2027-01-01', in: ['khadi-india', 'shiva-opticals', 'tanjore', 'woodizm-studio'],
   },
   {
-    id: 'footer', group: 'menus', name: 'Footer', lay: 'wide', tall: [560, 440],
+    id: 'footer', group: 'menus', name: 'Footer', lay: 'wide', tall: [620, 470],
     does: 'Where people scroll to for the hours, the address and the policies.',
-    also: 'bottom of the page, contact, opening hours',
-    in: ['tanjore', 'khadi-india'],
+    also: 'bottom of the page, contact, opening hours, address, policies, newsletter',
+    more: [
+      'Shiva Opticals’ own line stands there as an eye chart. It comes into focus row by row while the foot of the page comes in.',
+      'Khadi India’s gold hem is sewn stitch by stitch when a customer gets there.',
+    ],
+    in: ['tanjore', 'khadi-india', 'shiva-opticals'],
   },
 
   /* ---------- finding a product ---------- */

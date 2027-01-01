@@ -11,7 +11,7 @@ import { shell, root, phone, mouse, calm, arriving, read, FILM } from '../shell.
 import { paint, SHEET, square } from '../paint.js';
 import { Wall } from './wall.js';
 
-const site = shell('light');
+const site = shell();
 const $ = (s, el = document) => el.querySelector(s), open = $('[data-open-room]'), canvas = $('[data-wall]'), sign = $('[data-sign]'), say = $('.lb-say'), title = $('[data-title]');
 const links = [...open.querySelectorAll('.lb-index a')], where = $('.lb-where');
 let wall = null, letters = null, store = '', group = '', late = false; // late: a project the address asks for, shown once the wall is there

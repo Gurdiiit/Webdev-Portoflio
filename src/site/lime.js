@@ -1,5 +1,6 @@
 // The one lime button of a page. Whoever needs it first makes it: a page change, which has it on the
 // first picture where the page before had it, or else the page's own script (head.js).
+import '../styled.js';
 import { feel } from '../spring.js';
 import { createTalk } from '../talk-button.js';
 import { handed } from '../browse/carry.js';

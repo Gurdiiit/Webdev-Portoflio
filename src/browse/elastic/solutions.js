@@ -6,8 +6,8 @@ import { SOLUTIONS, SOLUTIONS_PAGE as T, project, talkTo } from '../content.js';
 import { after, FEEL } from '../springs.js';
 import { letters, make, esc, $, $$, springy, isPhone } from '../kit.js';
 import { toss } from '../talk.js';
-import { shell, ours } from '../shell.js';
-import { onLinks, handed } from '../carry.js';
+import { shell } from '../shell.js';
+import { handed } from '../carry.js';
 import { puppet } from '../parts/kit.js';
 import { sample, warm } from '../samples/index.js';
 import { visit } from '../samples/visit.js';
@@ -22,8 +22,7 @@ page.innerHTML = `
   <section class="wrap"><div class="stage"></div></section>
   <p class="first">${T.first}</p>
   <section class="after"><p>${T.other.title} ${T.other.text}</p><a class="gel" href="${talkTo({ need: 'other' })}">${T.other.link}</a></section>`;
-const { talk } = shell('solutions');
-onLinks(ours, (it, e, a) => go(it, a, { talk }));
+const talk = shell({ list: true, go: (it, a, e) => go(it, a, e, { talk }) });
 
 const say = (s) => make(`<div class="say say--sol" style="--tint:${s.tint}">
   <div class="swap"><h2 class="swap__a">${esc(s.pain)}</h2><h2 class="swap__b">${esc(s.line)}</h2></div>

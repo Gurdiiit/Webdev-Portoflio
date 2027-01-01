@@ -1,24 +1,14 @@
-// What the Elements page takes from the rest of version 2, wired in one place: the hand every
-// spring has, the header with its menus, the moving logo, presses, and the one lime button.
-import { feel } from '../../spring.js';
-import { createPress } from '../../press.js';
-import { createTalk } from '../../talk-button.js';
-import '../../talk-looks.css';
-import { createPanel, createScreen } from '../../panel.js';
-import { menu, daybreakLabel } from '../../v2/shared/menu.js';
-import { headerLogo } from '../../v2/shared/logo.js';
-import { setup } from '../../talk/index.js';
+// What the three Elements pages share beside the page itself: what they know of the visitor's screen,
+// and the frame every page of the site stands in (src/site/head.js).
+import { arriving, head } from '../../site/head.js';
 
-const LOGO = { heavy: 'breaking-line', light: 'smooth-over-dots', soft: 'two-soft-shapes' };
-const FORM = { heavy: () => import('../../talk/looks/first-light.js'), light: () => import('../../talk/looks/both-sides.js'), soft: () => import('../../talk/looks/one-drop.js') };
 export const root = document.documentElement;
 export const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const phone = matchMedia('(max-width: 860px), (pointer: coarse) and (max-width: 1100px)').matches;
-// Somebody who comes from another page of the site has just seen the pages change. The page change
-// puts `is-arriving` on the root element before this runs: then the headline, the button and the
-// scene stand within half a second, and the long opening is left out.
-export const arriving = root.classList.contains('is-arriving');
+// Somebody who comes from another page of the site has just seen the pages change: then the headline, the
+// button and the scene stand within half a second, and the long opening is left out.
+export { arriving };
 // `?film`: time stands still until a test asks for it (see paint.js)
 export const FILM = new URLSearchParams(location.search).has('film');
 // The first headline is held back for a moment, because the opening writes it (`lb-late` in common.css).
@@ -27,27 +17,8 @@ export const FILM = new URLSearchParams(location.search).has('film');
 export const read = arriving || (!FILM && Number(getComputedStyle(document.querySelector('[data-title]')).opacity) > .1);
 
 // Call it before anything is made with a spring.
-export function shell(hand) {
-  feel(hand);
-  createPress();
-  const top = document.querySelector('[data-top]'), sheet = document.getElementById('sheet');
-  const talk = createTalk();
-  setup({ look: FORM[hand], button: talk }); // "Let's talk" opens the short contact form out of itself
-  menu(top, { onOpen: createPanel(top, { talk }).show });
-  createScreen(top, sheet, { talk });
-  daybreakLabel(document.querySelector('.foot [data-now]'));
-  const logo = headerLogo(top.querySelector('.logo'), LOGO[hand], { still: FILM || read });
-
-  // the header goes out of the way on the way down and comes back when the visitor turns round
-  let last = scrollY;
-  addEventListener('scroll', () => {
-    const y = scrollY;
-    if (Math.abs(y - last) < 6) return;
-    top.classList.toggle('is-away', y > last && y > innerHeight * 0.6);
-    top.classList.toggle('is-solid', y > 40);
-    last = y;
-  }, { passive: true });
-  top.classList.toggle('is-solid', scrollY > 40);
+export function shell() {
+  const { top, talk, logo } = head();
 
   // the page has opened: the logo and the button come in. `from` is what the button grows out of
   let awake = false;

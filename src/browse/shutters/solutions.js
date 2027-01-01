@@ -6,14 +6,14 @@ import { SOLUTIONS, SOLUTIONS_PAGE as T, project, talkTo } from '../content.js';
 import { drawing, after, clamp, lerp } from '../springs.js';
 import { letters, esc, $, $$, onWidth, springy, isPhone, touch } from '../kit.js';
 import { toss } from '../talk.js';
-import { shell, ours } from '../shell.js';
-import { handed, onLinks } from '../carry.js';
+import { shell } from '../shell.js';
+import { handed } from '../carry.js';
 import { sample, warm } from '../samples/index.js';
 import { visit } from '../samples/visit.js';
 import { shutter } from './shutter.js';
 import { sky } from './sky.js';
 import { block } from './block.js';
-import { enter, go as away, rise } from './go.js';
+import { enter, away, rise } from './go.js';
 import './shutters.css';
 import './solutions.css';
 
@@ -38,9 +38,8 @@ page.innerHTML = `
   <p class="first">${T.first}</p>
   <section class="after"><p>${T.other.title} ${T.other.text}</p><a href="${talkTo({ need: 'other' })}">${T.other.link}</a></section>`;
 
-const { talk } = shell('solutions');
+const talk = shell({ list: true, go: (it, a, e) => (it.id ? enter(it.id, it.href, { talk, dawn }) : away(it.href, { at: [e.clientX, e.clientY], talk, dawn })) });
 const dawn = sky({ low: 0.24 });
-onLinks(ours, (it, e) => (it.id ? enter(it.id, it.href, { talk, dawn }) : away(it.href, { at: [e.clientX, e.clientY], talk, dawn })));
 if (handed) { dawn.from(handed.sky); if (handed.lime) talk.enter(handed.lime); rise([$('.intro'), ...$$('.block__sign, .unit')], handed.spot); }
 $$('.key').forEach(block);
 

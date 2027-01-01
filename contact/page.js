@@ -11,7 +11,7 @@ export function contact(look, name, { delivery } = {}) {
   const main = document.querySelector('[data-talk-page]');
   // The form is told when the header leaves, so that what stands still in it moves up into the room. It
   // leaves sooner than elsewhere: a phone needs the room for the scene and the question under it.
-  const { top, menus, logo } = head({ talk: false, from: () => 120, solid: () => 12, moved: (away) => main.style.setProperty('--tk-head', away ? '0px' : '') });
+  const { top, menus, logo } = head({ from: () => 120, solid: () => 12, moved: (away) => main.style.setProperty('--tk-head', away ? '0px' : '') });
   logo.arrive();
   // page.css holds the heading back for a moment; if that is over, it is there and stays. For somebody
   // who comes from another page of the site it is there at once.

@@ -9,7 +9,7 @@ import { shell, root, phone, mouse, calm, arriving, read, FILM } from '../shell.
 import { paint, SHEET, square } from '../paint.js';
 import { Model } from './model.js';
 
-const site = shell('heavy');
+const site = shell();
 const $ = (s) => document.querySelector(s), room = $('[data-room]'), canvas = $('[data-model]'), sign = $('[data-sign]'), face = sign.firstElementChild;
 const title = $('[data-title]'), links = [...room.querySelectorAll('.lb-index a')];
 let model = null, letters = null, idle = 0, turn = 0; // how long the lamp has hung still, and how long it may

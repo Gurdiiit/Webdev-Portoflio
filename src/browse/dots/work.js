@@ -4,8 +4,8 @@
 import { WORK, WORK_PAGE as T, SOLUTIONS, talkTo } from '../content.js';
 import { Spring, after, every, clamp, FEEL } from '../springs.js';
 import { letters, make, esc, $, $$, onWidth, watch, isPhone, touch, brand } from '../kit.js';
-import { shell, ours } from '../shell.js';
-import { onLinks, handed } from '../carry.js';
+import { shell } from '../shell.js';
+import { handed } from '../carry.js';
 import { pane } from '../pane.js';
 import { still } from '../parts/stills.js';
 import { wall } from './wall.js';
@@ -22,9 +22,8 @@ page.innerHTML = `
     <div class="sides" role="group" aria-label="${T.built}"></div>
     <div class="pad" role="group" aria-label="Projects" data-talk-clear>${names.map((n, i) => `<button class="plate dial" type="button" aria-pressed="false" style="--tint:${WORK[i] ? WORK[i].tint : '#ffb27d'}"><span><i class="disc"></i><b>${esc(n)}</b><em>${i + 1}</em></span></button>`).join('')}<div class="pad__talk"><a data-talk-dock data-says data-fill="1.3" href="/contact/">Let’s talk</a></div></div>
   </section>
-  <section class="after"><p>${T.end.text}</p><a class="plate" href="./dots-solutions.html"><span>${T.end.link}</span></a></section>`;
-const { talk } = shell('work');
-onLinks(ours, (it, e, a) => go(it, a, e, { talk }));
+  <section class="after"><p>${T.end.text}</p><a class="plate" href="/solutions/"><span>${T.end.link}</span></a></section>`;
+const talk = shell({ list: true, go: (it, a, e) => go(it, a, e, { talk }) });
 
 const scr = $('.scr'), inn = $('.scr__in'), sides = $('.sides'), say = $('.info__say'), open = $('.open'), like = $('.like'), field = $('.scr__field'), dials = $$('.dial');
 const W = wall(scr, { cell: isPhone() ? 7 : 9 }); // the same sizes stand in dots.css (--disc)

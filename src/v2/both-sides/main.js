@@ -1,9 +1,5 @@
 import '../shared/base.css';
-import { feel } from '../../spring.js';
-import { createTalk } from '../../talk-button.js';
-import '../../talk-looks.css';
-import { createPanel, createScreen } from '../../panel.js';
-import { createPress } from '../../press.js';
+import { arriving as QUICK, head } from '../../site/head.js'; // QUICK, from another page of this site: no opening, one wave turns the picture up
 import { Wall } from '../wall/index.js';
 import { Boards } from './boards.js';
 import { Story, STOPS } from './story.js';
@@ -13,29 +9,25 @@ import { Ending } from './ending.js';
 import { SOLUTIONS } from '../shared/words.js';
 import { Letters } from '../lib/letters.js';
 import { clamp, span } from '../lib/gl.js';
-import { menu, daybreakLabel } from '../shared/menu.js';
 import page1 from '../wall/boards/eyewear.webp'; import page1s from '../wall/boards/eyewear-s.webp'; import still1 from '../wall/boards/still.webp'; import still1s from '../wall/boards/still-s.webp';
-import { headerLogo } from '../shared/logo.js'; import photoUrl from '../../sites/img/shiva-campaign.webp';
+import photoUrl from '../../sites/img/shiva-campaign.webp';
 import f1 from '../../sites/img/shiva-prada-02v.webp'; import f2 from '../../sites/img/shiva-burberry-2431.webp'; import f3 from '../../sites/img/shiva-prada-18zv.webp'; import f4 from '../../sites/img/shiva-prada-02v-grey.webp';
 
-feel('light');
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const FILM = new URLSearchParams(location.search).has('film'), root = document.documentElement;
 const phone = matchMedia('(max-width: 860px), (pointer: coarse) and (max-width: 1100px) and (orientation: portrait)').matches, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const pics = import.meta.glob('../city/plates/*.webp', { eager: true, query: '?url', import: 'default' });
 
-const hero = $('[data-hero]'), stage = $('.stage', hero), canvas = $('[data-wall]'), first = $('.half'), top = $('[data-top]');
-const QUICK = root.classList.contains('is-arriving'); // from another page of this site: no opening, one wave turns the picture up
+const hero = $('[data-hero]'), stage = $('.stage', hero), canvas = $('[data-wall]'), first = $('.half');
 const WALK = phone ? 2.3 : 3.4; // how many screens the telling is long
 root.style.setProperty('--walk', `${WALK * 100}vh`);
-createPress();
 // the pictures further down wait until the opening has what it needs, or until somebody scrolls (style.css)
 const up = () => root.classList.add('is-up'); addEventListener('scroll', up, { once: true, passive: true });
-const mark = headerLogo($('.logo'), 'smooth-over-dots', { still: FILM || QUICK });
 
-let story = null, wall = null, letters = null, talk = null, sides = null, path = null, end = null, blocks = [], on_ = null;
+let story = null, wall = null, letters = null, sides = null, path = null, end = null, blocks = [], on_ = null;
 const tiles = $$('.job__pic', first), tileImgs = tiles.map((t) => $('img', t));
 const page = { w: 0, h: 0, walk: 1, vh: innerHeight };
+const { talk, logo: mark } = head({ solid: () => page.edge }); // the header has a ground of its own once the wall is behind it
 function measure() {
   sides?.measure(scrollY); path?.measure(scrollY); end?.measure(scrollY); page.w = innerWidth; page.h = stage.clientHeight; page.walk = hero.offsetHeight - page.h; page.edge = hero.offsetTop + page.walk;
   const top0 = first.getBoundingClientRect().top; if (sides) sides.boards[0].top += Math.max(0, page.edge - top0 - scrollY); // until the landing is over, it still has to move that far down the page
@@ -96,8 +88,8 @@ const image = async (src) => { const i = new Image(); i.src = src; await i.decod
 async function begin() {
   await document.fonts.load('560 40px "Geist"');
   letters = new Letters($('[data-title]'), { dot: true, cell: .088, reach: Math.max(80, innerWidth * .07) });
-  talk = createTalk({ href: '/contact/' }); sides = new Sides({ wall, phone, mouse, onpick: (id) => talk.hop({ word: SOLUTIONS[id].word, href: `/contact/?need=${id}` }) }); path = new Path({ wall, el: $('[data-path-play]'), phone, mouse }); end = new Ending({ wall, section: $('.end'), phone, mouse }); blocks = [...sides.boards, path, end];
-  daybreakLabel($('[data-now]')); menu(top, { onOpen: createPanel(top, { talk }).show }); createScreen(top, document.getElementById('sheet'), { talk }); window.talk = talk;
+  sides = new Sides({ wall, phone, mouse, onpick: (id) => talk.hop({ word: SOLUTIONS[id].word, href: `/contact/?need=${id}` }) }); path = new Path({ wall, el: $('[data-path-play]'), phone, mouse }); end = new Ending({ wall, section: $('.end'), phone, mouse }); blocks = [...sides.boards, path, end];
+  window.talk = talk;
   measure();
   if (QUICK && wall) { T0.words = -9; words(); } // the headline and the button don't wait for the wall
   if (wall) {
@@ -120,8 +112,6 @@ async function begin() {
   }
   // a press anywhere on the wall sends a ring through it
   if (wall) stage.addEventListener('click', (e) => { const p = story?.stop < 5 && story.opened >= 1 && !e.target.closest('a') ? wall.hit(e.clientX, e.clientY) : null; if (p) wall.ring(...p); });
-  let lastY = scrollY;
-  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) < 6) return; top.classList.toggle('is-away', y > lastY && y > page.h * .6); top.classList.toggle('is-solid', y > page.edge); lastY = y; }, { passive: true });
   let glide = null;
   document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const to = document.getElementById(a.getAttribute('href').slice(1)); if (!to) return; e.preventDefault(); const y = to === first ? page.edge : to.getBoundingClientRect().top + scrollY; if (glide) glide.scrollTo(y, { duration: 2.6 }); else scrollTo({ top: y, behavior: 'smooth' }); });
 

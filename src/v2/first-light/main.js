@@ -3,21 +3,14 @@ import { City, PAGES } from '../city/index.js';
 import { Story, LAST } from './story.js';
 import { Letters } from '../lib/letters.js';
 import { clamp, span } from '../lib/gl.js';
-import { menu, daybreakLabel } from '../shared/menu.js';
-import { headerLogo } from '../shared/logo.js';
-import { feel } from '../../spring.js';
-import { createPanel, createScreen } from '../../panel.js';
-import { createTalk } from '../../talk-button.js';
-import '../../talk-looks.css';
-feel('heavy');
+import { arriving as QUICK, head } from '../../site/head.js'; // QUICK, from another page of this site: no opening, the city just comes up
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const ask = new URLSearchParams(location.search), FILM = ask.has('film'), BARE = ask.has('bare'), root = document.documentElement;
 const phone = matchMedia('(max-width: 860px), (pointer: coarse) and (max-width: 1100px)').matches, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const pics = import.meta.glob('../city/plates/*.webp', { eager: true, query: '?url', import: 'default' });
 
-const hero = $('[data-hero]'), stage = $('.stage', hero), canvas = $('[data-city]'), work = $('.work'), top = $('[data-top]');
-const QUICK = root.classList.contains('is-arriving'); // from another page of this site: no opening, the city just comes up
+const hero = $('[data-hero]'), stage = $('.stage', hero), canvas = $('[data-city]'), work = $('.work');
 const WALK = phone ? 2.6 : 3.8; // how many screens the journey is long
 root.style.setProperty('--walk', `${WALK * 100}vh`);
 $$('.job').forEach((j, i) => j.style.setProperty('--i', i));
@@ -34,7 +27,7 @@ function measure() {
 let streets = null;
 const firstTiles = $$('.job__pic img').slice(0, phone ? 3 : 4); let ripe = false;
 let story = null, city = null, letters = null;
-const talk = createTalk(), mark = headerLogo($('.logo'), 'breaking-line', { still: FILM || QUICK });
+const { talk, logo: mark } = head({ solid: () => page.edge }); // the header has a ground of its own once the city is behind it
 
 try { city = new City(canvas, { phone, size: phone ? '-s' : '' }); } catch { still(); }
 // A device that can't draw in 3D gets the same page with pictures: the sleeping city, the nine models, the morning street.
@@ -126,9 +119,7 @@ async function begin() {
   if (city) { story = new Story(city, { phone }); story.said = say; story.home = () => talk.knock(4); story.corner = () => { if (!talk.place) return null; const r = talk.rect(); return city.back && city.under(r.left + r.width / 2, r.top + r.height / 2, .4); }; work.classList.add('is-waiting'); }
   if (!phone) $$('.solve__col ul').forEach((u) => { u.dataset.talkClear = ''; }); // with three columns of cards the button would lie on the third
   page.vh = innerHeight; measure();
-  daybreakLabel($('[data-now]'));
-  const panel = createPanel(top, { talk }); createScreen(top, document.getElementById('sheet'), { talk }); window.talk = talk;
-  menu(top, { onOpen: panel.show });
+  window.talk = talk;
   if (city) city.load((id) => pics[`../city/plates/${id}${phone ? '-s' : ''}.webp`], (n) => { T0.load = n; if (n >= 1) { firstTiles.forEach((i) => { i.loading = 'eager'; }); Promise.allSettled(firstTiles.map((i) => i.decode())).then(() => { ripe = true; }); } }).catch(() => { T0.load = 1; });
   else { letters.set(1); root.classList.add('is-awake'); awake = true; talk.enter(); mark.arrive(); }
 
@@ -139,7 +130,7 @@ async function begin() {
       const i = story && !e.target.closest('.top, .talk, .sheet') ? story.pageAt(e.clientX, e.clientY) : -1; if (i === over) return;
       signs[over]?.el.classList.remove('is-over'); over = i; signs[i]?.el.classList.add('is-over'); stage.style.cursor = i < 0 ? '' : 'pointer'; if (i >= 0) story.nudge(i);
     };
-    stage.addEventListener('click', (e) => { if (over >= 0 && !e.target.closest('a')) location.href = signs[over].el.href; else ring(e); });
+    stage.addEventListener('click', (e) => { if (over >= 0 && !e.target.closest('a')) signs[over].el.click(); else ring(e); });
     addEventListener('pointermove', (e) => { point(e);
       pointer = [e.clientX, e.clientY]; if (story) { story.lean[0].goal = (e.clientX / innerWidth) * 2 - 1; story.lean[1].goal = (e.clientY / innerHeight) * 2 - 1; }
       if (scrollY < page.h * .5) letters.point(e.clientX, e.clientY);
@@ -148,8 +139,6 @@ async function begin() {
   } else stage.addEventListener('click', ring);
   // a press on the sleeping city: the ground gives, and a ring of light runs out through the streets
   function ring(e) { if (!story || story.stop > 0 || e.target.closest('a, button') || !city.back) return; const p = city.under(e.clientX, e.clientY, .35); if (p && Math.hypot(p[0], p[2]) < 14) { city.push(p[0], p[2], 1.1, -5); city.shine(p[0], p[2], 1.5, 1); city.ring(p[0], p[2]); } }
-  let lastY = scrollY;
-  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) < 6) return; top.classList.toggle('is-away', y > lastY && y > page.h * .6); top.classList.toggle('is-solid', y > page.edge); lastY = y; }, { passive: true });
   document.addEventListener('click', (e) => { // the page's own links glide
     const a = e.target.closest('a[href^="#"]'); if (!a) return; const to = document.getElementById(a.getAttribute('href').slice(1)); if (!to) return; e.preventDefault();
     const y = to === work ? page.edge : to.getBoundingClientRect().top + scrollY; if (glide) glide.scrollTo(y, { duration: 2.6 }); else scrollTo({ top: y, behavior: 'smooth' });

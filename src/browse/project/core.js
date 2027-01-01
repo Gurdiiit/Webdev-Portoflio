@@ -4,7 +4,6 @@ import { WORK, SOLUTIONS, project, talkTo } from '../content.js';
 import { DETAIL } from '../detail.js';
 import { make, isPhone } from '../kit.js';
 import { after } from '../springs.js';
-import { tell } from '../shell.js';
 import { known } from '../../library/stage.js';
 import { PIECES, MORE, REST, HEAD, PAGE, DASH } from './words.js';
 
@@ -30,17 +29,17 @@ export function about(id) {
  */
 export function pages(look, draw, handed, talk) {
   let gone = null, at = '';
-  const read = () => { const id = document.documentElement.dataset.project || location.hash.slice(1); return project(id) ? id : WORK[0].id; };
+  const read = () => { const id = location.pathname.match(/\/work\/([\w-]+)\//)?.[1]; return project(id) ? id : document.documentElement.dataset.project; };
   const open = (id, how) => {
     if (gone) gone();
     at = id; document.title = HEAD[id][0];
     let d = document.querySelector('meta[name="description"]'); if (!d) document.head.append(d = make('<meta name="description">')); d.content = HEAD[id][1];
-    gone = draw(about(id), how); tell(`${look}-project`, id);
+    gone = draw(about(id), how);
   };
   const swap = (id, how) => { const on = talk?.keep(); scrollTo({ top: 0, behavior: 'instant' }); open(id, how); on?.(); };
-  for (const e of ['hashchange', 'popstate']) addEventListener(e, () => { const id = read(); if (id !== at) swap(id); });
+  addEventListener('popstate', () => { const id = read(); if (id !== at) swap(id); });
   open(read(), handed);
-  return { get at() { return at; }, go(id, how) { history.pushState(null, '', `#${id}`); swap(id, how); } };
+  return { get at() { return at; }, go(id, how) { history.pushState(null, '', `/work/${id}/`); swap(id, how); } };
 }
 
 /** “The work behind it”: the same block on every project page, dressed by the look. */

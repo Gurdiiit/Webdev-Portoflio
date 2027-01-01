@@ -4,26 +4,25 @@
 // out leads into the morning, and to the next shop.
 import { drawing, after, clamp, flush } from '../springs.js';
 import { letters, make, esc, $, $$, watch, onWidth, isPhone, touch } from '../kit.js';
-import { shell, ours } from '../shell.js';
+import { shell } from '../shell.js';
+import { ours } from '../../site/ways.js';
 import { PAGE as T } from '../project/words.js';
 import { pages, behind, dashboard, rest } from '../project/core.js';
 import { stand } from '../project/stand.js';
 import { shutter } from './shutter.js';
 import { sky } from './sky.js';
 import { block } from './block.js';
-import { handed, onLinks } from '../carry.js';
-import { STRIP, SIGN, all, between, pose, cover, go as away } from './go.js';
-import { feel } from '../../spring.js';
-import { createTalk } from '../../talk-button.js';
-import { form } from '../form.js';
-import '../../talk-looks.css';
+import { handed } from '../carry.js';
+import { STRIP, SIGN, all, between, pose, cover, away } from './go.js';
 import './shutters.css';
 import './project.css';
 
-feel('heavy');
 const page = $('#page');
-shell('project', { talk: false });
-const dawn = sky(), talk = form(createTalk({ words: 'Let’s talk', href: '/contact/' }));
+const talk = shell({
+  find: (a) => { const it = ours(a); return it?.page === 'project' ? null : it; }, // from one project to the next nothing is loaded: see leave()
+  go: (it, a, e) => (it.page === 'work' ? away(`${it.href.split('#')[0]}#${P.at}`, { id: P.at, talk, dawn }) : away(it.href, { at: [e.clientX, e.clientY], talk, dawn })),
+});
+const dawn = sky();
 const signs = () => (isPhone() ? { max: 30, pad: 14, hold: 50 } : { max: 58, pad: 22, hold: 84 });
 
 const front = (cls = '', clear = false) => `<div class="front ${cls}"${clear ? ' data-talk-clear="whole"' : ''}><div class="front__in"></div><div class="front__dim"></div></div>`;
@@ -38,7 +37,7 @@ function draw(a, how) {
     <section class="step"><div class="step__pin">
       <header class="step__say"><p class="step__kind"><b class="sr">${esc(w.client)}</b><span>${esc(w.trade)}</span><span>${esc(w.kind)}</span></p><h1>${esc(a.line)}</h1><a class="step__talk" data-talk-dock data-pinned data-until="0.06" href="${esc(a.talk)}">Let’s talk</a></header>
       <div class="step__cam">
-        ${[a.prev, a.next].map((p, i) => `<a class="front step__next step__next--${i}" href="#${p.id}" style="--tint:${p.tint}" aria-label="${T[i ? 'next' : 'back']}: ${esc(p.client)}" tabindex="-1"></a>`).join('')}
+        ${[a.prev, a.next].map((p, i) => `<a class="front step__next step__next--${i}" href="/work/${p.id}/" style="--tint:${p.tint}" aria-label="${T[i ? 'next' : 'back']}: ${esc(p.client)}" tabindex="-1"></a>`).join('')}
         ${front('step__front')}
         <i class="step__spill"></i>
         <p class="step__hint">${a.hint}</p>
@@ -51,8 +50,8 @@ function draw(a, how) {
       <section class="${a.dash ? 'day' : 'why'}"></section>
     </div>
     <section class="way" style="--tint:${a.next.tint}">
-      <div class="way__say"><h2 data-talk-clear="whole">${T.end}</h2><a class="way__talk" data-talk-dock data-before="" href="${esc(a.talk)}">Let’s talk</a><a class="way__all" href="./shutters-work.html">${T.back}</a></div>
-      <a class="way__next" href="#${a.next.id}"><span class="way__label"><b>${T.next}</b><span class="sr">: ${esc(a.next.client)}</span>${esc(a.next.trade)}</span><span class="front"></span></a>
+      <div class="way__say"><h2 data-talk-clear="whole">${T.end}</h2><a class="way__talk" data-talk-dock data-before="" href="${esc(a.talk)}">Let’s talk</a><a class="way__all" href="/work/">${T.back}</a></div>
+      <a class="way__next" href="/work/${a.next.id}/"><span class="way__label"><b>${T.next}</b><span class="sr">: ${esc(a.next.client)}</span>${esc(a.next.trade)}</span><span class="front"></span></a>
     </section></article>`;
 
   // ---------- the street, and the step inside ----------
@@ -128,5 +127,4 @@ function draw(a, how) {
 const P = pages('shutters', draw, handed?.rect, talk);
 if (handed) { dawn.from(handed.sky); const root = document.documentElement.classList; root.add('is-arriving'); after(0.3, () => root.remove('is-arriving')); }
 if (handed?.lime) talk.enter(handed.lime); else after(1.15, () => talk.enter());
-onLinks((a) => { const it = ours(a); return it && it.page !== 'project' ? it : null; }, (it, e) => (it.page === 'work' ? away(`${it.href.split('#')[0]}#${P.at}`, { id: P.at, talk, dawn }) : away(it.href, { at: [e.clientX, e.clientY], talk, dawn })));
 window.__project = { P, talk, dawn };

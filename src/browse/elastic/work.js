@@ -4,8 +4,8 @@
 import { WORK, WORK_PAGE as T, SOLUTIONS, talkTo } from '../content.js';
 import { after } from '../springs.js';
 import { letters, make, esc, $, $$, springy, isPhone, brand } from '../kit.js';
-import { shell, ours } from '../shell.js';
-import { onLinks, handed } from '../carry.js';
+import { shell } from '../shell.js';
+import { handed } from '../carry.js';
 import { pane } from '../pane.js';
 import { stack } from './stack.js';
 import { go, landing, settle, fall } from './go.js';
@@ -15,9 +15,8 @@ const page = $('#page');
 page.innerHTML = `
   <section class="intro"><h1>${T.title}</h1><p>${T.line}</p></section>
   <section class="wrap"><div class="stage"></div></section>
-  <section class="after"><p>${T.end.text}</p><a class="gel" href="./elastic-solutions.html">${T.end.link}</a></section>`;
-const { talk } = shell('work');
-onLinks(ours, (it, e, a) => go(it, a, { talk }));
+  <section class="after"><p>${T.end.text}</p><a class="gel" href="/solutions/">${T.end.link}</a></section>`;
+const talk = shell({ list: true, go: (it, a, e) => go(it, a, e, { talk }) });
 
 // what else is in the site, and then what each piece of it does for the business
 const lines = (w) => [`${T.also}: ${w.also.join(', ').toLowerCase().replace(/whatsapp/gi, 'WhatsApp')}.${w.note ? ` ${w.note}` : ''}`, ...w.built.map((f) => f.gain)];

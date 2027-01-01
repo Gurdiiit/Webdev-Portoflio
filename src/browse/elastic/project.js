@@ -5,25 +5,23 @@
 // squashed at the foot of the page, and fills the screen when it is pressed.
 import { drawing, after, clamp, clock } from '../springs.js';
 import { letters, make, esc, $, $$, watch, onWidth, isPhone, touch, springy } from '../kit.js';
-import { shell, ours } from '../shell.js';
-import { onLinks, handed } from '../carry.js';
+import { shell } from '../shell.js';
+import { ours } from '../../site/ways.js';
+import { handed } from '../carry.js';
 import { PAGE as T } from '../project/words.js';
 import { pages, behind, dashboard } from '../project/core.js';
 import { stand } from '../project/stand.js';
 import { nameplate } from './name.js';
 import { drop, go, landing, settle } from './go.js';
 import { stack } from './stack.js';
-import { feel } from '../../spring.js';
-import { createTalk } from '../../talk-button.js';
-import { form } from '../form.js';
-import '../../talk-looks.css';
 import './elastic.css';
 import './project.css';
 
-feel('soft');
 const page = $('#page');
-shell('project', { talk: false });
-const talk = form(createTalk({ words: 'Let’s talk', href: '/contact/' }));
+const talk = shell({
+  find: (a) => { const it = ours(a); return it?.page === 'project' ? null : it; }, // from one project to the next nothing is loaded
+  go: (it, a, e) => go(it, a, e, { id: it.page === 'work' ? P.at : '', talk }),
+});
 const STRIP = () => (isPhone() ? 88 : 96); // what stays free under the site: one line of words and the lime button
 
 // A long name in a few letters: what is written across the screen for each piece.
@@ -46,8 +44,8 @@ function draw(a) {
     ${rowsOf.length ? '<section class="wrap"><div class="stage"></div></section>' : ''}
     <div class="inner"><section class="${a.dash ? 'day' : 'why'}"></section></div>
     <section class="way">
-      <div class="way__say"><h2 data-talk-clear="whole">${T.end}</h2><a class="way__talk" data-talk-dock data-before="" href="${esc(a.talk)}">Let’s talk</a><a class="way__all" href="./elastic-work.html">${T.back}</a></div>
-      <a class="way__next" href="#${a.next.id}"><span class="way__label"><b>${T.next}</b><span class="sr">: ${esc(a.next.client)}</span>${esc(a.next.trade)}</span><span class="way__name"></span></a>
+      <div class="way__say"><h2 data-talk-clear="whole">${T.end}</h2><a class="way__talk" data-talk-dock data-before="" href="${esc(a.talk)}">Let’s talk</a><a class="way__all" href="/work/">${T.back}</a></div>
+      <a class="way__next" href="/work/${a.next.id}/"><span class="way__label"><b>${T.next}</b><span class="sr">: ${esc(a.next.client)}</span>${esc(a.next.trade)}</span><span class="way__name"></span></a>
     </section></article>`;
 
   // ---------- the name, and the letter that is a window ----------
@@ -125,5 +123,4 @@ function draw(a) {
 const P = pages('elastic', draw, undefined, talk);
 if (handed?.lime) talk.enter(handed.lime); else after(1.35, () => talk.enter());
 // back to Work means back to the word of this project
-onLinks((a) => { const it = ours(a); return it && it.page !== 'project' ? it : null; }, (it, e, a) => go(it, a, { id: it.page === 'work' ? P.at : '', talk }));
 window.__project = { P, talk };

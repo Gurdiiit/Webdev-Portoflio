@@ -14,7 +14,7 @@ import { paint } from '../paint.js';
 import { Opening, Keyboard } from './story.js';
 import { hopper } from './hop.js';
 
-const site = shell('soft');
+const site = shell();
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const open = $('[data-open-room]'), space = $('[data-space]'), canvas = $('[data-gel]'), bits = $('[data-bits]'), keys = $$('.lb-index :is(a, button)', open), last = $('.lb-end');
 const capitals = (el) => el.textContent.replace(/’/g, "'").toUpperCase().split(' ');

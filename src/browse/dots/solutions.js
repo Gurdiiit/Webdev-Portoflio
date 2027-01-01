@@ -6,8 +6,8 @@ import { SOLUTIONS, SOLUTIONS_PAGE as T, project, talkTo } from '../content.js';
 import { Spring, drawing, after, every, clamp, FEEL } from '../springs.js';
 import { letters, make, esc, $, $$, onWidth, watch, isPhone, touch } from '../kit.js';
 import { toss } from '../talk.js';
-import { shell, ours } from '../shell.js';
-import { onLinks, handed } from '../carry.js';
+import { shell } from '../shell.js';
+import { handed } from '../carry.js';
 import { sample, warm } from '../samples/index.js';
 import { visit } from '../samples/visit.js';
 import { wall, PAGE } from './wall.js';
@@ -34,8 +34,7 @@ page.innerHTML = `
   </section>
   <p class="first">${T.first}</p>
   <section class="after"><p>${T.other.title} ${T.other.text}</p><a class="plate" href="${talkTo({ need: 'other' })}"><span>${T.other.link}</span></a></section>`;
-const { talk } = shell('solutions');
-onLinks(ours, (it, e, a) => go(it, a, e, { talk }));
+const talk = shell({ list: true, go: (it, a, e) => go(it, a, e, { talk }) });
 
 const scr = $('.scr'), inn = $('.scr__in'), head = $('.tell h2'), text = $('.tell p'), undo = $('.undo'), add = $('.add'), gets = $('.gets ul'), proof = $('.gets__proof'), result = $('.gets__result');
 const W = wall(scr, { cell: isPhone() ? 7 : 9, glass: true, speed: 1.22 });

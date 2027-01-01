@@ -5,13 +5,13 @@
 import { WORK, WORK_PAGE as T, SOLUTIONS, talkTo } from '../content.js';
 import { Spring, after, FEEL } from '../springs.js';
 import { letters, esc, $, $$, watch, onWidth, springy, isPhone, touch, brand } from '../kit.js';
-import { shell, ours } from '../shell.js';
+import { shell } from '../shell.js';
 import { pane } from '../pane.js';
 import { shutter, wave } from './shutter.js';
 import { sky } from './sky.js';
 import { block } from './block.js';
-import { handed, onLinks } from '../carry.js';
-import { enter, go as away, rise, cover, placeOf, between, all } from './go.js';
+import { handed } from '../carry.js';
+import { enter, away, rise, cover, placeOf, between, all } from './go.js';
 import './shutters.css';
 
 const page = $('#page');
@@ -43,9 +43,11 @@ page.innerHTML = `
     <div class="front"><div class="front__in yours__in"><h3>${T.yours.after}</h3><ul>${SOLUTIONS.map((s) => `<li><a class="key" href="${talkTo({ need: s.id })}"><span>${esc(s.short)}</span></a></li>`).join('')}</ul></div><div class="front__dim"></div><input class="yours__field" type="text" maxlength="24" autocomplete="organization" autocapitalize="words" spellcheck="false" enterkeyhint="go" aria-label="${T.yours.field}"></div>
     <div class="yours__go"><p>${T.yours.hint}</p><button class="key" type="button" hidden><span>Open it</span></button></div>
   </section>
-  <section class="after"><p>${T.end.text}</p><a href="./shutters-solutions.html">${T.end.link}</a></section>`;
+  <section class="after"><p>${T.end.text}</p><a href="/solutions/">${T.end.link}</a></section>`;
 
-const { talk } = shell('work');
+// A press on a project goes in through its own shutter. Whoever comes back out of a project stands in
+// front of that shop again (the end of this file).
+const talk = shell({ list: true, go: (it, a, e) => (it.id ? enter(it.id, it.href, { from: a.closest('.shop')?.querySelector('.front'), talk, dawn, street: true }) : away(it.href, { at: [e.clientX, e.clientY], talk, dawn })) });
 const dawn = sky();
 $$('.key').forEach(block);
 
@@ -115,10 +117,7 @@ const now = new Set();
 shops.map((o, i) => [o.el, WORK[i]]).forEach(([el, w]) => watch(el, (e) => { if (e.isIntersecting) { now.add(w); talk.say('', { need: w.need, kind: w.needKind, from: w.id }); } else { now.delete(w); if (!now.size) talk.say(''); } }, { from: 0.6 }));
 onWidth(() => { fitStalls(); fitShops(); paint(name); talk.update(); });
 
-// ---------- to another page, and back ----------
-// A press on a project goes in through its own shutter. Whoever comes back out of a project
-// stands in front of that shop again.
-onLinks(ours, (it, e, a) => (it.id ? enter(it.id, it.href, { from: a.closest('.shop')?.querySelector('.front'), talk, dawn }) : away(it.href, { at: [e.clientX, e.clientY], talk, dawn })));
+// ---------- from another page ----------
 if (handed) {
   dawn.from(handed.sky);
   if (handed.id) stepOut(shops[WORK.findIndex((w) => w.id === handed.id)]);

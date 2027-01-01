@@ -1,31 +1,22 @@
 import './style.css';
-import { feel } from '../../spring.js';
-import { createTalk } from '../../talk-button.js';
-import '../../talk-looks.css';
-import { createPanel, createScreen } from '../../panel.js';
+import { arriving as QUICK, head } from '../../site/head.js'; // QUICK, from another page of this site: no opening, the letters stand and the drop comes down once
 import { Gel } from '../drop/index.js';
 import { Bed } from '../drop/bed.js';
 import { Story } from './story.js';
 import { Ending } from './ending.js';
 import { row, path } from './rest.js';
 import { Way } from './way.js';
-import { createPress } from '../../press.js';
 import { SOLUTIONS, OPENING, ENDING } from '../shared/words.js';
-import { menu, daybreakLabel } from '../shared/menu.js';
-import { headerLogo } from '../shared/logo.js';
 import { clamp, span } from '../lib/gl.js';
 
-feel('soft');
-createPress();
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const FILM = new URLSearchParams(location.search).has('film'), root = document.documentElement;
 const phone = matchMedia('(max-width: 860px)').matches, touch = matchMedia('(pointer: coarse)').matches, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
-const QUICK = root.classList.contains('is-arriving'); // from another page of this site: no opening, the letters stand and the drop comes down once
-const air = $('[data-air]'), stage = $('.stage'), space = $('[data-space]'), gelCanvas = $('[data-gel]'), pickStage = $('[data-pick-stage]'), top = $('[data-top]'), small = $('.open__small');
-const mark = headerLogo($('.logo'), 'two-soft-shapes', { still: FILM || QUICK });
+const air = $('[data-air]'), stage = $('.stage'), space = $('[data-space]'), gelCanvas = $('[data-gel]'), pickStage = $('[data-pick-stage]'), small = $('.open__small');
+const { talk, logo: mark } = head({ solid: () => innerHeight * .5 });
 const capitals = OPENING.drop.title.map((t) => t.toUpperCase()), lines = phone ? capitals.flatMap((t) => { const w = t.split(' '), n = Math.ceil(w.length / 2); return [w.slice(0, n).join(' '), w.slice(n).join(' ')]; }) : capitals;
 
-let gel = null, bed = null, story = null, talk = null, end = null, work = null, way = null;
+let gel = null, bed = null, story = null, end = null, work = null, way = null;
 const page = { w: 0, h: 0, end: 0 };
 function measure() {
   const A = air.getBoundingClientRect(), at = (el) => { const r = el.getBoundingClientRect(); return [r.left - A.left, r.top - A.top, r.width, r.height]; };
@@ -89,9 +80,6 @@ function still() {
 
 async function begin() {
   await document.fonts.load('600 20px "Onest"');
-  talk = createTalk({ href: '/contact/' }); daybreakLabel($('[data-now]')); menu(top, { onOpen: createPanel(top, { talk }).show }); createScreen(top, document.getElementById('sheet'), { talk });
-  let lastY = scrollY;
-  addEventListener('scroll', () => { const y = scrollY, h = innerHeight; if (Math.abs(y - lastY) < 6) return; top.classList.toggle('is-away', y > lastY && y > h * .6); top.classList.toggle('is-solid', y > h * .5); lastY = y; }, { passive: true });
   try { gel = new Gel(gelCanvas, { phone: phone || touch }); } catch { still(); talk.enter(); mark.arrive(); return; }
   bed = new Bed($('[data-bed]'), lines); story = new Story({ gel, bed, bits: $('[data-bits]'), phone, keys: $$('.wish'), asks: $$('.ask') });
   const ends = ENDING.drop.replace('’', "'").toUpperCase().split(' '); end = new Ending({ gel, section: $('[data-end]'), canvas: $('[data-end-bed]'), space: $('[data-end-space]'), lines: phone ? [ends.slice(0, 2).join(' '), ends[2], ends[3]] : [ends.slice(0, 2).join(' '), ends.slice(2).join(' ')], phone });

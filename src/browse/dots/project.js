@@ -5,8 +5,9 @@
 // project's name waits on a wall at the foot, and that wall becomes its first screen.
 import { drawing, after, clamp } from '../springs.js';
 import { letters, make, esc, $, $$, watch, onWidth, isPhone, touch } from '../kit.js';
-import { shell, ours } from '../shell.js';
-import { onLinks, handed } from '../carry.js';
+import { shell } from '../shell.js';
+import { ours } from '../../site/ways.js';
+import { handed } from '../carry.js';
 import { PAGE as T, BACK, SIDES } from '../project/words.js';
 import { pages, behind, dashboard, rest } from '../project/core.js';
 import { stand } from '../project/stand.js';
@@ -16,17 +17,14 @@ import { write } from './settle.js';
 import { CELL, HIGH, nameOf, plain, spell } from './spell.js';
 import { panel, emptyPool } from './panel.js';
 import { go, landing } from './go.js';
-import { feel } from '../../spring.js';
-import { createTalk } from '../../talk-button.js';
-import { form } from '../form.js';
-import '../../talk-looks.css';
 import './dots.css';
 import './project.css';
 
-feel('light');
 const page = $('#page');
-shell('project', { talk: false });
-const talk = form(createTalk({ words: 'Let’s talk', href: '/contact/' }));
+const talk = shell({
+  find: (a) => { const it = ours(a); return it?.page === 'project' ? null : it; }, // from one project to the next nothing is loaded
+  go: (it, a, e) => go(it, a, e, { id: it.page === 'work' ? P.at : '', talk }),
+});
 const STRIP = () => (isPhone() ? 88 : 96); // what stays free under the wall: a line of words and the lime button
 
 // What stands next to what on a computer: one piece across the page, two, or three.
@@ -50,8 +48,8 @@ function draw(a, how) {
       <div class="board"></div>${a.rest.length ? `<p class="made__rest">${esc(rest(a))}</p>` : ''}</section>` : ''}
     <section class="${a.dash ? 'day' : 'why'}"></section>
     <section class="way">
-      <div class="way__say"><h2 data-talk-clear="whole">${T.end}</h2><a class="way__talk" data-talk-dock data-before="" href="${esc(a.talk)}">Let’s talk</a><a class="way__all" href="./dots-work.html">${T.back}</a></div>
-      <a class="way__next" href="#${a.next.id}"><span class="way__label"><b>${T.next}</b><span class="sr">: ${esc(a.next.client)}</span><i>${esc(a.next.trade)}</i></span><span class="way__wall"></span></a>
+      <div class="way__say"><h2 data-talk-clear="whole">${T.end}</h2><a class="way__talk" data-talk-dock data-before="" href="${esc(a.talk)}">Let’s talk</a><a class="way__all" href="/work/">${T.back}</a></div>
+      <a class="way__next" href="/work/${a.next.id}/"><span class="way__label"><b>${T.next}</b><span class="sr">: ${esc(a.next.client)}</span><i>${esc(a.next.trade)}</i></span><span class="way__wall"></span></a>
     </section></article>`;
 
   // ---------- the first screen: a name, then the site, then what was behind it ----------
@@ -143,5 +141,4 @@ function draw(a, how) {
 }
 const P = pages('dots', draw, landing ? 'landed' : '', talk);
 if (handed?.lime) talk.enter(handed.lime); else after(1.3, () => talk.enter());
-onLinks((a) => { const it = ours(a); return it && it.page !== 'project' ? it : null; }, (it, e, a) => go(it, a, e, { id: it.page === 'work' ? P.at : '', talk }));
 window.__project = { P, talk };

@@ -28,9 +28,9 @@ its links. Somebody who presses before that sees the button knock until the form
 - Without a script, or without a connection, the same links open the contact page.
 - `prepare()` fetches it early, `openTalk(element, '?need=seo')` opens it from your own code.
 
-The lines for the three home pages and the three About pages, as they were tried, are in
-`/mnt/project-files/v2/contact/wire-pages.patch`. If a page has changed since and the patch does not
-apply, put them in by hand: the import beside the others, `setup()` after `createTalk()`.
+`node tools/wire-talk.mjs` puts the lines on the three home pages and the three About pages, and
+`node tools/wire-talk.mjs src/work/main.js first-light` on any other page script. Pages that have
+them are left alone. Tried on all six, phone and computer.
 
 ## Links that open it
 
@@ -124,7 +124,7 @@ last one:
    before `<main` in `src/v2/<look>/page.js`) and the footer from `src/v2/shared/blocks.js`, so it
    follows by itself when those change. `contact/build.js` and `src/talk/build.js` are the two Vite
    plugins that write everything in.
-3. Add the two lines to every other page, with the look of that site.
+3. Put the two lines on every other page, with the look of that site: `tools/wire-talk.mjs`, above.
 4. `<meta name="robots" content="noindex">` in the three pages goes when the site may be found.
 5. Scripts inside a page do nothing online (`script-src 'self'`): keep them in files.
 6. The wide menu's pictures (200 to 440 KB) come with every home page on a computer. Here they wait

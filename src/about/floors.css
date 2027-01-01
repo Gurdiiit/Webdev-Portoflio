@@ -1,7 +1,6 @@
 /* Version "Every floor", for the First light direction. The page is one tall picture: a building
    in a dark city, one person at the desk in the lobby, a room for every kind of work, the street
    at daybreak and the software below ground. It scrolls like any page; nothing is pinned. */
-@import './chrome/light.css';
 @font-face { font-family: 'DL Wide'; src: url('../assets/fonts/dl-wide.woff2') format('woff2-variations'); font-weight: 400 700; font-display: swap; }
 @font-face { font-family: 'DL Text'; src: url('../assets/fonts/dl-text.woff2') format('woff2-variations'); font-weight: 400 600; font-display: swap; }
 :root {

@@ -11,7 +11,7 @@ import { shell } from './shell.js';
 const beside = () => getComputedStyle(document.documentElement).getPropertyValue('--side').trim() === '1';
 let side = beside(), wall;
 // on a phone the wall hangs under the header, so there the header stays
-const { talk } = shell('light', () => !side);
+const { talk } = shell(() => !side);
 const root = document.querySelector('[data-sides]'), canvas = root.querySelector('[data-discs]'), spill = root.querySelector('[data-spill]');
 const turn = root.querySelector('[data-turn]'), turnSay = root.querySelector('[data-turn-say]');
 const says = [...root.querySelectorAll('[data-show]')].map((el) => { const [name, side] = el.dataset.show.split('.'); return { el, name, side, coin: el.querySelector('.coin') }; });

@@ -8,7 +8,7 @@ import { Hand } from './hand.js';
 import { ROOMS, pop } from './rooms.js';
 import { chest as Chest } from './chest.js';
 
-const { talk } = shell('heavy');
+const { talk } = shell();
 const house = document.querySelector('[data-house]');
 const $ = (s, el = house) => el.querySelector(s);
 const $$ = (s, el = house) => [...el.querySelectorAll(s)];

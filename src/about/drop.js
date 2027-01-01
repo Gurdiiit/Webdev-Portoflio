@@ -14,7 +14,7 @@ import { SCENES, address } from './scenes.js';
 // how a drop moves: [seconds, bounce]
 Object.assign(SPRINGS, { drop: [0.5, 0.42], squeeze: [0.2, 0.2], dash: [0.2, 0.25], plunge: [0.2, 0.05], swell: [0.66, 0.38], sunrise: [0.95, 0.34], rise: [0.6, 0.36], shut: [0.26, 0.05], row: [0.38, 0.08] });
 
-const { talk } = shell('soft');
+const { talk } = shell();
 const html = document.documentElement, $ = (q) => document.querySelector(q);
 const clamp = (x, a, b) => Math.min(b, Math.max(a, x));
 const LIME = [0.824, 1, 0.227];

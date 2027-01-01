@@ -1,0 +1,1 @@
+.lost { min-height: 70svh; display: grid; align-items: center; padding: calc(var(--top) + 40px) var(--edge) 60px; }

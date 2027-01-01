@@ -1,0 +1,25 @@
+/* First light: everything you can press is a block, a face standing on its side, that goes down into
+   the ground. Heavy springs, written as steps so no phone has to work them out. */
+@import './shell.css';
+:root { --top: 76px; --edge: clamp(18px, 3.2vw, 48px); --talk-side: clamp(18px, 3.2vw, 46px); --talk-foot: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px)); --panel-bg: #12151d; --panel-r: 16px; }
+.top, .sheet, .foot {
+  --ground: #0b0d12; --raised2: #1a1e29; --text: #eef0f8; --soft: #b9c0d6; --quiet: #9aa3bf; --dawn: #ffb27d; --r: 10px; --logo: 21.8px; --under: #07090d;
+  --wide: 'DL Wide', 'DL Text', system-ui, sans-serif; --body: 'DL Text', system-ui, sans-serif;
+  --press: cubic-bezier(.3, 1.5, .5, 1); --down: cubic-bezier(.22, 1.18, .36, 1);
+}
+.top { transition: transform .5s var(--down), color .4s; } .top__link { border-radius: 8px; transition: color .2s; }
+.top::before { height: 200%; background: linear-gradient(#0b0d12f2, #0b0d12b8 45%, #0b0d1200); } .top.has-sheet::before { height: 112%; background: linear-gradient(#0b0d12 72%, #0b0d1200); }
+[data-page='contact'] .top::before { height: 118%; background: linear-gradient(#0b0d12 62%, #0b0d1200); } /* its scene stands right under the header */
+:is(.top, .sheet) .face { display: block; border-radius: inherit; background: var(--raised2); transform: translateY(calc(var(--lift, 0px) * -1)); transition: transform .34s var(--press), background-color .2s; }
+
+.mm-item { position: relative; border-radius: var(--r); background: var(--under); --lift: 5px; transition: background-color .2s; } .mm-item .face { padding: 12px 14px 13px; box-shadow: inset 0 1px 0 #ffffff14; }
+@media (hover: hover) { .mm-item:hover { --lift: 10px; } .mm-item:hover .face { background: #252b3a; } }
+.mm-item:active { --lift: 1px; } .mm-item:active .face { transition-duration: .09s, .1s; }
+.mm-item.is-lit { background: var(--dawn); --lift: 6px; } .mm-item.is-lit .face { background: #232a39; } .mm-item.is-lit:hover { --lift: 10px; } .mm-item.is-lit:active { --lift: 1px; } /* the chosen one stands on the dawn */
+.mm-models .mm-pic { transform: translateY(18px); transition: opacity .09s, transform .12s ease-in; } .mm-models .mm-pic.is-on { transform: none; transition: opacity .14s .05s, transform var(--pop, .34s ease-out) .05s; } /* the model steps down into the ground, the next one comes up */
+.mm-seen { transition: opacity .14s; } .mm-seens .mm-seen > .face { border-radius: 6px; background: var(--under); } .mm-seen:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.mm-job .face { overflow: hidden; border-radius: var(--r); box-shadow: 0 5px 0 var(--under); } @media (hover: hover) { .mm-job:hover .face { transform: translateY(-5px); box-shadow: 0 10px 0 var(--under); } }
+
+.sheet { transition: opacity .2s; } .sheet__group { margin-top: 12px; } .sheet__group > button { display: block; border-radius: var(--r); background: var(--under); --lift: 4px; } .sheet__group.is-open > button { --lift: 1px; }
+.sheet__group > button .face { padding: 15px 16px 16px; font: 560 clamp(17px, 4.9vw, 19px)/1.2 var(--wide); letter-spacing: -.015em; } .sheet__list { transition: grid-template-rows .32s var(--down); padding: 0 16px; } .sheet__model { width: min(24vw, 104px); }
+@media (max-width: 860px) { :root { --top: 60px; } }

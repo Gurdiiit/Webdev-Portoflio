@@ -207,6 +207,16 @@ export const ELEMENTS = [
     in: ['khadi-india', 'shiva-opticals', 'woodizm-studio'],
   },
   {
+    id: 'empty-screens', group: 'menus', name: 'When there is nothing there', lay: 'cards', tall: [520, 520],
+    does: 'Turns a lost page or an empty basket into a way back to the shop.',
+    also: '404, page not found, empty cart, empty state, no results, wishlist, error page',
+    more: [
+      'Every one of them says what happened in the store’s own voice, and offers one next step.',
+      'They are worth the time: a customer who sees one is closest to leaving.',
+    ],
+    added: '2027-01-01', in: ['khadi-india', 'shiva-opticals', 'tanjore', 'woodizm-studio'],
+  },
+  {
     id: 'footer', group: 'menus', name: 'Footer', lay: 'wide', tall: [560, 440],
     does: 'Where people scroll to for the hours, the address and the policies.',
     also: 'bottom of the page, contact, opening hours',

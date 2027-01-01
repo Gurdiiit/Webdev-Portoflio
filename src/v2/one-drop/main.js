@@ -19,7 +19,7 @@ feel('soft');
 createPress();
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const FILM = new URLSearchParams(location.search).has('film'), root = document.documentElement;
-const phone = matchMedia('(max-width: 860px), (pointer: coarse) and (max-width: 1100px)').matches, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const phone = matchMedia('(max-width: 860px)').matches, touch = matchMedia('(pointer: coarse)').matches, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const air = $('[data-air]'), stage = $('.stage'), space = $('[data-space]'), gelCanvas = $('[data-gel]'), pickStage = $('[data-pick-stage]'), top = $('[data-top]'), small = $('.open__small');
 const mark = headerLogo($('.logo'), 'two-soft-shapes', { still: FILM });
 const capitals = OPENING.drop.title.map((t) => t.toUpperCase()), lines = phone ? capitals.flatMap((t) => { const w = t.split(' '), n = Math.ceil(w.length / 2); return [w.slice(0, n).join(' '), w.slice(n).join(' ')]; }) : capitals;
@@ -31,10 +31,10 @@ function measure() {
   page.w = innerWidth; page.h = stage.clientHeight; const [x, y, w, h] = at(space), n = lines.length, high = phone ? (h - 26) / 5.05 : (h - 14) / 2.66, gap = phone ? 8 : 14, flat = phone ? 6 : 11, tall = n * high + (n - 1) * gap;
   bed.stroke = { most: phone ? 30 : 60, level: .9 }; bed.measure({ x, y: y + h - tall, w, high, gap, flat, top: 0, tall: Math.ceil(y + h + 24), wide: page.w });
   const floor = bed.base - n * flat - (n - 1) * gap * .35 - 3, over = y + 6, room = (r, narrow) => ({ ...r, narrow, u: narrow ? Math.min(r.w / 354, r.h / 238) : Math.min(r.w / 1120, r.h / 328), type: narrow ? 14.5 : 15.5 });
-  const [px, py, pw, ph] = at(pickStage), pad = Math.min(pw * .06, 34); page.pick = py; page.end = py + ph; page.tall = Math.ceil(py + ph + 8); seat('air', true);
+  const [px, py, pw, ph] = at(pickStage), pad = Math.min(pw * .06, 34); page.pick = py; const al = at($('[data-asks]')); page.end = al[1] + al[3]; page.tall = Math.ceil(page.end + 24); seat('air', true);
   const R = phone ? clamp(h * .152, 30, 44) : clamp(h * .176, 46, 104);
   page.box = [x, y - 30, w, tall + 60 + (h - tall)];
-  story.measure({ R, home: x + w * (phone ? .585 : .53), hero: room({ x, y: over, w, h: floor - over, floor }, phone), pick: room({ x: px + pad, y: py + pad, w: pw - 2 * pad, h: ph - 2 * pad, floor: py + ph - pad }, true), keys: $$('.wish').map(at) });
+  story.measure({ R, home: x + w * (phone ? .585 : .53), hero: room({ x, y: over, w, h: floor - over, floor }, phone), pick: room({ x: px + pad, y: py + pad, w: pw - 2 * pad, h: ph - 2 * pad, floor: py + ph - pad }, true), keys: $$('.wish').map(at), asks: story.asks.map((k) => at(k.el)) });
   end?.measure(); work?.measure(); way?.measure();
 }
 
@@ -56,8 +56,9 @@ let said = small.textContent;
 function say(text) { if (text === said) return; said = text; small.classList.add('is-changing'); setTimeout(() => { small.textContent = text; small.classList.remove('is-changing'); }, FILM ? 0 : 130); }
 function picked(id, self) {
   const s = SOLUTIONS[id]; root.classList.add('has-pick'); say(s ? s.get : OPENING.drop.small);
-  if (self) return; const a = s || { ...SOLUTIONS.store, name: 'Something else', pain: 'Not on the list? Most good projects start that way.', get: 'Tell us the problem in your own words.', talk: 'Let’s talk' };
-  names.name.textContent = a.name; names.pain.textContent = a.pain; names.get.textContent = a.get; names.go.textContent = a.talk; names.go.href = `/contact/?need=${id}`; names.go.dataset.after = s ? s.word : ''; $$('.ask').forEach((el) => el.classList.toggle('is-on', el.dataset.need === id));
+  if (self && !story?.down) return; const a = s || { ...SOLUTIONS.store, name: 'Something else', pain: 'Not on the list? Most good projects start that way.', get: 'Tell us the problem in your own words.', talk: 'Let’s talk' };
+  names.name.textContent = a.name; names.pain.textContent = a.pain; names.get.textContent = a.get; names.go.textContent = a.talk; names.go.href = `/contact/?need=${id}`; names.go.dataset.after = s ? s.word : ''; { const was = $('.ask.is-on'), now = $$('.ask').find((el) => el.dataset.need === id); if (now && now !== was) { if (was) now.parentNode.before(was.parentNode); was?.classList.remove('is-on'); now.classList.add('is-on'); } }
+  if (story) { const A = air.getBoundingClientRect(), all = story.asks.map((k) => k.el); for (const el of all) el.style.transform = ''; story.asks.forEach((k) => { k.last = ''; }); story.deal(all.map((el) => { const r = el.getBoundingClientRect(); return [r.left - A.left, r.top - A.top, r.width, r.height]; })); }
   talk?.update(); talk?.hop({ word: s ? s.word : '', href: `/contact/?need=${id}` });
 }
 
@@ -66,7 +67,7 @@ const T = { load: 0, t: 0 }; let shown = false;
 function frame(dt, y) {
   if (!story) return; T.t += dt; const vh = innerHeight, near = (y + vh - end.top) / vh, last = near > (way ? .30 : 0), early = story.phase === 'load' || story.phase === 'fall';
   if (last) { if (early) wake(dt); seat('end'); end.step(dt, near); end.draw(); return; }
-  if (y >= page.end + 80 || (way.top - y < vh * .9 && y > page.end - 200)) { if (early) wake(dt); if (way.top - y < vh) { seat('way'); way.step(dt, y + vh * (phone ? .60 : .76), 1 - span(near, .10, .26)); way.draw(); } return; } seat('air');
+  story.view = [y, y + vh]; if (y >= page.end + 80 || (way.top - y < vh * .9 && y > page.end - 200)) { if (early) wake(dt); if (way.top - y < vh) { seat('way'); way.step(dt, y + vh * (phone ? .60 : .76), 1 - span(near, .10, .26)); way.draw(); } return; } seat('air');
   if (story.phase === 'load') story.open(T.load, dt);
   if (story.phase !== 'load' && story.phase !== 'fall') { const d = story.down ? y > page.h * .10 : y > page.h * .22; if (d !== story.down) story.go(d); }
   story.step(dt); draw();
@@ -75,18 +76,31 @@ function frame(dt, y) {
 function wake(dt) { story.open(T.load, dt); story.step(dt); }
 function draw() { story.draw(); if (!shown) { shown = true; root.classList.add('is-drawn'); } }
 
+// A device that can't draw in 3D gets pictures of it: the headline with the drop asleep on it, and a
+// scene for each solution. Picking one still works.
+function still() {
+  root.classList.add('is-still', 'is-awake'); row($('[data-row]'), $('[data-tabs]')); path($('.path'), $('[data-path-stops]'), $('[data-hopper]'), { phone });
+  const scene = (id) => $(`.mm-models [data-pic="${id}"]`).src, img = Object.assign(new Image(720, 536), { alt: '', src: scene('store') }); pickStage.append(img);
+  document.addEventListener('click', (e) => {
+    const w = e.target.closest('[data-wish], .ask'), id = w && (w.dataset.wish || w.dataset.need); if (!id || !SOLUTIONS[id] || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault(); picked(id); img.src = scene(id); scrollTo({ top: $('[data-pick]').getBoundingClientRect().top + scrollY - 90, behavior: 'smooth' });
+  });
+}
+
 async function begin() {
   await document.fonts.load('600 20px "Onest"');
   talk = createTalk({ href: '/contact/' }); daybreakLabel($('[data-now]')); menu(top, { onOpen: createPanel(top, { talk }).show }); createScreen(top, document.getElementById('sheet'), { talk });
-  try { gel = new Gel(gelCanvas, { phone }); } catch { row($('[data-row]'), $('[data-tabs]')); path($('.path'), $('[data-path-stops]'), $('[data-hopper]'), { phone }); root.classList.add('is-still', 'is-awake'); talk.enter(); mark.arrive(); return; }
-  bed = new Bed($('[data-bed]'), lines); story = new Story({ gel, bed, bits: $('[data-bits]'), phone, keys: $$('.wish') });
+  let lastY = scrollY;
+  addEventListener('scroll', () => { const y = scrollY, h = innerHeight; if (Math.abs(y - lastY) < 6) return; top.classList.toggle('is-away', y > lastY && y > h * .6); top.classList.toggle('is-solid', y > h * .5); lastY = y; }, { passive: true });
+  try { gel = new Gel(gelCanvas, { phone: phone || touch }); } catch { still(); talk.enter(); mark.arrive(); return; }
+  bed = new Bed($('[data-bed]'), lines); story = new Story({ gel, bed, bits: $('[data-bits]'), phone, keys: $$('.wish'), asks: $$('.ask') });
   const ends = ENDING.drop.replace('’', "'").toUpperCase().split(' '); end = new Ending({ gel, section: $('[data-end]'), canvas: $('[data-end-bed]'), space: $('[data-end-space]'), lines: phone ? [ends.slice(0, 2).join(' '), ends[2], ends[3]] : [ends.slice(0, 2).join(' '), ends.slice(2).join(' ')], phone });
   work = row($('[data-row]'), $('[data-tabs]')); way = new Way({ gel, section: $('.path'), stops: $('[data-path-stops]'), phone }); seats.way.pieces = way.pieces; seats.end.pieces = end.pieces; measure();
   story.onpick = picked; story.onawake = (at) => { root.classList.add('is-awake'); const y = at.y - scrollY; talk.enter(y > 0 && y < innerHeight ? { x: at.x, y, size: at.size } : undefined); mark.arrive(); }; story.onidle = () => { if (!story.touched) { root.classList.remove('has-pick'); say(OPENING.drop.small); } };
   T.load = 1;
 
   let width = innerWidth;
-  addEventListener('resize', () => { if (innerWidth === width && phone) return; width = innerWidth; measure(); talk.update(); });
+  addEventListener('resize', () => { if (innerWidth === width && (phone || touch)) return; width = innerWidth; measure(); talk.update(); });
   document.addEventListener('click', (e) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
     const w = e.target.closest('[data-wish], .ask'); if (w) { e.preventDefault(); const id = w.dataset.wish || w.dataset.need; story.pick(id); if (w.classList.contains('ask')) go($('[data-pick]').getBoundingClientRect().top + scrollY - 90); return; }
@@ -94,17 +108,16 @@ async function begin() {
   });
   let glide = null; const go = (y) => { if (glide) glide.scrollTo(y, { duration: 1.2 }); else scrollTo({ top: y, behavior: 'smooth' }); };
   // the keys give under a finger, and the drop rolls after a pointer that goes along the letters
-  for (const k of story.keys) {
+  for (const k of [...story.keys, ...story.asks]) {
     const g = () => k.thing, press = (on) => { const { goal } = g(); if (on === k.held) return; k.held = on; goal.h += on ? -4 : 4; goal.w += on ? 4 : -4; g().hand = [1100, on ? 40 : 16]; if (!on) g().knock(-5); };
     k.el.addEventListener('pointerdown', () => press(true)); for (const n of ['pointerup', 'pointercancel', 'pointerleave']) k.el.addEventListener(n, () => press(false));
-    if (mouse) { k.el.addEventListener('pointerenter', () => { g().knock(-3.4); if (!k.on) g().goal.dawn = .16; }); k.el.addEventListener('pointerleave', () => { if (!k.on) g().goal.dawn = 0; }); }
+    if (mouse) { k.el.addEventListener('pointerenter', () => { g().knock(-3.4); if (!k.on) g().goal.dawn = .07; }); k.el.addEventListener('pointerleave', () => { if (!k.on) g().goal.dawn = 0; }); }
   }
+  way.list.forEach((l, i) => l.addEventListener(mouse ? 'pointerenter' : 'pointerdown', () => way.nudge(i), { passive: true }));
   const over = (e) => { const [x, y, w, h] = page.box, py = e.clientY + scrollY; return py > y && py < y + h && !e.target.closest?.('a, button') ? clamp(e.clientX, x + story.ball.R * .7, x + w - story.ball.R * .7) : null; };
   addEventListener('pointermove', (e) => { if (e.pointerType === 'mouse' || page.finger) story.point(over(e)); }, { passive: true });
   stage.addEventListener('pointerdown', (e) => { const x = over(e); if (x !== null) { page.finger = true; story.poke(x); } }); for (const n of ['pointerup', 'pointercancel']) addEventListener(n, (e) => { page.finger = false; if (e.pointerType !== 'mouse') story.point(null); });
   document.addEventListener('pointerleave', () => story.point(null));
-  let lastY = scrollY;
-  addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) < 6) return; top.classList.toggle('is-away', y > lastY && y > page.h * .6); top.classList.toggle('is-solid', y > page.h * .5); lastY = y; }, { passive: true });
 
   if (FILM) return film();
   if (mouse) { const { default: Lenis } = await import('lenis'); glide = new Lenis({ lerp: .11, wheelMultiplier: 1 }); }

@@ -59,7 +59,7 @@ export class Thing {
     const { now, v, goal, hand: [k, c] } = this, n = Math.max(1, Math.round(dt / SLICE)), h = dt / n; this.age += dt;
     for (let i = 0; i < n; i++) for (const s of SHAPE) { v[s] += ((goal[s] - now[s]) * k - v[s] * c) * h; now[s] += v[s] * h; }
     const e = 1 - Math.exp(-dt / .075), f = 1 - Math.exp(-dt / .03); for (const s of TONE) now[s] += (goal[s] - now[s]) * (s === 'ball' ? f : e);
-    now.w = Math.max(1, now.w); now.h = Math.max(1, now.h); if (this.label && !this.shown && this.on && this.age > .09 && !this.mute) { this.shown = true; this.label.classList.add('is-on'); }
+    now.w = Math.max(1, now.w); now.h = Math.max(1, now.h); if (this.label && !this.shown && this.on && this.age > .09 && !this.mute && !this.air) { this.shown = true; this.label.classList.add('is-on'); }
   }
   draw() {
     const { p, now, goal } = this, y = this.feet && !this.high ? now.y + (goal.h - now.h) * (this.feet === true ? 1 : this.feet) : now.y;
@@ -159,13 +159,19 @@ export class Play {
     const list = this.things.filter((t) => t.on && !t.gone && !t.bare).sort((a, b) => b.goal.w * b.goal.h - a.goal.w * a.goal.h).map(({ now }) => ({ x: now.x, y: now.y, was: { w: now.w, h: now.h, r: now.r, bev: now.bev, dawn: now.dawn, light: now.light, clear: now.clear, glow: now.glow } })); let i = 0;
     const from = { get now() { const p = list[i++ % list.length]; return i > list.length ? { x: p.x, y: p.y } : p; } }; this.start(id, room, ball); this.from = from; ball.each = 1 / Math.max(1, this.things.length); return list.length;
   }
+  // all of it goes back into the card it came out of, while the next one is already on its way
+  home(card, time = .40) {
+    const all = this.things.filter((t) => t.on && !t.gone && !t.bare); for (const t of this.things) if (!all.includes(t)) t.drop_(); this.things = [];
+    all.forEach((t, i) => t.leave(card, { wait: i * Math.min(.02, .16 / all.length), time })); this.old.push(...all);
+  }
   clear() { for (const t of this.things) t.drop_(); this.things = []; }
   step(dt) {
     this.t += dt; for (;;) { if (this.mixed) { this.cues.sort((a, b) => a.t - b.t); this.mixed = false; } if (!this.cues.length || this.cues[0].t > this.t) break; this.cues.shift().fn(); }
     for (const t of this.things) if (!t.gone) t.step(dt);
     if (this.things.some((t) => t.gone)) this.things = this.things.filter((t) => { if (t.gone) t.drop_(); return !t.gone; });
+    if (this.old.length) { for (const t of this.old) t.step(dt); this.old = this.old.filter((t) => { if (t.gone) t.drop_(); return !t.gone; }); }
   }
-  draw() { for (const t of this.things) { t.draw(); if (t.bare) t.p.on = 0; } }
+  draw() { for (const t of this.things) { t.draw(); if (t.bare) t.p.on = 0; } for (const t of this.old) t.draw(); }
 }
 
 // the drop lights the letters round it, and shows them bent through itself
@@ -177,18 +183,29 @@ export function shine(ball, bed, gel) {
 
 // ---------------------------------------------------------------- the whole of it
 export class Story {
-  constructor({ gel, bed, bits, phone, keys }) {
+  constructor({ gel, bed, bits, phone, keys, asks = [] }) {
     Object.assign(this, { gel, bed, phone, t: 0, cues: [], phase: 'load', seen: 0, id: null, touched: false, turn: 0, down: false });
     this.ball = new Ball(gel, phone ? 40 : 64); this.play = new Play({ gel, bits, phone });
     this.keys = keys.map((el) => ({ el, id: el.dataset.wish, thing: new Thing(this.play, { bev: 13 }, { layer: 2.5 }) }));
+    // the cards in Solutions are gel as well. The one that is told on the stage is not in the list
+    this.asks = asks.map((el) => ({ el, id: el.dataset.need, there: false, thing: new Thing(this.play, { bev: phone ? 12 : 16 }, { layer: 2.5 }) })); this.view = [0, 1e9];
   }
   after(t, fn) { this.cues.push({ t: this.t + t, fn }); this.cues.sort((a, b) => a.t - b.t); }
   // places: { hero: room, pick: room, keys: [[x, y, w, h], ...], home }
   measure(places) {
     const u0 = this.play.room?.u; this.places = places; this.ball.R = places.R; this.ball.home = places.home;
     this.keys.forEach((k, i) => { const [x, y, w, h] = places.keys[i]; Object.assign(k.thing.goal, { x: x + w / 2, y: y + h / 2, w: w / 2, h: h / 2, r: Math.min(h / 2, 30) }); if (!k.thing.air && k.there) Object.assign(k.thing.now, k.thing.goal, { dawn: k.thing.now.dawn, glow: k.thing.now.glow }); });
-    if (u0 && this.id && this.play.things.length) this.replay();
+    this.deal(places.asks, true); if (u0 && this.id && this.play.things.length) this.replay();
   }
+  // the cards make room for each other. places: [x, y, w, h], no width: that one is on the stage
+  deal(places, quiet) {
+    this.asks.forEach((k, i) => {
+      const [x, y, w, h] = places[i], t = k.thing; if (!w) { k.there = false; t.on = 0; return; } const at = { x: x + w / 2, y: y + h / 2, w: w / 2, h: h / 2, r: Math.min(h / 2, this.phone ? 25 : 30) }; Object.assign(t.goal, at); t.hand = HAND.land;
+      if (!k.there) { k.there = true; k.fresh = !quiet; t.on = quiet ? 1 : 0; t.age = 0; Object.assign(t.now, at, { dawn: 0, glow: 0 }); } else if (quiet) Object.assign(t.now, at);
+    });
+  }
+  // the first droplet that comes home makes the card, every other one knocks it
+  back(k) { const t = k.thing, { goal } = t; if (!t.on) { t.on = 1; t.age = 0; Object.assign(t.now, { x: goal.x, y: goal.y, w: goal.w * .24, h: goal.h * .5, dawn: .9, glow: .3 }); t.v.w = goal.w * 9; t.v.h = goal.h * 2; } else t.knock(-this.play.room.u * 2.4); }
   get room() { return this.places[this.down ? 'pick' : 'hero']; }
   get spot() { const r = this.places.hero; return [r.x + r.w * (this.phone ? .5 : .5), r.floor - r.h * .66]; }
 
@@ -209,13 +226,16 @@ export class Story {
   // by itself it goes through them until somebody touches it
   self() { if (this.touched || this.down) return; const list = this.order || ['store', 'dashboard', 'website', 'systems', 'conversion', 'landing', 'automation']; this.pick(list[this.turn++ % list.length], true); }
   pick(id, self = false) {
-    if (this.phase === 'load' || this.phase === 'fall') return; if (!self) this.touched = true; const { ball, bed, play } = this, hero = this.places.hero; this.cues = []; this.id = id; this.light(id); this.onpick?.(id, self); ball.to = null; ball.onhit = null;
+    if (this.phase === 'load' || this.phase === 'fall') return; if (!self) this.touched = true; const { ball, bed, play } = this, was = this.asks.find((k) => k.id === this.id), card = this.asks.find((k) => k.id === id), from = card?.there ? { ...card.thing.now } : null; if (this.down && id === this.id) { this.replay(0); return; } this.cues = []; this.id = id; this.light(id); this.onpick?.(id, self); ball.to = null; ball.onhit = null;
     const go = () => { ball.burst(); play.start(id, this.room, ball); ball.parts = play.firsts; this.phase = 'scene'; this.after(SCENES[id].time + (self ? 1.5 : 4.5), () => (self || !this.down ? this.rest() : 0)); };
+    if (this.down && from && was?.there) { // the card pours into the stage, and what was there goes home into its own
+      this.phase = 'scene'; ball.state = 'off'; ball.full = 0; play.home({ now: was.thing.now, took: () => this.back(was) }); play.start(id, this.room, { now: { x: from.x, y: from.y, was: { w: from.w * .5, h: from.h * .6, r: from.r, bev: from.bev, dawn: 0, light: 0, clear: 0, glow: 0 } } }); return;
+    }
     if (this.down) { this.phase = 'scene'; ball.state = 'off'; ball.full = 0; if (!play.pour(id, this.room, ball)) play.start(id, this.room, { x: this.room.x + this.room.w / 2, y: this.room.floor - this.room.h }); return; }
     if (ball.state === 'bed') { this.phase = 'jump'; ball.jump(this.spot[1] - ball.R * .2, go); ball.onleap = () => bed.stand(0, ball.x, 2600); }
     else { this.phase = 'jump'; bed.stand(0); play.gather(ball, .3); ball.full = 0; ball.hold(...this.spot); this.after(.4, go); }
   }
-  replay() { const { play, ball } = this; play.start(this.id, this.room, ball); for (let i = 0; i < 60 * SCENES[this.id].time; i++) play.step(1 / 60); }
+  replay(seconds = SCENES[this.id].time) { const { play, ball } = this; play.start(this.id, this.room, seconds ? ball : { x: this.room.x + this.room.w / 2, y: this.room.floor - this.room.h }); for (let i = 0; i < 60 * seconds; i++) play.step(1 / 60); }
   // back to sleep
   rest() {
     const { ball, bed, play } = this; this.cues = []; this.phase = 'gather'; const n = play.gather(ball, .42); ball.full = 0; ball.hold(...this.spot);
@@ -238,11 +258,15 @@ export class Story {
   step(dt) {
     this.t += dt; const { ball, bed, play, gel } = this; while (this.cues.length && this.cues[0].t <= this.t) this.cues.shift().fn();
     ball.step(dt, bed); bed.step(dt, ball.state === 'bed' && ball.deep > 0 ? { x: ball.x, reach: ball.R * 1.45, deep: ball.deep } : null); play.step(dt);
-    for (const k of this.keys) k.thing.step(dt); gel.time += dt;
+    for (const k of this.keys) k.thing.step(dt); if (this.view[1] > this.places.pick.y) for (const k of this.asks) if (k.there) k.thing.step(dt); gel.time += dt;
   }
   draw() {
     const { ball, bed, play, gel } = this; ball.draw(); play.draw(); const r = this.play.room || this.places.hero; gel.sky = [r.x, r.floor - r.h, r.w, r.h];
-    for (const k of this.keys) { const t = k.thing; t.draw(); if (k.there) { const { now, goal } = t, s = `translate(${(now.x - goal.x).toFixed(2)}px,${(now.y - goal.y).toFixed(2)}px) scale(${(now.w / goal.w).toFixed(4)},${(now.h / goal.h).toFixed(4)})`; if (s !== k.last) k.el.style.transform = k.last = s; } }
+    // what is not in the window is not drawn
+    const [a, b] = this.view; for (const k of [...this.keys, ...this.asks]) {
+      const t = k.thing, { now, goal } = t; t.draw(); if (!t.air && (now.y + now.h < a - 40 || now.y - now.h > b + 40)) t.p.on = 0;
+      if (k.there) { const s = Math.abs(now.x - goal.x) + Math.abs(now.y - goal.y) + Math.abs(now.w - goal.w) + Math.abs(now.h - goal.h) < .12 ? '' : `translate(${(now.x - goal.x).toFixed(2)}px,${(now.y - goal.y).toFixed(2)}px) scale(${(now.w / goal.w).toFixed(4)},${(now.h / goal.h).toFixed(4)})`; if (s !== k.last) k.el.style.transform = k.last = s; if (k.fresh !== undefined) { const o = k.fresh && (!t.on || t.age < .12) ? '0' : ''; if (o !== k.seen) k.el.style.opacity = k.seen = o; } }
+    }
     shine(ball, bed, gel); gel.draw();
   }
 }

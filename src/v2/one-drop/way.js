@@ -40,27 +40,27 @@ export class Way {
   // one visitor: comes in, hops on, and is taken up by the last stone or falls into the gap
   send() {
     const c = this.crowd.find((c) => c.state === 'free'); if (!c) return; const a = this.stones[0].full, { phone } = this;
-    Object.assign(c, { state: 'on', at: -1, x: phone ? a.x + 10 : a.x - a.w - 130, y: phone ? a.y - 120 : a.y - 96, r: this.r * mix(.82, 1.12, this.rnd()), size: 0, rest: 0, out: 1, fade: 1 }); this.aim(c);
+    Object.assign(c, { state: 'on', at: -1, x: phone ? -14 : a.x - a.w - 130, y: phone ? a.y - 26 : a.y - 96, r: this.r * mix(.82, 1.12, this.rnd()), size: 0, rest: 0, out: 1, fade: 1 }); this.aim(c);
   }
   aim(c) {
     const i = c.at + 1, s = this.stones[i], { phone } = this; c.to = i;
     // beside a crooked stone: every third one or so misses it
-    c.miss = !s.right && this.rnd() < (i ? .36 : .18); const time = (phone ? .36 : .40) + this.rnd() * .02, g = s.now, side = phone ? (i % 2 ? 1 : -1) : -1;
+    c.miss = !s.right && this.rnd() < (i ? .36 : .18); const time = (phone ? (i ? .36 : .29) : .40) + this.rnd() * .02, g = s.now, side = phone ? (i % 2 ? 1 : -1) : -1;
     if (c.miss) this.throw_(c, phone ? g.x + side * (g.w + 16) : s.full.x + side * (s.full.w - 4), s.full.y + 4, time);
     else this.throw_(c, g.x + (this.rnd() - .5) * g.w * (phone ? .5 : .9), g.y - g.h - c.r * .8, time);
   }
   walk(c, dt) {
     c.size += (1 - c.size) * (1 - Math.exp(-dt / .05)); const s = this.stones[c.to];
-    if (c.state === 'gone') { c.fade = Math.max(0, c.fade - dt / .16); c.y += c.fall * dt; c.fall += G * dt; c.x += c.vx * .4 * dt; if (!c.fade) c.state = 'free'; return; }
+    if (c.state === 'gone') { c.y += c.fall * dt; c.fall += G * dt; c.x += c.vx * .4 * dt; c.fade = clamp(1 - (c.y - c.gap) / (this.phone ? 34 : 52)); if (!c.fade) c.state = 'free'; return; }
     if (c.state === 'taken') { c.out = Math.max(0, c.out - dt / .12); const g = s.now; c.y += (g.y - c.y) * (1 - Math.exp(-dt / .05)); if (!c.out) c.state = 'free'; return; }
     if (c.air) {
       if (!this.fly(c, dt)) return; c.air = false;
-      if (c.miss) { c.state = 'gone'; this.lost++; return; }
+      if (c.miss) { c.state = 'gone'; c.gap = c.y; this.lost++; return; }
       s.knock(this.phone ? .7 : 1.3); s.push(0, this.phone ? 26 : 46); c.at = c.to; c.rest = .075; c.squash = 1;
       if (c.at === this.stones.length - 1 && s.right) { c.state = 'taken'; this.came++; s.knock(this.phone ? 1.6 : 3.4); s.now.glow = .75; }
       return;
     }
-    const g = s.now; c.y = g.y - g.h - c.r * .72; c.rest -= dt; if (c.rest <= 0) { if (c.at >= this.stones.length - 1) { c.state = 'gone'; c.fall = -200; return; } this.aim(c); }
+    const g = s.now; c.y = g.y - g.h - c.r * .72; c.rest -= dt; if (c.rest <= 0) { if (c.at >= this.stones.length - 1) { c.state = 'gone'; c.gap = c.y; c.fall = -200; return; } this.aim(c); }
   }
 
   // the drop itself
@@ -80,6 +80,9 @@ export class Way {
     }
     d.vq += (((d.air ? clamp(d.speed / 5200, 0, .22) : -.10) - d.q) * 420 - d.vq * 11) * dt; d.q = clamp(d.q + d.vq * dt, -.46, .4);
   }
+
+  // a finger or a pointer on one of the stops: its stone gives
+  nudge(i) { const s = this.stones[i]; s.push(0, this.phone ? 120 : 210); s.knock(this.phone ? 2 : 4); }
 
   // `line`: how far down the page the reader is; `near`: 1 while the crowd is wanted, 0 where the last section begins
   step(dt, line, near = 1) {

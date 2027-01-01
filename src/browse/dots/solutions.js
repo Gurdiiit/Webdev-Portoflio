@@ -2,9 +2,9 @@
 // sides. The front is the problem in the owner's words, and the back is what fixes it. Dial one
 // and the wall turns over to the problem, then the key and the wall turn over together, and
 // what is left on the screen is the fix, working, to be played with.
-import { SOLUTIONS, SOLUTIONS_PAGE as T, project, talkTo } from '../content.js';
+import { SOLUTIONS, SOLUTIONS_PAGE as T, got, project, talkTo } from '../content.js';
 import { Spring, drawing, after, every, clamp, FEEL } from '../springs.js';
-import { letters, make, esc, $, $$, onWidth, watch, isPhone, touch } from '../kit.js';
+import { letters, make, esc, $, $$, onWidth, watch, remember, isPhone, touch } from '../kit.js';
 import { toss } from '../talk.js';
 import { shell } from '../shell.js';
 import { handed } from '../carry.js';
@@ -96,7 +96,7 @@ async function hurt(e) {
 function say(r, fixed) {
   const s = SOLUTIONS[r]; head.classList.toggle('is-pain', !fixed); write(head, fixed ? s.name : s.pain); write(text, fixed ? s.line : ''); undo.firstElementChild.textContent = fixed ? T.undo : T.fix;
   if (say.r !== r) {
-    say.r = r; gets.innerHTML = s.gets.map((g) => `<li><i class="disc"></i><span>${esc(g)}</span></li>`).join(''); result.hidden = !s.result; result.textContent = s.result || '';
+    say.r = r; gets.innerHTML = s.gets.map((g) => `<li><i class="disc"></i><span>${got(g)}</span></li>`).join(''); result.hidden = !s.result; result.textContent = s.result || '';
     proof.hidden = !s.proof.length; proof.innerHTML = s.proof.length ? `${T.like} ${s.proof.map((id) => `<a href="/work/${id}/">${esc(project(id).client)}</a>`).join('')}` : '';
     $('.gets').style.setProperty('--tint', s.tint);
   }
@@ -108,13 +108,13 @@ function say(r, fixed) {
 }
 function listed() { const on = talk.has(SOLUTIONS[cur].id); add.setAttribute('aria-pressed', on); add.querySelector('b').textContent = on ? T.added : T.add; plate(add).flip.go(on ? 1 : 0); }
 
-keys.forEach((k, r) => k.el.addEventListener('click', (e) => choose(r, e.clientX ? e : null)));
+keys.forEach((k, r) => k.el.addEventListener('click', (e) => { remember(SOLUTIONS[r].id); choose(r, e.clientX ? e : null); }));
 undo.addEventListener('click', () => { if (now && now.ready) now.fixed ? hurt() : mend(); }); plate(undo);
 plate(add); add.addEventListener('click', () => {
   if (cur < 0) return; const s = SOLUTIONS[cur]; if (talk.has(s.id)) { talk.give(s.id); keys[cur].light(false); listed(); } else { keys[cur].light(true); plate(add).flip.go(1); add.setAttribute('aria-pressed', 'true'); add.querySelector('b').textContent = T.added; toss(add, talk, s.id, { colour: s.tint }); }
   visit.list($$('.num .is-lit').length / 2);
 });
-addEventListener('keydown', (e) => { if (e.target.closest('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return; const n = +e.key; if (n >= 1 && n <= 9) { keys[n - 1].tap(); choose(n - 1); } });
+addEventListener('keydown', (e) => { if (e.target.closest('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return; const n = +e.key; if (n >= 1 && n <= 9) { keys[n - 1].tap(); remember(SOLUTIONS[n - 1].id); choose(n - 1); } });
 
 // ---------- a look at the other side ----------
 // While it is broken, the pointer turns over the discs it passes and the fix shows through. And

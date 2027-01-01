@@ -1,6 +1,7 @@
 import '../../styled.js'; // first: Safari runs a script before the styles are in
 import './style.css';
 import { arriving as QUICK, head } from '../../site/head.js'; // QUICK, from another page of this site: no opening, the letters stand and the drop comes down once
+import { glide as wheel } from '../../site/wheel.js';
 import { Gel } from '../drop/index.js';
 import { Bed } from '../drop/bed.js';
 import { Story } from './story.js';
@@ -109,7 +110,7 @@ async function begin() {
   document.addEventListener('pointerleave', () => story.point(null));
 
   if (FILM) return film();
-  if (mouse) { const { default: Lenis } = await import('lenis'); glide = new Lenis({ lerp: .11, wheelMultiplier: 1 }); }
+  glide = await wheel();
   let last = performance.now();
   const loop = (now) => { const dt = clamp((now - last) / 1000, 0, .05); glide?.raf(now); if (gel.ready) { frame(dt, scrollY); if (shown && gel.pace.frame((now - last) / 1000)) gel.resize(); } last = now; requestAnimationFrame(loop); };
   requestAnimationFrame(loop);

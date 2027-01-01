@@ -34,6 +34,9 @@ video.real { object-fit: cover; object-position: 50% 0; }`,
     }
     const f = document.createElement('iframe');
     f.className = 'real'; f.title = 'The first banner of the Khadi India store'; f.src = new URL(PAGE, import.meta.url).href;
+    // the wheel over this page in a page moves the one around it, glide and all (src/site/wheel.js)
+    const pass = (e) => { const { deltaX, deltaY, deltaMode, ctrlKey, shiftKey } = e; if (!f.dispatchEvent(new WheelEvent('wheel', { deltaX, deltaY, deltaMode, ctrlKey, shiftKey, bubbles: true, composed: true, cancelable: true }))) e.preventDefault(); };
+    f.addEventListener('load', () => { try { f.contentWindow.addEventListener('wheel', pass, { passive: false }); } catch { /* not our own */ } }, { signal: c.signal });
     f.addEventListener('load', () => c.after(250, () => { try { if (f.contentWindow.__hd) f.classList.add('is-on'); } catch { /* the drawn parcel stays */ } }), { signal: c.signal });
     all.append(f);
   },

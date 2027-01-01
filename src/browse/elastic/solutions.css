@@ -3,6 +3,7 @@
 .win--sol { background: linear-gradient(118deg, #ffdcc0, #ffc9d2 36%, #e2ccff 70%, #c6d2ff); }
 .say--sol { gap: 7px; } .swap { display: grid; align-items: end; } .swap > h2 { grid-area: 1 / 1; transform-origin: 0 100%; font-size: clamp(18px, 4.75vw, 21px); line-height: 1.18; }
 .say--sol ul { display: grid; gap: 1px; } .say--sol li { position: relative; padding-left: 20px; font-size: 14.5px; line-height: 19px; color: #c3c7d8; transform-origin: 0 50%; } .say--sol li::before { content: ''; position: absolute; left: 2px; top: 5px; width: 9px; height: 4.5px; border: solid #ff94a0; border-width: 0 0 2px 2px; border-radius: 1px; transform: rotate(-45deg); }
+.say--sol li a { padding: 3px 0; text-decoration: underline 1px rgba(238, 240, 246, .36); text-underline-offset: 3px; transition: text-decoration-color .16s; } @media (hover: hover) { .say--sol li a:hover { color: var(--ink); text-decoration-color: currentColor; } } /* can be tried: it opens that element */
 .say__result { font-size: 16px; line-height: 20px; font-weight: 600; padding: 6px 12px; border-radius: 12px; background: var(--dawn); color: #17131c; justify-self: start; transform-origin: 0 50%; letter-spacing: -.02em; }
 .say__end { display: flex; align-items: center; gap: 7px; } .say__end .gel { height: 40px; padding: 0 16px; } .say__end p { font-size: 14px; line-height: 17px; color: var(--soft); min-width: 0; } .say__end a { color: var(--ink); font-weight: 600; white-space: nowrap; }
 .add[aria-pressed='true'], .undo.is-dawn { background: var(--dawn); color: #17131c; }

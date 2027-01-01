@@ -101,6 +101,17 @@ export const SOLUTIONS_PAGE = {
   work: 'See the work',
 };
 
+// A line of "What you get" that can be tried is a link to that element, working, on the Elements page
+// (the table at the end of the content thread's elements.md).
+const TRY = {
+  'Sticky cart, quick add and coupons': 'sticky-cart', 'Filters, search and compare': 'filters', 'WhatsApp in reach on every page': 'floating-tray',
+  'A short form that reaches your WhatsApp': 'form-fields', 'A menu that shows everything you do': 'mega-menu', 'Search by name or product code': 'search/chothu-ram-sant-ram',
+  'One enquiry for many products': 'one-enquiry', 'A chat that answers from your FAQs': 'chat', 'The day in one sentence, with the reason': 'day-line',
+  'Every channel on one screen': 'number-cards', 'Missing files spotted': 'missing-file', 'A page for each thing people search': 'shop-by',
+};
+/** one of these lines as it stands on the page */
+export const got = (g) => (TRY[g] ? `<a href="/elements/#${TRY[g]}">${g}</a>` : g);
+
 // pain: the problem in an owner's words. line: what they get. talk: how the lime button says it,
 // after "Let’s talk". Names, problems and lines are the content thread's (home.md). gets: from the shared list, in the
 // order Press it, Built, Offered. proof: the projects where a visitor can press it. proofFor: when

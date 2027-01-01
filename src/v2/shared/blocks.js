@@ -37,7 +37,7 @@ export function header({ mark, name = NAME, models, size = [720, 536], small = [
   </nav>
   <button class="burger" type="button" aria-expanded="false" aria-controls="sheet"><span data-open>${MENU.open}</span><span data-close>${MENU.close}</span></button>
 </header>
-<div class="sheet" id="sheet" hidden><div class="sheet__in">
+<div class="sheet" id="sheet" data-lenis-prevent hidden><div class="sheet__in">
   ${GROUPS.map((g, i) => `<section class="sheet__group${i ? '' : ' is-open'}"><button type="button" aria-expanded="${!i}"><span class="face">${g.name}${models ? `<img class="sheet__model" src="${models(`${g.items[0]}-s`)}" width="${small[0]}" height="${small[1]}" alt="" loading="lazy" decoding="async">` : ''}</span></button><div class="sheet__list"><ul>${g.items.map((id) => `<li><a href="/solutions/#${id}">${SOLUTIONS[id].name}</a></li>`).join('')}</ul></div></section>`).join('\n  ')}
   <section class="sheet__work"><a href="/work/">Work</a><ul>${PROJECTS.map((p) => `<li><a href="/work/${p.page}/" aria-label="${described(p)}"><span class="face">${tiny(p)}</span></a></li>`).join('')}</ul></section>
   <nav class="sheet__more" aria-label="Pages"><a href="/elements/">Elements</a><a href="/about/">About</a></nav>

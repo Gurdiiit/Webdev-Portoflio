@@ -5,6 +5,7 @@ import { Story, LAST } from './story.js';
 import { Letters } from '../lib/letters.js';
 import { clamp, span } from '../lib/gl.js';
 import { arriving as QUICK, head } from '../../site/head.js'; // QUICK, from another page of this site: no opening, the city just comes up
+import { glide as wheel } from '../../site/wheel.js';
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const ask = new URLSearchParams(location.search), FILM = ask.has('film'), BARE = ask.has('bare'), root = document.documentElement;
@@ -146,7 +147,7 @@ async function begin() {
   });
 
   if (FILM) return film();
-  let glide = null; if (mouse) { const { default: Lenis } = await import('lenis'); glide = new Lenis({ lerp: .11, wheelMultiplier: 1 }); }
+  const glide = await wheel();
   let last = performance.now();
   const loop = (now) => {
     const dt = clamp((now - last) / 1000, 0, .05); glide?.raf(now);

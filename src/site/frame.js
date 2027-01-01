@@ -18,6 +18,19 @@ const load = async (path) => (await import(pathToFileURL(resolve(path)))).defaul
 const read = (path) => readFileSync(resolve(path), 'utf8');
 const between = (html, from, to) => { const a = html.indexOf(from), b = html.lastIndexOf(to); if (a < 0 || b < a) throw new Error(`no ${from} ... ${to}`); return html.slice(a, b); };
 const attr = (s) => s.replaceAll('&', '&amp;').replaceAll('"', '&quot;');
+// What a link to a page looks like when it is sent to somebody: its title, its line and the first
+// screen of that site (public/share, made by tools/choose-pictures.mjs). The picture needs a whole
+// address, so this is written only where the build knows it: SITE_URL, or what Cloudflare gives.
+const HOST = (process.env.SITE_URL || process.env.CF_PAGES_URL || '').replace(/\/$/, '');
+const shared = (site, words) => (HOST ? `
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Daybreak Labs">
+<meta property="og:title" content="${attr(words.title)}">
+<meta property="og:description" content="${attr(words.line)}">
+<meta property="og:image" content="${HOST}/share/${site}.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">` : '');
 // the size of an element's own file as it would be sent, in KB
 const weigh = (store, id) => Math.max(0.1, gzipSync(readFileSync(resolve(`src/library/elements/${store}/${id}.js`))).length / 1024).toFixed(1);
 
@@ -73,7 +86,7 @@ export async function write(site, page) {
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover${part.viewport || ''}">
 <!--first-->
 <title>${words.title}</title>
-<meta name="description" content="${attr(words.line)}">
+<meta name="description" content="${attr(words.line)}">${shared(site, words)}
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="${S.ground}">
 <link rel="icon" href="${icons}/favicon.ico" sizes="32x32">

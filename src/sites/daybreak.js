@@ -123,7 +123,7 @@ export default {
   </nav>
 
   <div class="db-sky"><div class="db-sky__in"><i class="db-sky__dawn"></i><i class="db-sky__day"></i><i class="db-sky__night"></i></div></div>
-  <p class="db-goal"><span>This week's goal</span></p>
+  <p class="db-goal"><span>This week’s goal</span></p>
   <div class="db-sun"><i></i></div>
   <p class="db-sunpct"><b><span data-pct>86</span>%</b><span>there</span></p>
 

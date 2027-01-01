@@ -23,8 +23,9 @@
 .unit__in { position: relative; display: none; padding: 88px 0 0; color: #1c1814; } .unit.is-open .unit__in, .unit__in.is-on { display: block; }
 .unit__win { position: relative; aspect-ratio: 360 / 244; }
 .unit__say { padding: 6px 16px 18px; } .unit__say h3 { font-size: 25px; } .unit__line { font-size: 17px; line-height: 22px; margin: 7px 0 12px; } .unit__say ul { display: grid; gap: 4px; margin-bottom: 12px; } .unit__say li { position: relative; padding-left: 21px; font-size: 15px; line-height: 20px; color: #4e453b; } .unit__say li::before { content: ''; position: absolute; left: 2px; top: 5px; width: 10px; height: 5px; border: solid #1c1814; border-width: 0 0 2px 2px; transform: rotate(-45deg); }
+.unit__say li a { padding: 4px 0; color: #1c1814; text-decoration: underline 1.5px color-mix(in oklab, var(--tint) 70%, #1c1814); text-underline-offset: 3px; } /* can be tried: it opens that element */
 .unit__result { font: 640 18px/22px var(--wide); letter-spacing: -.03em; padding: 10px 0; margin-bottom: 10px; border: solid rgba(40, 24, 10, .16); border-width: 1px 0; }
-.unit__proof { font-size: 15px; line-height: 21px; margin-bottom: 14px; color: #6b6055; } .unit__proof a { color: #1c1814; font-weight: 600; border-bottom: 1.5px solid color-mix(in oklab, var(--tint) 70%, #1c1814); margin-right: 9px; white-space: nowrap; }
+.unit__proof { font-size: 15px; line-height: 21px; margin-bottom: 14px; color: #6b6055; } .unit__proof a { color: #1c1814; font-weight: 600; border-bottom: 1.5px solid color-mix(in oklab, var(--tint) 70%, #1c1814); margin-right: 5px; white-space: nowrap; }
 .unit .key { background: #a5917a; } .unit .key > span { background: #fffdf9; color: #1c1814; box-shadow: none; } .unit .key--add { background: #000; } .unit .key--add > span { background: #241e18; color: #fff8ee; } .unit .key--add[aria-pressed='true'] > span { background: color-mix(in oklab, var(--tint) 60%, #fffdf9); color: #1c1814; } @media (max-width: 899px) { .unit .key--shut { display: none; } .unit .keys .key { flex: 0 0 calc(50% - 6px); } }
 
 @media (min-width: 900px) {
@@ -42,5 +43,11 @@
   .unit__result { font-size: 21px; line-height: 25px; } .unit__proof { font-size: 16px; line-height: 24px; margin-bottom: 18px; } .unit .keys .key { flex: none; }
   .after { padding-top: 60px; }
 }
+/* a low window: everything that is said about a solution still stands in its shop, with the keys */
+@media (min-width: 900px) and (max-height: 860px) {
+  .unit__say { padding: 10px 20px 14px 12px; } .unit__say h3 { font-size: clamp(22px, 1.95vw, 30px); } .unit__line { font-size: 16px; line-height: 21px; margin: 7px 0 11px; text-wrap: pretty; }
+  .unit__say ul { gap: 4px; margin-bottom: 11px; } .unit__say li { font-size: 15px; line-height: 18px; padding-left: 22px; } .unit__say li::before { top: 4px; } .unit__result { font-size: 18px; line-height: 22px; } .unit__proof { font-size: 15px; line-height: 22px; margin-bottom: 12px; }
+}
+@media (min-width: 900px) and (max-width: 1199px) { .unit .keys .key > span { height: 42px; padding: 0 12px; font-size: 15px; } }
 /* the lime button lies on the corner of the last one: what is painted there stays clear of it */
 @media (min-width: 1200px) { .block:last-of-type .unit:last-child:not(.is-open) .pain { right: auto; max-width: calc(95.3cqw - 138px); } }

@@ -2,9 +2,9 @@
 // problem behind it, painted in the owner's words. Press one: it grows until it fills the
 // block, light runs out from under it, and it rolls up on the thing that fixes it, working.
 // Every shop that opens lets a little more morning into the sky.
-import { SOLUTIONS, SOLUTIONS_PAGE as T, project, talkTo } from '../content.js';
+import { SOLUTIONS, SOLUTIONS_PAGE as T, got, project, talkTo } from '../content.js';
 import { drawing, after, clamp, lerp } from '../springs.js';
-import { letters, esc, $, $$, onWidth, springy, isPhone, touch } from '../kit.js';
+import { letters, esc, $, $$, onWidth, springy, remember, isPhone, touch } from '../kit.js';
 import { toss } from '../talk.js';
 import { shell } from '../shell.js';
 import { handed } from '../carry.js';
@@ -25,8 +25,8 @@ const unit = (s) => `
         <div class="unit__win"></div>
         <div class="unit__say">
           <h3>${esc(s.name)}</h3><p class="unit__line">${esc(s.line)}</p>${s.result ? `<p class="unit__result">${esc(s.result)}</p>` : ''}
-          <ul>${s.gets.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>
-          ${s.proof.length ? `<p class="unit__proof">${T.like} ${s.proof.map((id) => `<a href="/work/${id}/">${esc(project(id).client)}</a>`).join('')}</p>` : ''}
+          <ul>${s.gets.map((g) => `<li>${got(g)}</li>`).join('')}</ul>
+          ${s.proof.length ? `<p class="unit__proof">${T.like} ${s.proof.map((id) => `<a href="/work/${id}/">${esc(project(id).client)}</a>`).join(' ')}</p>` : ''}
           <div class="keys" data-talk-clear><button class="key key--add" type="button" aria-pressed="false"><span>${T.add}</span></button><button class="key key--shut" type="button"><span>Close</span></button></div>
         </div></div><div class="front__dim"></div></div>
   </article>`;
@@ -148,7 +148,7 @@ function show(i) {
   busy = true; const was = open, u = units[i]; open = i;
   if (was >= 0) { if (units[was].smp) units[was].smp.hold(); units[was].sh.close(); units[was].el.classList.remove('is-lit'); }
   if (u) { warm(u.s.id); u.sh.x.go(0, { response: 0.2, damp: 0.7 }); stand(i); } at = -1; if (land) land.light(u ? row(i) : null); rest();
-  talk.say(u ? u.s.talk : '', u ? { need: u.s.id } : null);
+  talk.say(u ? u.s.talk : '', u ? { need: u.s.id } : null); remember(u ? u.s.id : '');
   after(was >= 0 ? 0.24 : 0.05, () => {
     move(was, i);
     if (u) sample(u.win, u.s.id, { skin: 'shutters' }).then((o) => { if (open !== i || u.smp) return o.stop(); u.smp = o; o.fix(true); });

@@ -173,7 +173,7 @@ export function kit(id = 'tk', art = drawings) {
       <footer class="tk-sheet__foot" data-foot>
         <p class="tk-problem" data-problem role="alert"></p>
         ${still()}
-        <a class="tk-all" data-all href="./contact/">${words.allInOne}</a>
+        <a class="tk-all" data-all href="/contact/">${words.allInOne}</a>
         ${go(words.next)}
       </footer>
     </form>`;

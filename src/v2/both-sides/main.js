@@ -1,6 +1,7 @@
 import '../../styled.js'; // first: Safari runs a script before the styles are in
 import '../shared/base.css';
 import { arriving as QUICK, head } from '../../site/head.js'; // QUICK, from another page of this site: no opening, one wave turns the picture up
+import { glide as wheel } from '../../site/wheel.js';
 import { Wall } from '../wall/index.js';
 import { Boards } from './boards.js';
 import { Story, STOPS } from './story.js';
@@ -117,7 +118,7 @@ async function begin() {
   document.addEventListener('click', (e) => { const a = e.target.closest('a[href^="#"]'); if (!a) return; const to = document.getElementById(a.getAttribute('href').slice(1)); if (!to) return; e.preventDefault(); const y = to === first ? page.edge : to.getBoundingClientRect().top + scrollY; if (glide) glide.scrollTo(y, { duration: 2.6 }); else scrollTo({ top: y, behavior: 'smooth' }); });
 
   if (FILM) return film();
-  if (mouse) { const { default: Lenis } = await import('lenis'); glide = new Lenis({ lerp: .11, wheelMultiplier: 1 }); }
+  glide = await wheel();
   let last = performance.now();
   const loop = (now) => {
     const dt = clamp((now - last) / 1000, 0, .05); glide?.raf(now);

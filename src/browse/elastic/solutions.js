@@ -2,9 +2,9 @@
 // words an owner uses. Scroll, or press one, and it gets the room: the problem comes in and
 // plays, then the word is squashed flat and springs back as the thing that fixes it. Fixed
 // words keep the dawn, so the page turns from white to morning as it is read.
-import { SOLUTIONS, SOLUTIONS_PAGE as T, project, talkTo } from '../content.js';
+import { SOLUTIONS, SOLUTIONS_PAGE as T, got, project, talkTo } from '../content.js';
 import { after, FEEL } from '../springs.js';
-import { letters, make, esc, $, $$, springy, isPhone } from '../kit.js';
+import { letters, make, esc, $, $$, springy, remember, isPhone } from '../kit.js';
 import { toss } from '../talk.js';
 import { shell } from '../shell.js';
 import { handed } from '../carry.js';
@@ -27,7 +27,7 @@ const talk = shell({ list: true, go: (it, a, e) => go(it, a, e, { talk }) });
 const say = (s) => make(`<div class="say say--sol" style="--tint:${s.tint}">
   <div class="swap"><h2 class="swap__a">${esc(s.pain)}</h2><h2 class="swap__b">${esc(s.line)}</h2></div>
   ${s.result ? `<p class="say__result">${esc(s.result)}</p>` : ''}
-  <ul>${s.gets.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>
+  <ul>${s.gets.map((g) => `<li>${got(g)}</li>`).join('')}</ul>
   <div class="say__end"><button class="gel add" type="button" aria-pressed="false">${T.add}</button><button class="gel undo is-dawn" type="button">${T.fix}</button>${s.proof.length ? `<p>${T.like} ${s.proof.slice(0, 2).map((id) => `<a href="/work/${id}/">${esc(project(id).client)}</a>`).join(' ')}</p>` : ''}</div>
 </div>`);
 const rows = SOLUTIONS.map((s) => {
@@ -72,6 +72,7 @@ let on = -1;
 function focus(r) {
   if (on >= 0 && units[on].smp) { units[on].smp.hold(); if (units[on].off) units[on].off(); }
   on = r; const u = units[r]; talk.say(u ? u.s.talk : '', u ? { need: u.s.id } : null); after(0.5, () => S.place());
+  if (location.hash) remember(u ? u.s.id : ''); // opened by a link to one of them: the address goes along. Otherwise the place on the page says enough
   if (!u) return; visit.read(u.s.id);
   if (units[r + 1]) warm(units[r + 1].s.id);
   if (!u.smp) sample(rows[r].win, u.s.id, { skin: 'elastic' }).then((o) => { if (u.smp) return o.stop(); u.smp = o; if (u.fixed) o.fix(true); });

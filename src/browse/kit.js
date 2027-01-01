@@ -86,6 +86,13 @@ export function springy(el, { deep = 0.07, wide = 0.035, sink = 0 } = {}) {
   return s;
 }
 
+/** What is open on a page goes into its address, so the back button, a reload and a link to it find it again. No new step in the history. */
+let marking = 0;
+export function remember(id) {
+  clearTimeout(marking);
+  marking = setTimeout(() => { if (location.hash.slice(1) !== id) history.replaceState(history.state, '', id ? `#${id}` : location.pathname + location.search); }, 250);
+}
+
 // ---------- the visitor's own name ----------
 // Shared with the About page and the form for this visit only.
 export const brand = {

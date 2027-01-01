@@ -12,6 +12,7 @@ import { feel } from '../spring.js';
 import { handed } from '../browse/carry.js';
 import { lime } from './lime.js';
 import { ways } from './ways.js';
+import { glide } from './wheel.js';
 
 const root = document.documentElement, { site, page, hand } = root.dataset;
 const LOGO = { 'first-light': 'breaking-line', 'both-sides': 'smooth-over-dots', 'one-drop': 'two-soft-shapes' };
@@ -56,5 +57,6 @@ export function head({ from = () => innerHeight * 0.6, stays = () => false, soli
   addEventListener('scroll', scrolled, { passive: true }); scrolled();
 
   ways({ talk, menus, ...links });
+  if (page !== 'home' && !FILM) glide({ autoRaf: true }); // a home page drives it with its own loop, in step with its scene
   return { top, talk, menus, logo };
 }

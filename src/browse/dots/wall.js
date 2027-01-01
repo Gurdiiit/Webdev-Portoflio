@@ -92,7 +92,7 @@ export function wall(host, { cell = 9, spread = 0.5, speed = 1, glass = false, m
     gl.uniform2f(at.ptr, ptr.x * D, cv.height - ptr.y * D); gl.uniform1f(at.peek, ptr.k); gl.uniform1f(at.rad, Math.min(W, H) * 0.3 * D);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
   }
-  let none = null; const blank = () => (none ||= fill({ t: make() }, new ImageData(new Uint8ClampedArray(4).fill(255), 1, 1), 1, 1).t);
+  let none = null, snap = null; const blank = () => (none ||= fill({ t: make() }, new ImageData(new Uint8ClampedArray(4).fill(255), 1, 1), 1, 1).t);
   const show = (v) => { cv.style.visibility = v ? '' : 'hidden'; }; // shown means: as visible as what it stands in
   function size() { D = Math.min(most, devicePixelRatio || 1); W = host.clientWidth; H = host.clientHeight; cv.width = Math.round(W * D); cv.height = Math.round(H * D); draw(); }
   size(); show(false);
@@ -101,6 +101,11 @@ export function wall(host, { cell = 9, spread = 0.5, speed = 1, glass = false, m
     get turning() { return !!stop; },
     /** the picture that is on its way in */
     get coming() { return stop ? b : null; },
+    /**
+     * The wall as it stands this moment, half turned discs and all, as a picture to go on from (into o, a sheet).
+     * page: on glass, a picture of what the page shows under it.
+     */
+    still(o, page) { const was = a; if (a.page && page) a = page; draw(); a = was; snap ||= document.createElement('canvas'); snap.width = cv.width; snap.height = cv.height; snap.getContext('2d').drawImage(cv, 0, 0); return o.from(snap, cv.width, cv.height); },
     /** lay a picture on the front, whole */
     lay(o) { a = o; b = null; T = -1; draw(); show(true); },
     /** what the pointer uncovers */

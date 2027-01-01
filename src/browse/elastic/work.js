@@ -19,10 +19,12 @@ page.innerHTML = `
 const { talk } = shell('work');
 onLinks(ours, (it, e, a) => go(it, a, { talk }));
 
+// what else is in the site, and then what each piece of it does for the business
+const lines = (w) => [`${T.also}: ${w.also.join(', ').toLowerCase().replace(/whatsapp/gi, 'WhatsApp')}.${w.note ? ` ${w.note}` : ''}`, ...w.built.map((f) => f.gain)];
 const say = (w) => make(`<div class="say" style="--tint:${w.tint}">
   <div class="say__top"><h2><span class="sr">${esc(w.trade)}. </span>${esc(w.line)}</h2></div>
   <div class="say__keys" role="group" aria-label="${T.built}">${[{ name: T.site }, ...w.built].map((f, i) => `<button class="gel gel--key" type="button" aria-pressed="${!i}"><i></i><b>${esc(f.name)}</b></button>`).join('')}</div>
-  <p class="say__gain"></p>
+  <div class="say__gain">${lines(w).map((t) => `<p>${esc(t)}</p>`).join('')}</div>
   <div class="say__go"><span><b>${esc(w.client)}</b> ${esc(w.kind)}</span><a class="gel gel--main" href="/work/${w.id}/">${T.open}</a><a class="gel gel--like" href="${talkTo({ need: w.need, kind: w.needKind, from: w.id })}">${T.like}</a></div>
 </div>`);
 const yours = make(`<div class="say say--yours"><h2>${T.yours.after}</h2><ul>${SOLUTIONS.map((s) => `<li><a class="gel gel--key" href="${talkTo({ need: s.id })}"><b>${esc(s.short)}</b></a></li>`).join('')}</ul></div>`);
@@ -39,12 +41,12 @@ const s = stack({ wrap: $('.wrap'), stage: $('.stage'), rows, talk, onFocus(r) {
 } });
 
 const panes = WORK.map((w, r) => {
-  const box = rows[r].say, keys = $$('.gel--key', box), gain = $('.say__gain', box);
+  const box = rows[r].say, keys = $$('.gel--key', box), gains = $$('.say__gain p', box);
   const p = pane(rows[r].win, w, {
     change: (n, swap) => s.through(r, n ? w.built[n - 1].name : w.word, swap),
     onTurn(n, sec, theirs) {
       keys.forEach((k, j) => { const me = j === n; k.classList.toggle('is-on', me); k.classList.toggle('is-theirs', me && theirs); k.setAttribute('aria-pressed', me); if (me) k.style.setProperty('--sec', `${sec}s`); });
-      gain.textContent = n ? w.built[n - 1].gain : `${T.also}: ${w.also.slice(0, isPhone() ? 3 : 5).join(', ').toLowerCase().replace(/whatsapp/gi, 'WhatsApp')}.${w.note ? ` ${w.note}` : ''}`;
+      gains.forEach((g, j) => g.classList.toggle('is-on', j === n));
     },
   });
   keys.forEach((k, n) => k.addEventListener('click', () => p.pick(n)));

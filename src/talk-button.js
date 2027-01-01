@@ -377,7 +377,9 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
   el.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && shown && !trip && !pressed) go(at, { kick: 1.7 }); });
   // a phone's keyboard would push it up over the form that is being filled in
   const types = (t) => t && t.matches && t.matches('input:not([type=button], [type=submit], [type=checkbox], [type=radio], [type=range]), textarea, [contenteditable=true]');
-  document.addEventListener('focusin', (e) => { if (types(e.target)) { typing = true; look(); } });
+  // only where a keyboard comes up on the screen: on a computer nothing is in its way while somebody types
+  const onGlass = matchMedia('(pointer: coarse)');
+  document.addEventListener('focusin', (e) => { if (onGlass.matches && types(e.target)) { typing = true; look(); } });
   document.addEventListener('focusout', () => { if (typing) { typing = false; setTimeout(look, 120); } });
   window.addEventListener('scroll', look, { passive: true });
   window.addEventListener('resize', () => { vh = window.innerHeight; });

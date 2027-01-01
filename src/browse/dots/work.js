@@ -31,14 +31,16 @@ const W = wall(scr, { cell: isPhone() ? 7 : 9 }); // the same sizes stand in dot
 let cur = -1, spot = null, tick = 0;
 
 // ---------- a window for each project, one on top of the other ----------
-const film = W && W.sheet(), panes = WORK.map((w, r) => {
+const film = W && W.sheet(), half = W && W.sheet(), panes = WORK.map((w, r) => {
   const host = make('<div class="scr__site"></div>'); inn.append(host);
   const p = pane(host, w, {
-    change(n, swap) { turn(r, n, () => swap(), r); },
+    change(n, swap) { turn(r, n, () => { alone(r); return swap(); }, r); },
     onTurn(n, sec, theirs) { if (cur === r) mark(n, sec, theirs); },
   });
   return Object.assign(p, { host, w });
 });
+/** the wall belongs to one project at a time: the others stand still behind it */
+const alone = (r) => panes.forEach((p, i) => { if (i !== r) p.rest(); });
 const unlit = W && plain(W.sheet(1)); // what the page opens with
 /** the picture on the wall right now, and the picture a side starts with */
 const front = (p, n = p.now) => (n ? W.picture(still(p.w.key, p.list[n])) : W.picture(p.w.poster, p.w.trim));
@@ -53,7 +55,8 @@ async function turn(r, n, swap, was) {
   if (!W) { panes.forEach((p, i) => p.host.classList.toggle('is-on', i === r)); swap(); return; }
   const [a, b] = await Promise.all([nowOn(was), r === 6 ? mine : front(panes[r], n)]);
   if (mineNow !== tick) return;
-  const go = () => W.turn(a || b, b, ...place(), n === 0 && was === r ? -1 : 1, async () => { if (mineNow !== tick) return; await swap(); if (mineNow === tick && r !== 6) W.show(false); });
+  const go = () => W.turn(W.turning ? W.still(half) : a || b, b, // pressed again in the middle of a turn: the new one sweeps over the discs as they are
+    ...place(), n === 0 && was === r ? -1 : 1, async () => { if (mineNow !== tick) return; await swap(); if (mineNow === tick && r !== 6) W.show(false); });
   go(); spot = null;
   panes.forEach((p, i) => p.host.classList.toggle('is-on', i === r));
 }
@@ -78,13 +81,13 @@ function lay(r) {
 const flips = dials.map((k) => plate(k).flip);
 function choose(r, e) {
   if (r === cur) return; const was = cur; cur = r;
+  panes.forEach((p, i) => { if (i !== r) p.hold(); });
   if (e) spot = [e.clientX, e.clientY];
   flips.forEach((f, i) => { f.go(i === r ? 1 : 0); dials[i].setAttribute('aria-pressed', i === r); });
   lay(r); field.hidden = r !== 6;
   const w = WORK[r]; talk.say('', w ? { need: w.need, kind: w.needKind, from: w.id } : null);
   if (r === 6) write();
-  const last = was >= 0 && was < 6 ? was : -1;
-  turn(r, r === 6 ? 0 : panes[r].now, () => { if (last >= 0) panes[last].rest(); if (r < 6 && cur === r) { mark(panes[r].now, 6, panes[r].theirs); if (seen) panes[r].play(); } }, was);
+  turn(r, r === 6 ? 0 : panes[r].now, () => { alone(r); if (!w) return; mark(panes[r].now, 6, panes[r].theirs); if (seen) return panes[r].play(); }, was);
   if (w) panes[r].warm(); if (WORK[r + 1]) after(1.2, () => { W && front(panes[r + 1], 0); });
 }
 dials.forEach((k, r) => k.addEventListener('click', (e) => { choose(r, e.clientX ? e : null); if (r === 6) { field.hidden = false; field.focus({ preventScroll: true }); } }));
@@ -105,7 +108,7 @@ const old = W && W.sheet(1), copy = document.createElement('canvas');
 field.addEventListener('input', () => {
   copy.width = pen.width; copy.height = pen.height; copy.getContext('2d').drawImage(pen, 0, 0);
   name = field.value.replace(/\s+/g, ' ').trim(); brand.set(name); write(); if (!W) return;
-  old.from(copy, copy.width, copy.height); W.turn(old, mine, scr.clientWidth * clamp(0.2 + name.length * 0.07, 0.2, 0.8), scr.clientHeight / 2, 1);
+  W.turn(W.turning ? W.still(half) : old.from(copy, copy.width, copy.height), mine, scr.clientWidth * clamp(0.2 + name.length * 0.07, 0.2, 0.8), scr.clientHeight / 2, 1);
 });
 field.addEventListener('keydown', (e) => { if (e.key === 'Enter') field.blur(); });
 name = field.value = brand.get();

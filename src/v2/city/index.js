@@ -41,7 +41,7 @@ function pageBlocks(id, k, rnd, story) {
   const out = [], stood = [], U = 1 / 100;
   out.push([[0, 0, PAGE_W / 2, PAGE_H / 2], [.1, 0, .06, rnd()], [0, 0, 1, 1], [k, 0, 0, 0]]);
   for (const [x, y, w, h, r, kind, name] of BLOCKS[id]) {
-    let foot = .06;
+    let foot = .06; const leaf = id === 'tanjore' && y > 200 && y < 230 && x < 50; // the one button that is not a rectangle
     for (const q of stood) if (x >= q[0] - 2 && y >= q[1] - 2 && x + w <= q[0] + q[2] + 2 && y + h <= q[1] + q[3] + 2) foot = Math.max(foot, q[4]);
     const [lo, hi] = TALL[kind] || [.3, .5];
     let tall = lo + (hi - lo) * rnd() ** 1.3;
@@ -50,12 +50,13 @@ function pageBlocks(id, k, rnd, story) {
     if (kind === 'col') tall = name ? .22 : h / 44;            // a bar as high as it is long; the last one has still to come
     tall = Math.min(tall, .22 + (Math.min(w, h) / 100) * 3.6); // no needles
     if (id === 'dash' && kind !== 'col' && kind !== 'panel') tall *= kind === 'photo' ? .5 : .3; // nothing stands before its bars
+    if (id === 'shiva' && y > 290 && y < 330 && x > 285) tall = .10;          // the strip in front of the sunglasses stays low
     stood.push([x, y, w, h, foot + tall]);
     // the page fills in from the search field at its top right, down and to the left
     const turn = story ? .06 + .94 * clamp(Math.hypot((x + w / 2 - 494) / 640, (y + h / 2 - 36) / 330) / 1.12) : .1 + .5 * (x / 640) + .4 * (y / 400);
     const key = name ? KEYS.indexOf(name) + 1 : 0;
     out.push([[(x + w / 2) * U - PAGE_W / 2, (y + h / 2) * U - PAGE_H / 2, w * U / 2 - .004, h * U / 2 - .004],
-      [Math.max(.02, r * U), foot, tall, rnd()], [x / 640, y / 400, w / 640, h / 400], [k, kind === 'col' && name ? 2 : 1, turn, key]]);
+      [Math.max(.02, (leaf ? 21 : r) * U), foot, tall, rnd()], [x / 640, y / 400, w / 640, h / 400], [k, kind === 'col' && name ? 2 : kind === 'photo' || leaf ? 1.25 : 1, turn, key]]);
   }
   return out;
 }
@@ -100,8 +101,8 @@ export class City {
     this.pages = HOME.map(([x, z]) => [x, z, 1, 0]);      // x, z, size, how far loaded
     this.keys = KEYS.map(() => [0, 0, 0, 0]);             // pressed (z), lit (w)
     this.duck = HOME.map(() => 1);                         // blocks in front of the camera get out of its way
-    this.look = { rise: 0, tall: 1, plain: 1, dawn: 0, day: 0, haze: .030, clear: 6, night: 1, windows: 1, exact: 0, wet: 1, page: 0, time: 0, cars: 1, ground: [11 / 255, 13 / 255, 18 / 255] };
-    this.sun = [0, .02, -1];
+    this.look = { rise: 0, tall: 1, plain: 1, dawn: 0, day: 0, haze: .030, clear: 6, night: 1, gold: 0, windows: 1, exact: 0, wet: 1, page: 0, time: 0, cars: 1, ground: [11 / 255, 13 / 255, 18 / 255] };
+    this.sun = [0, .02, -1]; this.beam = null; this.bright = 1; // the light may fall steeper than the sun hangs, and stronger
     this.cam = { at: [0, 1, 0], yaw: 0, pitch: 0, far: 10, fov: 38, sx: 0, sy: 0 };
     this.ball = { at: [0, .1, 0], r: .06, glow: 1, on: 0, way: [0, 1, 0], stretch: 1 };
     this.tint = [210 / 255, 1, 58 / 255];
@@ -110,6 +111,8 @@ export class City {
     const near = PAGES.flatMap((id, k) => pageBlocks(id, k, rnd, id === 'store'));
     const far = plainBlocks(rnd, phone);
     this.roofs = {}; for (const [a, b, , d] of near) if (d[3]) this.roofs[`${PAGES[d[0]]}/${KEYS[d[3] - 1]}`] = { x: HOME[d[0]][0] + a[0], z: HOME[d[0]][1] + a[1], foot: b[1], tall: b[2] };
+    this.photos = {}; PAGES.forEach((id, k) => { const list = BLOCKS[id], i = list.reduce((m, b, j) => (b[5] === 'photo' && (m < 0 || b[2] * b[3] > list[m][2] * list[m][3]) ? j : m), -1); if (i < 0) return;
+      const [a, b, , d] = near.filter((n) => n[3][0] === k)[i + 1]; this.photos[id] = { k, dx: a[0], dz: a[1], w: a[2], h: a[3], foot: b[1], tall: b[2], own: b[3], turn: d[2] }; });
     const fine = boxShape(phone ? 4 : 6, [[0, 0, 0], [0, 1, -1], [.3, 1, -.3], [1, 1, 0]]);
     const plain = boxShape(2, [[0, 0, 0], [0, 1, -1], [1, 1, 0]]);
     const make = (g, list) => { const [a, b, c, d] = pack(list); return { ...shape(gl, [[0, 4, g[0]], [1, 3, g[1]], [2, 4, a, 1], [3, 4, b, 1], [4, 4, c, 1], [5, 4, d, 1]], g[2]), n: list.length }; };
@@ -141,17 +144,17 @@ export class City {
 
     // ---- programs
     this.p = {
-      block: new Program(gl, S.BLOCK_VS, S.BLOCK_FS, 'block'), shade: new Program(gl, S.SHADE_VS, S.SHADE_FS, 'shade'),
+      block: new Program(gl, S.BLOCK_VS, S.BLOCK_FS, 'block'), shade: new Program(gl, S.SHADE_VS, S.SHADE_FS, 'shade'), cast: new Program(gl, S.CAST_VS, S.SHADE_FS, 'cast'),
       ground: new Program(gl, S.GROUND_VS, S.GROUND_FS, 'ground'), sky: new Program(gl, S.SKY_VS, S.SKY_FS, 'sky'),
       feet: new Program(gl, S.FOOT_VS, S.FOOT_FS, 'feet'), cars: new Program(gl, S.CARS_VS, S.CARS_FS, 'cars'),
       ball: new Program(gl, S.BALL_VS, S.BALL_FS, 'ball'), tail: new Program(gl, S.TAIL_VS, S.TAIL_FS, 'tail'),
     };
 
     // ---- textures: the six pages, the field of springs, the shadow
-    this.pics = { unit: 0 }; this.size = size;
+    this.size = size;
     const [w, h] = this.picSize = size ? [960, 600] : [1600, 1000];
     const sharp = gl.getExtension('EXT_texture_filter_anisotropic');
-    texture(gl, 0, gl.TEXTURE_2D_ARRAY, (t) => {
+    this.pics = texture(gl, 0, gl.TEXTURE_2D_ARRAY, (t) => {
       gl.texStorage3D(t, Math.floor(Math.log2(w)) + 1, gl.RGBA8, w, h, PAGES.length);
       params(gl, t, { min: gl.LINEAR_MIPMAP_LINEAR });
       if (sharp) gl.texParameterf(t, sharp.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(phone ? 4 : 8, gl.getParameter(sharp.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
@@ -187,6 +190,13 @@ export class City {
     }));
     gl.activeTexture(gl.TEXTURE0); gl.generateMipmap(gl.TEXTURE_2D_ARRAY);
     this.pictured = true;
+  }
+
+  // the products, and the photo as it looks once the bottle has left it
+  async furnish(on = () => {}) {
+    const { Things } = await import('./things.js'), t = await new Things(this).build(), { gl } = this, img = t.white.image;
+    this.cleanTex = texture(gl, 3, gl.TEXTURE_2D, (k) => { gl.texImage2D(k, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(k); params(gl, k, { min: gl.LINEAR_MIPMAP_LINEAR }); });
+    gl.activeTexture(gl.TEXTURE0); this.things = t; on(t); return t;
   }
 
   get ready() { return Object.values(this.p).every((p) => p.ready); }
@@ -232,12 +242,25 @@ export class City {
     this.fresh = true;
   }
 
+  // how high a page's photo stands right now (the same sum as place() in shaders.js)
+  top(id) {
+    const p = this.photos[id], pg = this.pages[p.k], l = this.look, land = (t) => (t <= 0 ? 0 : 1 - Math.exp(-t * 5.2) * (Math.cos(t * 8.6) + .6 * Math.sin(t * 8.6)));
+    const x = pg[0] + p.dx * pg[2], z = pg[1] + p.dz * pg[2], near = clamp((z - NORTH) / 60), up = land(l.rise * 2.6 - near * 1.05 - p.own * .22), turn = pg[3] * 1.35 - p.turn;
+    const hop = turn > 0 && turn < .5 ? Math.sin(Math.min(turn / .5, 1) * 3.14159) * (1 - turn * 1.4) * .42 : 0, down = (1 + (.46 - 1) * land(Math.max(0, turn) * 2.4)) * this.duck[p.k];
+    let h = p.tall * down * (1 + hop); const i = KEYS.indexOf('photo'), key = id === 'store' ? this.keys[i][2] : 0;
+    const gx = clamp((x + this.half) / CELL, 0, CELLS - 2), gz = clamp((z + this.half) / CELL, 0, CELLS - 2), a = Math.floor(gx), b = Math.floor(gz), f = this.field, fx = gx - a, fz = gz - b, at = (i, j) => f[(j * CELLS + i) * 2];
+    const wave = (at(a, b) * (1 - fx) + at(a + 1, b) * fx) * (1 - fz) + (at(a, b + 1) * (1 - fx) + at(a + 1, b + 1) * fx) * fz;
+    h = Math.max(h + key, h * .18) + Math.max(wave, -h * .72); h *= up * l.tall; return (p.foot > .061 ? .06 + (p.foot - .06) * down * up * l.tall : p.foot) + h;
+  }
+  // three.js puts its own pictures where ours were: hang ours back
+  back3() { const { gl } = this; for (const t of [this.fieldTex, this.shadeTex, this.cleanTex]) if (t) { gl.activeTexture(gl.TEXTURE0 + t.unit); gl.bindTexture(t.target, t.t); } gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.pics.t); gl.enable(gl.DEPTH_TEST); gl.enable(gl.CULL_FACE); }
+
   // ---------------------------------------------------------------- where things are on screen
   setCamera() {
     const { at, yaw, pitch, far, fov, sx, sy } = this.cam, cy = Math.cos(yaw), sn = Math.sin(yaw), cp = Math.cos(pitch), sp = Math.sin(pitch);
     const z = [sn * cp, sp, cy * cp], up = [-sn * sp, cp, -cy * sp], x = [cy, 0, -sn];
     this.eye = [at[0] + z[0] * far, at[1] + z[1] * far, at[2] + z[2] * far]; this.right = x; this.up = up;
-    this.vp = m4.mul(m4.perspective(fov, this.canvas.width / this.canvas.height, .05, 160, sx, sy), m4.view(this.eye, x, up, z));
+    this.P = m4.perspective(fov, this.canvas.width / this.canvas.height, .05, 160, sx, sy); this.V = m4.view(this.eye, x, up, z); this.vp = m4.mul(this.P, this.V);
     this.back = m4.invert(this.vp);
   }
   // a place in the city, in px of the canvas; the third number is its distance
@@ -258,15 +281,15 @@ export class City {
   draw() {
     const { gl, p, look: l } = this, W = this.canvas.width, H = this.canvas.height;
     if (gl.isContextLost()) return;
-    this.setCamera();
-    const n = Math.hypot(...this.sun), sun = this.sun.map((v) => v / n), shadows = l.tall > .02 ? clamp(l.dawn * 4) * (sun[1] > .03 ? 1 : 0) : 0;
+    this.setCamera(); if (this.things?.ready) { this.things.place(); this.things.scene.updateMatrixWorld(); }
+    const n = Math.hypot(...this.sun), sun = this.sun.map((v) => v / n), from = this.beam || sun, bl = Math.hypot(...from), beam = from.map((v) => v / bl), shadows = l.tall > .02 ? clamp(l.dawn * 4) * (beam[1] > .03 ? 1 : 0) : 0;
     if (this.fresh) {
       gl.activeTexture(gl.TEXTURE1);
       gl.texSubImage2D(gl.TEXTURE_2D, 0, 0, 0, CELLS, CELLS, gl.RG, gl.FLOAT, this.field); this.fresh = false;
     }
     // the sun looks at the six pages from its own side
-    const lz = sun, lx0 = Math.hypot(lz[0], lz[2]) || 1, lx = [lz[2] / lx0, 0, -lz[0] / lx0], ly = [lz[1] * lx[2] - lz[2] * lx[1], lz[2] * lx[0] - lz[0] * lx[2], lz[0] * lx[1] - lz[1] * lx[0]];
-    const light = m4.mul(m4.ortho(10.5, 9.5, .1, 60), m4.view(sun.map((v) => v * 30), lx, ly, lz));
+    const lz = beam, lx0 = Math.hypot(lz[0], lz[2]) || 1, lx = [lz[2] / lx0, 0, -lz[0] / lx0], ly = [lz[1] * lx[2] - lz[2] * lx[1], lz[2] * lx[0] - lz[0] * lx[2], lz[0] * lx[1] - lz[1] * lx[0]];
+    const light = m4.mul(m4.ortho(10.5, 9.5, .1, 60), m4.view(beam.map((v) => v * 30), lx, ly, lz));
     const air = [l.dawn, l.day, l.haze, l.time], see = [l.night, l.windows, l.exact, shadows];
     const where = {
       uPage: { many: '4', list: new Float32Array([...this.pages.flat(), 0, 0, 1, 0]) }, uKey: { many: '4', list: new Float32Array(this.keys.flat()) },
@@ -283,21 +306,24 @@ export class City {
       gl.bindFramebuffer(gl.FRAMEBUFFER, this.shadeBuf); gl.viewport(0, 0, this.shadeSize, this.shadeSize); gl.clear(gl.DEPTH_BUFFER_BIT);
       gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(1.5, 3);
       p.shade.use().set({ ...where, uVP: light, uRise: rise(1) }); boxes();
+      if (this.things?.ready) { gl.disable(gl.CULL_FACE); this.things.shade(p.cast.use().set({ uVP: light })); gl.enable(gl.CULL_FACE); }
       gl.disable(gl.POLYGON_OFFSET_FILL); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
     gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT);
 
+    // the sun is round wherever it stands in the frame (a wide lens would stretch it near the edge)
+    const sp = this.project(sun.map((v, i) => this.eye[i] + v * 60)), disc = [sp[0] * this.ratio, H - sp[1] * this.ratio, .0470 * H / (2 * Math.tan((this.cam.fov * Math.PI) / 360)), sp[2] > 0 ? 1 : 0];
     const wet = [l.wet, l.page, 0, 0], one = [...this.ball.at, this.ball.on * this.ball.glow * .55];
     gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
-    p.sky.use().set({ uBack: this.back, uEye: this.eye, uSun: sun, uAir: air, uWet: wet, uGround: l.ground });
+    p.sky.use().set({ uBack: this.back, uEye: this.eye, uSun: sun, uAir: air, uGold: l.gold, uWet: wet, uGround: l.ground, uDisc: disc });
     gl.bindVertexArray(this.quad.vao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
 
-    const paint = { ...where, uVP: this.vp, uLight: light, uPics: this.pics, uShade: this.shadeTex, uEye: this.eye, uFar: l.clear, uSun: sun, uAir: air, uBall: one, uLook: see };
+    const paint = { ...where, uVP: this.vp, uLight: light, uPics: this.pics, uShade: this.shadeTex, uClean: this.cleanTex || this.fieldTex, uGone: this.things ? clamp(this.things.out.bottle * 9) : 0, uEye: this.eye, uFar: l.clear, uSun: sun, uBeam: [...beam, this.bright], uAir: air, uGold: l.gold, uBall: one, uLook: see };
     const cars = (mirror) => {
       if (l.cars < .01) return;
       gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); gl.disable(gl.CULL_FACE);
-      p.cars.use().set({ uVP: this.vp, uEye: this.eye, uCars: [l.time, mirror, l.cars * clamp(l.rise * 3 - 1.6), .0006 * (900 / Math.max(400, this.canvas.clientHeight))] });
+      p.cars.use().set({ uVP: this.vp, uEye: this.eye, uCars: [l.time, mirror, l.cars * clamp(l.rise * 3 - 1.6) * (1.5 - .5 * clamp(l.dawn)), .0006 * (900 / Math.max(400, this.canvas.clientHeight))] });
       gl.bindVertexArray(this.cars.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.cars.n);
       gl.enable(gl.CULL_FACE); gl.depthMask(true); gl.disable(gl.BLEND);
     };
@@ -307,7 +333,7 @@ export class City {
       cars(-1); this.drawBall(-1);
     }
     gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    p.ground.use().set({ uVP: this.vp, uLight: light, uShade: this.shadeTex, uEye: this.eye, uFar: l.clear, uSun: sun, uAir: air, uBall: one, uLook: see, uGround: l.ground, uWet: [wetNow ? l.wet : 0, l.page, 0, 0] });
+    p.ground.use().set({ uVP: this.vp, uLight: light, uShade: this.shadeTex, uEye: this.eye, uFar: l.clear, uSun: sun, uBeam: [...beam, this.bright], uAir: air, uGold: l.gold, uBall: one, uLook: see, uGround: l.ground, uWet: [wetNow ? l.wet : 0, l.page, 0, 0] });
     gl.disable(gl.CULL_FACE); gl.bindVertexArray(this.quad.vao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.CULL_FACE);
     gl.disable(gl.BLEND);
 
@@ -319,6 +345,7 @@ export class City {
       gl.disable(gl.CULL_FACE); gl.bindVertexArray(this.feet.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.feet.n);
       gl.enable(gl.CULL_FACE); gl.disable(gl.POLYGON_OFFSET_FILL); gl.depthMask(true); gl.disable(gl.BLEND);
     }
+    this.things?.draw();
     cars(1); this.drawBall(1);
     gl.bindVertexArray(null);
   }

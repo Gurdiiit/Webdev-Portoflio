@@ -27,7 +27,7 @@ function kind(b) {
 
 const browser = await chromium.launch();
 const blocks = {};
-await Promise.all(IDS.map(async (id) => {
+for (const id of IDS) { // one after the other: six pages at once lose their picture now and then
   const page = await browser.newPage({ viewport: { width: 640, height: 400 }, deviceScaleFactor: 2.5 });
   page.on('pageerror', (e) => console.error(id, e.message));
   await page.goto(`${base}/dev/plates.html?id=${id}`);
@@ -55,8 +55,8 @@ await Promise.all(IDS.map(async (id) => {
   await page.screenshot({ path: png });
   for (const [name, width, q] of [[id, 1600, 80], [`${id}-s`, 960, 74]])
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', png, '-vf', `scale=${width}:-1:flags=lanczos`, '-c:v', 'libwebp', '-quality', String(q), `${out}plates/${name}.webp`]);
-  rmSync(png, { force: true });
-}));
+  rmSync(png, { force: true }); await page.close();
+}
 await browser.close();
 writeFileSync(`${out}blocks.json`, `{\n${IDS.map((id) => `"${id}": [\n${blocks[id].map((r) => `  ${JSON.stringify(r)}`).join(',\n')}\n]`).join(',\n')}\n}\n`);
 for (const id of IDS) console.log(id, blocks[id].length);

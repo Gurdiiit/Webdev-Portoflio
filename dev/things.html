@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>The real products on their own</title>
+<style>html,body{margin:0;height:100%;background:#0b0d12;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}</style>
+<canvas id="c"></canvas>
+<script type="module">
+import { City, PAGES, KEYS } from '../src/v2/city/index.js';
+const phone = innerWidth < innerHeight, city = window.city = new City(document.getElementById('c'), { phone, size: phone ? '-s' : '' });
+city.look.rise = 1.2; const pics = import.meta.glob('../src/v2/city/plates/*.webp', { eager: true, query: '?url', import: 'default' });
+await city.load((id) => pics[`../src/v2/city/plates/${id}${phone ? '-s' : ''}.webp`]); await city.furnish();
+// shot({ cam, look, sun, ball, pages, keys, out }): one still picture
+window.shot = (s) => { const { cam, look, sun, beam, bright, ball, pages, keys, out, ...more } = s; if (beam !== undefined) city.beam = beam; if (bright) city.bright = bright; Object.assign(city.cam, cam); Object.assign(city.look, look); if (sun) city.sun = sun; Object.assign(city.ball, ball); if (pages) for (const [k, v] of Object.entries(pages)) Object.assign(city.pages[k], v); if (keys) for (const [k, v] of Object.entries(keys)) city.keys[KEYS.indexOf(k)] = v; Object.assign(city.things.out, out); Object.assign(city.things, more); city.draw(); return city.gl.getError(); };
+window.shot({}); window.ready = 1;
+</script>

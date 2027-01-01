@@ -16,7 +16,9 @@ export default {
   css: headerCss + homeCss + css`
 .page { padding-top: 116px; } .parcel { height: 700px; }
 .real { position: absolute; z-index: 20; inset: 0; width: 100%; height: 100%; border: 0; opacity: 0; transition: opacity .35s; } .real.is-on { opacity: 1; }
-video.real { object-fit: cover; object-position: 50% 0; }`,
+video.real { object-fit: cover; object-position: 50% 0; }
+/* it is a film of a phone: on a tablet it plays in a phone's shape, in front of the wide page */
+@container stage (min-width: 560px) { video.real { inset: 26px 7% 26px auto; width: auto; height: calc(100% - 52px); aspect-ratio: 376 / 680; border-radius: 30px; box-shadow: 0 0 0 7px #10231a, 0 26px 60px #10231a66; } .is-film :is(.word, .patch, .acts) { visibility: hidden; } }`,
   html: html`<div class="page">${parcel}</div>${header()}`,
   start(c) {
     const all = c.$('.all');
@@ -25,7 +27,7 @@ video.real { object-fit: cover; object-position: 50% 0; }`,
       const v = document.createElement('video');
       for (const name of ['muted', 'playsinline', 'loop', 'disablepictureinpicture', 'disableremoteplayback']) v.setAttribute(name, '');
       v.muted = true; v.className = 'real'; v.poster = still; v.setAttribute('aria-label', 'The parcel comes undone, thread by thread, and its herbs are drawn on the cloth inside');
-      all.append(v);
+      all.append(v); all.classList.add('is-film');
       c.after(60, () => v.classList.add('is-on')); // its first frame is a picture, so it can show at once
       // Safari plays a film only from an address that hands it over in pieces; the host sends it whole
       fetch(film, { signal: c.signal }).then((r) => r.blob()).then((b) => { const at = URL.createObjectURL(b); v.src = at; c.signal.addEventListener('abort', () => { v.removeAttribute('src'); v.load(); URL.revokeObjectURL(at); }); if (!c.calm) v.play().catch(() => {}); }).catch(() => {});

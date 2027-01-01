@@ -12,7 +12,7 @@ export default {
 .page { padding-top: 78px; }
 .fold { overflow: hidden; } .rows { padding: 2px 14px 12px; }
 .line { display: flex; align-items: center; justify-content: space-between; width: 100%; height: 46px; padding: 0 6px; border-top: 1px solid var(--rim); font-size: 15px; font-weight: 600; text-align: left; } .line i { color: var(--red); font-size: 24px; font-weight: 400; line-height: 1; transition: transform .4s var(--e); } .line[aria-expanded='true'] i { transform: rotate(135deg); }
-.chips { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 6px 2px 14px; } .chips .quiet { justify-content: space-between; height: 40px; padding: 0 12px; font-size: 12.5px; }
+.chips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 6px 0 14px; } .chips .quiet { justify-content: space-between; height: 40px; padding: 0 12px; font-size: 12.5px; }
 .m svg { transition: transform .35s var(--e); } .m[aria-expanded='true'] svg { transform: rotate(90deg); }`,
   html: html`<div class="page">${hero}${more}</div>${header({ panel: `<div class="fold all-of" inert><div class="rows">${LINES.map(line).join('')}</div></div>` })}`,
   start(c) {

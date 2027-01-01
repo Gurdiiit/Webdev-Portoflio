@@ -2,7 +2,7 @@
 import { again, css, html, roll, rupees } from '../../kit.js';
 import { ic, sw } from './_store.js';
 
-export const tray = html`<div class="tray" role="group" aria-label="In reach">${sw}<button class="tb tb-cart" aria-label="Cart" data-cart>${sw}${ic('bag', 19)}<span class="cart-txt" data-total>₹0</span><span class="cnt" data-count>0</span></button><button class="tb" aria-label="Saved" data-saved>${sw}${ic('heart')}<span class="cnt cnt-abs" data-hearts>0</span></button></div>`;
+export const tray = html`<div class="tray" role="group" aria-label="In reach">${sw}<button class="tb tb-cart" aria-label="Cart" data-cart>${sw}${ic('bag', 19)}<span class="cart-txt" data-total>₹0</span> <span class="cnt" data-count>0</span></button><button class="tb" aria-label="Saved" data-saved>${sw}${ic('heart')}<span class="cnt cnt-abs" data-hearts>0</span></button></div>`;
 export const trayCss = css`
 .tray { position: absolute; z-index: 20; } .cart-txt { min-width: 40px; text-align: left; font-variant-numeric: tabular-nums; } .tb .cnt { box-shadow: none; }
 @container stage (max-width: 749px) { .tray { right: 10px; bottom: 18px; } .tray .tb { width: 46px; height: 46px; } .tray .tb-cart { width: 46px; } }

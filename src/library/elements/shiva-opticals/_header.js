@@ -9,7 +9,7 @@ export const header = ({ after = '' } = {}) => html`<header class="island glass"
 <nav aria-label="Main">${NAV.map((n, i) => `<button aria-expanded="false" data-nav="${i}">${n}${ic.down(13)}</button>`).join('')}<a href="#">Contact lenses</a><a href="#">Brands</a><a href="#">Our story</a></nav>
 <div class="acts"><button aria-label="Search" data-note="Opens the search">${ic.search()}</button><button aria-label="Your account" data-note="Opens your account">${ic.person()}</button><button aria-label="Your tray" data-cart>${ic.bag()}<b class="badge" data-count>0</b></button></div>${after}</header>`;
 
-export const headerCss = css`
+export const wideCss = css`
 .strip { position: absolute; left: 0; right: 0; top: 0; height: 36px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; background: #1b4a49; font-size: 12.5px; font-weight: 500; }
 .sv:not(.is-day) .island { background: linear-gradient(115deg, #29494af8, #153133fa 40%, #1b3a3bf8); }
 .island { position: absolute; z-index: 10; left: 16px; right: 16px; top: 48px; height: 104px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; border-radius: 30px; transition: height .38s var(--e), border-radius .38s var(--e); }
@@ -26,4 +26,10 @@ export const headerCss = css`
   .island nav { display: none; } .m { display: grid; } .island .brand { width: 132px; height: 24px; } .is-compact .brand { width: 120px; height: 22px; } .logo { margin-right: auto; margin-left: 4px; }
   .acts button { width: 38px; height: 38px; } .acts button:nth-child(2) { display: none; }
 }
+`;
+// between a phone and a wide window the five links don't fit beside the name: the theme shows its
+// menu button there, and smaller links on a small laptop
+export const headerCss = wideCss + css`
+@container stage (min-width: 750px) and (max-width: 1090px) { .island { height: 84px; padding: 0 18px; border-radius: 24px; } .is-compact .island { height: 68px; } .island nav { display: none; } .m { display: grid; } .logo { margin: 0 auto 0 8px; } .island .brand { width: 200px; height: 34px; } .is-compact .brand { width: 182px; height: 31px; } }
+@container stage (min-width: 1091px) and (max-width: 1290px) { .island { padding: 0 20px; } .island nav { gap: 0; } .island nav > * { padding: 0 11px; font-size: 13.5px; } .island .brand { width: 200px; height: 34px; } }
 `;

@@ -2,14 +2,14 @@
 // another, 18 thousandths of a second apart.
 import { css, html } from '../../kit.js';
 import store, { ic } from './_store.js';
-import { header, headerCss, strip } from './_header.js';
+import { header, strip, wideCss } from './_header.js';
 import { hero, homeCss } from './_home.js';
 import { LISTS } from './_nav.js';
 
 const list = (title, rows) => `<div><h4 class="serif">${title}</h4>${rows.map((r) => `<a href="#"${/→$/.test(r) ? ' class="all-of"' : ''}>${r.replace(/ →$/, '')}${/→$/.test(r) ? ic.arrow(16) : ''}</a>`).join('')}</div>`;
 export default {
   store,
-  css: headerCss + homeCss + css`
+  css: wideCss + homeCss + css`
 .page { padding-top: 184px; }
 .sheet { position: absolute; z-index: 9; left: 16px; right: 16px; top: 158px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; padding: 26px 30px 28px; border-radius: 24px; background: #12292bfc; animation: sheet .28s var(--e) both; }
 .sheet.is-out { animation: sheet-out .16s ease-in both; }

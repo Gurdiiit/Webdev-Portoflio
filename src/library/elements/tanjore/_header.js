@@ -15,6 +15,8 @@ export const headerCss = css`
 .end { display: flex; align-items: center; gap: 24px; margin-left: auto; } .small { height: calc(38px - 6px * var(--p)); padding: 0 16px 0 22px; font-size: 12.5px; }
 .more { display: flex; align-items: center; gap: 9px; height: calc(42px - 6px * var(--p)); padding: 0 17px; border-radius: 26px; box-shadow: inset 0 0 0 1px #fafbf98c; font-size: 13.5px; font-weight: 500; transition: background-color .25s; } .more:is(:hover, .is-over, [aria-expanded='true']) { background: #ffffff1f; } .more svg { transition: transform .4s var(--e); } .more[aria-expanded='true'] svg { transform: rotate(180deg); }
 .short { display: none; }
+@container stage (min-width: 750px) and (max-width: 959px) { .bar { padding: 0 18px; } .mark { gap: 9px; } .k { width: calc(42px - 8px * var(--p)); } .w { width: calc(124px - 14px * var(--p)); } .bar nav { gap: 19px; margin-left: 24px; font-size: 14px; } .end { gap: 14px; } .small { padding: 0 15px 0 20px; } .more { padding: 0 14px; font-size: 13px; } }
+@container stage (min-width: 750px) and (max-width: 860px) { .end { gap: 12px; } .end .go { display: none; } .small { padding: 0 17px 0 19px; } }
 @container stage (max-width: 749px) {
   .slab { left: 10px; right: 10px; top: 8px; } .bar { height: calc(76px - 20px * var(--p)); padding: 0 12px; border-radius: 22px; } .bar nav, .long, .more svg { display: none; } .short { display: inline; } .end { gap: 8px; } .mark { gap: 6px; } .k { width: calc(26px - 3px * var(--p)); } .w { width: calc(78px - 8px * var(--p)); } .small { height: 34px; padding: 0 12px 0 13px; font-size: 11px; } .small .go { display: none; } .more { height: 36px; padding: 0 11px; font-size: 13px; }
 }

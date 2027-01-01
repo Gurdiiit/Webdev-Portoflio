@@ -19,7 +19,7 @@ export const homeCss = css`
 .copy h4 { margin: 22px 0 22px; font-size: min(74px, 5.2cqw); white-space: nowrap; } .copy h4 em { letter-spacing: -.04em; }
 .say { max-width: 25em; margin-bottom: 26px; font-size: 16px; }
 .art { position: absolute; right: 5%; top: 30px; width: 45%; height: 470px; }
-.arch { position: absolute; inset: 0; border-radius: 46% 45% 6px 6px / 52% 50% 6px 6px; overflow: hidden; background: var(--dark); } .arch img { position: absolute; left: 50%; top: -3%; height: 106%; width: auto; max-width: none; translate: -50% 0; }
+.arch { position: absolute; inset: 0; border-radius: 46% 45% 6px 6px / 52% 50% 6px 6px; overflow: hidden; background: var(--dark); } .arch img { position: absolute; left: 50%; top: -3%; height: 106%; width: auto; min-width: 106%; max-width: none; object-fit: cover; translate: -50% 0; }
 .note { position: absolute; right: -22px; top: 26px; width: 138px; height: 138px; padding: 17px 10px; text-align: center; background: var(--blue); border: 1px solid #28728744; box-shadow: 6px 8px 0 #34251f20; color: #1f3b44; rotate: 9deg; } .note p { font-size: 10.5px; font-weight: 600; letter-spacing: .1em; line-height: 1.35; text-transform: uppercase; } .note em { display: block; margin: 7px 0 6px; font-size: 32px; } .note svg { margin: 0 auto; }
 .pola { position: absolute; left: -46px; bottom: -18px; width: 136px; padding: 9px 9px 12px; background: var(--cream); box-shadow: 0 10px 22px #34251f45; rotate: -10deg; } .pola img { width: 100%; height: 112px; object-fit: cover; } .pola figcaption { margin-top: 9px; font-size: 8.5px; font-weight: 600; letter-spacing: .09em; line-height: 1.35; text-align: center; text-transform: uppercase; }
 @container stage (max-width: 749px) {

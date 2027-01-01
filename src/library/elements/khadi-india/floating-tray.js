@@ -10,6 +10,7 @@ export default {
   store,
   css: headerCss + homeCss + cardCss + trayCss + css`
 .page { padding: 90px 0 60px; } .shelf { display: flex; justify-content: center; gap: 18px; padding: 0 28px; } .shelf .pc { width: 270px; } .best { max-width: 1100px; margin: 0 auto; }
+@container stage (min-width: 750px) and (max-width: 940px) { .shelf { gap: 12px; padding: 0 20px; } .shelf .pc { width: calc((100% - 24px) / 3); min-width: 0; } .shelf .pc .btn-haldi { min-width: 0; padding: 0 12px; } .pc-price > span { display: none; } }
 @container stage (max-width: 749px) { .page { padding-top: 80px; } .shelf { flex-wrap: wrap; gap: 10px; padding: 0 12px; } .shelf .pc { width: calc(50% - 5px); } }`,
   html: html`<div class="page"><div class="shelf">${PACKS.map(card).join('')}</div>${best}</div>${header()}${tray}`,
   start(c) {

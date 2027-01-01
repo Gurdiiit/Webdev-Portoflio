@@ -33,7 +33,11 @@ export const wall = (c) => {
     for (let cols = 1; cols <= n; cols++) {
       const rows = Math.ceil(n / cols), gap = w / cols > 110 ? 14 : 6, gy = foot ? 12 : gap;
       const s = Math.min((w - gap * (cols - 1)) / cols, (((h - gy * (rows - 1)) / rows - foot) * W) / H, 300) / W;
-      if (s > b.s) b = { s, cols, gy, gap: n > cols ? Math.max(gap, Math.min(13, (w - s * W * cols) / (cols - 1 || 1))) : gap };
+      const free = (w - s * W * cols) / (cols - 1 || 1);
+      // a few pixels over go between the columns, so the wall ends where the line above it ends;
+      // where the height sets the size, one more column may fill that line
+      const flush = n > cols && free <= 24;
+      if (s > b.s + 1e-6 || (flush && !b.flush && n > b.cols && s > b.s - 1e-6)) b = { s, cols, gy, flush, gap: n > cols ? Math.max(gap, flush ? free : 13) : gap };
     }
     return b;
   };

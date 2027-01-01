@@ -57,6 +57,7 @@ export const homeCss = css`
 .win h4 { margin-top: 18px; font-size: 19px; line-height: 1.18; }
 .cost { display: flex; align-items: baseline; gap: 10px; margin-top: 8px; } .cost b { font-size: 18px; font-weight: 800; } .cost span { color: #f0c156; font-size: 12px; }
 .herbs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; } .herbs span { height: 28px; padding: 0 11px; border-radius: 9px; background: #fbf3df14; box-shadow: inset 0 0 0 1px #f0c1568c; font-size: 12.5px; font-weight: 600; line-height: 28px; }
+@container stage (min-width: 750px) and (max-width: 860px) { .word { top: 160px; font-size: 150px; } .patch { left: auto; right: 20px; padding: 0 20px; font-size: 16px; } }
 @container stage (max-width: 749px) {
   .parcel { height: 470px; }
   .band { left: 23%; width: 34px; } .band::before { width: 28px; } .band::after { left: calc(100% + 28px); }

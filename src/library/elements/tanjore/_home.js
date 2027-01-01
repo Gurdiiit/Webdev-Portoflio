@@ -24,6 +24,8 @@ export const homeCss = css`
 .food { padding: 34px 9% 0; border-top: 1px solid var(--line); } .food h4, .again h4 { font-size: 46px; } .food p { margin: 12px 0 24px; max-width: 34em; }
 .three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; } .three img { width: 100%; aspect-ratio: 1.55; object-fit: cover; border-radius: 40px 60px 14px 14px; }
 .again { display: grid; grid-template-columns: 1.1fr 1fr; gap: 50px; align-items: center; padding: 56px 9% 130px; } .again > img { width: 100%; border-radius: 34px 90px 34px 34px; } .again p { margin: 14px 0 26px; color: var(--muted); max-width: 24em; font-size: 16px; }
+@container stage (min-width: 750px) and (max-width: 1080px) { .copy { left: 5%; width: 43%; } .plate { right: calc(5% + 18px); width: 42%; } .table { right: calc(5% - 8px); } .row { gap: 14px; padding-left: 6px; } .big { height: 48px; padding: 0 17px 0 25px; font-size: 13.5px; gap: 9px; } .row .clay { padding: 0 15px 0 18px; font-size: 13.5px; } .food, .again { padding-inline: 5%; } }
+@container stage (min-width: 750px) and (max-width: 860px) { .row .go { display: none; } .row .big { padding: 0 22px 0 26px; } .row .clay { padding: 0 18px; } }
 @container stage (max-width: 749px) {
   .hero { height: auto; padding: 14px 18px 30px; }
   .copy { position: static; width: auto; } .copy h4 { font-size: 35px; white-space: normal; } .copy > p { margin: 14px 0 20px; font-size: 15px; } .row { flex-wrap: wrap; gap: 14px 12px; padding-left: 6px; } .big { height: 46px; padding: 0 16px 0 24px; font-size: 13.5px; } .copy small { margin-top: 20px; font-size: 12px; }

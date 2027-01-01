@@ -1,7 +1,7 @@
 // The bar opens downwards into one sheet of glass: tools by family, or by brand.
 import { css, html } from '../../kit.js';
 import store from './_store.js';
-import { header, headerCss } from './_header.js';
+import { header, wideCss } from './_header.js';
 import { FAMILIES, hero, homeCss } from './_home.js';
 
 const chips = (list) => list.map((t) => `<a class="quiet" href="#">${t}<i>↗</i></a>`).join('');
@@ -12,7 +12,7 @@ const PANEL = [
 ];
 export default {
   store,
-  css: headerCss + homeCss + css`
+  css: wideCss + homeCss + css`
 .page { padding-top: 104px; }
 .fold { position: relative; height: 0; overflow: hidden; } .fold > div { display: grid; grid-template-columns: 1.05fr 1.5fr .8fr; gap: 40px; padding: 24px 24px 30px; } .fold.is-open { overflow: visible; }
 .say h4 { margin: 10px 0 8px; font-size: 38px; } .say p:not(.eye) { max-width: 22em; color: var(--soft); } .under { display: inline-block; margin-top: 18px; padding-bottom: 5px; border-bottom: 1.5px solid var(--red); font-weight: 650; }

@@ -36,9 +36,10 @@ export const homeCss = css`
 .shot figcaption { position: absolute; left: 16px; right: 16px; bottom: 16px; display: flex; justify-content: space-between; align-items: center; height: 56px; padding: 0 20px; border-radius: 20px; font-size: 13px; } .shot b { display: flex; align-items: center; gap: 10px; font-weight: 500; }
 .mood { padding: 40px 28px 0; border-top: 1px solid var(--line); } .mood h4 { font-size: 44px; text-align: center; }
 .shapes { display: grid; grid-template-columns: repeat(6, 1fr); gap: 12px; margin-top: 26px; }
-.shp { display: grid; justify-items: center; min-width: 0; gap: 14px; padding: 24px 14px 16px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); } .shp span { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.shp { display: grid; justify-items: center; min-width: 0; gap: 14px; padding: 24px 14px 16px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); } .shp > svg { max-width: 100%; height: auto; } .shp span { display: flex; align-items: center; gap: 8px; font-weight: 500; }
 .shelf { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; padding: 34px 28px 120px; }
 .fr { display: grid; gap: 2px; padding-bottom: 16px; border: 1px solid var(--line); border-radius: 24px; background: var(--surface); overflow: hidden; } .fr img { width: 100%; aspect-ratio: 1.35; object-fit: contain; background: #fff; margin-bottom: 12px; } .fr > :not(img) { padding: 0 16px; } .fr b { font-size: 17px; font-weight: 600; } .fr span { color: var(--muted); font-size: 13px; } .fr strong { margin-top: 5px; font-size: 16px; font-weight: 600; }
+@container stage (min-width: 750px) and (max-width: 900px) { .copy { left: 30px; width: calc(44% - 46px); } .copy h4 { font-size: 7.4cqw; } .copy > p { font-size: 15px; } .near { width: auto; } }
 @container stage (max-width: 749px) {
   .hero { height: auto; padding: 8px 16px 26px; }
   .copy { position: static; width: auto; } .copy h4 { font-size: 46px; max-width: 5em; } .copy > p { margin: 12px 0 18px; font-size: 15px; } .find { margin: 16px 0 18px; } .near { width: auto; }

@@ -149,10 +149,12 @@
     .lb-job--band .lb-piece:first-child { grid-column: 1 / -1; }
   }
   @media (max-width: 999px) {
-    .lb-job--pan .lb-stage { height: calc(var(--hc) * 0.62); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
+    .lb-job--pan .lb-stage { --s: 0.62; height: calc(var(--hc) * var(--s)); overflow: auto hidden; overscroll-behavior-x: contain; scrollbar-width: none; }
     .lb-job--pan .lb-stage::-webkit-scrollbar { display: none; }
-    .lb-job--pan .lb-host { right: auto; bottom: auto; width: 960px; height: var(--hc); transform: scale(0.62); transform-origin: 0 0; }
+    .lb-job--pan .lb-host { right: auto; bottom: auto; width: max(960px, calc(100% / var(--s))); height: var(--hc); transform: scale(var(--s)); transform-origin: 0 0; }
   }
+  @media (min-width: 700px) and (max-width: 999px) { .lb-job--pan .lb-stage { --s: 0.7; } }
+  @media (min-width: 800px) and (max-width: 999px) { .lb-job--pan .lb-stage { --s: 0.8; } }
   @media (min-width: 1000px) {
     .lb { --edge: 24px; --head: 76px; --gap: 12px; }
     .lb-intro { display: grid; grid-template-columns: minmax(0, 1fr) minmax(420px, 40%); align-items: end; gap: 40px; padding: 44px 2px 34px; }

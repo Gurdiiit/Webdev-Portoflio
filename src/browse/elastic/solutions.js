@@ -18,7 +18,7 @@ import './solutions.css';
 
 const page = $('#page');
 page.innerHTML = `
-  <section class="top"><h1>${T.title}</h1><p>${T.line}</p></section>
+  <section class="intro"><h1>${T.title}</h1><p>${T.line}</p></section>
   <section class="wrap"><div class="stage"></div></section>
   <p class="first">${T.first}</p>
   <section class="after"><p>${T.other.title} ${T.other.text}</p><a class="gel" href="${talkTo({ need: 'other' })}">${T.other.link}</a></section>`;

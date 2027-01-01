@@ -6,15 +6,18 @@
   --lime: #d2ff3a; --lime-ink: #11140a; --talk-z: 40;
   --sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif; --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
   --t-head: clamp(44px, 5.6vw, 88px); --t-say: clamp(32px, 3.9vw, 64px); --t-title: clamp(24px, 2.2vw, 34px); --t-item: clamp(20px, 1.7vw, 26px);
-  --e: 20px; --g: 12px; --nav: 58px;
+  --g: 12px;
 }
-@media (min-width: 900px) { :root { --e: 24px; --g: 24px; --nav: 76px; } }
+/* --nav: the height of the header, which is fixed and lies over the page. --e: the edge of the page. Both as on the home page of each version. */
+[data-look='shutters'] { --nav: 60px; --e: clamp(18px, 3.2vw, 48px); } [data-look='dots'] { --nav: 58px; --e: clamp(18px, 3.4vw, 52px); } [data-look='elastic'] { --nav: 58px; --e: clamp(14px, 4.1vw, 18px); }
+@media (min-width: 861px) { [data-look='shutters'] { --nav: 76px; } [data-look='dots'] { --nav: 72px; } [data-look='elastic'] { --nav: 72px; --e: clamp(18px, 3.3vw, 52px); } }
+@media (min-width: 900px) { [data-look] { --g: var(--e); } }
 /* the next page takes over in one frame, and not before it has drawn that: see carry.js */
 @view-transition { navigation: auto; }
 ::view-transition-group(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; } ::view-transition-old(root) { display: none; }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--ground); }
-body { margin: 0; position: relative; color: var(--ink); font: 400 17px/1.45 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
+body { margin: 0; padding-top: var(--nav); position: relative; color: var(--ink); font: 400 17px/1.45 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
 h1, h2, h3, p, ul, ol { margin: 0; padding: 0; list-style: none; }
 h1, h2, h3 { font-weight: 500; letter-spacing: -.035em; line-height: 1; text-wrap: balance; }
 p { text-wrap: pretty; }
@@ -26,16 +29,20 @@ img, video { display: block; }
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-.bar { position: relative; z-index: 10; display: flex; align-items: center; justify-content: space-between; height: var(--nav); padding: 0 var(--e); font-size: 15px; font-weight: 520; letter-spacing: -.01em; }
+/* stand-ins for the header and the footer of each version; the pages find them as body > header and body > footer */
+.bar { position: fixed; z-index: 31; top: 0; left: 0; right: 0; display: flex; align-items: center; justify-content: space-between; height: var(--nav); padding: 0 var(--e); font-size: 15px; font-weight: 520; letter-spacing: -.01em; }
+.bar { transition: transform .4s cubic-bezier(.2, .8, .2, 1); }  .bar::before { content: ''; position: absolute; z-index: -1; inset: 0 0 auto; height: 180%; pointer-events: none; opacity: 0; transition: opacity .3s; background: linear-gradient(var(--ground) 50%, transparent); } .bar.is-solid::before { opacity: 1; }
+/* out of the window with all of it, the shade under it too (that is twice as high), and it stays there while an opened word or shutter needs the room (is-full) */
+:root[data-look] body > header.is-away:not(.has-menu, .has-sheet, :focus-within), :is(.is-full, .is-bare)[data-look] body > header:not(.has-menu, .has-sheet, :focus-within) { transform: translateY(-200%); }
 .bar nav { display: flex; gap: 4px; margin-right: -10px; }
 .bar nav a { padding: 12px 10px; color: var(--soft); transition: color .2s; } .bar nav a[aria-current], .bar nav a:hover { color: var(--ink); }
 @media (min-width: 900px) { .bar { font-size: 16px; } .bar nav { gap: 14px; } }
 
 .toss { position: fixed; left: -9px; top: -9px; z-index: 41; width: 18px; height: 18px; border-radius: 99px; background: var(--lime); pointer-events: none; }
 
-.foot { position: relative; padding: 40px var(--e) calc(100px + env(safe-area-inset-bottom)); font-size: 14px; color: var(--soft); display: grid; gap: 22px; border-top: 1px solid var(--line); }
-.foot p { max-width: 44ch; } .foot nav { display: flex; flex-wrap: wrap; gap: 4px 20px; } .foot nav a { padding: 8px 0; color: var(--ink); }
-@media (min-width: 900px) { .foot { padding-bottom: 34px; padding-right: 310px; } } @media (min-width: 1200px) { .foot { grid-template-columns: 1fr auto; } } /* on the right: room for the widest lime button */
+.tail { position: relative; padding: 40px var(--e) calc(100px + env(safe-area-inset-bottom)); font-size: 14px; color: var(--soft); display: grid; gap: 22px; border-top: 1px solid var(--line); }
+.tail p { max-width: 44ch; } .tail nav { display: flex; flex-wrap: wrap; gap: 4px 20px; } .tail nav a { padding: 8px 0; color: var(--ink); }
+@media (min-width: 900px) { .tail { padding-bottom: 34px; padding-right: 310px; } } @media (min-width: 1200px) { .tail { grid-template-columns: 1fr auto; } } /* on the right: room for the widest lime button */
 .first { padding: 26px var(--e) 6px; max-width: 760px; font-size: 18px; line-height: 1.42; color: var(--ink); text-wrap: balance; } @media (min-width: 900px) { .first { padding-top: 54px; font-size: 24px; line-height: 1.34; letter-spacing: -.015em; } }
 .soon { position: fixed; z-index: 60; left: 50%; bottom: calc(86px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100vw - 32px); padding: 12px 18px; border-radius: 12px; background: #eef0f6; color: #14161d; font-size: 15px; line-height: 1.35; box-shadow: 0 12px 34px rgba(0, 0, 0, .4); opacity: 0; translate: -50% 14px; pointer-events: none; transition: opacity .14s, translate .16s ease-in; } .soon.is-on { opacity: 1; translate: -50% 0; transition: opacity .14s, translate .42s cubic-bezier(.2, 1.5, .4, 1); }
 @media (max-width: 480px) { .bar { font-size: 14px; } .bar nav { gap: 0; } .bar nav a { padding: 12px 7px; } }

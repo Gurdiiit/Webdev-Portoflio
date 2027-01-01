@@ -100,8 +100,11 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
       o.link.style.top = `${y - gap / 2}px`; o.link.style.height = `${wordH + gap}px`; o.link.style.width = r === focus && !phone && !over && o.win ? `${W - o.winW - 32}px` : '100%';
       y += h + gap;
     });
-    place.late = undefined;
+    place.late = undefined; clear();
   }
+  /** The header lies over the page and comes back when somebody scrolls up. It stays away as long as it would cover the word that has the room. */
+  const bar = document.querySelector('body > header'), root = document.documentElement.classList;
+  function clear() { let y = G.top; for (let i = 0; i < focus; i++) y += G.h[i] + gap; root.toggle('is-full', focus >= 0 && !!bar && y < bar.offsetHeight * 1.2); }
 
   // ---------- drawing ----------
   const at = (o, u) => { const v = clamp(u) * (C - 1), i = Math.min(C - 2, v | 0); return lerp(o.cols[i].x, o.cols[i + 1].x, v - i); };
@@ -241,6 +244,6 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
         if (r >= N || !talk.moving) stop();
       });
     },
-    remove() { off(); removeEventListener('scroll', scrolled); removeEventListener('resize', moved); still(); for (const e of TOUCHED) removeEventListener(e, still); clearTimeout(idle); W = 0; },
+    remove() { off(); removeEventListener('scroll', scrolled); removeEventListener('resize', moved); still(); for (const e of TOUCHED) removeEventListener(e, still); clearTimeout(idle); root.remove('is-full'); W = 0; },
   };
 }

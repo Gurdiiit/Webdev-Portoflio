@@ -15,6 +15,10 @@ export const handed = (() => {
   return s && s.look === look && s.to === location.href && how !== 'reload' && how !== 'back_forward' && Date.now() - s.at < 9000 ? s : null;
 })();
 
+// The header is the same on both pages and simply stays. If it was out of sight on the page before, it is at first here too, and slides in.
+const inSight = () => { const h = document.querySelector('body > header'); return !h || h.getBoundingClientRect().bottom > 0; };
+if (handed?.bare) { document.documentElement.classList.add('is-bare'); after(0.3, () => document.documentElement.classList.remove('is-bare')); }
+
 let gone = null;
 /**
  * Close this page and go to href. close(go) closes it and calls go(what) when it is closed:
@@ -26,7 +30,7 @@ export function leave(href, close, open = () => {}) {
   const to = new URL(href, location.href).href, mine = gone = { open };
   warm(to);
   close((what = {}) => {
-    try { sessionStorage.setItem(KEY, JSON.stringify({ ...what, look, to, at: Date.now() })); } catch { /* then it opens the usual way */ }
+    try { sessionStorage.setItem(KEY, JSON.stringify({ ...what, look, to, at: Date.now(), bare: !inSight() })); } catch { /* then it opens the usual way */ }
     location.href = to;
     after(8, () => { if (gone === mine) back(); });
   });

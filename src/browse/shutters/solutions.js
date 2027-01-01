@@ -31,7 +31,7 @@ const unit = (s) => `
         </div></div><div class="front__dim"></div></div>
   </article>`;
 page.innerHTML = `
-  <section class="top"><h1>${T.title}</h1><p>${T.line}</p></section>
+  <section class="intro"><h1>${T.title}</h1><p>${T.line}</p></section>
   <div class="town">${T.groups.map((g) => `
     <section class="block" aria-label="${esc(g.name)}"><header class="block__sign"><div class="lot" aria-hidden="true"></div><h2>${esc(g.name)}</h2><p>${esc(g.line)}</p></header>${SOLUTIONS.filter((s) => s.group === g.id).map(unit).join('')}</section>`).join('')}
   </div>
@@ -41,7 +41,7 @@ page.innerHTML = `
 const { talk } = shell('solutions');
 const dawn = sky({ low: 0.24 });
 onLinks(ours, (it, e) => (it.id ? enter(it.id, it.href, { talk, dawn }) : away(it.href, { at: [e.clientX, e.clientY], talk, dawn })));
-if (handed) { dawn.from(handed.sky); if (handed.lime) talk.enter(handed.lime); rise([$('.bar'), $('.top'), ...$$('.block__sign, .unit')], handed.spot); }
+if (handed) { dawn.from(handed.sky); if (handed.lime) talk.enter(handed.lime); rise([$('.intro'), ...$$('.block__sign, .unit')], handed.spot); }
 $$('.key').forEach(block);
 
 // ---------- nine shutters ----------
@@ -98,9 +98,12 @@ const fit = (u, big) => u.sh.fit({ hold: big ? sign() : 1 });
 const sign = () => (isPhone() ? 88 : 52);
 
 // ---------- one of them grows, the rest make room ----------
-const others = () => [$('.bar'), $('.top'), ...$$('.block__sign'), ...units.map((u) => u.el), $('.first'), $('.after'), $('.foot')];
+const others = () => [$('.intro'), ...$$('.block__sign'), ...units.map((u) => u.el), $('.first'), $('.after'), $('body > footer')];
 const box = (e) => { const r = e.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
 let list = [], grow = null, shrink = null;
+// the header stays away from an opened shutter that needs the whole window, until somebody scrolls on
+const bar = $('body > header'), alone = (y) => { alone.y = y; document.documentElement.classList.toggle('is-full', y >= 0); };
+addEventListener('scroll', () => { if (alone.y >= 0 && Math.abs(scrollY - alone.y) > 90) alone(-1); }, { passive: true });
 const d = drawing(() => {
   const v = go.x, t = 1 - v;
   for (const m of list) m.e.style.transform = t === 0 ? '' : `translate3d(${(m.x * t).toFixed(2)}px,${(m.y * t).toFixed(2)}px,0)`;
@@ -120,10 +123,11 @@ function move(was, now) {
   all.forEach((e) => { e.style.transform = ''; });
   // walk up to it: the page jumps there at once, and the springs carry everything along
   if (now >= 0) {
-    // in a low window it goes up as far as it takes to keep the corner free for the lime button
-    const u = units[now], b = box(isPhone() ? u.el : u.box), room = innerHeight - b.h, c = talk.corner, to = scrollY + b.y - (isPhone() ? 10 : Math.max(10, Math.min(room / 2, room - (c ? c.foot + c.h + 12 : 0))));
-    scrollTo({ top: to, behavior: 'instant' });
-  } else if (z) scrollTo({ top: y0, behavior: 'instant' });
+    // in a low window it goes up as far as it takes to keep the corner free for the lime button; where that leaves no room for the header, the header goes
+    const u = units[now], b = box(isPhone() ? u.el : u.box), room = innerHeight - b.h, c = talk.corner, last = room - (c ? c.foot + c.h + 12 : 0), under = bar.offsetHeight + 10;
+    const at = isPhone() ? 10 : Math.max(10, Math.min(room / 2, last)), full = isPhone() || under > last, to = scrollY + b.y - (full ? at : Math.max(at, under));
+    scrollTo({ top: to, behavior: 'instant' }); alone(full ? to : -1);
+  } else { alone(-1); if (z) scrollTo({ top: y0, behavior: 'instant' }); }
   const B = all.map(box), near = (r) => r.y < innerHeight + 200 && r.y + r.h > -200;
   list = all.map((e, i) => ({ e, x: A[i].x - B[i].x, y: A[i].y - B[i].y, on: near(A[i]) || near(B[i]) })).filter((m) => m.on && m.e !== units[now]?.el && m.e !== units[was]?.el);
   grow = shrink = null;

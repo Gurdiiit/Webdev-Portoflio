@@ -17,7 +17,7 @@ import './shutters.css';
 const page = $('#page');
 const feats = (w) => [{ name: T.site, gain: '' }, ...w.built];
 page.innerHTML = `
-  <section class="top"><h1>${T.title}</h1><p>${T.line}</p></section>
+  <section class="intro"><h1>${T.title}</h1><p>${T.line}</p></section>
   <nav class="street" aria-label="Projects">${WORK.map((w) => `
     <a class="stall" href="#${w.id}" style="--tint:${w.tint}" aria-label="${esc(w.trade)}: ${esc(w.client)}">
       <span class="front"><span class="front__in" style="--at:${w.at}"><img src="${w.tall}" alt="" width="390" height="844" decoding="async"></span><span class="front__dim"></span></span>
@@ -123,7 +123,7 @@ if (handed) {
   dawn.from(handed.sky);
   if (handed.id) stepOut(shops[WORK.findIndex((w) => w.id === handed.id)]);
 }
-if (handed && !handed.id) { if (handed.lime) talk.enter(handed.lime); rise([$('.bar'), $('.top'), ...$$('.stall')], handed.spot); }
+if (handed && !handed.id) { if (handed.lime) talk.enter(handed.lime); rise([$('.intro'), ...$$('.stall')], handed.spot); }
 function stepOut({ el, s }) {
   const f = $('.front', el), root = document.documentElement.classList; fitShops();
   history.replaceState(history.state, '', location.pathname + location.search); // or the browser goes to the shop its own way, later

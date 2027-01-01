@@ -1,8 +1,8 @@
 /* A project as a shop: the street with its shutter up, the step inside, and the pieces in there. */
 @font-face { font-family: 'DL Wide'; src: url('../../assets/fonts/dl-wide.woff2') format('woff2-variations'); font-weight: 200 900; font-display: swap; }
 @font-face { font-family: 'DL Text'; src: url('../../assets/fonts/dl-text.woff2') format('woff2-variations'); font-weight: 200 900; font-display: swap; }
-:root { --body: var(--sans); --wall: color-mix(in oklab, var(--deep, #14161d) 44%, #0b0d12); --lime-ink: #11140a; --talk-side: 16px; --talk-z: 40; }
-@media (min-width: 900px) { :root { --talk-side: 24px; --talk-foot: 24px; } }
+:root { --body: var(--sans); --wall: color-mix(in oklab, var(--deep, #14161d) 44%, #0b0d12); --lime-ink: #11140a; --talk-side: var(--e); --talk-z: 40; }
+@media (min-width: 900px) { :root { --talk-foot: 24px; } }
 
 /* ---------- the street, and the step inside ---------- */
 .step { position: relative; height: calc(100svh + 82svh); margin-top: calc(-1 * var(--nav)); }

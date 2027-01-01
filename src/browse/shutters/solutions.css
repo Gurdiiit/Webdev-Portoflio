@@ -44,3 +44,5 @@
   .unit__result { font-size: 21px; line-height: 25px; } .unit__proof { font-size: 16px; line-height: 24px; margin-bottom: 18px; } .unit .keys .key { flex: none; }
   .after { padding-top: 60px; }
 }
+/* the lime button lies on the corner of the last one: what is painted there stays clear of it */
+@media (min-width: 1200px) { .block:last-of-type .unit:last-child:not(.is-open) .pain { right: auto; max-width: calc(95.3cqw - 138px); } }

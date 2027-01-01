@@ -108,6 +108,25 @@ export const ELEMENTS = [
     in: ['tanjore'],
   },
   {
+    id: 'story-slides', group: 'first-look', name: 'Story slides', lay: 'wide', tall: [800, 690],
+    does: 'Four reasons to buy take turns at the top of the shop, each with its product and price.',
+    also: 'slider, slideshow, carousel, hero, banner, campaign, autoplay, arch, story',
+    more: [
+      'The clock stops while somebody reads: with the mouse over it, the keyboard in it, or on pause.',
+      'The thread under each name is the clock. It is sewn for as long as the slide stays.',
+    ],
+    added: '2027-01-01',
+    in: ['khadi-india'],
+  },
+  {
+    id: 'poster-wall', group: 'first-look', name: 'Moving wall of pictures', lay: 'wide', tall: [700, 600],
+    does: 'Shows a whole range at once, and every picture opens its product.',
+    also: 'gallery, marquee, grid, posters, banners, columns, scrolling, campaign',
+    more: ['Three columns pass each other, stop for the pointer and hurry a little when the page is scrolled.'],
+    added: '2027-01-01',
+    in: ['khadi-india'],
+  },
+  {
     id: 'garland', group: 'first-look', name: 'Products on a thread', lay: 'wide', tall: [560, 600],
     does: 'Best sellers hang on a thread, and a push sets them swinging.',
     also: 'hero, carousel, swing, physics',
@@ -293,6 +312,14 @@ export const ELEMENTS = [
     does: 'Every herb by name, next to a drawing of it, for customers who read the label first.',
     also: 'ingredients, herbs, composition',
     more: ['Each drawing is split where the pen lifts, and the lines draw one after another.'],
+    in: ['khadi-india'],
+  },
+  {
+    id: 'how-to', group: 'product', name: 'How to use it', lay: 'wide', tall: [760, 660],
+    does: 'Answers “how do I use this?” in three steps, with the product one press away.',
+    also: 'steps, guide, instructions, routine, tutorial, tabs, timeline',
+    more: ['The steps are text, so they can be read out, searched and changed in the shop’s own editor.'],
+    added: '2027-01-01',
     in: ['khadi-india'],
   },
 

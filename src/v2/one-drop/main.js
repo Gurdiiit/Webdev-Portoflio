@@ -15,7 +15,7 @@ const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => 
 const FILM = new URLSearchParams(location.search).has('film'), root = document.documentElement;
 const phone = matchMedia('(max-width: 860px)').matches, touch = matchMedia('(pointer: coarse)').matches, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const air = $('[data-air]'), stage = $('.stage'), space = $('[data-space]'), gelCanvas = $('[data-gel]'), pickStage = $('[data-pick-stage]'), small = $('.open__small');
-const { talk, logo: mark } = head({ solid: () => innerHeight * .5 });
+const { talk, logo: mark } = head({ solid: () => 12 }); // the big question goes away under the header, not through its words
 const capitals = OPENING.drop.title.map((t) => t.toUpperCase()), lines = phone ? capitals.flatMap((t) => { const w = t.split(' '), n = Math.ceil(w.length / 2); return [w.slice(0, n).join(' '), w.slice(n).join(' ')]; }) : capitals;
 
 let gel = null, bed = null, story = null, end = null, work = null, way = null;

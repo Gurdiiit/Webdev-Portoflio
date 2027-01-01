@@ -67,9 +67,9 @@ const PAGES = {
 };
 export function load(el) {
   const names = Object.keys(PAGES), had = new Set(), time = clock();
-  el.innerHTML = `<div class="dp-tabs" role="tablist" aria-label="Pages">${names.map((n) => `<button type="button" class="behind__key" role="tab" aria-selected="false">${n}</button>`).join('')}<span role="status"></span></div>
+  el.innerHTML = `<div class="dp-tabs" role="tablist" aria-label="Pages">${names.map((n) => `<button type="button" class="behind__key" role="tab" aria-selected="false">${n}</button>`).join('')}<span aria-live="polite"></span></div>
     ${names.map((n) => `<div class="dp-page dp-page--${n.toLowerCase()}" role="tabpanel" aria-label="${n}" hidden>${PAGES[n]}</div>`).join('')}`;
-  const tabs = [...el.querySelectorAll('[role="tab"]')], pages = [...el.querySelectorAll('.dp-page')], note = el.querySelector('[role="status"]');
+  const tabs = [...el.querySelectorAll('[role="tab"]')], pages = [...el.querySelectorAll('.dp-page')], note = el.querySelector('[aria-live]');
   let at = -1;
   const open = (n) => {
     if (n === at) return;

@@ -67,7 +67,7 @@ export function createHours(host, { from, to, line, key }) {
   host.classList.add('hours');
   host.innerHTML = `
     <div class="hours__in">
-      <p class="hours__say" aria-label="${line.join('')}"><span aria-hidden="true">${line[0]}<b class="hours__from">${line[1]}</b>${line[2]}<b class="hours__to">${line[3]}</b>${line[4]}</span></p>
+      <p class="hours__say" role="img" aria-label="${line.join('')}"><span aria-hidden="true">${line[0]}<b class="hours__from">${line[1]}</b>${line[2]}<b class="hours__to">${line[3]}</b>${line[4]}</span></p>
       <div class="hours__wall" aria-hidden="true">${'<i><b></b></i>'.repeat(from)}</div>
     </div>
     <i class="hours__ground" aria-hidden="true"></i>

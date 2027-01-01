@@ -1,0 +1,36 @@
+@import '../v2/shared/base.css';
+@import './tokens.css';
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--ground); }
+body { margin: 0; position: relative; background: var(--ground); color: var(--ink); font-family: var(--sans); font-size: 16px; line-height: 1.45; -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }
+h1, h2, h3, p, ul, ol { margin: 0; }
+h1, h2, h3 { text-wrap: balance; font-weight: 540; letter-spacing: -0.035em; }
+p { text-wrap: pretty; }
+ul, ol { padding: 0; list-style: none; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; color: inherit; border: 0; background: none; padding: 0; border-radius: 0; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+img, svg, canvas { display: block; max-width: none; }
+:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+::selection { background: var(--lime); color: var(--lime-ink); }
+
+.label { font: 500 var(--t-label)/1.3 var(--mono); letter-spacing: 0.02em; text-transform: uppercase; color: var(--soft); }
+.read { font-size: var(--t-read); line-height: 1.5; color: var(--soft); }
+.proof { font-size: var(--t-small); line-height: 1.45; color: var(--faint); }
+
+/* Where the lime button lands at the end of the page (src/talk-button.js), and the second one
+   beside it */
+.dock { display: inline-grid; place-items: center; width: clamp(146px, 43vw, 168px); height: 56px; border-radius: var(--talk-r, 28px); background: var(--lime); color: var(--lime-ink); font-weight: 600; }
+/* The menu's pictures wait for somebody to come near the header (shell.js) */
+@media (scripting: enabled) { html:not(.is-near) .mm-panel img { display: none; } }
+/* The logo and the button come in by themselves. Until the script has them they are not there,
+   and if it never comes they show anyway. */
+@media (scripting: enabled) { html:not(.is-dressed) :is(.logo, .dock) { opacity: 0; animation: show 0.01s 4s forwards; } }
+@keyframes show { to { opacity: 1; } }
+.quiet { display: inline-flex; align-items: center; height: 52px; padding: 0 clamp(14px, 4.6vw, 24px); white-space: nowrap; border-radius: 999px; font-size: 15px; font-weight: 560; box-shadow: inset 0 0 0 1px var(--line); background: rgba(238, 240, 246, 0.05); }
+
+/* Things made of real materials. The same button, cloth and sign appear in every version. */
+.cloth-neem { background: #1a3c27 url('../sites/img/khadi-tex-neem.webp') 0 0 / 150px; }
+.cloth-haldi { background: #e9a21b url('../sites/img/khadi-tex-haldi.webp') 0 0 / 150px; }
+.cloth-ivory { background: #fbf8f2 url('../sites/img/khadi-tex-ivory.webp') 0 0 / 150px; }
+.cloth-raw { background: #e8dcc6 url('../sites/img/khadi-tex-raw.webp') 0 0 / 150px; }

@@ -1,5 +1,5 @@
 // Day and night. The other side of the store opens out of the button that was pressed.
-import { css, html, pic } from '../../kit.js';
+import { css, goTo, html, pic } from '../../kit.js';
 import store, { ic } from './_store.js';
 
 const side = (day) => `<div class="side sv${day ? ' is-day' : ''}" ${day ? 'inert' : ''}>
@@ -35,11 +35,12 @@ h4 { font-size: 32px; } .m { color: var(--muted); }
     const sides = c.$$('.side');
     let on = 0;
     sides[0].classList.add('is-up');
-    c.press('[data-turn]', (b) => {
+    c.press('[data-turn]', (b, e) => {
       const r = b.getBoundingClientRect(), o = c.host.getBoundingClientRect(), x = r.left - o.left + r.width / 2, y = r.top - o.top + r.height / 2;
       const was = sides[on], now = sides[(on = 1 - on)], far = Math.ceil(Math.hypot(Math.max(x, o.width - x), Math.max(y, o.height - y)));
       was.classList.remove('is-up'); now.classList.add('is-up');
       was.inert = true; now.inert = false;
+      goTo(e, now.querySelector('[data-turn]')); // the button that was pressed has gone under
       now.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${far}px at ${x}px ${y}px)`] }, { duration: 620, easing: 'cubic-bezier(.45,0,.15,1)' });
     });
     c.demo(async (d) => { await d.tap(sides[0].querySelector('[data-turn]')); await d.wait(1600); await d.tap(sides[1].querySelector('[data-turn]')); });

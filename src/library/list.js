@@ -74,13 +74,13 @@ export const ELEMENTS = [
   {
     id: 'day-night', group: 'buttons', name: 'Day and night switch', tall: [426, 430],
     does: 'One press turns everything dark, for people who browse in bed.',
-    also: 'dark mode, light mode, theme',
+    also: 'dark mode, light mode, theme, display, preferences, tips',
     more: [
-      'Both looks are on the page. The new one opens as a circle, a clip path that grows from the button you pressed to the farthest corner.',
-      'The look underneath is inert, so the keyboard can’t wander into it.',
+      'Both looks are on the page, and the one underneath is inert, so the keyboard can’t wander into it. At Shiva Opticals the new one opens as a circle from the button you pressed.',
+      'At Chothu Ram Sant Ram the dark comes down like the visor of a welder’s mask. A second switch takes the tips away from people who know the catalogue.',
       'In the Daybreak Dashboard one switch turns five screens, because all five take their colours from one list.',
     ],
-    in: ['shiva-opticals', 'daybreak-dashboard'],
+    in: ['shiva-opticals', 'chothu-ram-sant-ram', 'daybreak-dashboard'],
   },
 
   /* ---------- first look ---------- */

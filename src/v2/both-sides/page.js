@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
-import { OPENING, BACKS, GROUPS, SOLUTIONS, PROJECTS, PATH, HEADS } from '../shared/words.js';
+import { OPENING, BACKS, GROUPS, SOLUTIONS, PROJECTS, PATH, HEADS, DEMO_NOTE } from '../shared/words.js';
 import { header, ending, footer } from '../shared/blocks.js';
 
 const logo = readFileSync('src/v2/shared/brand/sides-logo.svg', 'utf8');
 const { title, small, talk, more } = OPENING.sides;
 const P = Object.fromEntries(PROJECTS.map((p) => [p.id, p])), pic = (p, eager) => `<picture><source media="(max-width: 860px)" srcset="/src/v2/city/plates/${p.plate}-s.webp"><img src="/src/v2/city/plates/${p.plate}.webp" width="1600" height="1000" alt="${p.kind} for ${p.client}" ${eager ? 'decoding="sync"' : 'loading="lazy" decoding="async"'}></picture>`;
-const job = (id, big = '', eager) => { const p = P[id]; return `<li class="job ${big}" data-job="${id}"><a href="/work/${p.page}/"><span class="job__pic">${pic(p, eager)}</span><span class="job__words"><b>${p.kind}</b><i>${p.client}</i><small>${p.line}</small></span></a></li>`; };
+const job = (id, big = '', eager) => { const p = P[id]; return `<li class="job ${big}" data-job="${id}"><a href="/work/${p.page}/"><span class="job__pic">${pic(p, eager)}</span><span class="job__words"><b>${p.kind}</b><i>${p.client}</i><small>${p.line.replace('60 hours to 5', '60&nbsp;hours&nbsp;to&nbsp;5')}</small></span></a></li>`; };
 // a solution's two sides: how it is now, and how it is once it is done (tools/sides.mjs)
 const side = (id, s, on) => `<img${on ? ' class="is-on"' : ''} src="/src/v2/both-sides/sides/${id}-${s}.webp" width="1080" height="675" alt="" loading="lazy" decoding="async">`;
 const ask = (id, i) => `<li><a class="ask${i ? '' : ' is-on'}" href="/contact/?need=${id}" data-need="${id}"><i class="disc" aria-hidden="true"></i><b>${SOLUTIONS[id].name}</b><small>${SOLUTIONS[id].get}</small></a></li>`;
@@ -13,6 +13,7 @@ const both = (g) => `<div class="both" data-both data-talk-clear>
     <ul class="asks">${g.items.map(ask).join('')}</ul>
     <p class="tell" data-tell aria-hidden="true"><span class="is-on">${SOLUTIONS[g.items[0]].pain}</span><span></span></p>
     <div class="board" data-board aria-hidden="true">${g.items.map((id, i) => side(id, 'a', !i) + side(id, 'b')).join('')}</div>
+    ${g.id === 'websites' ? '' : `<p class="note">${DEMO_NOTE}</p>`}
   </div>`;
 const said = (g) => `data-talk-word="${g.word}" data-talk-href="/contact/${g.ask}"`;
 const group = (g, jobs, then = '', words = said(g)) => `<section class="half" id="${g.id}" data-half="${g.id}" aria-labelledby="${g.id}-h" ${words}>

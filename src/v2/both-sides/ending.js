@@ -21,7 +21,7 @@ export class Ending {
   constructor({ wall, section, phone, mouse }) {
     Object.assign(this, { host: section, phone, head: section.querySelector('h2'), keys: [...section.querySelectorAll('.key')], icon: 0, clock: REST, hand: null, began: false }); this.point(0);
     this.keys.forEach((k, i) => { const on = () => this.pick(i); if (mouse) k.addEventListener('pointerenter', on); k.addEventListener('focus', on); k.addEventListener('pointerdown', on, { passive: true }); });
-    if (!wall) return; section.classList.add('has-wall'); const w = this.wall = new Wall(wall.canvas, { share: wall, phone, nx: this.nx = phone ? 64 : 128, ny: this.ny = phone ? 64 : 72 });
+    section.classList.add('has-wall'); if (!wall) return; const w = this.wall = new Wall(wall.canvas, { share: wall, phone, nx: this.nx = phone ? 64 : 128, ny: this.ny = phone ? 64 : 72 });
     w.tilt = new Float32Array(w.N); this.letter = new Uint8Array(w.N); this.when = new Float32Array(w.N).fill(-1); this.lean = new Float32Array(w.N); this.near_ = []; const b = w.board(); for (let o = 0; o < b.length; o += 4) { b[o] = 21; b[o + 1] = 23; b[o + 2] = 31; } w.show(b);
     Object.assign(w.look, { ring: .04, glow: 1.5, key: .50, breath: .30 }); w.cam.fov = phone ? 40 : 46;
     const spot = (e) => { const r = section.getBoundingClientRect(); return [(e.clientX - r.left) / this.cell, (e.clientY - r.top) / this.cell]; };
@@ -40,7 +40,7 @@ export class Ending {
   spell(now) {
     const { nx, ny, phone, wall: w, letter, when } = this, k = phone ? 1 : 2, next = new Uint8Array(w.N), put = (x, y) => { if (x >= 0 && y >= 0 && x < nx && y < ny) next[y * nx + x] = 1; }, [x0, y0] = this.at, t = w.time;
     write(LINES[0], x0, y0, put, k); const y1 = y0 + (phone ? 11 : 20), x1 = x0 + write(LINES[1], x0, y1, put, k) + (phone ? 5 : 10);
-    (phone ? SMALL : BIG)[this.icon].forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') put(x1 + i, y1 + j); });
+    (phone ? SMALL : BIG)[this.icon]?.forEach((row, j) => { for (let i = 0; i < row.length; i++) if (row[i] === '#') put(x1 + i, y1 + j); });
     for (let i = 0; i < w.N; i++) { if (next[i] === letter[i]) continue; const x = i % nx, y = i / nx | 0; letter[i] = next[i]; when[i] = now ? t : t + (this.spelt ? Math.abs(x - x1) + Math.abs(y - y1 - 7) * .6 : Math.hypot(x - x0, (y - y0) * 1.6)) / (phone ? 90 : 150) + w.r[i] * .10; }
     this.spelt = true;
   }

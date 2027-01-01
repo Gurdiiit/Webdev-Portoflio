@@ -225,24 +225,24 @@ export const ELEMENTS = [
 
   /* ---------- finding a product ---------- */
   {
-    id: 'search', group: 'finding', name: 'Search as you type', lay: 'cards', tall: [440, 460],
+    id: 'search', group: 'finding', name: 'Search as you type', lay: 'cards', tall: [520, 460],
     does: 'Answers from the first letters, by name or by product code.',
     also: 'find, autocomplete, sku, suggestions',
     more: [
       'Chothu Ram Sant Ram’s codes are compared without dashes or spaces. SPMG 0602, spmg-0602 and spmg0602 all find the same insert.',
       'Rows that still fit slide to their new place. The hidden ones leave the tab order.',
     ],
-    in: ['tanjore', 'chothu-ram-sant-ram'],
+    in: ['tanjore', 'chothu-ram-sant-ram', 'woodizm-studio'],
   },
   {
-    id: 'filters', group: 'finding', name: 'Filters', lay: 'wide', tall: [620, 600],
+    id: 'filters', group: 'finding', name: 'Filters', lay: 'wide', tall: [700, 600],
     does: 'Shows how many are left before a customer presses, so no filter leads to an empty page.',
     also: 'facets, sort, narrow, brand, shape',
     more: [
       'Each number is worked out with the other filters taken into account, so it is exactly what a press would give. At 0 it can’t be pressed.',
       'Frames that stay glide to their new place, which lets the eye follow them.',
     ],
-    in: ['shiva-opticals'],
+    in: ['shiva-opticals', 'woodizm-studio'],
   },
   {
     id: 'compare', group: 'finding', name: 'Compare side by side', lay: 'wide', tall: [700, 640],

@@ -6,6 +6,7 @@ export const ic = {
   search: (s = 20) => icon('<circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/>', s, 1.5),
   close: (s = 20) => icon('m6 6 12 12M18 6 6 18', s, 1.5),
   menu: (s = 22) => icon('M4 8h16M4 16h16', s, 1.5),
+  down: (s = 16) => icon('m6 9 6 6 6-6', s, 1.5),
 };
 // The wood button: the whole surface is a walnut slab that ends in blue resin.
 export const wood = (label, attrs = '', cls = '') => `<button type="button" class="wood ${cls}" ${attrs}><span>${label}</span><i>↗</i></button>`;

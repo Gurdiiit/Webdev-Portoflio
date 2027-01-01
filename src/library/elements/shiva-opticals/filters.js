@@ -21,7 +21,7 @@ export default {
   .side { display: flex; flex-wrap: wrap; gap: 7px; padding: 12px 0; } .side fieldset { display: contents; } .side h5, .opt i { display: none; } .opt { width: auto; height: 36px; padding: 0 12px; border-radius: 12px; box-shadow: inset 0 0 0 1px var(--line); font-size: 13px; gap: 7px; } .opt[aria-pressed='true'] { background: var(--gold); color: var(--on-gold); box-shadow: none; } .opt[aria-pressed='true'] b { color: inherit; } .opt[data-k='0'] { display: none; }
   .card { height: 396px; } .pic { height: 118px; } .pic img { padding: 34px 6px 0; } .pic small, dd i { display: none; } .pic em { left: 8px; top: 9px; bottom: auto; } .cmp { height: 32px; padding: 0 9px; font-size: 0; gap: 0; } .info { padding: 11px 10px 10px; font-size: 12px; } dl div + div { padding-left: 6px; } dt { font-size: 10.5px; } dd { font-size: 12.5px; } .cost { font-size: 11px; } .cost b { font-size: 15px; } .add { font-size: 13px; }
 }`,
-  html: html`<div class="wrap"><header class="top"><h4 class="serif">Eye Glasses</h4><p><b data-left>${SHELF.length}</b> pieces</p></header>
+  html: html`<div class="wrap"><header class="top"><h4 class="serif">Eye Glasses</h4><p><b data-left>${SHELF.length}</b> <span data-unit>pieces</span></p></header>
 <div class="side">${KINDS.map(([t, get], k) => `<fieldset><h5>${t}${k ? '' : '<button class="clear">Clear all</button>'}</h5>${uniq(get).map((v) => `<button class="opt" aria-pressed="false" data-k="${k}" data-v="${v}"><i><svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m3 8.5 3.2 3.2L13 4.8"/></svg></i><span>${v}</span><b>0</b></button>`).join('')}</fieldset>`).join('')}</div>
 <div class="grid">${SHELF.map(card).join('')}</div></div>`,
   start(c) {
@@ -31,7 +31,7 @@ export default {
       const w = c.$('.grid').offsetWidth, per = c.narrow ? 2 : Math.max(2, Math.floor((w + 14) / 240)), gap = c.narrow ? 8 : 14, cw = (w - gap * (per - 1)) / per;
       let n = 0;
       cards.forEach((el, i) => { const ok = fits(SHELF[i]); el.classList.toggle('is-off', !ok); el.toggleAttribute('inert', !ok); el.style.width = `${cw}px`; if (!ok) return; el.style.transform = `translate3d(${(n % per) * (cw + gap)}px, ${Math.floor(n / per) * ((c.narrow ? 396 : 424) + gap)}px, 0)`; n++; });
-      if (left.textContent !== `${n}`) { left.textContent = n; again(left, 'pops'); }
+      if (left.textContent !== `${n}`) { left.textContent = n; c.$('[data-unit]').textContent = n === 1 ? 'piece' : 'pieces'; again(left, 'pops'); }
       opts.forEach((o) => { const k = +o.dataset.k, get = KINDS[k][1], m = SHELF.filter((f) => fits(f, k) && get(f) === o.dataset.v).length; o.dataset.n = m; o.lastChild.textContent = m; });
       c.$('.wrap').classList.toggle('is-set', on.some((s) => s.size));
     };

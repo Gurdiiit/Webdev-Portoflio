@@ -4,6 +4,7 @@
 import base from './stage.css?inline';
 import { Spring, SPRINGS } from '../spring.js';
 import { takeTurns } from './turns.js';
+import { project } from './projects.js';
 
 // The page round an element may have a hand of its own (spring.js, `feel`). What stands on a
 // stage belongs to a store and moves the way it does there, so the plain springs are kept here.
@@ -70,8 +71,8 @@ export async function raise(stage) {
     stage.prepend(host);
     act.host = host;
     eyes.observe(stage);
-    basics(c);
     piece.start?.(c);
+    basics(c, project(key.split('/')[0])?.name); // last, so that it knows which presses were answered
     // it fades up once its pictures are there, and never waits long for them
     const soon = [...root.querySelectorAll('img')].filter((i) => i.loading !== 'lazy').map((i) => i.decode().catch(() => {}));
     await Promise.race([Promise.all(soon), new Promise((go) => setTimeout(go, 350))]);
@@ -110,7 +111,7 @@ function context(act, host, root) {
     },
     // c.press('[data-add]', (el, e) => ...): works for things that are put in later too
     press(selector, fn) {
-      root.addEventListener('click', (e) => { const el = e.target.closest?.(selector); if (el) fn(el, e); }, { signal });
+      root.addEventListener('click', (e) => { const el = e.target.closest?.(selector); if (el) { e.answered = true; fn(el, e); } }, { signal });
     },
     after(ms, fn) { const id = setTimeout(fn, ms); over(() => clearTimeout(id)); return () => clearTimeout(id); },
     // c.frame((dt, seconds) => ...): every frame while the stage is on the screen
@@ -211,13 +212,22 @@ function context(act, host, root) {
   return c;
 }
 
-// What every stage does without being asked: links and forms lead nowhere, and say so.
-function basics(c) {
+// What every stage does without being asked: links and forms lead nowhere, and say where they
+// would have gone, and so do the menu and the cart in a header that only stands there. A link
+// named after the store is its logo, and goes home.
+const goes = (el, store) => {
+  if (el.matches('[data-menu]')) return 'Opens the menu';
+  const t = (el.getAttribute('aria-label') || el.querySelector('b, strong, h4, h5')?.textContent || [...el.childNodes].map((n) => n.textContent).filter((w) => !/^\s*\d+\s*$/.test(w)).join(' ')).replace(/[→↗↑×+]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (el.matches('[data-cart]')) return `Opens the ${t.replace(/^your /i, '').toLowerCase()}`;
+  return t === store ? 'Opens the home page' : t && t.length < 36 ? `Opens “${t}”` : 'Opens that page';
+};
+function basics(c, store) {
   c.root.addEventListener('click', (e) => {
-    const el = e.target.closest?.('a[href], [data-note]');
+    const el = e.target.closest?.('a[href], [data-note], [data-menu], [data-cart]');
     if (!el) return;
     if (el.matches('a[href]')) e.preventDefault();
     if (el.dataset.note) c.note(el.dataset.note);
+    else if (!e.answered) c.note(goes(el, store));
   }, { signal: c.signal });
   c.root.addEventListener('submit', (e) => e.preventDefault(), { signal: c.signal });
 }

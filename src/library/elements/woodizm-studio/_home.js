@@ -16,7 +16,7 @@ export const TILES = [
 export const homeCss = css`
 .hero { position: relative; height: 560px; }
 .copy { position: absolute; left: 5%; top: 44px; width: 44%; } .copy .caps { display: flex; align-items: center; gap: 14px; }
-.copy h4 { margin: 22px 0 22px; font-size: 74px; white-space: nowrap; } .copy h4 em { letter-spacing: -.04em; }
+.copy h4 { margin: 22px 0 22px; font-size: min(74px, 5.2cqw); white-space: nowrap; } .copy h4 em { letter-spacing: -.04em; }
 .say { max-width: 25em; margin-bottom: 26px; font-size: 16px; }
 .art { position: absolute; right: 5%; top: 30px; width: 45%; height: 470px; }
 .arch { position: absolute; inset: 0; border-radius: 46% 45% 6px 6px / 52% 50% 6px 6px; overflow: hidden; background: var(--dark); } .arch img { position: absolute; left: 50%; top: -3%; height: 106%; width: auto; max-width: none; translate: -50% 0; }

@@ -20,7 +20,8 @@ export default {
 .cats { padding: 16px 12px 14px; } .cats header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; } .cats .logo { width: 158px; height: 42px; } .shut { display: grid; place-items: center; width: 44px; height: 44px; color: #fbf3df; }
 .side-cat { height: 47px; } .side-cat svg:not(.sw) { transition: transform .35s cubic-bezier(.2, .9, .3, 1.1); } .side-cat[aria-expanded='true'] svg:not(.sw) { transform: rotate(-90deg) translateX(-2px); }
 .under { padding: 20px 22px; } .under > div { animation: under .32s both; } @keyframes under { from { opacity: 0; transform: translateY(8px); } }
-.under .lab { margin-bottom: 8px; } .under .two { display: grid; grid-template-columns: 1fr 1fr; column-gap: 10px; }`,
+.under .lab { margin-bottom: 8px; } .under .mh { display: flex; align-items: center; gap: 14px; height: 46px; padding: 0; } .under .mh .bot { height: 38px; } .under .mh span { display: flex; align-items: baseline; gap: 9px; }
+.under .mega-sec { display: flex; flex-wrap: wrap; column-gap: 20px; } .under .mega-rh { width: 100%; }`,
   html: html`<div class="page">${parcel}${best}</div>${header()}<div class="scrim" hidden></div>
 <aside class="side" hidden aria-label="Menu"><div class="cats fab-green"><header><i class="logo"></i><button class="shut" aria-label="Close the menu">${ic('close', 22)}</button></header>${NAV.map((n, i) => `<button class="side-cat" data-cat="${i}" aria-expanded="false">${sw}${n}${ic('down', 18)}</button>`).join('')}<a class="side-cat" href="#">${sw}Our Story</a><a class="side-cat" href="#">${sw}Best Sellers</a></div><div class="under fab-raw"></div></aside>`,
   start(c) {

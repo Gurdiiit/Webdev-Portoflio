@@ -11,7 +11,7 @@ export default {
 .tabs button { position: relative; width: 122px; height: 42px; text-align: center; font-weight: 500; font-size: 14px; color: var(--muted); transition: color .25s; }
 .tabs button[aria-pressed='true'] { color: var(--on-gold); }
 .row { display: flex; gap: 10px; }
-.card { display: grid; justify-items: center; gap: 8px; width: 98px; padding: 16px 6px 11px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); font-size: 13px; font-weight: 500; }
+.card { display: grid; justify-items: center; gap: 8px; width: min(98px, calc((100cqw - 44px) / 3)); padding: 16px 6px 11px; border: 1px solid var(--line); border-radius: 20px; background: var(--surface); font-size: 13px; font-weight: 500; }
 .lens { fill: #d4bb8a; fill-opacity: 0; transition: fill-opacity .45s var(--w, 0ms); }
 .is-sun .lens { fill-opacity: .72; }`,
   html: html`<div class="wrap">

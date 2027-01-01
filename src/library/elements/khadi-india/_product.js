@@ -31,4 +31,5 @@ export const productCss = css`
   .tell h4 { margin: 6px 0 10px; font-size: 25px; } .cost { padding: 10px 0; } .cost strong { font-size: 25px; } .cost small { margin-top: 3px; font-size: 12px; } .say { display: none; } .buy { gap: 7px; margin: 12px 0 14px; } .buy .btn { max-width: none; padding: 0 10px; font-size: 13.5px; gap: 6px; } .buy .qty button { width: 32px; } .buy .qty output { min-width: 20px; } .buy .ib { width: 44px; }
   .more { padding: 34px 16px 0; } .hd { margin-bottom: 14px; } .hd h4 { font-size: 25px; } .hd p { font-size: 13px; } .four { grid-template-columns: 1fr; gap: 9px; }
 }
+@container stage (max-width: 329px) { .buy .ib { display: none; } }
 `;

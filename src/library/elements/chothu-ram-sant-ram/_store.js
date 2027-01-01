@@ -34,6 +34,7 @@ i { font-style: normal; }
 .red:is(:hover, .is-over)::before { opacity: 1; }
 .red:is(:hover, .is-over) i { transform: translate(3px, -3px); }
 .red:is(:active, .is-down) { transform: scale(.965); transition-duration: .08s; }
+input::-webkit-search-cancel-button { display: none; }
 .quiet { display: inline-flex; align-items: center; justify-content: center; gap: 9px; height: 42px; padding: 0 15px; border-radius: 12px; border: 1px solid var(--rim); color: var(--ink); font-size: 13px; font-weight: 600; white-space: nowrap; background: var(--glass); box-shadow: 0 5px 14px #00000033, inset 0 1px #e1f5ff38; transition: transform .35s var(--e), border-color .3s, color .3s; }
 .quiet:is(:hover, .is-over) { transform: translateY(-1px); border-color: #f17c71a8; }
 .quiet:is(:active, .is-down) { transform: scale(.965); transition-duration: .08s; }

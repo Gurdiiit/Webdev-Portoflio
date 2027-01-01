@@ -16,7 +16,7 @@ export default {
     const page = c.pass('.page', (y) => slab.style.setProperty('--p', Math.min(1, y / 90).toFixed(3)), 560);
     c.$('.dock').classList.add('is-in');
     c.press('[data-top]', () => page.to(0));
-    c.press('[data-wa]', () => c.note('Opens WhatsApp')); c.press('[data-chat]', () => c.note('Opens the chat')); c.press('[data-menu]', () => c.note('Opens the menu')); c.press('[data-shop]', () => page.to(560));
+    c.press('[data-wa]', () => c.note('Opens WhatsApp')); c.press('[data-chat]', () => c.note('Opens the chat')); c.press('[data-shop]', () => page.to(560));
     c.demo(async (d) => { for (const s of ['[data-wa]', '[data-chat]', '[data-top]']) await d.over(s, 620); });
   },
 };

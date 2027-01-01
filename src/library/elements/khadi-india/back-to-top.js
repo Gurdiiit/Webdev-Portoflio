@@ -12,6 +12,6 @@ export default {
     c.$('.all').classList.add('compact');
     const page = c.pass('.page', (y, t) => wind(c, t), c.narrow ? 640 : 700);
     c.press('.pull, .logo', () => page.to(0));
-    c.press('[data-by], [data-buy], [data-heart], .acc button', () => c.note('Works on the product page')); c.press('[data-menu], .nl[data-nav]', () => c.note('Opens the menu')); c.press('[data-cart]', () => c.note('Opens the basket'));
+    for (const [what, says] of [['[data-by]', 'Changes how many'], ['[data-buy]', 'Adds it to the cart'], ['[data-heart]', 'Saves it for later'], ['.acc button', 'Opens the answer']]) c.press(what, () => c.note(says)); c.press('[data-menu], .nl[data-nav]', () => c.note('Opens the menu')); c.press('[data-cart]', () => c.note('Opens the basket'));
   },
 };

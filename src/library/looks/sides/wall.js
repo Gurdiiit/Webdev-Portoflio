@@ -2,6 +2,7 @@
 // which ones to show, where the pointer is and what was pressed. One step of the wall is 1.
 import { Program, Pace, context, params, shape, texture, m4, clamp, span, smooth, dice } from '../../../v2/lib/gl.js';
 import { force } from '../../../spring.js';
+import { unpack } from '../paint.js';
 import { DISC_VS, DISC_FS, SHEET_VS, SHEET_FS, R } from './shaders.js';
 
 const PI = Math.PI, norm = (v) => { const l = Math.hypot(...v) || 1; return v.map((x) => x / l); };
@@ -37,8 +38,8 @@ export class Wall {
   }
   get ready() { return this.sheet.ready && this.disc.ready; }
   async pictures(url, across, rows) {
-    const { gl } = this, img = new Image(); this.grid = [across, rows]; img.src = url; await img.decode(); if (gl.isContextLost()) return;
-    gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, img); gl.generateMipmap(gl.TEXTURE_2D); params(gl, gl.TEXTURE_2D, { min: gl.LINEAR_MIPMAP_LINEAR }); this.pictures_ = true;
+    const { gl } = this, sheet = await unpack(url); if (gl.isContextLost()) return; this.grid = [across, rows];
+    gl.activeTexture(gl.TEXTURE0); gl.texImage2D(gl.TEXTURE_2D, 0, gl.SRGB8_ALPHA8, gl.RGBA, gl.UNSIGNED_BYTE, sheet); sheet.close?.(); gl.generateMipmap(gl.TEXTURE_2D); params(gl, gl.TEXTURE_2D, { min: gl.LINEAR_MIPMAP_LINEAR }); this.pictures_ = true;
   }
 
   /* ---------- the eye ---------- */
@@ -77,10 +78,16 @@ export class Wall {
   spot(a) { const p = this.screen([a.cx, a.cy, a.cz]), q = this.screen([a.cx, a.cy + R * a.big, a.cz]); return [p[0], p[1], Math.abs(p[1] - q[1])]; }
 
   /* ---------- what happens ---------- */
-  // the morning comes up, the eye draws back, and every disc turns over as the wave gets to it
-  open({ quick = false } = {}) {
-    this.opening = quick ? 0 : .001; if (quick) { this.near = 1; this.glow = 1; }
-    for (const a of this.all) { if (quick) { a.base = a.d && !a.off ? 0 : 1; a.ang = a.base * PI; continue; } a.at = this.time + .26 + Math.hypot(a.x - this.half[0] * .30, a.y - this.half[1] * .2) * (this.phone ? .075 : .085) + a.own * .10; }
+  // the morning comes up, the eye draws back, and every disc turns over as the wave gets to it.
+  // `how`: 'brief' has all of it standing within half a second, 'still' at once. While the pictures
+  // are not there the discs keep their bare side; show() turns them over later
+  open(how = '') {
+    const still = how === 'still', brief = this.brief = how === 'brief', [start, each] = brief ? [0, .012] : [.26, this.phone ? .075 : .085];
+    this.opening = still ? 0 : .001; if (still) { this.near = 1; this.glow = 1; }
+    for (const a of this.all) {
+      if (a.d && !this.pictures_) continue;
+      if (still) { a.base = a.d ? 0 : 1; a.ang = a.base * PI; } else if (!brief || a.d) a.at = this.time + start + Math.hypot(a.x - this.half[0] * .30, a.y - this.half[1] * .2) * each + a.own * (brief ? .03 : .10);
+    }
   }
   // turns over the discs whose picture should or shouldn't show: a wave from x, y.
   // `want(disc)` is the square it has to show, or -1 for its bare side
@@ -104,7 +111,10 @@ export class Wall {
 
   step(dt) {
     this.time += dt; const T = this.time, n = Math.max(1, Math.ceil(dt * 120 - .01)), s = dt / n, { lens: l, lean: e } = this, [k, c] = force('turn'), [pk, pc] = force('pop');
-    if (this.opening) { this.opening += dt; const t = this.opening; this.glow = smooth(span(t, 0, .5)); this.near = 1 - (1 - span(t, .05, 1.9)) ** 3.2; if (t > 2) this.opening = 0; }
+    if (this.opening) {
+      const t = this.opening += dt, b = this.brief; this.glow = b ? 1 : smooth(span(t, 0, .5)); this.near = b ? 1 - .14 * (1 - span(t, 0, .5)) ** 3 : 1 - (1 - span(t, .05, 1.9)) ** 3.2;
+      if (t > (b ? .5 : 2)) this.opening = 0;
+    }
     const soft = 1 - Math.exp(-dt / .16); e.x += (e.tx - e.x) * soft; e.y += (e.ty - e.y) * soft;
     const to = this.over ? [l.tx + (this.over.x - l.tx) * .55, l.ty + (this.over.y - l.ty) * .55] : [l.tx, l.ty];
     for (let j = 0; j < n; j++) { l.vx += ((to[0] - l.x) * 260 - l.vx * 27) * s; l.vy += ((to[1] - l.y) * 260 - l.vy * 27) * s; l.x += l.vx * s; l.y += l.vy * s; l.vg += (((l.on ? 1 : 0) - l.g) * 150 - l.vg * 17) * s; l.g += l.vg * s; }

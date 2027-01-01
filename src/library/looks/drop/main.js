@@ -9,7 +9,7 @@ import { GROUPS } from '../../list.js';
 import { project } from '../../projects.js';
 import { ofGroup, esc } from '../../markup.js';
 import { elementsPage } from '../../page.js';
-import { shell, root, phone, mouse, calm, FILM } from '../shell.js';
+import { shell, root, phone, mouse, calm, arriving, read, FILM } from '../shell.js';
 import { paint } from '../paint.js';
 import { Opening, Keyboard } from './story.js';
 import { hopper } from './hop.js';
@@ -110,14 +110,16 @@ async function begin() {
   for (const box of $$('.lb-tabs, .lb-stores')) pill(box);
   hopper($('[data-elements]'), { phone, calm, onland: (g, v) => jelly($('.lb-title', g), clamp(v / 700, .5, 1.8)) });
   await Promise.race([document.fonts.load('640 40px "Onest"'), new Promise((r) => setTimeout(r, 1500))]);
+  if (arriving) site.wake();
+  if (!read) root.classList.add('is-on'); // the opening plays; otherwise the plain headline stays until the soft one is drawn
   try { gel = new Gel(canvas, { phone }); } catch (e) { console.warn('The gel is left out:', e.message); return flat(); }
   const words = capitals($('#end-title'));
   end = new Ending({ gel, section: last, canvas: $('[data-end-bed]'), space: $('[data-end-space]'), lines: [words.slice(0, 2).join(' '), words.slice(2).join(' ')], phone });
   story = new Opening({ gel, bed: new Keyboard($('[data-bed]'), capitals($('[data-title]'))), bits, phone, keys, tiles, order: order() });
   story.onawake = (at) => { site.wake(at && { x: at.x, y: at.y + open.getBoundingClientRect().top, size: at.size }); story.order.slice(0, phone ? 2 : 9).forEach((id, i) => setTimeout(() => fetchFor(id), FILM ? 0 : 200 + i * 350)); };
-  measure(); end.measure(); if (calm || location.hash.length > 1 || scrollY > innerHeight * .5) story.quick(); hands();
+  measure(); end.measure(); if (calm || location.hash.length > 1 || scrollY > innerHeight * .5) story.quick(); else if (read) story.arrive(); hands();
   seats[1].pieces = end.pieces; new IntersectionObserver(([e]) => { if (e.isIntersecting) end.measure(); seat(e.isIntersecting ? 1 : 0); }, { rootMargin: '25% 0px' }).observe(last);
-  paint(canvas, scene, { shown: () => root.classList.add('is-drawn') });
+  paint(canvas, scene, { shown: () => root.classList.add('is-drawn', 'is-on') });
   canvas.addEventListener('taken', flat);
   let width = innerWidth; addEventListener('resize', () => { if (innerWidth === width && phone) return; width = innerWidth; end.measure(); measure(); });
   if (FILM) Object.assign(window, { story, gel, end, library, measure });

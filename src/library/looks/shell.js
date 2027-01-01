@@ -15,8 +15,16 @@ export const root = document.documentElement;
 export const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 export const phone = matchMedia('(max-width: 860px), (pointer: coarse) and (max-width: 1100px)').matches;
+// Somebody who comes from another page of the site has just seen the pages change. The page change
+// puts `is-arriving` on the root element before this runs: then the headline, the button and the
+// scene stand within half a second, and the long opening is left out.
+export const arriving = root.classList.contains('is-arriving');
 // `?film`: time stands still until a test asks for it (see paint.js)
 export const FILM = new URLSearchParams(location.search).has('film');
+// The first headline is held back for a moment, because the opening writes it (`lb-late` in common.css).
+// When this script comes later than that, on a slow line, the visitor is reading it already: then it
+// stays as it is and is not taken away to be written again.
+export const read = arriving || (!FILM && Number(getComputedStyle(document.querySelector('[data-title]')).opacity) > .1);
 
 // Call it before anything is made with a spring.
 export function shell(hand) {
@@ -28,7 +36,7 @@ export function shell(hand) {
   menu(top, { onOpen: createPanel(top, { talk }).show });
   createScreen(top, sheet, { talk });
   daybreakLabel(document.querySelector('.foot [data-now]'));
-  const logo = headerLogo(top.querySelector('.logo'), LOGO[hand], { still: FILM });
+  const logo = headerLogo(top.querySelector('.logo'), LOGO[hand], { still: FILM || read });
 
   // the header goes out of the way on the way down and comes back when the visitor turns round
   let last = scrollY;

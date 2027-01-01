@@ -5,7 +5,7 @@ import { GROUPS } from '../../list.js';
 import { PROJECTS } from '../../projects.js';
 import { ofGroup } from '../../markup.js';
 import { elementsPage } from '../../page.js';
-import { shell, root, phone, mouse, calm, FILM } from '../shell.js';
+import { shell, root, phone, mouse, calm, arriving, read, FILM } from '../shell.js';
 import { paint, SHEET, square } from '../paint.js';
 import { Model } from './model.js';
 
@@ -24,8 +24,7 @@ const T = { t: 0, words: 0 };
 function words(dt) {
   T.t += dt;
   if (!letters) return;
-  const t = clamp(T.t / 1.1);
-  letters.set(calm ? 1 : t);
+  letters.set(calm || read ? 1 : clamp(T.t / 1.1));
   letters.step(dt);
 }
 
@@ -51,7 +50,7 @@ function post(h) {
 }
 // nobody at the pointer: the lamp goes from building to building by itself and names them
 function wander(dt) {
-  if (calm || pointer || T.t < 2.4) return;
+  if (calm || pointer || T.t < (arriving ? 1.4 : 2.4)) return;
   idle += dt;
   if (idle < turn) return;
   idle = 0; turn = 2.6;
@@ -102,7 +101,9 @@ async function begin() {
   // what an address asks for is shown at once, without the opening
   const straight = location.hash.length > 1 || scrollY > innerHeight * 0.5;
   letters = new Letters(title, { cell: 0.082, reach: phone ? 70 : 110 });
-  root.classList.add('is-lettered');
+  if (read) letters.set(1);
+  root.classList.add('is-lettered', 'is-on');
+  if (arriving) site.wake();
   if (mouse) title.addEventListener('pointermove', (e) => letters.point(e.clientX, e.clientY), { passive: true });
   try {
     model = new Model(canvas, { streets, stores: PROJECTS.map((p) => p.ground), phone });
@@ -110,7 +111,7 @@ async function begin() {
   const cs = getComputedStyle(title); model.paintGround({ family: cs.fontFamily, weight: cs.fontWeight }); place();
   tour = ['sticky-cart', 'mega-menu', 'first-banner', 'filters', 'whatsapp', 'cart-drawer'].map((id) => model.built.find((h) => h.id === id)).filter(Boolean);
   model.pictures(innerWidth * Math.min(2, devicePixelRatio) < 900 ? SHEET.small : SHEET.large, SHEET.across, SHEET.rows).catch(() => {});
-  model.wake(undefined, undefined, straight || calm);
+  model.wake(undefined, undefined, straight || calm ? 'still' : arriving ? 'brief' : '');
   if (chosen >= 0) model.only(chosen);
   pointers();
   paint(canvas, scene, { shown: () => { root.classList.add('is-drawn'); site.wake(); } });

@@ -45,4 +45,9 @@ export const SHEET = { ...where, large, small };
 export const square = (key) => where.where[key] ?? -1;
 // the same square as a background, for a name in a list
 export const backing = (key) => { const n = square(key); return n < 0 ? '' : `url(${small}) ${((n % where.across) / (where.across - 1)) * 100}% ${(Math.floor(n / where.across) / Math.max(1, where.rows - 1)) * 100}% / ${where.across * 100}% auto`; };
+// The sheet itself, taken apart beside the page and not in the middle of a frame. It can be drawn
+// like an image; close?.() it once it is on the graphics card.
+export async function unpack(url) {
+  try { return await createImageBitmap(await (await fetch(url)).blob()); } catch { const img = new Image(); img.src = url; await img.decode(); return img; }
+}
 export { Pace };

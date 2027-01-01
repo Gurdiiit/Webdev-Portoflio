@@ -32,3 +32,8 @@ body { overflow-x: clip; }
 .see { flex: none; padding: 12px 0; white-space: nowrap; font-weight: 500; color: var(--soft); transition: color .16s; } .see:hover { color: var(--text); }
 
 @media (min-width: 1000px) { .lb { --edge: var(--side); --head: var(--top); } .lb-tray { left: 50%; right: auto; } .lb-panel { width: 660px; } }
+/* somebody comes from another page of the site: nothing fades in slowly (see `arriving` in shell.js) */
+.is-arriving :is(.room__model, .wall, .lb-open__line) { transition-duration: .1s; }
+/* The headline and the logo are held back for a moment, because the opening writes them. If the script
+   takes longer than that they are simply there, and stay (see `read` in shell.js) */
+html:not(.is-on, .is-flat, .is-arriving) :is(.lb-say h1, .top .logo) { animation: lb-late .2s .45s backwards; } @keyframes lb-late { from { opacity: 0; } }

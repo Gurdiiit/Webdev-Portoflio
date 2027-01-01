@@ -44,7 +44,7 @@ export async function lots(hosts, { phone = false, turn = -0.24 } = {}) {
   const plots = new Plots(city, { phone: true, clear: true });
   const pictures = Object.entries(phone ? SMALL : LARGE).map(async ([n, src]) => { const i = new Image(); i.src = src; await i.decode(); return [n, i]; });
   const [pics] = await Promise.all([Promise.all(pictures), document.fonts.load("560 20px 'DL Wide'"), document.fonts.load("500 20px 'DL Text'")]);
-  plots.paint(Object.fromEntries(pics), 0.8);
+  plots.paint(Object.fromEntries(pics), phone ? 0.62 : 0.8);
 
   // left: how many seconds it still has to play. It plays its scene once, and again while it is looked at.
   const rows = hosts.map((el, i) => { const c = document.createElement('canvas'); el.append(c); return { el, c, x: c.getContext('2d'), p: plots.plots[i], i, left: 0, seen: false, fresh: false }; });

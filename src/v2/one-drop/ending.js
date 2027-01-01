@@ -10,9 +10,7 @@ export class Ending {
     bed.stroke = { most: phone ? 32 : 66, level: .9 }; bed.measure({ x, y: y + h - tall, w: r.width, high, gap, flat, top: 0, tall: Math.ceil(y + h + 20), wide: innerWidth }); bed.canvas.style.width = `${innerWidth}px`;
     ball.R = phone ? 38 : Math.min(92, high * .5); ball.home = x + r.width * (phone ? .66 : .70); this.high = Math.ceil(y + h + 60); this.top = A.top + scrollY;
   }
-  // `on`: the page is near its end. It falls once; whoever comes back finds it asleep
-  come(host) { if (this.here) return; this.here = true; this.kept = this.gel.pieces; this.gel.pieces = this.pieces; this.section.append(this.gel.canvas); this.gel.canvas.style.height = `${this.high}px`; this.gel.resize(); this.host = host; }
-  leave(height) { if (!this.here) return; this.here = false; this.gel.pieces = this.kept; this.host.append(this.gel.canvas); this.gel.canvas.style.height = height; this.gel.resize(); }
+  // it falls once; whoever comes back finds it asleep
   step(dt, seen) {
     const { ball, bed, gel } = this;
     if (!this.done && seen > .42) { this.done = true; Object.assign(ball, { x: ball.home, y: -ball.R * 1.4, full: 1, size: 1 }); ball.fall(); ball.onhit = (n) => { if (n === 1) bed.stand(1, ball.x, 2100); }; }

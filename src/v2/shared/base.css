@@ -25,6 +25,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .mm-item { display: block; } .mm-item b, .mm-job b { display: block; font-weight: 600; font-size: 15px; line-height: 1.25; } .mm-item small, .mm-job small { display: block; font-size: 13px; line-height: 1.35; color: var(--quiet); margin-top: 3px; }
 .mm-pics { position: relative; min-height: 220px; } .mm-pic { position: absolute; inset: 0; opacity: 0; transition: opacity .2s; } .mm-pic.is-on { opacity: 1; }
 .mm-pic b, .mm-pic small { font-size: 14px; } .mm-pic b { font-weight: 600; margin-right: 8px; } .mm-pic small { color: var(--quiet); } .mm-pic figcaption { margin-top: 12px; }
+.has-models .mm-foot { grid-column: 1 / 4; } .has-models .mm-pics { grid-column: 4; grid-row: 1 / span 2; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.mm-models, .mm-seens { position: relative; } .mm-seens { height: 50px; } .mm-models .mm-pic { inset: auto; left: -24px; bottom: -6px; width: calc(100% + 44px); max-width: none; height: auto; }
+.mm-seen { display: flex; align-items: center; gap: 12px; pointer-events: none; } .mm-seen.is-on { pointer-events: auto; } .mm-seen .face { flex: none; width: 80px; overflow: hidden; border-radius: 6px; } .mm-seen small { display: block; }
 .mm-foot { grid-column: 1 / -1; display: flex; justify-content: space-between; font-size: 14px; color: var(--quiet); } .mm-foot a:hover, .mm-lead a:hover { color: var(--text); }
 .mm-lead a { display: inline-block; margin-top: 18px; font-size: 14px; color: var(--quiet); }
 .mm-work { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 22px 18px; } .mm-job b { margin-top: 10px; font-size: 14px; }
@@ -32,6 +35,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .sheet { position: fixed; z-index: 39; inset: 0; background: var(--ground); padding: calc(var(--top) + 6px) var(--edge) 88px; overflow: auto; overscroll-behavior: contain; }
 .sheet__group > button { width: 100%; text-align: left; } .sheet__list { display: grid; grid-template-rows: 0fr; } .sheet__list ul { overflow: hidden; min-height: 0; } .is-open > .sheet__list { grid-template-rows: 1fr; }
 .sheet__list a { display: flex; align-items: center; min-height: 44px; color: var(--soft); } .sheet__more { display: flex; flex-wrap: wrap; gap: 0 22px; margin-top: 12px; } .sheet__more a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; }
+.sheet__work { margin-top: 20px; } .sheet__work > a { display: inline-flex; align-items: center; min-height: 44px; font-weight: 600; } .sheet__work ul { display: flex; gap: 10px; overflow-x: auto; margin: 0 calc(var(--edge) * -1); padding: 2px var(--edge) 10px; scrollbar-width: none; overscroll-behavior-x: contain; } .sheet__work li { flex: 0 0 128px; } .sheet__work .face { display: block; overflow: hidden; border-radius: 8px; } .sheet__work img, .mm-seen img { width: 100%; height: auto; }
+.sheet__group .face { position: relative; } .sheet__model { position: absolute; right: 6px; bottom: 2px; width: 104px; height: auto; pointer-events: none; }
 .is-sheet { overflow: hidden; }
 @media (max-width: 860px) { .top__nav { display: none; } .burger { display: block; } }
 

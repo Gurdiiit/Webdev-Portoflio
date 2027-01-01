@@ -8,6 +8,7 @@ import { Bed } from '../drop/bed.js';
 import { Story } from './story.js';
 import { Ending } from './ending.js';
 import { row, path } from './rest.js';
+import { Way } from './way.js';
 import { createPress } from '../../press.js';
 import { SOLUTIONS, OPENING, ENDING } from '../shared/words.js';
 import { menu, daybreakLabel } from '../shared/menu.js';
@@ -30,11 +31,23 @@ function measure() {
   page.w = innerWidth; page.h = stage.clientHeight; const [x, y, w, h] = at(space), n = lines.length, high = phone ? (h - 26) / 5.05 : (h - 14) / 2.66, gap = phone ? 8 : 14, flat = phone ? 6 : 11, tall = n * high + (n - 1) * gap;
   bed.stroke = { most: phone ? 30 : 60, level: .9 }; bed.measure({ x, y: y + h - tall, w, high, gap, flat, top: 0, tall: Math.ceil(y + h + 24), wide: page.w });
   const floor = bed.base - n * flat - (n - 1) * gap * .35 - 3, over = y + 6, room = (r, narrow) => ({ ...r, narrow, u: narrow ? Math.min(r.w / 354, r.h / 238) : Math.min(r.w / 1120, r.h / 328), type: narrow ? 14.5 : 15.5 });
-  const [px, py, pw, ph] = at(pickStage), pad = Math.min(pw * .06, 34); page.pick = py; page.end = py + ph; page.tall = `${Math.ceil(py + ph + 8)}px`; end?.leave(page.tall); gelCanvas.style.height = page.tall; gel.resize();
+  const [px, py, pw, ph] = at(pickStage), pad = Math.min(pw * .06, 34); page.pick = py; page.end = py + ph; page.tall = Math.ceil(py + ph + 8); seat('air', true);
   const R = phone ? clamp(h * .152, 30, 44) : clamp(h * .176, 46, 104);
   page.box = [x, y - 30, w, tall + 60 + (h - tall)];
   story.measure({ R, home: x + w * (phone ? .585 : .53), hero: room({ x, y: over, w, h: floor - over, floor }, phone), pick: room({ x: px + pad, y: py + pad, w: pw - 2 * pad, h: ph - 2 * pad, floor: py + ph - pad }, true), keys: $$('.wish').map(at) });
   end?.measure(); work?.measure(); way?.measure();
+}
+
+// ---------------------------------------------------------------- the one canvas and the three places it can be in:
+// over the opening and the picked solution, over the way to the checkout, and over the last words.
+// Each has pieces of its own. Where it leaves while the place is still in view its last picture stays.
+const seats = { air: { host: air, high: () => page.tall }, way: { host: $('.path'), high: () => way.high }, end: { host: $('[data-end]'), high: () => end.high } }, left = document.createElement('canvas'); left.className = 'gel'; left.setAttribute('aria-hidden', 'true'); let sits = 'air';
+function seat(to, anew) {
+  if (to === sits && !anew) return; if (to !== sits) {
+    if (sits === 'way' && way) { way.near = 0; way.draw(); left.width = gelCanvas.width; left.height = gelCanvas.height; left.style.height = gelCanvas.style.height; left.getContext('2d').drawImage(gelCanvas, 0, 0); seats.way.host.append(left); } else left.remove();
+    seats[sits].pieces = gel.pieces; sits = to; gel.pieces = seats[to].pieces; seats[to].host.append(gelCanvas); if (to === 'way') left.remove();
+  }
+  gelCanvas.style.height = `${seats[to].high()}px`; gel.resize();
 }
 
 // ---------------------------------------------------------------- what the page says about a wish
@@ -51,22 +64,25 @@ function picked(id, self) {
 // ---------------------------------------------------------------- one frame of everything
 const T = { load: 0, t: 0 }; let shown = false;
 function frame(dt, y) {
-  if (!story) return; T.t += dt; const last = end.top - y < innerHeight; if (last) { end.come(air); end.step(dt, (y + innerHeight - end.top) / innerHeight); drawing = () => end.draw(); drawing(); return; } end.leave(page.tall); drawing = null; const seen = y < page.end + 80; if (!seen && story.phase !== 'load') return;
+  if (!story) return; T.t += dt; const vh = innerHeight, near = (y + vh - end.top) / vh, last = near > (way ? .30 : 0), early = story.phase === 'load' || story.phase === 'fall';
+  if (last) { if (early) wake(dt); seat('end'); end.step(dt, near); end.draw(); return; }
+  if (y >= page.end + 80 || (way.top - y < vh * .9 && y > page.end - 200)) { if (early) wake(dt); if (way.top - y < vh) { seat('way'); way.step(dt, y + vh * (phone ? .60 : .76), 1 - span(near, .10, .26)); way.draw(); } return; } seat('air');
   if (story.phase === 'load') story.open(T.load, dt);
   if (story.phase !== 'load' && story.phase !== 'fall') { const d = story.down ? y > page.h * .10 : y > page.h * .22; if (d !== story.down) story.go(d); }
   story.step(dt); draw();
 }
-let drawing = null;
+// somebody was quicker than the opening: it ends by itself, unseen, and the button and the name come in
+function wake(dt) { story.open(T.load, dt); story.step(dt); }
 function draw() { story.draw(); if (!shown) { shown = true; root.classList.add('is-drawn'); } }
 
 async function begin() {
   await document.fonts.load('600 20px "Onest"');
   talk = createTalk({ href: '/contact/' }); daybreakLabel($('[data-now]')); menu(top, { onOpen: createPanel(top, { talk }).show }); createScreen(top, document.getElementById('sheet'), { talk });
-  try { gel = new Gel(gelCanvas, { phone }); } catch { root.classList.add('is-still', 'is-awake'); talk.enter(); mark.arrive(); return; }
+  try { gel = new Gel(gelCanvas, { phone }); } catch { row($('[data-row]'), $('[data-tabs]')); path($('.path'), $('[data-path-stops]'), $('[data-hopper]'), { phone }); root.classList.add('is-still', 'is-awake'); talk.enter(); mark.arrive(); return; }
   bed = new Bed($('[data-bed]'), lines); story = new Story({ gel, bed, bits: $('[data-bits]'), phone, keys: $$('.wish') });
   const ends = ENDING.drop.replace('’', "'").toUpperCase().split(' '); end = new Ending({ gel, section: $('[data-end]'), canvas: $('[data-end-bed]'), space: $('[data-end-space]'), lines: phone ? [ends.slice(0, 2).join(' '), ends[2], ends[3]] : [ends.slice(0, 2).join(' '), ends.slice(2).join(' ')], phone });
-  work = row($('[data-row]'), $('[data-tabs]')); way = path($('.path'), $('[data-path-stops]'), $('[data-hopper]'), { phone }); measure();
-  story.onpick = picked; story.onawake = (at) => { root.classList.add('is-awake'); talk.enter({ x: at.x, y: at.y - scrollY, size: at.size }); mark.arrive(); }; story.onidle = () => { if (!story.touched) { root.classList.remove('has-pick'); say(OPENING.drop.small); } };
+  work = row($('[data-row]'), $('[data-tabs]')); way = new Way({ gel, section: $('.path'), stops: $('[data-path-stops]'), phone }); seats.way.pieces = way.pieces; seats.end.pieces = end.pieces; measure();
+  story.onpick = picked; story.onawake = (at) => { root.classList.add('is-awake'); const y = at.y - scrollY; talk.enter(y > 0 && y < innerHeight ? { x: at.x, y, size: at.size } : undefined); mark.arrive(); }; story.onidle = () => { if (!story.touched) { root.classList.remove('has-pick'); say(OPENING.drop.small); } };
   T.load = 1;
 
   let width = innerWidth;
@@ -106,7 +122,7 @@ function film() {
     while (left-- > 0) { t += 1 / 60; y = y0 + (y1 - y0) * span(t, t0, to); if (hand) story.point(hand[0]); if (left === 0) story.draw = real; frame(1 / 60, y); }
     story.draw = real; scrollTo(0, y1); y = y1; talk.look(); document.getAnimations().forEach((a) => { try { a.finish(); } catch {} }); return [story.phase, story.ball.state, Math.round(story.ball.y), story.play.things.length];
   };
-  Object.assign(window, { story, bed, gel, page, measure, talk });
+  Object.assign(window, { story, bed, gel, page, measure, talk, way, end });
   const wait = setInterval(() => { if (gel.ready) { clearInterval(wait); window.ready = 1; } }, 50);
 }
 begin();

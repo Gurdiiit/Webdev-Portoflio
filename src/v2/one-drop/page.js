@@ -41,6 +41,7 @@ export default () => `${header({ mark: logo, name: '' })}
 <section class="path" id="path" aria-labelledby="path-h">
   <header class="head"><h2 id="path-h">${HEADS.path[0]}</h2><p>${HEADS.path[1]}</p></header>
   <ol class="path__stops" data-path-stops>${PATH.map(([id, n, l]) => `<li data-path="${id}"><i class="dent" aria-hidden="true"></i><b>${n}</b><small>${l}</small></li>`).join('')}</ol><i class="hopper" data-hopper aria-hidden="true"></i>
+  <p class="path__after"><a href="/solutions/#dashboard">${HEADS.after}</a></p>
 </section>
 <section class="end" id="end" aria-labelledby="end-h" data-end>
   <canvas class="bed" data-end-bed aria-hidden="true"></canvas>

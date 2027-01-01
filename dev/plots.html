@@ -4,7 +4,7 @@ html,body{margin:0;height:100%;background:#0b0d12;overflow:hidden}canvas{positio
 <canvas id="c"></canvas>
 <script type="module">
 import { City } from '../src/v2/city/index.js'; import { Plots } from '../src/v2/city/plots.js';
-const q = new URLSearchParams(location.search), phone = innerWidth < 600, city = window.city = new City(document.getElementById('c'), { phone, size: '-s' });
+const q = new URLSearchParams(location.search), phone = innerWidth < 600 && !q.has('still'), city = window.city = new City(document.getElementById('c'), { phone, size: '-s' });
 await Promise.all([document.fonts.load("560 20px 'DL Wide'"), document.fonts.load("500 20px 'DL Text'")]);
 const pic = (n) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = `/src/v2/city/plates/${n}-s.webp`; }), names = ['store', 'tanjore', 'crsr', 'woodizm'], pics = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await pic(n)])));
 const plots = window.plots = new Plots(city, { phone }); plots.paint(pics);

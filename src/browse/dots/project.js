@@ -129,7 +129,7 @@ function draw(a, how) {
   /** that wall goes up to where the next page has its first screen, and the page changes under it */
   function leave(p) {
     const from = spot.getBoundingClientRect(), to = { x: box.offsetLeft, y: box.offsetTop, w: box.offsetWidth, h: box.offsetHeight };
-    const cover = make('<div class="cover"><i></i><div class="cover__wall"></div></div>'), ground = cover.firstElementChild, slab = cover.lastElementChild; document.body.append(cover);
+    const cover = make('<div class="crossing"><i></i><div class="crossing__wall"></div></div>'), ground = cover.firstElementChild, slab = cover.lastElementChild; document.body.append(cover);
     slab.style.cssText = `left:${to.x}px;top:${to.y}px;width:${to.w}px;height:${to.h}px;`;
     const C = wall(slab, { cell: CELL() }); if (!C) { cover.remove(); P.go(p.id); return; }
     C.lay(spell(C.sheet(1), nameOf(p.id), to.w, to.h, { high: HIGH() }));

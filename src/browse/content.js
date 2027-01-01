@@ -3,6 +3,7 @@
 // (/mnt/project-files/v2/content/what-we-do.md). Each one was seen working in the project it
 // is named under. Nothing here states whether a project is live. The one result on the whole
 // site is the dashboard's, word for word as Gurdit approved it.
+import { PROJECTS } from './names.js';
 import khadiD from '../pages/img/khadi-desktop-product.webp';
 import khadiP from '../pages/img/khadi-phone-home.webp';
 import shivaD from './img/shiva-desktop-product.webp';
@@ -36,54 +37,54 @@ export const WORK_PAGE = {
 // darkest colour. word: the trade in one word. trim: the share of the film's top to leave out. built: the scenes in parts/, name first, then
 // what it does for the person buying. also: features to name without a scene.
 export const WORK = [
-  { id: 'khadi-india', key: 'khadi', at: '34%', trade: 'Herbal and beauty store', word: 'Beauty', client: 'Khadi India', kind: 'Shopify',
+  { id: 'khadi-india', key: 'khadi', at: '34%', trade: 'Herbal and beauty store', kind: 'Shopify',
     line: 'A shopper on a phone never has to scroll back up to buy.',
     built: [
       { id: 'bar', name: 'Sticky buy bar', gain: 'The price and Add to cart follow the thumb down the page.' },
       { id: 'cart', name: 'Cart with coupons', gain: 'It opens on the same page, so nobody loses their place.' },
       { id: 'quick', name: 'Quick add', gain: 'One press takes it off the shelf and into the cart.' }],
     also: ['Mega menu by herb', 'Search', 'Wishlist', 'Kits', 'Policy pages'],
-    tint: '#e9a21b', deep: '#1a3c27', wide: khadiD, tall: khadiP, ...film('khadi'), need: 'store', needKind: 'new' },
-  { id: 'daybreak-dashboard', key: 'daybreak', at: '0%', trade: 'Sales dashboard', word: 'Sales', client: 'Daybreak Dashboard', kind: 'Software',
+    ...PROJECTS['khadi-india'], deep: '#1a3c27', wide: khadiD, tall: khadiP, ...film('khadi'), need: 'store', needKind: 'new' },
+  { id: 'daybreak-dashboard', key: 'daybreak', at: '0%', trade: 'Sales dashboard', kind: 'Software',
     line: 'Weekly reports went from 60 hours to 5.',
     built: [
       { id: 'sentence', name: 'The day in a sentence', gain: 'What happened and why, in words.' },
       { id: 'why', name: 'Why it moved', gain: 'Press a number that fell and it tells you the reason.' },
       { id: 'missing', name: 'Missing files', gain: 'It spots the gap before anyone trusts the total.' }],
     also: ['Every channel on one map', 'Weekly goal', 'Drop a file in', 'Phone layout'], note: 'The numbers in this demo are made up.',
-    tint: '#ff9a4a', deep: '#1a35c4', wide: daybreakD, tall: daybreakP, ...film('daybreak'), need: 'dashboard', needKind: 'dashboard' },
-  { id: 'shiva-opticals', key: 'shiva', at: '21%', trade: 'Eyewear store', word: 'Eyewear', client: 'Shiva Opticals', kind: 'Shopify',
+    ...PROJECTS['daybreak-dashboard'], deep: '#1a35c4', wide: daybreakD, tall: daybreakP, ...film('daybreak'), need: 'dashboard', needKind: 'dashboard' },
+  { id: 'shiva-opticals', key: 'shiva', at: '21%', trade: 'Eyewear store', kind: 'Shopify',
     line: 'Out of 520 frames, the exact one they picked is the one in the cart.',
     built: [
       { id: 'colour', name: 'The exact colour', gain: 'Photo, name and cart all show the one they picked.' },
       { id: 'shape', name: 'Browse by shape', gain: 'People know the shape before they know the brand.' },
       { id: 'compare', name: 'Compare', gain: 'Two frames side by side, down to the millimetre.' }],
     also: ['Sticky buy bar', 'Home testing requests', 'Mega menu by wearer and brand', 'Day and night looks'],
-    tint: '#d4bb8a', deep: '#0d2325', wide: shivaD, tall: shivaP, ...film('shiva'), need: 'store', needKind: 'new' },
-  { id: 'tanjore', key: 'tanjore', at: '38%', trade: 'Restaurant website', word: 'Food', client: 'Tanjore', kind: 'WordPress',
+    ...PROJECTS['shiva-opticals'], deep: '#0d2325', wide: shivaD, tall: shivaP, ...film('shiva'), need: 'store', needKind: 'new' },
+  { id: 'tanjore', key: 'tanjore', at: '38%', trade: 'Restaurant website', kind: 'WordPress',
     line: 'The menu answers a search, and the chat answers the rest.',
     built: [
       { id: 'menu', name: 'Menu search', gain: 'Type dosa and every dosa comes up.' },
       { id: 'chat', name: 'Chat with answers', gain: 'Hours, menu and catering, from the café’s own FAQs.' },
       { id: 'whatsapp', name: 'WhatsApp in reach', gain: 'One press from anywhere on the site.' }],
     also: ['An 80 dish menu loaded', 'Catering and franchise forms', 'Mega menu'],
-    tint: '#e0683f', deep: '#7b1c13', wide: tanjoreD, tall: tanjoreP, ...film('tanjore'), need: 'website', needKind: 'company' },
-  { id: 'chothu-ram-sant-ram', key: 'crsr', at: '42%', trade: 'Industrial catalogue', word: 'Tools', client: 'Chothu Ram Sant Ram', kind: 'WooCommerce',
+    ...PROJECTS['tanjore'], deep: '#7b1c13', wide: tanjoreD, tall: tanjoreP, ...film('tanjore'), need: 'website', needKind: 'company' },
+  { id: 'chothu-ram-sant-ram', key: 'crsr', at: '42%', trade: 'Industrial catalogue', kind: 'WooCommerce',
     line: 'A buyer with half a product code finds the tool and sends one enquiry for the lot.',
     built: [
       { id: 'search', name: 'Search by code', gain: 'Four digits are enough to find the tool.' },
       { id: 'filter', name: 'Filters by spec', gain: 'Seven of them, diameter and grade included.' },
       { id: 'tray', name: 'One enquiry', gain: 'Buyers collect a list and send it once.' }],
     also: ['Compare', 'WhatsApp button', 'Menu by family and brand', 'Consent on the enquiry form'],
-    tint: '#e2583f', deep: '#1d292f', wide: crsrD, tall: crsrP, ...film('crsr'), need: 'store', needKind: 'new' },
-  { id: 'woodizm-studio', key: 'woodizm', at: '36%', trade: 'Home and decor store', word: 'Decor', client: 'Woodizm Studio', kind: 'Store design',
+    ...PROJECTS['chothu-ram-sant-ram'], deep: '#1d292f', wide: crsrD, tall: crsrP, ...film('crsr'), need: 'store', needKind: 'new' },
+  { id: 'woodizm-studio', key: 'woodizm', at: '36%', trade: 'Home and decor store', kind: 'Store design',
     line: 'The old store’s 27 products came across with their photos and prices.',
     built: [
       { id: 'moved', name: 'Products moved over', gain: 'Nobody types the catalogue in again.' },
       { id: 'bag', name: 'A bag that adds up', gain: 'Change the number and the total follows.' },
       { id: 'sort', name: 'Filter and sort', gain: 'Clocks only, dearest first, in two presses.' }],
     also: ['Two looks to choose from', 'Search', 'Gifting page'],
-    tint: '#88d8ee', deep: '#56372c', wide: woodizmD, tall: woodizmP, ...film('woodizm'), trim: 0.046, need: 'store', needKind: 'move' },
+    ...PROJECTS['woodizm-studio'], deep: '#56372c', wide: woodizmD, tall: woodizmP, ...film('woodizm'), trim: 0.046, need: 'store', needKind: 'move' },
 ];
 
 export const SOLUTIONS_PAGE = {

@@ -1,0 +1,3 @@
+/* A name in elastic letters, and the drop it is in (name.js): at the head of a project, and over any
+   other page on the way to the next. Every page of the site has these rules (src/site/look). */
+.crossing .name, :where(#page .name) { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }

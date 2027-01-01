@@ -2,6 +2,7 @@
 // number in lit discs, and a piece of a site seen from behind, with the part that does the
 // work lit up. Each is drawn on a small canvas; the wall takes one colour per disc from it.
 import { isPhone } from '../kit.js';
+import { PAGES } from '../names.js';
 
 /** how large a disc is where a whole wall is read: names, numbers, backs */
 export const CELL = () => (isPhone() ? 6 : 10);
@@ -11,6 +12,8 @@ const NAMES = {
   tanjore: [['Tanjore'], ['Tan', 'jore']], 'chothu-ram-sant-ram': [['Chothu Ram', 'Sant Ram'], ['Chothu', 'Ram', 'Sant', 'Ram']], 'woodizm-studio': [['Woodizm', 'Studio']],
 };
 export const nameOf = (id) => (isPhone() && NAMES[id][1]) || NAMES[id][0];
+/** and the name of any other page */
+export const titleOf = (page) => (isPhone() && PAGES[page][1]) || PAGES[page][0];
 export const HIGH = () => (isPhone() ? 0.84 : 0.78);
 
 const DAWN = ['#ffb685', '#ff8ca8', '#bd8cff', '#739aff'];

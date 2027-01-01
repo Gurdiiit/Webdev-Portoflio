@@ -5,15 +5,10 @@
 // @view-transition in kit.css holds the old page until the new one has drawn something.
 import { after } from './springs.js';
 
-const KEY = 'carry', look = document.documentElement.dataset.look;
+const look = document.documentElement.dataset.look;
 
-/** what the page before left up for this one, or null: whatever it gave to leave() */
-export const handed = (() => {
-  let s = null;
-  try { s = JSON.parse(sessionStorage.getItem(KEY)); sessionStorage.removeItem(KEY); } catch { /* a private window */ }
-  const how = performance.getEntriesByType('navigation')[0]?.type;
-  return s && s.look === look && s.to === location.href && how !== 'reload' && how !== 'back_forward' && Date.now() - s.at < 9000 ? s : null;
-})();
+/** what the page before left up for this one, or null: whatever it gave to leave(). src/site/first.js has looked it up. */
+export const handed = globalThis.carried || null;
 
 // The header is the same on both pages and simply stays. If it was out of sight on the page before, it is at first here too, and slides in.
 const inSight = () => { const h = document.querySelector('body > header'); return !h || h.getBoundingClientRect().bottom > 0; };
@@ -30,7 +25,7 @@ export function leave(href, close, open = () => {}) {
   const to = new URL(href, location.href).href, mine = gone = { open };
   warm(to);
   close((what = {}) => {
-    try { sessionStorage.setItem(KEY, JSON.stringify({ ...what, look, to, at: Date.now(), bare: !inSight() })); } catch { /* then it opens the usual way */ }
+    try { sessionStorage.setItem('carry', JSON.stringify({ ...what, look, to, at: Date.now(), bare: !inSight() })); } catch { /* then it opens the usual way */ }
     location.href = to;
     after(8, () => { if (gone === mine) back(); });
   });
@@ -46,7 +41,7 @@ export async function warm(href) {
   warmed.add(u.href);
   try {
     const doc = new DOMParser().parseFromString(await (await fetch(u.href)).text(), 'text/html');
-    for (const n of doc.querySelectorAll('script[src], link[rel="modulepreload"], link[rel="stylesheet"]')) fetch(new URL(n.getAttribute('src') || n.getAttribute('href'), u.href).href).catch(() => {});
+    for (const n of doc.querySelectorAll('script[src], link[rel="modulepreload"], link[rel="stylesheet"], [data-cover]')) fetch(new URL(n.getAttribute('src') || n.getAttribute('href') || n.dataset.cover, u.href).href).catch(() => {});
   } catch { /* it loads when it is opened */ }
 }
 

@@ -10,23 +10,6 @@ body { background: transparent; }
 h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.028em; line-height: 1.02; }
 .sky { position: fixed; z-index: -1; left: 0; top: 0; width: 100%; height: 100lvh; }
 
-/* ---------- a window with a shutter ---------- */
-.front { position: relative; display: block; overflow: hidden; border-radius: 10px; background: linear-gradient(color-mix(in oklab, var(--tint, #888) 66%, #fff) 0, color-mix(in oklab, var(--tint, #888) 56%, #0b0c11) 90px, #0b0c11 180px); isolation: isolate; box-shadow: inset 0 0 0 1px rgba(154, 163, 191, .12); --open: 0; --sign: 50px; --slat: 14px; }
-.front__in { position: absolute; left: 0; right: 0; top: var(--sign); bottom: 0; overflow: hidden; }
-.front__in > img, .front__in > video { width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--at, 0); }
-.front__in > video { position: absolute; inset: 0; }
-.front__dim { position: absolute; inset: 0; background: #07080c; opacity: calc(.88 * (1 - var(--open))); pointer-events: none; }
-.roll { position: absolute; z-index: 2; left: 0; right: 0; bottom: 0; height: calc(100% + 60px); transform-origin: 50% 100%; will-change: transform; background: var(--steel); pointer-events: none; }
-.roll::after { content: ''; position: absolute; left: 0; right: 0; top: 100%; height: 26px; background: radial-gradient(70% 100% at 50% 0, color-mix(in srgb, var(--tint, #fff) 85%, #fff), transparent); opacity: .85; }
-.roll__slats, .roll__shade { position: absolute; inset: 0; --s: var(--slat); background: repeating-linear-gradient(to top, rgba(4, 5, 10, .78) 0 1px, rgba(4, 5, 10, .32) 1px calc(var(--s) * .26), rgba(4, 5, 10, .06) calc(var(--s) * .4), rgba(214, 222, 255, .05) calc(var(--s) * .58), rgba(214, 222, 255, .17) calc(var(--s) * .82), rgba(214, 222, 255, .06) calc(var(--s) * .94) var(--s)); }
-/* the sky lies on the top slats, the shop's own light on the lowest ones */
-.roll__slats::after { content: ''; position: absolute; inset: 0; background: linear-gradient(0deg, color-mix(in srgb, var(--tint, #888) 26%, transparent), transparent 72px), linear-gradient(98deg, rgba(150, 160, 230, .2), rgba(150, 160, 230, 0) 40%, rgba(5, 6, 12, .34)); }
-.roll__shade { opacity: .42; }
-.roll__word { position: absolute; left: 13px; bottom: 18px; font-family: var(--wide); font-weight: 720; letter-spacing: -.045em; line-height: .74; white-space: nowrap; color: #f4f5fb; transform-origin: 50% 100%; }
-.roll__bar { position: absolute; left: 0; right: 0; bottom: 0; height: 7px; background: linear-gradient(#c6cce0, #6d7590 70%, #3a3f52); }
-.roll__bar::after { content: ''; position: absolute; left: 50%; bottom: 0; width: 34px; height: 10px; margin-left: -17px; border-radius: 4px 4px 1px 1px; background: linear-gradient(#f4f6fd, #98a0b8); }
-/* the housing it rolls into */
-.front::after { content: ''; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 12px; background: linear-gradient(rgba(5, 6, 10, .74), transparent); pointer-events: none; }
 
 /* ---------- the street: all of them at once ---------- */
 .intro { padding: 8px var(--e) 20px; } .intro h1 { font-size: clamp(33px, 8.7vw, 40px); } .intro p { color: var(--soft); display: none; }
@@ -98,8 +81,6 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.028em
 body > footer { background: var(--ground); }
 
 /* ---------- from page to page ---------- */
-.cover { position: fixed; z-index: 30; inset: 0; pointer-events: none; } .cover .front { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 0; background: none; box-shadow: none; --slat: 26px; } .cover .front::after { display: none; } .cover .roll { height: calc(100% + 420px); } /* so much of it is left above when it bunches up on the floor */
-@media (min-width: 900px) { .cover .front { --slat: 24px; } }
 body > footer, .intro, .street, .shop, .shop__ground, .yours, .after { transition: opacity .3s; }
 .is-leaving :is(body > footer, .intro, .street, .yours, .after, .shop:not(.is-here), .shop__ground) { opacity: 0; transition: opacity .16s ease-in; } .is-still * { transition: none !important; }
 .shop.is-out > .front { visibility: hidden; }

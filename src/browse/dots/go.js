@@ -2,22 +2,22 @@
 // wave from the press, and on it, lit, is the name of what comes next. The next page begins with
 // that same wall, disc for disc, and turns it over from the same place. A project's name stands
 // exactly where the wall of that page has it, so the page changes around it and it never moves.
-import './dots.css';
+// Every page of the site leaves this way, so nothing here knows anything of the page it is on.
 import { after, clamp } from '../springs.js';
 import { make } from '../kit.js';
 import { leave, limeNow, handed } from '../carry.js';
 import { wall, PAGE } from './wall.js';
-import { CELL, HIGH, STEEL, nameOf, written } from './spell.js';
+import { CELL, HIGH, STEEL, nameOf, titleOf, written } from './spell.js';
 
 const WAVE = 0.34, SPEED = 1.6; // how long the wave takes to cross the screen, and how fast all of it is
 const mod = (a, b) => ((a % b) + b) % b;
 
 /** where the wall of a project's first screen stands */
-function spotOf() { const p = make('<i class="over__spot"></i>'); document.body.append(p); const b = p.getBoundingClientRect(); p.remove(); return b; }
+function spotOf() { const p = make('<i class="crossing__spot"></i>'); document.body.append(p); const b = p.getBoundingClientRect(); p.remove(); return b; }
 
 /** The wall over everything. x, y: a corner of a disc's square, so that its discs lie on those of the page's own wall. */
 function over(x, y) {
-  const el = make('<div class="over"></div>'); document.body.append(el);
+  const el = make('<div class="crossing"></div>'); document.body.append(el);
   const W = el.clientWidth, H = el.clientHeight, cell = CELL(), C = wall(el, { cell, glass: true, spread: WAVE, speed: SPEED, grid: [mod(x, cell), mod(H - y, cell)] });
   if (!C) { el.remove(); return null; }
   const gone = () => { C.drop(); el.remove(); };
@@ -44,14 +44,14 @@ function unpack({ x0, y0, cols, rows, s }, W, H, cell) {
 }
 
 /** Go there. it: what ours() found for the link that was pressed. id: the project the Work page opens on. */
-export function go(it, key, e, { id = it.id, talk } = {}) {
-  const k = key.getBoundingClientRect(), from = e && e.clientX ? [e.clientX, e.clientY] : [k.left + k.width / 2, k.top + k.height / 2];
+export function go(it, a, e, { id = it.id, talk } = {}) {
+  const k = a.getBoundingClientRect(), from = e && e.clientX ? [e.clientX, e.clientY] : [k.left + k.width / 2, k.top + k.height / 2];
   let o = null, face = null;
   leave(it.href, (on) => {
     const box = it.page === 'project' ? spotOf() : null, x = box ? box.left : 0, y = box ? box.bottom : innerHeight;
     const send = (on2) => on2({ page: it.page, id, from, lime: limeNow(talk), cell: o?.cell, wall: o && pack(face.c, x, y, o.cell) });
     o = over(x, y); if (!o) return send(on);
-    const { W, H, C } = o, rows = id ? nameOf(id) : [it.page === 'work' ? 'Work' : 'Solutions'];
+    const { W, H, C } = o, rows = id ? nameOf(id) : titleOf(it.page);
     const c = box ? written(rows, box.width, box.height, { high: HIGH(), on: [box.left, box.top, W, H] }) : written(rows, W, H, { high: HIGH() });
     face = { c, sheet: C.sheet(1).from(c, c.width, c.height) };
     C.turn(PAGE, face.sheet, ...from, 1, () => {});

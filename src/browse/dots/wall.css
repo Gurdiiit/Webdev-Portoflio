@@ -1,0 +1,8 @@
+/* The wall of discs (wall.js): on the device of the Work and Solutions pages, and over any other page on
+   the way to the next. Every page of the site has these rules (src/site/look). */
+.crossing .wall, :where(#page .wall) { position: absolute; z-index: 2; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; }
+/* Where the wall of a project's first screen stands, for the page before it: the client's name is lit in
+   that very place. The same measures as in dots.css and project.css; tools/seams.mjs compares the two. */
+.crossing__spot { --nav: 58px; --e: clamp(18px, 3.4vw, 52px); --g: 12px; --strip: 88px; --h1: clamp(25px, 6.6vw, 30px); --say: calc(36px + 3.3 * var(--h1) + 16px); position: fixed; visibility: hidden; left: var(--g); right: var(--g); top: calc(var(--nav) + var(--say)); height: calc(100svh - var(--nav) - var(--say) - var(--strip)); }
+@media (min-width: 861px) { .crossing__spot { --nav: 72px; } }
+@media (min-width: 900px) { .crossing__spot { --g: var(--e); --strip: 96px; --h1: clamp(34px, 3.3vw, 56px); --say: calc(46px + 2.1 * var(--h1) + 24px); } }

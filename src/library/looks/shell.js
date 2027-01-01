@@ -23,11 +23,12 @@ export const arriving = root.classList.contains('is-arriving');
 export const FILM = new URLSearchParams(location.search).has('film');
 // The first headline is held back for a moment, because the opening writes it (`lb-late` in common.css).
 // When this script comes later than that, on a slow line, the visitor is reading it already: then it
-// stays as it is and is not taken away to be written again.
-export const read = arriving || (!FILM && Number(getComputedStyle(document.querySelector('[data-title]')).opacity) > .1);
+// stays as it is and is not taken away to be written again. (shell() settles it, once the styles are in)
+export let read = arriving;
 
 // Call it before anything is made with a spring.
 export function shell(hand) {
+  if (!FILM && Number(getComputedStyle(document.querySelector('[data-title]')).opacity) > .1) read = true;
   feel(hand);
   createPress();
   const top = document.querySelector('[data-top]'), sheet = document.getElementById('sheet');

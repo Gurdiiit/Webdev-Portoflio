@@ -20,7 +20,11 @@ export function wireBrand(root = document) {
     onBrand((n) => {
       const text = n || blank;
       el.textContent = text;
+      // how many letters go beside each other: on one line, on two, and with one word on each
+      const word = Math.max(...text.split(' ').map((w) => w.length));
       el.style.setProperty('--len', Math.max(6, text.length));
+      el.style.setProperty('--two', Math.max(6, word, Math.ceil(text.length / 2) + 1));
+      el.style.setProperty('--word', Math.max(6, word));
     });
   });
   root.querySelectorAll('input[data-brand-field]').forEach((el) => {

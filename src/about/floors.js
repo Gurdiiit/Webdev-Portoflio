@@ -120,6 +120,11 @@ const watch = new IntersectionObserver((entries) => {
   next();
 }, { threshold: [0, 0.2, 0.3, 0.4, 0.5, 0.55, 0.7, 0.85, 1] });
 rooms.forEach((r) => watch.observe(r.el));
+// somebody who walks the page with the Tab key gets the light on as well
+house.addEventListener('focusin', (e) => {
+  const r = rooms.find((o) => o.el.contains(e.target));
+  if (r && r.state === 'waiting' && r.id !== 'kit' && e.target.matches(':focus-visible')) r.el.scrollIntoView({ block: 'center', behavior: 'smooth' });
+});
 
 /* ---------- the board: one name against every job ---------- */
 const names = $$('.board i'), lamps = $$('.board .lamp'), field = $('.board input');
@@ -191,4 +196,7 @@ wireBrand(house);
 onBrand((n) => { $('[data-first]').textContent = (n || 'Your store').trim()[0].toUpperCase(); });
 let width = innerWidth;
 addEventListener('resize', () => { if (innerWidth === width) return; width = innerWidth; fit(); hand.again(); });
-document.fonts.ready.then(() => { fit(); sign(); setTimeout(() => talk.enter(), 620); });
+// It starts as soon as the letters of the opening are there. The ones in the rooms may come later.
+const letters = Promise.all(["560 20px 'DL Wide'", "500 16px 'DL Text'"].map((f) => document.fonts.load(f))).catch(() => {});
+Promise.race([letters, sleep(1.2)]).then(() => { fit(); sign(); setTimeout(() => talk.enter(), 620); });
+document.fonts.ready.then(fit);

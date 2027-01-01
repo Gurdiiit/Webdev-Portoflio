@@ -330,7 +330,7 @@ export const ROOMS = {
 
   // An empty plot next door, before dawn, with the visitor's name on it.
   plot: {
-    html: `<i class="y-glow"></i><i class="y-house y-house--l" style="height:250px"></i><i class="y-house" style="left:378px;width:300px;height:206px"></i><i class="y-ground"></i>
+    html: `<i class="y-glow"></i><i class="y-house y-house--l" style="height:250px"></i><i class="y-house" style="left:378px;width:1260px;height:206px"></i><i class="y-ground"></i>
       <svg class="y-string in0" viewBox="0 0 480 340"><path d="M138 276H342L372 312H108Z"/></svg>
       ${[[138, 276], [342, 276], [108, 312], [372, 312]].map(([x, y]) => `<i class="y-stake in0" style="left:${x - 4}px;top:${y - 30}px"></i>`).join('')}
       <div class="y-post in0"><div class="y-sign"><small>Reserved for</small><strong data-brand="your business"></strong></div></div>`,

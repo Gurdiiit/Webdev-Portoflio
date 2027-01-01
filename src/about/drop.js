@@ -368,7 +368,9 @@ wireBrand();
 // ------------------------------------------------------------------ go
 let started = false, width = innerWidth;
 requestAnimationFrame(frame);
-Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1200))]).then(() => {
+// as soon as its letters and the portrait are there; what is further down may come later
+const ready = Promise.all([document.fonts.load('600 20px Onest'), ...[...document.querySelectorAll('.me img')].map((i) => i.decode())]).catch(() => {});
+Promise.race([ready, new Promise((r) => setTimeout(r, 1200))]).then(() => {
   size(); stages.slice(1).forEach((s) => s.scene.begin && !s.own && (now.fast = true, s.scene.begin(s), now.fast = false));
   started = true;
   const n = reading();

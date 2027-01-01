@@ -20,7 +20,11 @@ img, svg, canvas { display: block; max-width: none; }
 
 /* Where the lime button lands at the end of the page (src/talk-button.js), and the second one
    beside it */
+/* (the soft light under the button reaches over the links below it: a press there is theirs) */
+.talk__glow { pointer-events: none; }
 .dock { display: inline-grid; place-items: center; width: clamp(146px, 43vw, 168px); height: 56px; border-radius: var(--talk-r, 28px); background: var(--lime); color: var(--lime-ink); font-weight: 600; }
+/* The menu's pictures wait for somebody to come near the header (shell.js) */
+@media (scripting: enabled) { html:not(.is-near) .mm-panel img { display: none; } }
 /* The logo and the button come in by themselves. Until the script has them they are not there,
    and if it never comes they show anyway. */
 @media (scripting: enabled) { html:not(.is-dressed) :is(.logo, .dock) { opacity: 0; animation: show 0.01s 4s forwards; } }

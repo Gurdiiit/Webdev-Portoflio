@@ -17,7 +17,7 @@
   --line: rgba(238, 240, 246, 0.12);
   --glow: #cdd6ff;
   --glow-2: #ffe1cc;
-  --lime: #d2ff3a; --lime-ink: #11140a;
+  --lime: #d2ff3a; --lime-ink: #11140a; --focus: var(--ink);
   --sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --mono: 'Geist Mono', ui-monospace, 'SF Mono', Menlo, monospace;
   --t-head: clamp(42px, 5.6vw, 88px);

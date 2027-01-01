@@ -16,6 +16,9 @@ export function chest(root, told) {
   });
   units.forEach((u) => { u.box.removeAttribute('name'); u.box.open = false; });
   root.classList.add('is-live');
+  // the pictures in the drawers are fetched when the chest comes near, so none is opened empty
+  const near = new IntersectionObserver(([e]) => { if (e.isIntersecting) { near.disconnect(); root.querySelectorAll('img[loading]').forEach((img) => { img.loading = 'eager'; }); } }, { rootMargin: '120% 0px' });
+  near.observe(root);
   let out = null, tidy = null;
 
   // `below` is everything that stands under the chest, on the page as well

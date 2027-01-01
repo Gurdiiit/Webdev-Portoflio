@@ -17,7 +17,11 @@ export function shell(hand, stays = () => false) {
   feel(hand);
   createPress();
   const top = document.querySelector('[data-top]'), sheet = document.getElementById('sheet');
-  const talk = createTalk({ words: 'Let’s talk', href: '/contact/' });
+  // what lies under the header is as good as gone: the button leaves before it gets there
+  const talk = createTalk({ words: 'Let’s talk', href: '/contact/', header: () => top.offsetHeight });
+  // the menu's pictures are fetched when somebody comes near the header, not with the page
+  const near = () => document.documentElement.classList.add('is-near');
+  for (const e of ['pointerenter', 'touchstart', 'focusin']) top.addEventListener(e, near, { once: true, passive: true });
   menu(top, { onOpen: createPanel(top, { talk }).show });
   createScreen(top, sheet, { talk });
   daybreakLabel(document.querySelector('[data-now]'));

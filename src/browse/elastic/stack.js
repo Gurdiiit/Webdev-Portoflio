@@ -83,7 +83,7 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
     if (focus >= 0) dress(R[focus], G.h[focus]);
     if (now) total.set(G.all); else total.go(G.all);
     const from = place.x ?? 0.5; let y = G.top;
-    const c = talk && talk.corner, box = c ? { top: innerHeight - c.foot - c.h, height: c.h, width: c.w, right: innerWidth - c.side } : null, st = stage.getBoundingClientRect(), b0 = box ? box.top - Math.min(0, st.top) - Math.max(0, st.top) - 8 : 1e9;
+    const c = talk && talk.corner, box = c ? { top: innerHeight - c.foot - c.h, height: c.h, width: c.w, right: innerWidth - c.side } : null, st = stage.getBoundingClientRect().top, b0 = box ? box.top - (focus < 0 ? st : Math.min(0, st)) - 8 : 1e9; // once a word is chosen the stage is on its way to the top of the window
     R.forEach((o, r) => {
       const h = G.h[r]; if (now) o.air.set(G.air[r]); else o.air.go(G.air[r]); y += G.air[r];
       o.cols.forEach((s, c) => { if (now) s.set(h); else if (focus < 0 || place.late === undefined) s.go(h, PULL); else { const t = Math.abs(c / (C - 1) - from) * 0.16; t < 0.01 ? s.go(h, PULL) : after(t, () => G && s.go(G.h[r], PULL)); } });

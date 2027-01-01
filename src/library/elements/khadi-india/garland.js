@@ -20,7 +20,10 @@ export default {
   css: css`
 .hero { height: 100%; } .hang { animation: none; will-change: transform; } .hang-in { animation: none; } .hang-card { touch-action: pan-y; cursor: grab; } .hang:hover .hang-card { transform: none; } .hang-card .ph { mix-blend-mode: multiply; }
 .words { position: absolute; left: 0; right: 0; bottom: 120px; text-align: center; font: 500 30px/1.2 var(--hf); } .bead { animation: none; } .hero-line .mk { display: none; }
-@container stage (max-width: 749px) { .words { bottom: 112px; font-size: 22px; padding: 0 30px; } }`,
+@container stage (max-width: 749px) { .words { bottom: 112px; font-size: 22px; padding: 0 30px; } }
+@container stage (max-width: 749px) and (max-height: 499px) { .words { bottom: 100px; font-size: 18px; padding: 0; white-space: nowrap; } .hang { --wm: 124px !important; } .hang[data-i="1"] { --lenm: 18px !important; } .hang[data-i="3"] { --lenm: 34px !important; } }
+@container stage (max-height: 385px) { .words { display: none; } }
+@container stage (min-width: 750px) and (max-height: 545px) { .words { display: none; } }`,
   html: html`<section class="hero"><div class="hero-cloth hero-g-ivory"></div><svg class="hero-line" viewBox="0 0 100 150" preserveAspectRatio="none" style="height:150px" aria-hidden="true"><path class="tw" d="M0,26 Q50,150 100,26"/><path class="th" d="M0,26 Q50,150 100,26"/></svg>
 ${BEADS.map((f, i) => `<i class="bead${i % 2 ? ' r' : ''}" style="--f:${f}"></i>`).join('')}${HUNG.map(card).join('')}<p class="words">Herbal care, handmade in Kashipur</p><div class="hero-sel"><button class="btn btn-green hero-cta" data-note="Goes to the best sellers">${sw}Shop Best Sellers${ic('arrow', 18)}</button></div></section>`,
   start(c) {

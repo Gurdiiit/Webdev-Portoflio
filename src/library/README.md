@@ -70,6 +70,11 @@ export default {
   against the whole grid.
 - Centre a box with `inset: 0; margin: auto; height: fit-content`, not with `translate: -50% -50%`.
   Half of an odd height puts it between two pixels, and Firefox then leaves out a line of a field.
+  That is for blocks and flex boxes only: Safari stretches a grid to the height of the stage. Let
+  `middle: true` centre a grid.
+- Nothing with a `mix-blend-mode` over a row that moves: Safari paints the row black. Let the lit
+  surface stand still, and move only what is drawn over it.
+- A date field is `display: flex; align-items: center`, or its date sits at the top on an iPhone.
 - `start(c)` runs when it is put up. Use what `c` offers instead of page-wide listeners, and
   everything is cleaned up by itself when the element is taken down again:
 
@@ -126,6 +131,11 @@ export default {
 2. `elements/<project>/_store.js`: its fonts, colours and stylesheet. `elements/tanjore/_store.js`
    is a short one to copy.
 3. Its fonts go into `fonts.css`, its pictures into `pics/` as `.webp`.
+
+The font files hold the plain letters only. `₹`, `←`, `→`, `↗` and `✓` have small files of their own
+beside them (`…-signs.woff2`, the second half of `fonts.css`). A sign that is in neither comes from
+each visitor's own machine, and an iPhone may turn it into an emoji. So a new sign is added there,
+or drawn as an icon.
 
 ## The small pictures
 

@@ -55,7 +55,8 @@ export function menu(top, { onOpen = () => {}, onItem = () => {} } = {}) {
 
 // "It's daybreak in Lisbon, 07:47." Always true, and left out when it can't be.
 export async function daybreakLabel(el) {
-  if (!el) return; const { daybreakNow } = await import('./daybreak-now.js');
-  const write = () => { const d = daybreakNow(); el.hidden = !d; if (d) el.textContent = `It’s daybreak in ${d.city}, ${d.time}.`; };
-  write(); setInterval(write, 30000);
+  if (!el) return; el.hidden = false; el.textContent = '\u00a0'; // its line is kept free; it is worked out as the end of the page comes near, and only while it can be read
+  let near = false, now = null; const write = () => { if (!near) return; const d = now(); el.hidden = !d; if (d) el.textContent = `It’s daybreak in ${d.city}, ${d.time}.`; };
+  new IntersectionObserver(async ([e]) => { near = e.isIntersecting; if (!near) return; now ||= (await import('./daybreak-now.js')).daybreakNow; write(); }, { rootMargin: '700px 0px' }).observe(el.parentElement);
+  setInterval(() => now && write(), 30000);
 }

@@ -6,6 +6,7 @@
 // At rest a board is an ordinary picture. The discs only stand in front of it while they move.
 import { Wall } from '../wall/index.js';
 import { clamp } from '../lib/gl.js';
+import { ready } from '../lib/ready.js';
 import { SOLUTIONS } from '../shared/words.js';
 
 const $ = (s, el) => el.querySelector(s), $$ = (s, el) => [...el.querySelectorAll(s)];
@@ -61,7 +62,8 @@ export class Sides {
   // ...and handed to the discs one per frame, at the very size they are seen at
   feed(b) {
     const w = this.wall; if (this.has !== b) { this.has = b; this.fed = 0; this.live = false; this.stands = -1; const r = w.pace.ratio; w.pictures(6, Math.round(b.wide * r), Math.round(b.high * r)); }
-    const i = b.imgs[this.fed]; if (this.fed < 6 && i.good) w.picture(this.fed++, i);
+    const i = b.imgs[this.fed], n = this.next; if (this.fed > 5 || !i.good) return;
+    if (n?.of !== i) { const m = this.next = { of: i }; ready(i).then((p) => { if (this.next === m) m.is = p; else p.close?.(); }, () => {}); } else if (n.is) { w.picture(this.fed++, n.is); n.is.close?.(); this.next = null; }
   }
   lay(b) { const w = this.wall; w.at.fill(-1); w.job.fill(null); w.extra.fill(0); w.busy.fill(0); w.vel.fill(0); w.base.fill(0); w.ang.fill(0); w.went.fill(-9); w.size.fill(w.closed); w.sizeV.fill(0); w.sizeAt.fill(-1); w.sizeTo.fill(w.closed); w.show(w.face(b.slot)); w.packed = false; this.stands = b.slot; }
   turn(b, [x, y]) {

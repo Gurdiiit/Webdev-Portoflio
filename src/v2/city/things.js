@@ -54,13 +54,13 @@ function bottle() {
 const HALF = [[0, .300], [.20, .335], [.55, .385], [.95, .425], [1.22, .440], [1.315, .405], [1.318, .30], [1.265, .12], [1.205, -.12], [1.115, -.36], [.985, -.505], [.76, -.565], [.50, -.545], [.31, -.42], [.205, -.20], [.145, .00], [.085, .085], [0, .105]];
 const HOLE = [[.285, .215], [.50, .270], [.80, .300], [1.03, .295], [1.125, .235], [1.115, .08], [1.055, -.14], [.965, -.325], [.83, -.415], [.64, -.425], [.47, -.375], [.36, -.23], [.29, -.02], [.262, .13]];
 const bend = (x) => -.15 * (x / 1.3) ** 2;
-function glasses() {
+async function glasses(rest) {
   const right = new SplineCurve(HALF.map(([x, y]) => new Vector2(x, y))).getPoints(72), left = right.slice(1, -1).reverse().map((p) => new Vector2(-p.x, p.y));
   const front = new Shape([...right, ...left]), hole = new SplineCurve([...HOLE, HOLE[0]].map(([x, y]) => new Vector2(x, y))).getPoints(56).slice(0, -1);
   front.holes.push(new Path(hole), new Path(hole.map((p) => new Vector2(-p.x, p.y)).reverse()));
-  const g = new ExtrudeGeometry(front, { depth: .085, bevelEnabled: true, bevelThickness: .034, bevelSize: .026, bevelOffset: -.026, bevelSegments: 4, curveSegments: 1 });
+  const g = new ExtrudeGeometry(front, { depth: .085, bevelEnabled: true, bevelThickness: .034, bevelSize: .026, bevelOffset: -.026, bevelSegments: 4, curveSegments: 1 }); await rest();
   const p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, p.getZ(i) - .06 + bend(p.getX(i)));
-  g.computeVertexNormals(); soften(g, .62); spotUV(g);
+  g.computeVertexNormals(); await rest(); soften(g, .62); await rest(); spotUV(g);
   // a lens is a skin over its hole, a little hollow so it holds a picture of the sky
   const lens = (s) => { const rings = [], c = [.69 * s, -.05]; for (let j = 0; j <= 8; j++) rings.push(hole.map((q) => { const k = .001 + (j / 8) * 1.045, x = c[0] + (q.x * s - c[0]) * k, y = c[1] + (q.y - c[1]) * k; return [x, y, bend(x) + .012 + .045 * (1 - ((x - c[0]) / .46) ** 2 - ((y - c[1]) / .40) ** 2 * .6)]; })); const l = loft(rings, { caps: false, uv: (q) => [q[0], (q[1] + .45) / .8] }); if (s > 0) flip(l); return l; };
   // an arm, from its hinge back over the ear
@@ -69,7 +69,8 @@ function glasses() {
       const tall = mix(.135, .078, smooth(clamp(t * 1.5))) + .022 * smooth(span(t, .72, .95)), thick = mix(.046, .034, t); const end = Math.sqrt(Math.max(0, 1 - Math.max(0, (t - .955) / .045) ** 2));
       rings.push(Array.from({ length: M }, (_, i) => { const a = (i / M) * Math.PI * 2, x = Math.sign(Math.cos(a)) * Math.abs(Math.cos(a)) ** .5 * thick * Math.max(end, .02), y = Math.sign(Math.sin(a)) * Math.abs(Math.sin(a)) ** .5 * tall * Math.max(end, .02); return [o.x + side.x * x + up.x * y, o.y + side.y * x + up.y * y, o.z + side.z * x + up.z * y]; })); }
     const l = loft(rings); l.computeVertexNormals(); spotUV(l); return l; };
-  return { front: g, lenses: [lens(1), lens(-1)], arms: [arm(1), arm(-1)], hinge: [[1.262, .315, -.205], [-1.262, .315, -.205]] };
+  const lenses = [lens(1), lens(-1)]; await rest(); const arms = [arm(1)]; await rest(); arms.push(arm(-1));
+  return { front: g, lenses, arms, hinge: [[1.262, .315, -.205], [-1.262, .315, -.205]] };
 }
 function flip(g) { const i = g.index.array; for (let k = 0; k < i.length; k += 3) { const a = i[k]; i[k] = i[k + 1]; i[k + 1] = a; } g.computeVertexNormals(); }
 const spotUV = (g) => { const p = g.attributes.position, u = new Float32Array(p.count * 2); for (let i = 0; i < p.count; i++) { u[i * 2] = p.getX(i) * .42 + p.getZ(i) * .37; u[i * 2 + 1] = p.getY(i) * .42 + p.getZ(i) * .21; } g.setAttribute('uv', new BufferAttribute(u, 2)); };
@@ -79,7 +80,7 @@ function soften(g, least) { const p = g.attributes.position, n = g.attributes.no
 
 // ---- a twist drill: two flutes winding round a core, a point at the top and a round shank below
 export const DRILL = { r: .30, high: 2.62, shank: .72, point: .17 };
-function drill() {
+async function drill(rest) {
   const { r: R, high, shank, point } = DRILL, M = 120, rings = [], lead = 2.9;
   const cut = (a) => { // how deep the flute is at an angle, twice round
     const t = (((a / Math.PI) % 1) + 1) % 1; // 0..1 is half a turn: a narrow land, a step down, the flute
@@ -90,7 +91,7 @@ function drill() {
   row(0, .93, 0, 0); row(.02, .97, 0, 0); row(shank - .02, .97, 0, 0);
   for (let j = 0; j <= 78; j++) { const t = j / 78, y = shank + t * (high - point - shank); row(y, mix(.97, 1, smooth(clamp(t * 9))), (y / lead) * Math.PI * 2, smooth(clamp(t * 7))); }
   for (let j = 1; j <= 6; j++) { const t = j / 6, y = high - point + t * point; row(y, mix(1, .055, t), (y / lead) * Math.PI * 2, mix(1, .82, t)); }
-  const g = loft(rings);
+  await rest(); const g = loft(rings); await rest();
   // the insert that lies beside it: a square of hard metal with a hole for its screw
   const s = new Shape(), w = .335, q = .045; s.moveTo(-w + q, -w); s.lineTo(w - q, -w); s.quadraticCurveTo(w, -w, w, -w + q); s.lineTo(w, w - q); s.quadraticCurveTo(w, w, w - q, w); s.lineTo(-w + q, w); s.quadraticCurveTo(-w, w, -w, w - q); s.lineTo(-w, -w + q); s.quadraticCurveTo(-w, -w, -w + q, -w);
   const hole = new Path(); hole.absarc(0, 0, .135, 0, Math.PI * 2, true); s.holes.push(hole);
@@ -214,6 +215,8 @@ export class Things {
 
   async build() {
     const [label, wood, foam, photo] = await Promise.all(['label', 'coasters', 'foam', 'photo'].map(picture)), { scene } = this;
+    // one step a frame: the city goes on moving while all this is being made
+    const rest = () => { this.after(); return new Promise((go) => { requestAnimationFrame(() => setTimeout(() => { this.r.resetState(); go(); })); }); };
     const tex = (i, extra = {}) => { const t = new Texture(i); t.colorSpace = SRGBColorSpace; t.anisotropy = 4; Object.assign(t, extra); t.needsUpdate = true; return t; };
     const metal = (color, roughness, more = {}) => new MeshPhysicalMaterial({ color, metalness: 1, roughness, clearcoat: .01, clearcoatRoughness: .2, ...more }), T = this.textures = [];
     const shiny = (o) => new MeshPhysicalMaterial({ metalness: 0, clearcoat: 1, clearcoatRoughness: .06, ...o });
@@ -229,18 +232,22 @@ export class Things {
       this.label = put(i, b.label, new MeshPhysicalMaterial({ map: tex(label), metalness: 0, roughness: .62, clearcoat: .25, clearcoatRoughness: .35, emissive: 0xffffff, emissiveIntensity: 0 })).material; this.label.emissiveMap = this.label.map;
       spot(g, 1.0, .95, .62); this.poolMat = new RawShaderMaterial({ glslVersion: GLSL3, vertexShader: POOL_VS, fragmentShader: POOL_FS, uniforms: { uPool: { value: [0, 0, 0, 0] } }, transparent: true, depthWrite: false });
       this.pool = put(g, new PlaneGeometry(1, 1).rotateX(-Math.PI / 2), this.poolMat, false); this.pool.renderOrder = -1; }
+    await rest();
 
-    { const b = glasses(), g = group('glasses'), i = g.inner, shell = shiny({ map: tortoise(), roughness: .42, clearcoat: .8, clearcoatRoughness: .08, envMapIntensity: .75 });
+    { const b = await glasses(rest), g = group('glasses'), i = g.inner, shell = shiny({ map: tortoise(), roughness: .42, clearcoat: .8, clearcoatRoughness: .08, envMapIntensity: .75 });
       put(i, b.front, shell); const lens = new MeshPhysicalMaterial({ color: 0x1c0a03, metalness: 0, roughness: .06, transparent: true, opacity: .80, side: DoubleSide, ior: 1.6, envMapIntensity: .9 });
       for (const l of b.lenses) { const m = put(i, l, lens, false); m.renderOrder = 2; }
       g.arms = b.arms.map((a, k) => { const m = put(i, a, shell); m.position.set(...b.hinge[k]); return m; }); spot(g, 2.7, 1.0, .5); }
+    await rest();
 
     { const b = coffee(), g = group('coffee'), i = g.inner, brass = this.brass = metal(0xd09a4c, .20, { side: DoubleSide });
       put(i, b.cup, brass); put(i, b.bowl, brass); put(i, b.foam, new MeshPhysicalMaterial({ map: tex(foam), roughness: .55, clearcoat: .5, clearcoatRoughness: .3 }), false); spot(g, 1.5, 1.45, .6); }
+    await rest();
 
-    { const b = drill(), g = group('drill'), i = g.inner; this.steels = [metal(0xc6ccd6, .20), metal(0x9da3ae, .28)]; g.bit = put(i, b.drill, this.steels[0]); g.insert = put(g, b.insert, this.steels[1]); spot(g, 1.05, 1.0, .6); g.spot2 = spot(g, 1.15, 1.1, .6); }
+    { const b = await drill(rest), g = group('drill'), i = g.inner; this.steels = [metal(0xc6ccd6, .20), metal(0x9da3ae, .28)]; g.bit = put(i, b.drill, this.steels[0]); g.insert = put(g, b.insert, this.steels[1]); spot(g, 1.05, 1.0, .6); g.spot2 = spot(g, 1.15, 1.1, .6); }
+    await rest();
 
-    { const g = group('coasters'), mat = shiny({ map: tex(wood), roughness: .42, clearcoat: .7, clearcoatRoughness: .10 }); mat.onBeforeCompile = (q) => { q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFlat;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFlat = abs(normal.y);'); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFlat;').replace('#include <map_fragment>', 'vec4 side = texture2D(map, vMapUv, mix(4.6, 0., smoothstep(.2, .9, vFlat))); diffuseColor *= vec4(side.rgb*mix(.78, 1., vFlat), 1.);'); }; g.slabs = COASTERS.map((c) => { const m = put(g, slab(c.w, c.d, .135, c.uv), mat); m.rotation.order = 'YXZ'; return m; }); g.shades = COASTERS.map((c) => spot(g, c.w * 1.5, c.d * 1.6, .55)); }
+    { const g = group('coasters'), mat = shiny({ map: tex(wood), roughness: .42, clearcoat: .7, clearcoatRoughness: .10 }); mat.onBeforeCompile = (q) => { q.vertexShader = q.vertexShader.replace('#include <common>', '#include <common>\nvarying float vFlat;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvFlat = abs(normal.y);'); q.fragmentShader = q.fragmentShader.replace('#include <common>', '#include <common>\nvarying float vFlat;').replace('#include <map_fragment>', 'vec4 side = texture2D(map, vMapUv, mix(4.6, 0., smoothstep(.2, .9, vFlat))); diffuseColor *= vec4(side.rgb*mix(.78, 1., vFlat), 1.);'); }; g.slabs = []; for (const c of COASTERS) { const m = put(g, slab(c.w, c.d, .135, c.uv), mat); m.rotation.order = 'YXZ'; g.slabs.push(m); await rest(); } g.shades = COASTERS.map((c) => spot(g, c.w * 1.5, c.d * 1.6, .55)); }
 
     // the light round everything, once for the night, once for the first sun and once for the morning
     const pm = new PMREMGenerator(this.r), env = new Scene();
@@ -254,14 +261,17 @@ export class Things {
           float z = smoothstep(.950, .975, dot(normalize(d.xz + 1e-4), normalize(vec2(.90, .30))))*smoothstep(.02, .12, d.y)*smoothstep(.95, .75, d.y); c += mix(vec3(1.1,.95,.85)*.55, vec3(4.0,1.80,.60), uGold)*z; // and a thin one on the right, the sun itself in the morning
           c += vec3(.55,.66,1.1)*smoothstep(.25, 1., d.y)*.16; gl_FragColor = vec4(c, 1.); }` })); env.add(dome);
     const set = (dawn, day, sun, page, gold = 0) => { const u = dome.material.uniforms; u.uAir.value = [dawn, day, .03, 0]; u.uGold.value = gold; const n = Math.hypot(...sun); u.uSun.value = sun.map((v) => v / n); u.uPage.value = page; return pm.fromScene(env, 0, .1, 60).texture; };
-    this.env = [set(.12, 0, [0, -.03, -1], [.62, .60, .56]), set(1, .16, [.05, .16, -1], [.42, .36, .32]), set(1, 1, [.55, .8, -.6], [.8, .77, .72]), set(1, 0, [.12, .08, -1], [.62, .48, .36], 1)];
-    this.steel = [0, set(1, .10, [.05, .16, -1], [.028, .034, .046]), set(1, 1, [.55, .8, -.6], [.10, .12, .15]), set(1, 0, [.12, .08, -1], [.040, .042, .060], 1), set(1, 0, [.12, .08, -1], [.40, .27, .17], 1)]; // metal on a dark page: it has to have something dark to hold
+    const made = []; for (const s of [
+      [.12, 0, [0, -.03, -1], [.62, .60, .56]], [1, .16, [.05, .16, -1], [.42, .36, .32]], [1, 1, [.55, .8, -.6], [.8, .77, .72]], [1, 0, [.12, .08, -1], [.62, .48, .36], 1],
+      // for metal on a dark page: it has to have something dark to hold
+      [1, .10, [.05, .16, -1], [.028, .034, .046]], [1, 1, [.55, .8, -.6], [.10, .12, .15]], [1, 0, [.12, .08, -1], [.040, .042, .060], 1], [1, 0, [.12, .08, -1], [.40, .27, .17], 1]]) { await rest(); made.push(set(...s)); }
+    this.env = made.slice(0, 4); this.steel = [0, ...made.slice(4)];
     pm.dispose(); dome.geometry.dispose(); dome.material.dispose();
     scene.environment = this.env[0]; for (const m of [...this.steels, this.brass]) m.envMap = this.steel[1];
     // everything the graphics card has to prepare, before anyone sees it
-    for (const n of NAMES) this[n].visible = true; for (const o of ['white']) this.r.initTexture(this[o]);
-    scene.traverse((m) => { if (m.material?.map) this.r.initTexture(m.material.map); });
-    await this.r.compileAsync(scene, this.eye); this.casters(); this.place(); this.after(); this.ready = true; return this;
+    const maps = new Set([this.white]); scene.traverse((m) => { m.frustumCulled = false; if (m.material?.map) maps.add(m.material.map); }); for (const t of maps) { await rest(); this.r.initTexture(t); }
+    await rest(); for (const n of NAMES) this[n].visible = true; const all = this.r.compileAsync(scene, this.eye); this.after(); await all; await rest();
+    this.casters(); this.place(); this.after(); this.ready = true; return this;
   }
 
   // the same shapes once more, bare, for the city's shadow picture
@@ -271,6 +281,13 @@ export class Things {
       let n = g.attributes.position.count, index = 0; if (g.index) { index = gl.createBuffer(); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, index); gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint32Array(g.index.array), gl.STATIC_DRAW); n = g.index.count; } gl.bindVertexArray(null); this.cast.push({ m, vao, n, index, inside: () => { for (let p = m; p; p = p.parent) if (!p.visible) return false; return true; } }); });
   }
   shade(program) { const { gl } = this.city; for (const c of this.cast) { if (!c.inside()) continue; program.set({ uModel: new Float32Array(c.m.matrixWorld.elements) }); gl.bindVertexArray(c.vao); if (c.index) gl.drawElements(gl.TRIANGLES, c.n, gl.UNSIGNED_INT, 0); else gl.drawArrays(gl.TRIANGLES, 0, c.n); } gl.bindVertexArray(null); }
+
+  // The first time a shape is drawn the graphics card stops to get ready for it. So each is drawn once
+  // as soon as it is here, one a frame, on a single pixel that the city then paints over.
+  warm() {
+    const n = NAMES[this.warmed = (this.warmed ?? -1) + 1]; if (!n) return; for (const m of NAMES) this[m].visible = m === n;
+    this.r.resetState(); this.r.setViewport(0, 0, 1, 1); this.r.render(this.scene, this.eye); this.after();
+  }
 
   // ---- where everything is. `out` runs from 0, lying in its photo, to 1, and may swing past it.
   place() {

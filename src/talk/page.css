@@ -50,7 +50,9 @@
   .tk-page .tk-after { padding: 24px var(--tk-inset) 0; }
 
   .tk-scene { position: relative; aspect-ratio: 100 / 62; }
-  .tk-scene--in { position: sticky; top: calc(var(--tk-head) + 6px); z-index: 20; width: min(100%, 440px); margin: 4px auto 0; transition: top 0.36s cubic-bezier(0.3, 0.9, 0.3, 1); }
+  .tk-scene--in { position: relative; z-index: 20; width: min(100%, 440px); margin: 4px auto 0; transition: top 0.36s cubic-bezier(0.3, 0.9, 0.3, 1); }
+  /* it stays in view while the questions pass under it, but only where it is as wide as they are and the window is high enough */
+  @media (max-width: 479px) and (min-height: 560px) { .tk-scene--in { position: sticky; top: calc(var(--tk-head) + 6px); } }
   .tk-scene--side { display: none; }
   .is-typing .tk-scene--in { position: relative; top: 0; }
   /* once it is sent the scene stands over the message, and what is above it is put away */

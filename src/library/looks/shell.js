@@ -7,8 +7,10 @@ import '../../talk-looks.css';
 import { createPanel, createScreen } from '../../panel.js';
 import { menu, daybreakLabel } from '../../v2/shared/menu.js';
 import { headerLogo } from '../../v2/shared/logo.js';
+import { setup } from '../../talk/index.js';
 
 const LOGO = { heavy: 'breaking-line', light: 'smooth-over-dots', soft: 'two-soft-shapes' };
+const FORM = { heavy: () => import('../../talk/looks/first-light.js'), light: () => import('../../talk/looks/both-sides.js'), soft: () => import('../../talk/looks/one-drop.js') };
 export const root = document.documentElement;
 export const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -22,7 +24,11 @@ export function shell(hand) {
   createPress();
   const top = document.querySelector('[data-top]'), sheet = document.getElementById('sheet');
   const talk = createTalk();
-  menu(top, { onOpen: createPanel(top, { talk }).show });
+  setup({ look: FORM[hand], button: talk }); // "Let's talk" opens the short contact form out of itself
+  // the wide menu's pictures are fetched when somebody comes near the header, and never on a phone
+  const nav = top.querySelector('.top__nav'), near = () => { if (nav.offsetWidth) root.classList.add('is-near'); }, panel = createPanel(top, { talk });
+  for (const e of ['pointerover', 'touchstart', 'focusin']) top.addEventListener(e, near, { passive: true });
+  menu(top, { onOpen(now, was) { near(); panel.show(now, was); } });
   createScreen(top, sheet, { talk });
   daybreakLabel(document.querySelector('.foot [data-now]'));
   const logo = headerLogo(top.querySelector('.logo'), LOGO[hand], { still: FILM });

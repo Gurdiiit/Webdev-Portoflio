@@ -19,9 +19,12 @@ h1, h2, h3, .lb-title, .lb-name { font-family: var(--wide); font-weight: 560; le
 .mm-item .face { padding: 12px 14px 13px; box-shadow: inset 0 1px 0 #ffffff14; }
 @media (hover: hover) { .mm-item:hover { --lift: 10px; } .mm-item:hover .face { background: #252b3a; } .mm-job:hover .face { transform: translateY(-5px); box-shadow: 0 10px 0 #07090d; } }
 .mm-item:active { --lift: 1px; } .mm-item:active .face { transition-duration: .09s, .1s; }
+.mm-item { transition: background-color .2s; } .mm-item.is-lit { background: var(--dawn); --lift: 6px; } .mm-item.is-lit .face { background: #232a39; } .mm-item.is-lit:hover { --lift: 10px; } .mm-item.is-lit:active { --lift: 1px; }
 .top { transition: transform .5s var(--settle); } .top__link { border-radius: 8px; }
 .mm-pic > .face { overflow: hidden; background: #07090d; } .mm-job { display: block; } .mm-job .face { overflow: hidden; box-shadow: 0 5px 0 #07090d; }
-.sheet__group { margin-top: 12px; } .sheet__group > button { background: #07090d; display: block; --lift: 4px; } .sheet__group > button .face { padding: 15px 16px 16px; font: 560 19px/1.2 var(--wide); letter-spacing: -.015em; } .sheet__group.is-open > button { --lift: 1px; } .sheet__list { padding: 0 16px; }
+.mm-models .mm-pic { transform: translateY(18px); transition: opacity .09s, transform .12s ease-in; } .mm-models .mm-pic.is-on { transform: none; transition: opacity .14s .05s, transform var(--pop, .34s ease-out) .05s; } /* the model steps down into the ground, the next one comes up */
+.mm-seen { transition: opacity .14s; } .mm-seen:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.sheet__group { margin-top: 12px; } .sheet__group > button { background: #07090d; display: block; --lift: 4px; } .sheet__group > button .face { padding: 15px 16px 16px; font: 560 clamp(17px, 4.9vw, 19px)/1.2 var(--wide); letter-spacing: -.015em; } .sheet__group.is-open > button { --lift: 1px; } .sheet__list { transition: grid-template-rows .32s var(--settle); padding: 0 16px; } .sheet__model { width: min(24vw, 104px); }
 
 /* ---- the opening: the name of the page, and the model on the table */
 .lb-open { position: relative; margin: 0 calc(var(--side) * -1); padding-top: var(--top); overflow: clip; }

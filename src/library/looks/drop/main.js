@@ -39,9 +39,16 @@ const order = () => ['menus', 'buying', 'finding', 'first-look', 'product', 'rea
 // fetched before they are needed, so that no tile comes up empty
 const kept = []; const fetchFor = (id) => { for (const [e, s] of some(id)) { const i = new Image(); i.src = pic(e.id, s); kept.push(i); } };
 
+/* ---------- one canvas for the gel, and two places it can be: over the opening and over the last words ---------- */
+const seats = [{ host: open }, { host: last }]; let sits = 0;
+function seat(n) {
+  if (n === sits) return; seats[sits].pieces = gel.pieces; sits = n; gel.pieces = seats[n].pieces;
+  seats[n].host.append(canvas); canvas.style.height = n ? `${end.high}px` : ''; gel.resize();
+}
+
 /* ---------- where everything is ---------- */
 function measure() {
-  if (!story) return; if (end.here) { gel.resize(); return; }
+  if (!story) return; if (sits) { canvas.style.height = `${end.high}px`; gel.resize(); return; }
   const A = open.getBoundingClientRect(), at = (el) => { const r = el.getBoundingClientRect(); return r.width ? [r.left - A.left, r.top - A.top, r.width, r.height] : null; };
   const [x, y, w, h] = at(space), { bed } = story, n = bed.lines.length, gap = phone ? 9 : 14, flat = phone ? 6 : 11, high = (h - (n - 1) * gap) / (n + .66), tall = n * high + (n - 1) * gap;
   bed.stroke = { most: phone ? 34 : 66, level: .9 }; bed.measure({ x, y: y + h - tall, w, high, gap, flat, top: 0, tall: Math.ceil(y + h + 24), wide: open.clientWidth }); gel.resize();
@@ -50,8 +57,8 @@ function measure() {
 }
 const scene = {
   get pace() { return gel.pace; }, get ready() { return gel.ready; }, resize: measure,
-  step(dt) { if (end.here) end.step(dt, (innerHeight - last.getBoundingClientRect().top) / innerHeight); else story.step(dt); },
-  draw() { (end.here ? end : story).draw(); },
+  step(dt) { if (sits) end.step(dt, (innerHeight - last.getBoundingClientRect().top) / innerHeight); else story.step(dt); },
+  draw() { (sits ? end : story).draw(); },
 };
 
 /* ---------- hands ---------- */
@@ -106,10 +113,10 @@ async function begin() {
   story = new Opening({ gel, bed: new Keyboard($('[data-bed]'), capitals($('[data-title]'))), bits, phone, keys, tiles, order: order() });
   story.onawake = (at) => { site.wake(at && { x: at.x, y: at.y + open.getBoundingClientRect().top, size: at.size }); story.order.slice(0, phone ? 2 : 9).forEach((id, i) => setTimeout(() => fetchFor(id), FILM ? 0 : 200 + i * 350)); };
   measure(); end.measure(); if (calm || location.hash.length > 1 || scrollY > innerHeight * .5) story.quick(); hands();
-  new IntersectionObserver(([e]) => { if (e.isIntersecting) { end.measure(); end.come(open); } else end.leave(''); }, { rootMargin: '25% 0px' }).observe(last);
+  seats[1].pieces = end.pieces; new IntersectionObserver(([e]) => { if (e.isIntersecting) end.measure(); seat(e.isIntersecting ? 1 : 0); }, { rootMargin: '25% 0px' }).observe(last);
   paint(canvas, scene, { shown: () => root.classList.add('is-drawn') });
   canvas.addEventListener('taken', flat);
-  let width = innerWidth; addEventListener('resize', () => { if (innerWidth === width && phone) return; width = innerWidth; measure(); end.measure(); });
+  let width = innerWidth; addEventListener('resize', () => { if (innerWidth === width && phone) return; width = innerWidth; end.measure(); measure(); });
   if (FILM) Object.assign(window, { story, gel, end, library, measure });
 }
 function flat() { root.classList.add('is-flat'); site.wake(); }

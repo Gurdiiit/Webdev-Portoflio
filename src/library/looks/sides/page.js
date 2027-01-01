@@ -1,10 +1,9 @@
 // Both sides: everything has a front and a back. In front a customer sees the element; the back
 // says how it works, in which project, and how much code of its own it has.
-import { readFileSync } from 'node:fs';
+import home from '../../../v2/both-sides/page.js';
 import { WORDS, index, esc } from '../../markup.js';
 import { around, end } from '../around.js';
 
-const logo = readFileSync('src/v2/shared/brand/sides-logo.svg', 'utf8');
 const opening = () => `<header class="lb-open" data-open-room>
 <canvas class="wall" data-wall aria-hidden="true"></canvas>
 <div class="lb-say"><h1 data-title>${WORDS.title}</h1><p>${WORDS.line}</p>${index()}</div>
@@ -29,4 +28,4 @@ const big = (n) => n.replace('.', '<i>.</i>');
 const back = (e, store, kb) => `<div class="lb-back" hidden>${share(e)[store].map((f) => `<p class="lb-back__fact">${esc(f)}</p>`).join('')}<p class="lb-back__size"><b>${big(kb)}</b> KB of its own code</p></div>`;
 const turn = '<button type="button" class="lb-turn" data-turn aria-pressed="false"><i class="disc"></i>' + WORDS.more + '</button>';
 
-export default ({ page, weigh }) => around(logo, page({ opening: opening(), end: end(), weigh, back, turn }));
+export default ({ page, weigh }) => around(home, page({ opening: opening(), end: end(), weigh, back, turn }));

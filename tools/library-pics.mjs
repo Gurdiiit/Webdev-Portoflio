@@ -4,7 +4,7 @@
 //   node tools/library-pics.mjs [http://localhost:5173] [id/project ...]
 // WHOLE=/tmp/stages in front of it also saves each whole stage there, to aim by (see AIM).
 // Writes src/library/looks/pics/all.webp, all-s.webp for phones, and where.json, which says
-// which square is whose. Name some elements and only those are taken again. An element without
+// which square is whose, and pics/big/<id>--<project>.webp, the same square large, for One drop. Name some elements and only those are taken again. An element without
 // a picture shows its project's colour, so nothing breaks before this has run.
 import { createRequire } from 'node:module';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -13,7 +13,7 @@ const { chromium } = createRequire(import.meta.url)('playwright');
 
 const [base = 'http://localhost:5173', ...only] = process.argv.slice(2);
 const out = new URL('../src/library/looks/pics/', import.meta.url).pathname;
-const SIDE = 160, ACROSS = 11; // one square in pixels, and how many stand in a row
+const SIDE = 160, ACROSS = 11, BIG = 400; // one square in pixels, how many stand in a row, and a large one
 
 // Where to look, for the ones where the middle of what is there is not the best part:
 // [across, down, side], as shares of the stage's width, height and height.
@@ -26,7 +26,7 @@ await bench.setContent('<!doctype html><title>bench</title>');
 
 // Cuts the square out of a photograph of the stage. Without an aim it looks for the part that
 // differs most from the ground it stands on.
-const cut = (png, aim) => bench.evaluate(async ([png, aim, side]) => {
+const cut = (png, aim) => bench.evaluate(async ([png, aim, side, big]) => {
   const img = new Image(); img.src = `data:image/png;base64,${png}`; await img.decode();
   const W = img.width, H = img.height, c = document.createElement('canvas'), g = c.getContext('2d', { willReadFrequently: true });
   let x, y, s;
@@ -54,12 +54,13 @@ const cut = (png, aim) => bench.evaluate(async ([png, aim, side]) => {
   }
   x = Math.max(0, Math.min(W - s, x)); y = Math.max(0, Math.min(H - s, y));
   c.width = c.height = side; g.imageSmoothingQuality = 'high'; g.drawImage(img, x, y, s, s, 0, 0, side, side);
-  return [c.toDataURL('image/png'), [(x + s / 2) / W, (y + s / 2) / H, s / H].map((n) => +n.toFixed(3))];
-}, [png, aim, SIDE]);
+  const l = document.createElement('canvas'), q = l.getContext('2d'); l.width = l.height = big; q.imageSmoothingQuality = 'high'; q.drawImage(img, x, y, s, s, 0, 0, big, big);
+  return [c.toDataURL('image/png'), [(x + s / 2) / W, (y + s / 2) / H, s / H].map((n) => +n.toFixed(3)), l.toDataURL('image/webp', .78)];
+}, [png, aim, SIDE, BIG]);
 
 const taken = new Map(), queue = only.length ? all.filter((id) => only.includes(id)) : [...all];
 async function take(id) {
-  const [job, store] = id.split('/'), x = await browser.newContext({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 2, reducedMotion: 'reduce' }), p = await x.newPage();
+  const [job, store] = id.split('/'), x = await browser.newContext({ viewport: { width: 1440, height: 960 }, deviceScaleFactor: 3, reducedMotion: 'reduce' }), p = await x.newPage();
   try {
     await p.goto(`${base}/elements/#${id}`, { waitUntil: 'load' });
     const el = p.locator(`#${job} [data-stage="${store}/${job}"]`);
@@ -69,11 +70,12 @@ async function take(id) {
     await p.waitForTimeout(AIM[id]?.[3] ?? 1100);
     const shot = await el.screenshot();
     if (process.env.WHOLE) { mkdirSync(process.env.WHOLE, { recursive: true }); writeFileSync(`${process.env.WHOLE}/${id.replace('/', '--')}.png`, shot); }
-    const [pic, at] = await cut(shot.toString('base64'), AIM[id]);
-    taken.set(id, pic); if (!AIM[id]) console.log(id, at.join(' '));
+    const [pic, at, large] = await cut(shot.toString('base64'), AIM[id]);
+    writeFileSync(`${out}big/${id.replace('/', '--')}.webp`, Buffer.from(large.split(',')[1], 'base64')); taken.set(id, pic); if (!AIM[id]) console.log(id, at.join(' '));
   } catch (e) { console.error(id, String(e.message).split('\n')[0]); }
   await x.close();
 }
+mkdirSync(`${out}big`, { recursive: true });
 await Promise.all(Array.from({ length: 5 }, async () => { while (queue.length) await take(queue.shift()); }));
 
 // what was there before stays, unless it was taken again or its element has gone

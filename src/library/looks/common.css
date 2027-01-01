@@ -17,7 +17,7 @@ body { overflow-x: clip; }
 .sheet { opacity: 0; transition: opacity .18s; } .sheet.is-in { opacity: 1; }
 
 /* ---- the page under it */
-.lb { --edge: var(--side); --head: var(--top); max-width: none; padding-bottom: 0; }
+.lb { --edge: var(--side); --head: var(--top); max-width: none; padding-bottom: 0; overflow-x: clip; }
 .lb-tray { z-index: 38; left: var(--talk-side, 18px); right: calc(var(--talk-side, 18px) + var(--talk-wide, 122px) + 8px); bottom: var(--talk-foot, 18px); } .lb-bar { height: var(--talk-h, 52px); } .lb-panel { width: calc(100vw - 2 * var(--talk-side, 18px)); } .is-sheet .lb-tray { visibility: hidden; }
 .lb-from a, .lb-more summary { min-height: 24px; }
 

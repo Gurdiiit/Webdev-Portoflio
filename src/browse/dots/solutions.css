@@ -21,7 +21,9 @@
 .gets__result { display: inline-block; font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.02em; padding: 7px 12px; margin-bottom: 8px; border-radius: 4px; background: linear-gradient(100deg, #ffb685, #ff8ca8 40%, #bd8cff 75%, #8aa8ff); color: #14121a; } .gets__result[hidden] { display: none; }
 .gets__proof { padding: 4px calc(var(--e) - var(--g)) 0; font-size: 16px; color: var(--soft); } .gets__proof a { display: inline-block; padding: 8px 10px 8px 0; color: var(--ink); font-weight: 580; border-bottom: 0; text-decoration: underline; text-decoration-color: rgba(160, 166, 186, .4); text-underline-offset: 4px; } .gets__proof[hidden] { display: none; }
 
+@media (max-width: 372px) { .num__s { font-size: 14px; padding-inline: 8px; } }
 @media (max-width: 899px) and (max-height: 735px) { .pad__group { display: none; } .pad--nine { --row: clamp(48px, calc((100svh - 62.5vw - 204px) / 4), 78px); } .tell { height: 60px; } .tell h2 { font-size: 18px; line-height: 21px; } .tell p { font-size: 14.5px; line-height: 18px; } .con--nine { gap: 8px; } }
+@media (max-width: 899px) and (max-height: 600px) { .pad--nine { --row: 44px; } .con--nine { gap: 6px; } .con--nine .scr { width: 100%; max-height: max(150px, calc(100svh - 368px)); } .num__s { padding-block: 4px 3px; } .tell { height: 58px; } }
 
 @media (min-width: 900px) {
   .con--nine { --w: clamp(50vw, calc((100svh - 396px) * 1.6), 62vw); grid-template: auto auto auto / var(--w) minmax(0, 1fr); column-gap: 26px; }

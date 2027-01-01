@@ -25,7 +25,7 @@ page.innerHTML = `
       <div class="more"><button class="plate undo" type="button"><span>${T.fix}</span></button><p class="gets__proof" hidden></p></div>
       <div class="gets"><h3>${T.gets}</h3><p class="gets__result" hidden></p><ul></ul></div>
     </div>
-    <div class="pad pad--nine" role="group" aria-label="${T.title}">
+    <div class="pad pad--nine" role="group" aria-label="${T.title}" data-talk-clear>
       ${T.groups.map((g) => `<p class="pad__group"><b>${esc(g.name)}</b><span>${esc(g.line)}</span></p>${SOLUTIONS.map((s, i) => (s.group === g.id ? `<button class="num" type="button" aria-pressed="false" style="--tint:${s.tint}"><span class="sr">${esc(s.name)}. ${esc(s.pain)}</span><span class="num__in" aria-hidden="true">${side('a', i, s)}${side('b', i, s)}</span></button>` : '')).join('')}`).join('')}
       <button class="plate add" type="button" aria-pressed="false"><span><i class="disc"></i><b>${T.add}</b></span></button><div class="pad__talk"><a data-talk-dock data-says data-fill="1.3" href="/contact/">Let’s talk</a></div>
     </div>

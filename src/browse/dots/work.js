@@ -17,7 +17,7 @@ page.innerHTML = `
     <div class="scr"><div class="scr__in"></div><input class="scr__field" type="text" maxlength="18" autocomplete="organization" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${T.yours.field}" hidden></div>
     <div class="info"><div class="info__say" aria-live="polite"><b></b><p></p></div><a class="plate open"><span>${T.open}</span></a><a class="plate like"><span>${T.like}</span></a></div>
     <div class="sides" role="group" aria-label="${T.built}"></div>
-    <div class="pad" role="group" aria-label="Projects">${names.map((n, i) => `<button class="plate dial" type="button" aria-pressed="false" style="--tint:${WORK[i] ? WORK[i].tint : '#ffb27d'}"><span><i class="disc"></i><b>${esc(n)}</b><em>${i + 1}</em></span></button>`).join('')}<div class="pad__talk"><a data-talk-dock data-says data-fill="1.3" href="/contact/">Let’s talk</a></div></div>
+    <div class="pad" role="group" aria-label="Projects" data-talk-clear>${names.map((n, i) => `<button class="plate dial" type="button" aria-pressed="false" style="--tint:${WORK[i] ? WORK[i].tint : '#ffb27d'}"><span><i class="disc"></i><b>${esc(n)}</b><em>${i + 1}</em></span></button>`).join('')}<div class="pad__talk"><a data-talk-dock data-says data-fill="1.3" href="/contact/">Let’s talk</a></div></div>
   </section>
   <section class="after"><p>${T.end.text}</p><a class="plate" href="./dots-solutions.html"><span>${T.end.link}</span></a></section>`;
 const { talk } = shell('work');
@@ -56,7 +56,7 @@ async function turn(r, n, swap, was) {
 // ---------- the two sides ----------
 function mark(n, sec, theirs) {
   const w = WORK[cur];
-  $$('.side', sides).forEach((k, j) => { const on = j === n; k.classList.toggle('is-on', on); k.classList.toggle('is-theirs', on && theirs); k.setAttribute('aria-pressed', on); k.flip.go(on ? 1 : 0); if (on) k.style.setProperty('--sec', `${sec}s`); });
+  $$('.side', sides).forEach((k, j) => { const on = j === n; k.classList.toggle('is-on', on); k.classList.toggle('is-theirs', on && theirs); k.setAttribute('aria-pressed', on); k.flip.go(on ? 1 : 0); if (on) { k.style.setProperty('--sec', `${sec}s`); if (sides.scrollWidth > sides.clientWidth + 2) sides.scrollTo({ left: k.offsetLeft - sides.offsetLeft - 12, behavior: 'smooth' }); } });
   say.lastElementChild.textContent = n ? w.built[n - 1].gain : w.line;
 }
 function lay(r) {

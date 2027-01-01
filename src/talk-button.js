@@ -204,11 +204,12 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
       if (top > header() + room && top + p.h < vh - room) return p;
     }
     for (const r of reads) if (r.away && r.top - y < vh * 0.62 && r.end - y > vh * 0.2) return 'away';
-    if (corner) for (const c of clears) {
-      const R = window.innerWidth - corner.side + 8, L = R - corner.w - 16, low = vh - corner.foot + 8, on = c.filter((r) => r.r > L && r.l < R);
+    const lies = corner || (size.tall && { w: shape(null).wide, h: size.tall, side: size.side, foot: size.foot }); // before it has been there, where it will lie
+    if (lies) for (const c of clears) {
+      const R = window.innerWidth - lies.side + 8, L = R - lies.w - 16, low = vh - lies.foot + 8, on = c.filter((r) => r.r > L && r.l < R);
       if (!on.length || on[0].top - y > low) continue;
       const end = on[on.length - 1].end, d = places.find((p) => p.on && !p.until && p.y >= end && p.y - end < vh * 0.25);
-      if ((d ? d.y + d.h : end) - y > low - corner.h - 16) return 'away';
+      if ((d ? d.y + d.h : end) - y > low - lies.h - 16) return 'away';
     }
     return 'corner';
   }

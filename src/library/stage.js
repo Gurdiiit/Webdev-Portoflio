@@ -65,6 +65,7 @@ export async function raise(stage) {
     const c = context(act, host, root);
     const inside = typeof piece.html === 'function' ? piece.html(c) : piece.html;
     root.innerHTML = `<div class="lb-room"><div class="all ${piece.store?.cls ?? ''}${piece.middle ? ' middle' : ''}">${inside}</div></div>`;
+    for (const h of root.querySelectorAll('h1, h2, h3, h4, h5, h6')) h.setAttribute('role', 'presentation'); // a headline of the store's, not one of the page it is shown on
     dress(root, [base, ...(piece.store?.css ? [piece.store.css] : []), ...(piece.css ? [piece.css] : [])]);
     c.box = root.querySelector('.lb-room');
     if (piece.ground) stage.style.setProperty('--ground', piece.ground);

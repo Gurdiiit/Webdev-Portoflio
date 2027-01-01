@@ -14,15 +14,37 @@ for that project.
 
 ```
 npm install
-npm run dev          # local preview with live reload (one button)
+npm run dev          # version 1, local preview with live reload (one button)
 npm run dev:group    # the same, with the group of parts
-npm run build        # one button, into dist/
-npm run build:group  # group of parts, into dist-group/
+npm run build        # version 1, one button, into dist/
+npm run build:group  # version 2, the three sites below, into dist-group/ (this is what Cloudflare runs)
 ```
+
+## Version 2: three complete sites
+
+`npm run build:group` builds First light, Both sides and One drop, one folder each, and a page to
+choose between them. `node tools/serve-sites.mjs 5400` serves the result the way Cloudflare does.
+`SITE=first-light node tools/build-sites.mjs` builds one of them alone at the root, as the
+finished site.
+
+- `src/site/`: what joins them. `table.js` lists the sites and their pages, `frame.js` writes each
+  page (head, header, page, footer), `build.js` gives them to the builder, `head.js` is what every
+  page's script calls first, `first.js` with `ways.js` and `arrive/` is the change from one page to
+  the next, `look/` the shared styles, `choose/` the page to choose on.
+- `src/v2/`: the three home pages and their scenes, and in `shared/` the words, header, menu and footer.
+- `src/browse/`: Work, Solutions, the project pages and page not found, one folder per look.
+- `src/library/`: the Elements page. `about/` and `src/about/`: About. `contact/` and `src/talk/`:
+  Contact and the short form that opens from "Let's talk" (`src/talk/README.md`).
+- `src/brand/`: the logos. `src/let-go.js`: gives a page's graphics memory back when it is left.
+- `tools/visit.mjs`, `tools/seams.mjs`, `tools/button.mjs`: go through the built sites as a visitor
+  would and say what is wrong. Each says at its top how it is started.
+
+The sections below describe version 1, which `main` serves, and the springs, button and menu that
+both versions use.
 
 ## Put it online
 
-The group version is set up for Cloudflare Pages, on its free plan:
+Set up for Cloudflare Pages, on its free plan:
 
 | Setting | Value |
 | --- | --- |

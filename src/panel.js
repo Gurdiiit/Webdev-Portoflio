@@ -49,7 +49,7 @@ export function createPanel(header, { talk, items = ITEMS, come = handed(), face
   const looks = typeof come === 'function' ? come : COME[come];
   let on = null, cap = 0;
   // the pictures on it are made ready as soon as the pointer comes near, or the first press waits for them.
-  // A phone's menu has no pictures: there a touch on the header must not fetch them.
+  // A phone has a menu of its own and never shows these: there a touch on the header must not fetch them.
   const ready = () => {
     if (!all[0]?.offsetWidth) return;
     for (const e of ['pointerenter', 'focusin']) header.removeEventListener(e, ready);

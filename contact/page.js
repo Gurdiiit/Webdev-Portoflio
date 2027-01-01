@@ -15,11 +15,12 @@ const LOGO = { 'first-light': 'breaking-line', 'both-sides': 'smooth-over-dots',
 export function contact(look, name, { delivery } = {}) {
   feel(HAND[name]);
   const main = document.querySelector('[data-talk-page]'), top = document.querySelector('[data-top]'), screen = document.getElementById('sheet');
-  // the menu's pictures are fetched when somebody comes near the header, not with the page, and
-  // never on a phone, whose menu has none
+  // the wide menu's pictures are fetched when somebody comes near the header, not with the page,
+  // and never on a phone, which has a menu of its own
   const nav = top.querySelector('.top__nav'), near = () => { if (nav.offsetWidth) document.documentElement.classList.add('is-near'); };
-  for (const e of ['pointerenter', 'touchstart', 'focusin']) top.addEventListener(e, near, { passive: true });
-  const menus = menu(top, { onOpen: createPanel(top).show });
+  // (pointerover, not pointerenter: a pointer that was already resting there when the page came never enters)
+  for (const e of ['pointerover', 'touchstart', 'focusin']) top.addEventListener(e, near, { passive: true });
+  const panel = createPanel(top), menus = menu(top, { onOpen(now, was) { near(); panel.show(now, was); } });
   createScreen(top, screen);
   daybreakLabel(document.querySelector('[data-now]'));
   headerLogo(top.querySelector('.logo'), LOGO[name]).arrive();

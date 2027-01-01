@@ -5,6 +5,8 @@ import { header, footer } from '../src/v2/shared/blocks.js';
 import { reach } from '../src/talk/person.js';
 
 const LOGO = { 'first-light': 'light', 'both-sides': 'sides', 'one-drop': 'drop' };
+// "First light" shows each solution as its small building, as its home page does
+const MODELS = { 'first-light': (id) => `/src/v2/city/models/${id}.webp` };
 const logo = (look) => readFileSync(`src/v2/shared/brand/${LOGO[look]}-logo.svg`, 'utf8');
 
 // Links to this page, on this page: "Contact" is where you are, "Privacy" is further down, and
@@ -20,7 +22,7 @@ export const contactPages = {
   transformIndexHtml: {
     order: 'pre',
     handler: (html) => html
-      .replace(/<!--header ([\w-]+)-->/, (_, look) => here(header({ mark: logo(look), name: '' })))
+      .replace(/<!--header ([\w-]+)-->/, (_, look) => here(header({ mark: logo(look), name: '', models: MODELS[look] })))
       .replace('<!--footer-->', () => here(footer())),
   },
 };

@@ -1,0 +1,22 @@
+/* Header, menu and footer for "First light", as on its home page (src/v2/first-light/style.css):
+   everything that can be pressed is a block that stands on a side. */
+:root {
+  --raised: #12151d; --raised2: #1a1e29; --edge2: #262c3b; --text: #eef0f8; --quiet: #9aa3bf;
+  --top: 76px; --edge: clamp(18px, 3.2vw, 48px); --r: 10px; --body: var(--sans);
+  --press: cubic-bezier(.3, 1.5, .5, 1); --settle: cubic-bezier(.22, 1.18, .36, 1);
+  --panel-bg: var(--raised); --panel-r: 16px;
+  --talk-side: clamp(18px, 3.2vw, 46px); --talk-foot: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px));
+}
+.mm-item, .mm-pic > .face, .mm-job .face, .sheet__group > button { border-radius: var(--r); }
+.mm-item { position: relative; display: block; background: #07090d; --lift: 5px; }
+.face { display: block; border-radius: inherit; background: var(--raised2); transform: translateY(calc(var(--lift, 0px) * -1)); transition: transform .34s var(--press), background-color .2s; }
+.mm-item .face { padding: 12px 14px 13px; box-shadow: inset 0 1px 0 #ffffff14; }
+@media (hover: hover) { .mm-item:hover { --lift: 10px; } .mm-item:hover .face { background: #252b3a; } .mm-job:hover .face { transform: translateY(-5px); box-shadow: 0 10px 0 #07090d; } }
+.mm-item:active { --lift: 1px; } .mm-item:active .face { transition-duration: .09s, .1s; }
+.top { transition: transform .5s var(--settle); } .top.is-away:not(.has-menu) { transform: translateY(-100%); }
+.top__link { color: var(--soft); border-radius: 8px; transition: color .2s; } .top__link:hover, .is-open > .top__link, .top__link[aria-current] { color: var(--text); }
+.top::before { content: ''; position: absolute; inset: 0 0 auto; height: 200%; pointer-events: none; opacity: 0; transition: opacity .3s; background: linear-gradient(#0b0d12f2, #0b0d12b8 45%, #0b0d1200); z-index: -1; } .top.is-solid::before, .top.has-menu::before, .top.has-sheet::before { opacity: 1; }
+.mm-pic > .face { overflow: hidden; background: #07090d; } .mm-pic img, .mm-job img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; }
+.mm-job { display: block; } .mm-job .face { overflow: hidden; box-shadow: 0 5px 0 #07090d; }
+.sheet { opacity: 0; transition: opacity .2s; } .sheet.is-in { opacity: 1; } .sheet__group { margin-top: 12px; } .sheet__group > button { background: #07090d; display: block; --lift: 4px; } .sheet__group > button .face { padding: 15px 16px 16px; font: 560 19px/1.2 var(--wide); letter-spacing: -.015em; } .sheet__group.is-open > button { --lift: 1px; } .sheet__list { padding: 0 16px; }
+@media (max-width: 860px) { :root { --top: 60px; } }

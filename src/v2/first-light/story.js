@@ -4,21 +4,8 @@
 // then runs on its own time, so a fast flick never leaves anything half done.
 import { PAGES, KEYS, HOME, PAGE_W, PAGE_H } from '../city/index.js';
 import { clamp, mix, span, smooth } from '../lib/gl.js';
+import { Ease, Bounce } from '../lib/move.js';
 import { BOTTLE, OUT } from './leave.js';
-
-// A value that goes where it is told without swinging past. `t` is about how many seconds it takes.
-class Ease {
-  constructor(x, t = .8) { this.x = this.goal = x; this.v = 0; this.t = t; }
-  step(dt, t = this.t) { const w = 5.6 / t; for (let l = dt; l > 1e-6; l -= 1 / 120) { const h = Math.min(1 / 120, l); this.v += ((this.goal - this.x) * w * w - this.v * 2 * w) * h; this.x += this.v * h; } return this.x; }
-  set(x) { this.x = this.goal = x; this.v = 0; return this; }
-}
-// and one that does swing past, for things that are pressed or jump up
-class Bounce {
-  constructor(x, t = .3, b = .4) { this.x = this.goal = x; this.v = 0; this.kind(t, b); }
-  kind(t, b) { const w = (2 * Math.PI) / t; this.k = w * w; this.c = 2 * (1 - b) * w; return this; }
-  step(dt) { for (let l = dt; l > 1e-6; l -= 1 / 240) { const h = Math.min(1 / 240, l); this.v += ((this.goal - this.x) * this.k - this.v * this.c) * h; this.x += this.v * h; } return this.x; }
-  set(x) { this.x = this.goal = x; this.v = 0; return this; }
-}
 
 const [SX, SZ] = HOME[0], [DX, DZ] = HOME[1];
 const on = (x, y, X = SX, Z = SZ) => [X + x / 100 - PAGE_W / 2, Z + y / 100 - PAGE_H / 2]; // px on a page to a place in the city
@@ -99,7 +86,8 @@ export class Story {
   capOf() { const T = this.city.things; if (!T?.ready) return this.roof('store', 'photo'); const o = this.out.bottle.x, a = (1 - o) * Math.PI / 2, p = this.city.pages[0], z = mix(BOTTLE.base, BOTTLE.stands, clamp(o)); return [p[0] + BOTTLE.x / 100 - PAGE_W / 2, this.city.top('store') + BOTTLE.R * Math.abs(Math.sin(a)) + Math.cos(a) * BOTTLE.high + Math.abs(Math.sin(a)) * BOTTLE.R * .6, p[1] + z / 100 - PAGE_H / 2 - Math.sin(a) * BOTTLE.high]; }
   spotOf(stop) { return stop.id === 'rest' ? [WAIT[0], .07, WAIT[1]] : stop.id === 'photo' ? this.capOf() : this.roof(stop.page, stop.key); }
   go(from, to) {
-    const m = this.ball.moves, dir = Math.sign(to - from);
+    const m = this.ball.moves, dir = Math.sign(to - from), day = LAST - 1;
+    if (dir > 0 && to >= day && from < day - 1) { m.length = 0; from = day - 1; } // flicked right through: no need to walk every stop
     for (let i = from + dir; i !== to + dir; i += dir) {
       const s = STOPS[i], a = STOPS[i - dir];
       if (s.id === 'morning' && dir > 0) { m.push({ kind: 'away', stop: i, t: .75 }); continue; }
@@ -112,6 +100,8 @@ export class Story {
       const p = this.spotOf(a), q = this.spotOf(s), d = Math.hypot(q[0] - p[0], q[2] - p[2]);
       m.push({ kind: 'hop', to: q, stop: i, land: 1, t: clamp(.40 + d * .075, .48, .95), high: .55 + d * .20 });
     }
+    // the sun is already coming up and it still has stops to make: it finishes the jump it is in and goes home
+    if (dir > 0 && to >= day && m.length > 3) m.splice(0, m.length, ...(m[0].from ? [m[0]] : []), ...m.slice(1).filter((q) => q.kind === 'away' || q.kind === 'gone'));
   }
   land(i, how = 1) {
     const s = STOPS[i], k = KEYS.indexOf(s.key), [x, , z] = this.ball.at, big = s.id === 'bar' ? 1.4 : 1;
@@ -120,7 +110,7 @@ export class Story {
     this.keys[k].push.v -= 7 * big; this.keys[k].lit.goal = 1.25;
     this.city.push(x, z, .9, -1.9 * big); this.city.shine(x, z, 1.1, 1);
     if (s.id === 'bar') { this.keys[k].push.kind(.62, .42); this.keys[k].push.goal = 1.35; }
-    this.said?.(i);
+    if (i === this.stop) this.said?.(i);
   }
 
   // ---- one slice of time. `want` is the stop the scroll has reached.
@@ -175,6 +165,7 @@ export class Story {
       const at = STOPS.findIndex((s) => s.key === KEYS[i]);
       if (at < 0 || want < at) { k.lit.goal = 0; k.push.goal = 0; }
       if (high) { k.push.goal = 0; k.lit.goal = 1; }
+      if (id === 'bar' && KEYS[i] === 'bar' && this.dir < 0) { k.push.goal = 1.35; k.lit.goal = 1.25; }
       k.lit.step(dt); k.push.step(dt); city.keys[i][2] = k.push.x; city.keys[i][3] = k.lit.x;
     });
 
@@ -203,7 +194,7 @@ export class Story {
     const g = clamp(up.grid.x), gs = clamp(up.side.x), tiles = this.tiles; city.pages.forEach((p, i) => {
       const [x, z] = HOME[i], t = tiles?.[i]; p[0] = t ? mix(x, t[0], gs) : x; p[1] = t ? mix(z, t[1], g) : z; p[2] = t ? mix(1, t[2], g) : 1; p[3] = this.load[i];
     });
-    Object.assign(city.look, { rise: this.rise, dawn: sky.dawn.x, day: sky.day.x, tall: clamp(up.tall.x), plain: clamp(up.plain.x), page: clamp(up.page.x), exact: clamp(up.exact.x), windows: (1 - clamp(up.page.x)) * (1 - .72 * clamp(sky.dawn.x - .12)) * (1 - .7 * clamp(sky.gold.x)), wet: (1 - clamp(sky.day.x * 2)) * mix(1, .4, clamp(sky.gold.x)), cars: clamp(up.cars.x), gold: clamp(sky.gold.x), haze: mix(.030, .024, sky.far.x), clear: a ? 14 : mix(mix(6, 7.5, clamp(want)), 13, sky.far.x), time: city.look.time + dt });
+    Object.assign(city.look, { rise: this.rise, dawn: sky.dawn.x, day: sky.day.x, tall: clamp(up.tall.x), plain: clamp(up.plain.x), page: clamp(up.page.x), exact: clamp(up.exact.x), windows: (1 - clamp(up.page.x)) * (1 - .72 * clamp(sky.dawn.x - .12)) * (1 - .7 * clamp(sky.gold.x)), wet: (1 - clamp(sky.day.x * 2)) * mix(1, .4, clamp(sky.gold.x)), cars: clamp(up.cars.x), gold: clamp(sky.gold.x), haze: mix(mix(.0195, .030, clamp((sky.dawn.x - .12) * 1.5)), .024, sky.far.x), clear: a ? 14 : mix(mix(6, 7.5, clamp(want)), 13, sky.far.x), time: city.look.time + dt });
     this.settled = a && w > 1.2 && up.exact.x > .996 && up.tall.x < .004 && up.grid.x > .9985 && up.side.x > .9985 && Math.abs(cam.pitch.x - Math.PI / 2) < .002 && Math.abs(cam.pitch.v) < .01;
     city.step(dt);
   }

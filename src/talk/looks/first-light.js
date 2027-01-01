@@ -1,5 +1,5 @@
 // "First light": whatever can be chosen is a building block. It goes down into the ground
-// under the finger, and once chosen its windows are lit and its roof is edged in lime.
+// under the finger, and once chosen its windows are lit and the dawn lies on its roof.
 // Heavy: almost nothing swings back.
 import './first-light.css';
 import { move, arrive, latch, put, where } from '../motion.js';

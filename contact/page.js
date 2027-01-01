@@ -15,6 +15,9 @@ const LOGO = { 'first-light': 'breaking-line', 'both-sides': 'smooth-over-dots',
 export function contact(look, name, { delivery } = {}) {
   feel(HAND[name]);
   const main = document.querySelector('[data-talk-page]'), top = document.querySelector('[data-top]'), screen = document.getElementById('sheet');
+  // the menu's pictures are fetched when somebody comes near the header, not with the page
+  const near = () => document.documentElement.classList.add('is-near');
+  for (const e of ['pointerenter', 'touchstart', 'focusin']) top.addEventListener(e, near, { once: true, passive: true });
   const menus = menu(top, { onOpen: createPanel(top).show });
   createScreen(top, screen);
   daybreakLabel(document.querySelector('[data-now]'));
@@ -49,7 +52,8 @@ export function contact(look, name, { delivery } = {}) {
     if (!to.search) return;
     e.preventDefault(); menus.close();
     useLink(form.brief, to.search);
-    main.querySelector('[data-group="need"]').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    const ask = form.brief.get('need').includes('other') && main.querySelector('[data-slot="problem"]');
+    (ask || main.querySelector('[data-group="need"]')).scrollIntoView({ block: ask ? 'center' : 'start', behavior: 'smooth' });
   });
   return { ...form, top };
 }

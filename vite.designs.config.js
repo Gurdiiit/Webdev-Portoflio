@@ -15,7 +15,8 @@ const flat = {
     if (!existsSync(resolve(out, 'designs'))) return; // the build stopped before this, and says why itself
     for (const f of pages) {
       const from = resolve(out, 'designs', f);
-      writeFileSync(from, readFileSync(from, 'utf8').replaceAll('../a/', './a/'));
+      // the builder forgets blocking="render", without which the next page shows a blank frame before its first picture (see src/browse/carry.js)
+      writeFileSync(from, readFileSync(from, 'utf8').replaceAll('../a/', './a/').replace('<script type="module" crossorigin', '<script type="module" blocking="render" crossorigin'));
       renameSync(from, resolve(out, f));
     }
     rmSync(resolve(out, 'designs'), { recursive: true });

@@ -617,10 +617,13 @@ export const ELEMENTS = [
 
   /* ---------- materials and drawings ---------- */
   {
-    id: 'textures', group: 'materials', name: 'Materials', lay: 'band', tall: [150, 340],
+    id: 'textures', group: 'materials', name: 'Materials', lay: 'band', tall: [170, 340],
     does: 'Cloth, glass, clay, steel and wood. Each store is built from what it sells.',
     also: 'texture, background, surface, fabric',
-    more: ['Each Khadi India cloth is one small picture of the weave that repeats without a seam. The ivory one is 9 KB.'],
+    more: [
+      'Each Khadi India cloth is one small picture of the weave that repeats without a seam. The ivory one is 9 KB.',
+      'The second row is what goes into the jars: neem, honey, rose, saffron, soap nut and sandalwood.',
+    ],
     in: ['khadi-india', 'shiva-opticals', 'tanjore', 'chothu-ram-sant-ram', 'woodizm-studio'],
   },
   {

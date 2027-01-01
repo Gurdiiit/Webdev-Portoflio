@@ -3,13 +3,15 @@
 // screen. After that every piece of the site is a word on one screen: the one that is read
 // gets the room, and the piece comes up under it, working. At the end the next name stands
 // squashed at the foot of the page, and fills the screen when it is pressed.
-import { drawing, after, clamp } from '../springs.js';
+import { drawing, after, clamp, clock } from '../springs.js';
 import { letters, make, esc, $, $$, watch, onWidth, isPhone, touch, springy } from '../kit.js';
-import { shell } from '../shell.js';
+import { shell, ours } from '../shell.js';
+import { onLinks, handed } from '../carry.js';
 import { PAGE as T } from '../project/words.js';
 import { pages, behind, dashboard } from '../project/core.js';
 import { stand } from '../project/stand.js';
 import { nameplate } from './name.js';
+import { drop, go, landing, settle } from './go.js';
 import { stack } from './stack.js';
 import { feel } from '../../spring.js';
 import { createTalk } from '../../talk-button.js';
@@ -29,7 +31,9 @@ const SHORT = {
   'A message, started': 'First message', 'Menu by family and brand': 'Mega menu', 'Specs on the card': 'Specs', 'WhatsApp button': 'WhatsApp', 'Products moved over': 'Moved over', 'A bag that adds up': 'The bag', 'The range in one row': 'One row',
 };
 
-function draw(a, how) {
+let over = landing; // the name that is on its way here, if the page is opened that way
+function draw(a) {
+  const grown = over; over = null;
   const { w } = a, off = [], rowsOf = [...a.pieces, ...a.more];
   document.documentElement.style.setProperty('--tint', w.tint); document.documentElement.style.setProperty('--deep', w.deep);
   page.innerHTML = `<article class="pj" data-talk-word="${a.word}" data-talk-href="${esc(a.talk)}">
@@ -54,7 +58,7 @@ function draw(a, how) {
     say.style.transform = `translate3d(0,${(-Math.min(scrollY, H)).toFixed(1)}px,0)`; say.style.opacity = clamp(told.x).toFixed(3);
     pin.style.setProperty('--in', clamp((p - 0.7) / 0.3).toFixed(3)); foot.style.transform = `translate3d(0,${((H - STRIP() - full) * (1 - p)).toFixed(1)}px,0)`; hole.style.pointerEvents = p > 0.9 ? '' : 'none';
   });
-  const told = d.spring(how === 'grown' ? 0 : 1);
+  const told = d.spring(grown ? 0 : 1);
   const fit = (move) => {
     H = pin.clientHeight; const W = stage.clientWidth; full = Math.min(H - STRIP(), isPhone() && a.first.ratio ? W * a.first.ratio : 1e4); long = Math.max(1, open.offsetHeight - H);
     pin.style.setProperty('--full', `${full}px`); inner.style.marginTop = `${full + STRIP() - H}px`;
@@ -67,8 +71,9 @@ function draw(a, how) {
   stage.addEventListener('click', (e) => { if (scrollY / long < 0.86 && name.inWindow(e)) scrollTo({ top: long, behavior: 'smooth' }); });
   letters(() => {
     fit(); talk.update();
-    if (how !== 'grown') name.rise(0.12);
-    site.ready(1.8).then(() => after(how === 'grown' ? 0.72 : 0.75, () => name.open.go(1)));
+    // the name that filled the screen finds its place, and the one of this page takes over from it
+    if (grown) { const b = stage.getBoundingClientRect(); settle(grown, { x: b.left, y: b.top + y0, w: b.width, h: h0 }, () => { name.el.style.opacity = 1; }); } else name.rise(0.12);
+    const begun = clock.now; site.ready(1.8).then(() => after(Math.max(0.05, begun + 0.76 - clock.now), () => name.open.go(1)));
   }, () => { fit(); talk.update(); });
 
   // ---------- every piece is a word, and the word that is read has the room ----------
@@ -102,28 +107,22 @@ function draw(a, how) {
   off.push(watch(nextEl, (e) => up(e.isIntersecting ? 1 : low()), { from: 0.5 }));
   if (!touch) { nextEl.addEventListener('pointermove', (e) => next.over(e)); nextEl.addEventListener('pointerleave', () => next.out()); }
   nextEl.addEventListener('pointerdown', (e) => next.press(e));
-  nextEl.addEventListener('click', (e) => { e.preventDefault(); leave(a.next); });
+  nextEl.addEventListener('click', (e) => { e.preventDefault(); leave(a.next.id); });
 
   /** the next name takes the whole screen, and the page behind it changes meanwhile */
-  function leave(p) {
-    const from = box.getBoundingClientRect(), cover = make('<div class="cover"><i></i></div>'); document.body.append(cover);
-    const big = nameplate(cover, p.id), ground = cover.firstElementChild, W = cover.clientWidth, S = innerHeight;
-    big.size(W, S, S); big.box(from.top, from.height); big.box(isPhone() ? 12 : 24, S - (isPhone() ? 24 : 48), { response: 0.5, damp: 0.66 });
-    box.style.visibility = 'hidden'; ground.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 260, fill: 'both', easing: 'ease-out' });
-    after(0.52, () => {
-      const q = P.go(p.id, 'grown'); after(0.03, () => { const { y, h } = P.place(); big.box(y, h, { response: 0.56, damp: 0.7 }); ground.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, delay: 60, fill: 'both' }); after(0.62, () => { P.shown(); cover.remove(); }); });
-      return q;
-    });
+  function leave(id) {
+    const c = drop(id), b = box.getBoundingClientRect();
+    c.to({ x: b.left, y: b.top + next.top.x, w: b.width, h: next.high.x }); c.big.round.set(28); c.big.veil.set(0).go(1, { response: 0.22, damp: 1 }); c.swell();
+    box.style.visibility = 'hidden'; after(0.46, () => { over = c; P.go(id); });
   }
-  place = () => ({ y: y0, h: h0 }); shown = () => { name.el.style.opacity = 1; }; if (how === 'grown') name.el.style.opacity = 0; // the one on top is still on its way
+  if (grown) { name.el.style.opacity = 0; after(0.45, () => told.go(1, { response: 0.5, damp: 1 })); }
 
   $$('.gel', page).forEach((g) => springy(g, { deep: 0.13, wide: 0.05 }));
   off.push(onWidth(() => { fit(); fitNext(); talk.update(); }));
-  if (how === 'grown') after(0.45, () => told.go(1, { response: 0.5, damp: 1 }));
   return () => { off.forEach((f) => f()); stands.forEach((s) => s.destroy()); };
 }
-let place = () => ({ y: 0, h: 0 }), shown = () => {};
 const P = pages('elastic', draw);
-P.place = () => place(); P.shown = () => shown();
-after(1.35, () => talk.enter());
+if (handed?.lime) talk.enter(handed.lime); else after(1.35, () => talk.enter());
+// back to Work means back to the word of this project
+onLinks((a) => { const it = ours(a); return it && it.page !== 'project' ? it : null; }, (it, e, a) => go(it, a, { id: it.page === 'work' ? P.at : '', talk }));
 window.__project = { P, talk };

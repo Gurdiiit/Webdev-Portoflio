@@ -11,7 +11,6 @@
 .open__kind { display: flex; gap: 14px; font-size: 14px; line-height: 20px; color: var(--soft); margin-bottom: 7px; } .open__kind span + span::before { content: ''; display: inline-block; width: 5px; height: 5px; border-radius: 50%; margin-right: 14px; vertical-align: 2px; background: var(--dawn); }
 .open__talk { display: none; }
 .open__stage { position: absolute; left: var(--g); right: var(--g); top: 0; height: var(--full, 80svh); touch-action: pan-y; }
-.name { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
 .open__hole { position: absolute; left: 0; top: 0; z-index: 1; transform-origin: 0 0; will-change: transform; opacity: 0; background: var(--deep); overflow: hidden; }
 .open__foot { position: absolute; left: 0; right: 0; top: var(--full, 80svh); display: grid; padding: 24px 168px 0 var(--e); font-size: 15px; line-height: 20px; } .open__foot > * { grid-area: 1 / 1; } .open__foot b { font-weight: 600; opacity: calc(1 - var(--in) * 1.6); } .open__foot span { color: var(--ink); opacity: calc(var(--in) * 1.8 - .8); }
 @media (min-width: 900px) {
@@ -35,4 +34,3 @@
 .way__all { font-size: 17px; padding: 10px 0; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 8px) / 100% 1px no-repeat; }
 .way__label { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; color: var(--soft); padding: 0 calc(var(--e) - var(--g)) 12px; } .way__label b { font-weight: 600; color: var(--ink); } .way__next, .way__name { display: block; } .way__name { position: relative; height: 210px; overflow: visible; }
 @media (min-width: 900px) { .way { gap: 130px; padding: 150px var(--g) 60px; } .way__say { grid-template-columns: 1fr auto auto; align-items: center; gap: 34px; } .way h2 { font-size: clamp(52px, 6.4vw, 108px); } .way__talk { width: 214px; height: 70px; } .way__all { order: -1; grid-column: 1 / -1; justify-self: start; display: none; } .way__label { font-size: 17px; } .way__name { height: min(48svh, 440px); } }
-.cover { position: fixed; z-index: 90; inset: 0 var(--g); } .cover i { position: absolute; inset: 0 calc(-1 * var(--g)); background: radial-gradient(120% 80svh at 50% 0, #2a2d3a, transparent 100%) no-repeat, var(--ground); }

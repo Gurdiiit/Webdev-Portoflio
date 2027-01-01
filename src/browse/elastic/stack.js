@@ -147,14 +147,15 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
 
   // ---------- moving from row to row ----------
   let settle = null;
-  function give(r, x) {
+  const open = (r) => { settle = null; if (focus !== r) return; dress(R[r], G.h[r]); R[r].open.go(1, PUSH); onFocus(r); };
+  function give(r, x, shut = false) {
     if (r === focus) return; const was = focus; focus = r;
     if (was >= 0) { R[was].open.go(0, GONE); if (lit) R[was].glow.go(0); }
     place.late = true; place.x = x ?? 0.5; place();
     stage.dataset.on = r;
     R.forEach((o, i) => { o.link.setAttribute('aria-expanded', i === r); o.pn.inert = i !== r; });
     if (settle) settle(); settle = null;
-    if (r >= 0) { if (lit) R[r].glow.go(1); settle = after(was >= 0 ? 0.2 : 0.26, () => { settle = null; if (focus === r) { dress(R[r], G.h[r]); R[r].open.go(1, PUSH); onFocus(r); } }); } else onFocus(-1);
+    if (r >= 0) { if (shut) return; if (lit) R[r].glow.go(1); settle = after(was >= 0 ? 0.2 : 0.26, () => open(r)); } else onFocus(-1);
   }
   const stepPx = () => S * step, top = () => wrap.getBoundingClientRect().top;
   function look() {
@@ -180,7 +181,17 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
   return {
     rows: R, go, place, size, get focus() { return focus; },
     /** the words arrive: flat on the floor first, then up one after the other */
-    begin() { if (begun) return; begun = true; R.forEach((o, r) => { o.pop.set(0.02); after(0.1 + r * 0.055, () => o.pop.go(1, { response: 0.5, damp: 0.44 })); }); look(); },
+    begin(wait = 0.1, each = 0.055) { if (begun) return; begun = true; R.forEach((o, r) => { o.pop.set(0.02); after(wait + r * each, () => o.pop.go(1, { response: 0.5, damp: 0.44 })); }); look(); },
+    /** or the page opens on one row: it has the room from the first moment, its word is still on its way here (see land), and the others come up around it */
+    start(r) {
+      begun = true; lock = r; scrollTo({ top: scrollY + top() + (r + 0.62) * stepPx(), behavior: 'instant' });
+      give(r, 0.5, true); place(true);
+      R.forEach((o, i) => { o.pop.set(i === r ? 0 : 0.02); if (i !== r) after(0.1 + Math.abs(i - r) * 0.045, () => o.pop.go(1, { response: 0.5, damp: 0.44 })); });
+    },
+    /** where the word of that row belongs in the window */
+    spot(r) { const b = stage.getBoundingClientRect(); let y = b.top + G.top; for (let i = 0; i <= r; i++) y += G.air[i] + (i < r ? G.h[i] + gap : 0); return { x: b.left, y, w: W, h: G.h[r] }; },
+    /** its word is there, and the window opens on it */
+    land(r) { R[r].pop.set(1); if (lit) R[r].glow.go(1); open(r); },
     /** write another word in a row */
     say(r, word) { const o = R[r], t = spell(word); if (o.text === t) return; o.pop.go(0.1, FEEL.press); after(0.06, () => { o.text = t; o.pop.set(0.1).go(1, FEEL.pop); }); },
     /** the word takes the whole room back for a moment, and what was in it changes meanwhile */

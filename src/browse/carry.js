@@ -55,7 +55,11 @@ const plain = (e) => !e.defaultPrevented && !e.button && !e.metaKey && !e.ctrlKe
 export function onLinks(find, go) {
   const near = (e) => { const a = e.target.closest?.('a[href]'); const it = a && find(a); if (it) warm(it.href); };
   addEventListener('pointerover', near, { passive: true }); addEventListener('touchstart', near, { passive: true }); addEventListener('focusin', near);
-  addEventListener('click', (e) => { const a = e.target.closest?.('a[href]'), it = a && plain(e) && find(a); if (!it) return; e.preventDefault(); go(it, e, a); }, true);
+  addEventListener('click', (e) => {
+    const a = e.target.closest?.('a[href]'), it = a && plain(e) && find(a); if (!it) return; e.preventDefault();
+    const u = new URL(it.href, location.href);
+    if (u.pathname === location.pathname && !u.hash) scrollTo({ top: 0, behavior: 'smooth' }); else go(it, e, a); // the page that is open already
+  }, true);
 }
 
 /** where the lime button is and what it says, so that the next page can have it in the same place */

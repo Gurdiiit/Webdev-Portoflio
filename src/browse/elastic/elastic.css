@@ -25,6 +25,10 @@ h1, h2, h3 { font-weight: 560; letter-spacing: -.035em; line-height: 1.04; }
 .say__gain { display: none; }
 .say__go { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 15px; color: var(--soft); } .say__go b { color: var(--ink); font-weight: 600; margin-right: 4px; } 
 
+/* a name in letters, and the drop it is in on its way to another page: under the lime button, over everything else */
+.name { position: absolute; left: 0; top: 0; z-index: 2; pointer-events: none; }
+.cover { position: fixed; z-index: 30; inset: 0; }
+
 /* a key is a bead of gel */
 .gel { position: relative; display: inline-flex; align-items: center; justify-content: center; height: 44px; padding: 0 20px; border-radius: 22px; overflow: hidden; background: var(--card-2); box-shadow: inset 0 1.5px 1px rgba(255, 255, 255, .15), inset 0 -8px 14px -8px rgba(0, 0, 0, .35); font-size: 15px; font-weight: 600; letter-spacing: -.012em; white-space: nowrap; color: var(--ink); isolation: isolate; }
 .gel b { position: relative; font-weight: 600; }

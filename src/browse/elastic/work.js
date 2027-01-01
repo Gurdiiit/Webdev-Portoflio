@@ -4,9 +4,11 @@
 import { WORK, WORK_PAGE as T, SOLUTIONS, talkTo } from '../content.js';
 import { after } from '../springs.js';
 import { letters, make, esc, $, $$, springy, isPhone, brand } from '../kit.js';
-import { shell } from '../shell.js';
+import { shell, ours } from '../shell.js';
+import { onLinks, handed } from '../carry.js';
 import { pane } from '../pane.js';
 import { stack } from './stack.js';
+import { go, landing, settle, fall } from './go.js';
 import './elastic.css';
 
 const page = $('#page');
@@ -15,6 +17,7 @@ page.innerHTML = `
   <section class="wrap"><div class="stage"></div></section>
   <section class="after"><p>${T.end.text}</p><a class="gel" href="./elastic-solutions.html">${T.end.link}</a></section>`;
 const { talk } = shell('work');
+onLinks(ours, (it, e, a) => go(it, a, { talk }));
 
 const say = (w) => make(`<div class="say" style="--tint:${w.tint}">
   <div class="say__top"><h2><span class="sr">${esc(w.trade)}. </span>${esc(w.line)}</h2></div>
@@ -59,5 +62,11 @@ field.addEventListener('keydown', (e) => { if (e.key === 'Enter') field.blur(); 
 s.rows[6].press = () => { fit(); field.hidden = false; field.focus({ preventScroll: true }); };
 if (brand.get()) { field.value = brand.get(); s.rows[6].text = brand.get().toUpperCase().replace(/[^A-Z0-9&\-'. ]/g, ''); }
 
-letters(() => { talk.update(); s.size(); s.begin(); after(1.05, s.drip); after(1.4, () => panes[0].warm()); }, () => { talk.update(); s.size(); });
+letters(() => {
+  talk.update(); s.size(); after(1.4, () => panes[0].warm());
+  if (!landing) { s.begin(); after(1.05, s.drip); return; }
+  if (handed.lime) talk.enter(handed.lime); else after(0.9, s.drip);
+  const r = WORK.findIndex((w) => w.id === handed.id);
+  if (r < 0) { fall(landing); s.begin(0.07, 0.04); } else { s.start(r); settle(landing, s.spot(r), () => s.land(r)); }
+}, () => { talk.update(); s.size(); });
 window.__work = { s, panes };

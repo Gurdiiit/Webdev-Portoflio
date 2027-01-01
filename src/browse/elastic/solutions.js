@@ -6,11 +6,13 @@ import { SOLUTIONS, SOLUTIONS_PAGE as T, project, talkTo } from '../content.js';
 import { after, FEEL } from '../springs.js';
 import { letters, make, esc, $, $$, springy, isPhone } from '../kit.js';
 import { toss } from '../talk.js';
-import { shell } from '../shell.js';
+import { shell, ours } from '../shell.js';
+import { onLinks, handed } from '../carry.js';
 import { puppet } from '../parts/kit.js';
 import { sample, warm } from '../samples/index.js';
 import { visit } from '../samples/visit.js';
 import { stack } from './stack.js';
+import { go, landing, fall } from './go.js';
 import './elastic.css';
 import './solutions.css';
 
@@ -21,6 +23,7 @@ page.innerHTML = `
   <p class="first">${T.first}</p>
   <section class="after"><p>${T.other.title} ${T.other.text}</p><a class="gel" href="${talkTo({ need: 'other' })}">${T.other.link}</a></section>`;
 const { talk } = shell('solutions');
+onLinks(ours, (it, e, a) => go(it, a, { talk }));
 
 const say = (s) => make(`<div class="say say--sol" style="--tint:${s.tint}">
   <div class="swap"><h2 class="swap__a">${esc(s.pain)}</h2><h2 class="swap__b">${esc(s.line)}</h2></div>
@@ -81,6 +84,10 @@ function focus(r) {
 springy($('.after .gel'), GEL);
 // past the nine the lime button is about nothing in particular again
 new IntersectionObserver(([e]) => { const u = units[on]; if (e.isIntersecting) talk.say('', null); else if (u) talk.say(u.s.talk, { need: u.s.id }); }, { rootMargin: '0px 0px -30% 0px' }).observe($('.first'));
-letters(() => { talk.update(); S.size(); S.begin(); after(1.15, S.drip); warm('store'); const f = SOLUTIONS.findIndex((s) => `#${s.id}` === location.hash); if (f >= 0) after(0.5, () => S.go(f)); }, () => { talk.update(); S.size(); });
+letters(() => {
+  talk.update(); S.size(); warm('store');
+  if (landing) { fall(landing); S.begin(0.07, 0.035); } else S.begin();
+  if (handed?.lime) talk.enter(handed.lime); else after(1.15, S.drip);
+  const f = SOLUTIONS.findIndex((s) => `#${s.id}` === location.hash); if (f >= 0) after(0.5, () => S.go(f)); }, () => { talk.update(); S.size(); });
 addEventListener('hashchange', () => { const n = SOLUTIONS.findIndex((s) => `#${s.id}` === location.hash); if (n >= 0) S.go(n); });
 window.__sol = { S, units, fix, hurt, isPhone, FEEL, show: (i) => S.go(i) };

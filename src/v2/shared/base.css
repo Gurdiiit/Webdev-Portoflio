@@ -43,3 +43,9 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 :root { --talk-z: 45; }
 .foot { padding: 36px var(--edge) calc(100px + env(safe-area-inset-bottom)); display: flex; flex-wrap: wrap; gap: 8px 40px; justify-content: space-between; font-size: 14px; color: var(--quiet); }
 .foot nav { display: flex; flex-wrap: wrap; gap: 0 22px; } .foot a { display: inline-flex; align-items: center; min-height: 40px; } .foot a:hover { color: var(--text); } .foot__now { flex-basis: 100%; }
+
+/* Where a long opening lands. The first section waits at the top of the window while the opening
+   comes down on it, and only then moves on with the page: whoever stops scrolling a little early
+   finds it exactly where the opening has put it. --late is how much of the walk that takes. */
+.land { --hold: calc((var(--walk, 0vh) + 100svh - 100lvh) * var(--late, 0)); position: relative; z-index: 2; margin-top: calc(-100vh - var(--hold)); margin-top: calc(-100lvh - var(--hold)); pointer-events: none; } .land::after { content: ''; display: block; height: var(--hold); }
+.land > * { position: sticky; top: 0; pointer-events: auto; } .land > .land__said { position: absolute; top: 60vh; bottom: 0; width: 1px; pointer-events: none; } .is-still .land { --hold: 0px; margin-top: 0; }

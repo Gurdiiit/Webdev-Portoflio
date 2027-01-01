@@ -4,7 +4,7 @@ import { header, ending, footer } from '../shared/blocks.js';
 
 const logo = readFileSync('src/v2/shared/brand/sides-logo.svg', 'utf8');
 const { title, small, talk, more } = OPENING.sides;
-const P = Object.fromEntries(PROJECTS.map((p) => [p.id, p])), pic = (p, eager) => `<picture><source media="(max-width: 860px)" srcset="/src/v2/city/plates/${p.plate}-s.webp"><img src="/src/v2/city/plates/${p.plate}.webp" width="1600" height="1000" alt="${p.kind} for ${p.client}" ${eager ? '' : 'loading="lazy"'} decoding="async"></picture>`;
+const P = Object.fromEntries(PROJECTS.map((p) => [p.id, p])), pic = (p, eager) => `<picture><source media="(max-width: 860px)" srcset="/src/v2/city/plates/${p.plate}-s.webp"><img src="/src/v2/city/plates/${p.plate}.webp" width="1600" height="1000" alt="${p.kind} for ${p.client}" ${eager ? 'decoding="sync"' : 'loading="lazy" decoding="async"'}></picture>`;
 const job = (id, big = '', eager) => { const p = P[id]; return `<li class="job ${big}" data-job="${id}"><a href="/work/${p.page}/"><span class="job__pic">${pic(p, eager)}</span><span class="job__words"><b>${p.kind}</b><i>${p.client}</i><small>${p.line}</small></span></a></li>`; };
 // a solution's two sides: how it is now, and how it is once it is done (tools/sides.mjs)
 const side = (id, s, on) => `<img${on ? ' class="is-on"' : ''} src="/src/v2/both-sides/sides/${id}-${s}.webp" width="1080" height="675" alt="" loading="lazy" decoding="async">`;
@@ -14,7 +14,8 @@ const both = (g) => `<div class="both" data-both data-talk-clear>
     <p class="tell" data-tell aria-hidden="true"><span class="is-on">${SOLUTIONS[g.items[0]].pain}</span><span></span></p>
     <div class="board" data-board aria-hidden="true">${g.items.map((id, i) => side(id, 'a', !i) + side(id, 'b')).join('')}</div>
   </div>`;
-const group = (g, jobs, then = '') => `<section class="half" id="${g.id}" data-half="${g.id}" aria-labelledby="${g.id}-h" data-talk-word="${g.word}" data-talk-href="/contact/${g.ask}">
+const said = (g) => `data-talk-word="${g.word}" data-talk-href="/contact/${g.ask}"`;
+const group = (g, jobs, then = '', words = said(g)) => `<section class="half" id="${g.id}" data-half="${g.id}" aria-labelledby="${g.id}-h" ${words}>
   <header class="head"><h2 id="${g.id}-h">${g.name}</h2><p>${g.line}</p></header>
   ${jobs}
   ${both(g)}${then}
@@ -34,7 +35,7 @@ export default () => `${header({ mark: logo, name: '' })}
     <ol class="turns" data-turns aria-hidden="true">${Object.values(BACKS).map(() => '<li><i></i></li>').join('')}</ol>
   </div>
 </section>
-${group(GROUPS[0], `<ul class="jobs jobs--three">${job('khadi', 'is-large', true)}${job('shiva', '', true)}${job('tanjore', '', true)}</ul>`)}
+<div class="land"><i class="land__said" ${said(GROUPS[0])}></i>${group(GROUPS[0], `<ul class="jobs jobs--three">${job('khadi', 'is-large', true)}${job('shiva', '', true)}${job('tanjore', '', true)}</ul>`, '', '')}</div>
 ${group(GROUPS[1], `<ul class="jobs">${job('daybreak', 'is-large says')}</ul>`)}
 ${group(GROUPS[2], `<ul class="jobs">${job('crsr')}${job('woodizm')}</ul>`, `<div class="path" id="path" data-path-play><header class="head"><h3>${HEADS.path[0]}</h3><p>${HEADS.path[1]}</p></header>
     <div class="ribbon" data-ribbon aria-hidden="true"></div>

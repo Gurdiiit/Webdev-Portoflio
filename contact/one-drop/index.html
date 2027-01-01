@@ -19,11 +19,14 @@
     <!--talk:full-->
     <!--talk:next-->
   </main>
+  <div class="dawn" aria-hidden="true"><div class="dawn__sun"><img src="/contact/sundrop.webp" width="560" height="560" alt="" loading="lazy" decoding="async" draggable="false"></div></div>
   <!--footer-->
   <script type="module">
     import look from '/src/talk/looks/one-drop.page.js';
     import { contact } from '/contact/page.js';
+    import { sundrop } from '/contact/sundrop.js';
     contact(look, 'one-drop');
+    sundrop(document.querySelector('.dawn__sun'));
   </script>
 </body>
 </html>

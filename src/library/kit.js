@@ -167,6 +167,28 @@ export const slides = (c, track, onChange) => {
   onChange?.(0);
   return { go, get i() { return i; }, n };
 };
+// A row of cards wider than the stage. It goes with the finger, stops on a card, and brings a card
+// into view when the keyboard reaches it: const s = shelf(c, '.row', (t, x, far) => ...).
+export const shelf = (c, row, onMove) => {
+  const el = c.$(row), view = el.parentElement;
+  let x = 0, far = 0, stop = null, from = 0;
+  const step = () => el.children[1].offsetLeft - el.children[0].offsetLeft;
+  const put = (to) => { x = to; el.style.transform = `translate3d(${(-x).toFixed(1)}px,0,0)`; onMove?.(far ? clamp(x / far) : 0, x, far); };
+  const go = (to) => { stop?.(); stop = c.glide('travel', x, clamp(to, 0, far), put, () => { stop = null; }); };
+  c.size(() => { const s = getComputedStyle(view); far = Math.max(0, el.offsetWidth + parseFloat(s.paddingLeft) + parseFloat(s.paddingRight) - view.clientWidth); stop?.(); stop = null; put(clamp(x, 0, far)); });
+  c.drag(el, {
+    start() { stop?.(); stop = null; from = x; },
+    move(m) { const to = from - m.x; put(to < 0 ? to * 0.35 : to > far ? far + (to - far) * 0.35 : to); },
+    end(m) { if (m.moved) go(Math.round((x - m.vx * 260) / step()) * step()); },
+  });
+  c.on(el, 'focusin', (e) => {
+    view.scrollLeft = 0; // the browser moves the box itself, which would push the row out of place
+    if (!e.target.matches(':focus-visible')) return;
+    const card = [...el.children].find((k) => k.contains(e.target)), left = card.offsetLeft - el.children[0].offsetLeft;
+    if (left < x || left + card.offsetWidth > x + view.clientWidth) go(left);
+  });
+  return { go, step, by: (n) => go((Math.round(x / step()) + n) * step()), get x() { return x; }, get far() { return far; } };
+};
 // A form that points at the mistake, beside the field it is in. A field is checked when it is
 // left, and again with every key once it is wrong, so the message goes the moment it is right.
 // `rules`: { name: (value) => what is wrong, or '' }. Each field stands in a [data-f] with a [data-err].

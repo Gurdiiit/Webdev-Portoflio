@@ -6,7 +6,7 @@
   .tk {
     --tk-font: 'DL Text', 'Mona Sans', system-ui, sans-serif; --tk-head-font: 'DL Wide', 'Mona Sans', system-ui, sans-serif;
     --tk-t-name: 14.5px; --tk-t-title: 26px;
-    --tk-ink: #eef0f8; --tk-soft: #9aa3bf; --tk-faint: rgba(154, 163, 191, 0.62);
+    --tk-ink: #eef0f8; --tk-soft: #9aa3bf; --tk-faint: rgba(154, 163, 191, 0.88);
     --tk-ground: #0b0d12;
     --tk-panel: linear-gradient(180deg, #171b26, #10131a 46%);
     --tk-ring: rgba(170, 182, 232, 0.12);
@@ -18,7 +18,7 @@
     --tk-light-a: #ffb27d; --tk-light-b: #7d86c9;
     /* the site's own Let's talk button (src/talk-looks.css), so the one can become the other */
     --tk-go: #d2ff3a; --tk-go-edge: #8ead2c; --tk-go-glow: rgba(210, 255, 58, 0.24); --tk-go-h: 49px; --tk-go-pad: 23px; --tk-go-type: 600 16.5px/1.2 'DL Wide', 'DL Text', sans-serif; --tk-go-track: -0.01em;
-    --tk-paper: linear-gradient(180deg, #fff8f1, #f4e4d7); --tk-paper-ink: #251a18; --tk-paper-soft: rgba(37, 26, 24, 0.6); --tk-paper-edge: #b98a72;
+    --tk-paper: linear-gradient(180deg, #fff8f1, #f4e4d7); --tk-paper-ink: #251a18; --tk-paper-soft: rgba(37, 26, 24, 0.67); --tk-paper-edge: #b98a72;
     --tk-r-panel: 10px; --tk-r-key: 8px; --tk-r-field: 8px; --tk-r-go: 12px;
     --windows: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 9px);
   }

@@ -21,17 +21,17 @@ import { createServer } from 'vite';
 
 const args = process.argv.slice(2);
 const option = (name, otherwise) => { const at = args.indexOf(name); return at < 0 ? otherwise : args.splice(at, 2)[1]; };
-const given = args.includes('--out'), out = option('--out', 'src/sites/films');
+const elsewhere = option('--out'), out = elsewhere || 'src/sites/films';
 const FPS = Number(option('--fps', 60)), keep = option('--keep');
 const ids = args.length ? args : ['khadi', 'tanjore', 'shiva', 'crsr', 'woodizm', 'daybreak', 'daybreak-tall'];
 const CHROME = process.env.CHROME || '/opt/pw-browsers/chromium_headless_shell-1243/chrome-headless-shell-linux64/chrome-headless-shell';
 const STEP = 1000 / FPS;
 // 1120 x 700, a phone's own pixels; and 1000 x 1250 for the phone shape
-const SHAPE = (id) => (WHOLE[id] ? { W: WHOLE[id].w, H: WHOLE[id].h, DPR: 1.75 } : id.endsWith('-tall') ? { W: 400, H: 500, DPR: 2.5 } : { W: 640, H: 400, DPR: 1.75 });
+const SHAPE = (id) => (id.endsWith('-tall') ? { W: 400, H: 500, DPR: 2.5 } : { W: 640, H: 400, DPR: 1.75 });
 const LIMIT = 100 * FPS; // a round is never longer than this
 // Whole pages that are filmed for the library (src/library), where a phone gets the film too.
 const WHOLE = {
-  'khadi-parcel': { page: 'khadi.html', w: 376, h: 680, out: 'src/library/films', ready: "!!(window.__hd && window.__hd.phase) && document.fonts.status === 'loaded'", before: 11, start: "document.querySelector('.hd-replay').click()", secs: 12.6 },
+  'khadi-parcel': { page: 'khadi.html', W: 376, H: 680, DPR: 1.75, out: 'src/library/films', ready: "!!(window.__hd && window.__hd.phase) && document.fonts.status === 'loaded'", before: 11, start: "document.querySelector('.hd-replay').click()", secs: 12.6 },
 };
 // how hard each is pressed: Khadi's cloth fills the whole frame, and its grain hides it well;
 // the dashboard is mostly flat colour
@@ -65,7 +65,7 @@ async function browser(DPR) {
 }
 
 async function film(id, base) {
-  const { W, H, DPR } = SHAPE(id), one = WHOLE[id], to = one && !given ? one.out : out;
+  const one = WHOLE[id], { W, H, DPR } = one || SHAPE(id), to = one && !elsewhere ? one.out : out;
   const b = await browser(DPR);
   try {
     const { targetId } = await b.send('Target.createTarget', { url: 'about:blank', width: W, height: H, enableBeginFrameControl: true });

@@ -79,6 +79,7 @@ function edges(jobs) {
     b.innerHTML = `<span>${WORDS.drag}</span>`;
     piece.append(b);
     const full = () => piece.clientWidth;
+    const tell = (w, f) => { b.setAttribute('aria-valuemax', f); b.setAttribute('aria-valuenow', w); b.setAttribute('aria-valuetext', w === f ? 'Computer' : `${w} pixels`); };
     const set = (w) => {
       const f = full(), x = Math.round(Math.min(f, Math.max(340, w)));
       const whole = x > f - 24;
@@ -86,7 +87,7 @@ function edges(jobs) {
       piece.style.setProperty('--at', `${whole ? f : x}px`);
       piece.classList.toggle('is-narrow', !whole && x < 750);
       b.firstChild.textContent = whole ? WORDS.drag : `${x} px${x < 500 ? ', phone' : x < 1000 ? ', tablet' : ''}`;
-      b.setAttribute('aria-valuemax', f); b.setAttribute('aria-valuenow', whole ? f : x); b.setAttribute('aria-valuetext', whole ? 'Computer' : `${x} pixels`);
+      tell(whole ? f : x, f);
     };
     const glide = (to) => {
       const s = new Spring('land', stage.offsetWidth);
@@ -94,6 +95,7 @@ function edges(jobs) {
       const step = (t) => { s.step((t - last) / 1000, to); last = t; set(s.x); if (!s.still) requestAnimationFrame(step); };
       requestAnimationFrame(step);
     };
+    tell(innerWidth, innerWidth); // the exact width comes with the first move, so nothing is measured here
     b.addEventListener('pointerdown', (e) => {
       if (e.button) return;
       e.preventDefault(); b.focus({ preventScroll: true }); b.setPointerCapture(e.pointerId);
@@ -120,7 +122,9 @@ function edges(jobs) {
 }
 
 /* ---------- the page ---------- */
-export function elementsPage(page = document.querySelector('[data-elements]')) {
+// A look listens in with `onOnly(store)`, when one project is picked ('' for all), and with
+// `onHere(group)`, when another group is being read.
+export function elementsPage({ page = document.querySelector('[data-elements]'), onOnly = () => {}, onHere = () => {} } = {}) {
   if (!page) return;
   const jobs = [...page.querySelectorAll('.lb-job')], groups = [...page.querySelectorAll('.lb-group')], pieces = [...page.querySelectorAll('.lb-piece')];
   const tray = document.querySelector('[data-tray]'), panel = tray.querySelector('[data-panel]'), field = tray.querySelector('input');
@@ -149,12 +153,14 @@ export function elementsPage(page = document.querySelector('[data-elements]')) {
     for (const g of groups) g.hidden = !g.querySelector('.lb-job:not([hidden])') && !(g.id === 'buttons' && !store);
     for (const b of document.querySelectorAll('[data-only]')) if (b.matches('button')) b.setAttribute('aria-pressed', b.dataset.only === store);
     for (const i of document.querySelectorAll('[data-count]')) { const n = jobs.filter((j) => !j.hidden && groupOf(j) === i.dataset.count).length; i.textContent = n; i.closest('li').hidden = !n; }
+    for (const o of document.querySelectorAll('.lb-index')) o.style.setProperty('--rows', Math.ceil(o.querySelectorAll('li:not([hidden]) [data-count]').length / 2));
     if (!quiet) {
       const u = url(); if (store) u.searchParams.set('store', store); else u.searchParams.delete('store');
       history.replaceState(null, '', u);
       if (!calm.matches) page.animate([{ opacity: 0, transform: 'translateY(10px)' }, { opacity: 1, transform: 'none' }], { duration: 380, easing: 'cubic-bezier(.16,1,.3,1)' });
     }
     look();
+    onOnly(store);
   }
   const groupOf = (job) => job.closest('.lb-group')?.id ?? 'buttons';
 
@@ -204,7 +210,7 @@ export function elementsPage(page = document.querySelector('[data-elements]')) {
   const isOpen = () => !panel.hidden;
   function open(where) {
     panel.hidden = false;
-    tray.classList.add('is-open');
+    tray.classList.add('is-open'); tray.classList.remove('is-done');
     for (const b of bar.querySelectorAll('[data-open]')) b.setAttribute('aria-expanded', 'true');
     if (!calm.matches) {
       const s = new Spring('land', 0); let last = performance.now();
@@ -220,6 +226,7 @@ export function elementsPage(page = document.querySelector('[data-elements]')) {
     field.value = ''; search();
     for (const b of bar.querySelectorAll('[data-open]')) b.setAttribute('aria-expanded', 'false');
     if (back) bar.querySelector('[data-open]').focus({ preventScroll: true });
+    look();
   }
   tray.addEventListener('click', (e) => {
     const b = e.target.closest('[data-open]');
@@ -270,9 +277,13 @@ export function elementsPage(page = document.querySelector('[data-elements]')) {
   });
 
   /* where on the page we are: the group's name in the tray, and the line of light that grows */
+  // While a look's own opening or end is on the screen the tray has nothing to say, and stays away.
+  const opening = page.querySelector('.lb-open'), last = page.querySelector('.lb-end');
+  const idle = () => opening?.getBoundingClientRect().bottom > innerHeight * 0.66 || last?.getBoundingClientRect().top < innerHeight * 0.55;
   let due = false, name = '';
   function look() {
     due = false;
+    tray.classList.toggle('is-done', !isOpen() && idle() && !tray.querySelector(':focus-visible'));
     const line = innerHeight * 0.42;
     let here = null;
     for (const g of groups) if (!g.hidden && g.getBoundingClientRect().top < line) here = g;
@@ -282,9 +293,11 @@ export function elementsPage(page = document.querySelector('[data-elements]')) {
       now.textContent = text;
       if (!calm.matches && here) now.animate([{ transform: 'translateY(8px)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.2,.9,.3,1)' });
       for (const a of document.querySelectorAll('a[data-go]')) a.classList.toggle('is-here', here !== null && a.dataset.go === here.id);
+      for (const g of groups) g.classList.toggle('is-here', g === here);
+      onHere(here?.id ?? '');
     }
     const far = document.documentElement.scrollHeight - innerHeight;
-    way.style.transform = `scaleX(${far > 0 ? Math.min(1, scrollY / far).toFixed(4) : 0})`;
+    way.style.setProperty('--p', far > 0 ? Math.min(1, scrollY / far).toFixed(4) : 0);
   }
   addEventListener('scroll', () => { if (!due) { due = true; requestAnimationFrame(look); } }, { passive: true });
   look();

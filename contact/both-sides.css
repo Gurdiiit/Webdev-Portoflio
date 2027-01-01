@@ -1,3 +1,5 @@
-/* The contact page in "Both sides". */
+/* The contact page in "Both sides": it ends on the wall of discs, with the sun coming up (sunrise.js). */
 @import '../src/v2/both-sides/style.css';
 @import './page.css';
+
+.dawn { position: relative; height: clamp(170px, 19vw, 300px); margin-top: -24px; -webkit-mask-image: linear-gradient(transparent, #000 30%); mask-image: linear-gradient(transparent, #000 30%); }

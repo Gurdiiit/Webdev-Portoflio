@@ -1,0 +1,134 @@
+# The Elements page: how to look after it
+
+Everything on the page comes from one list, `src/library/list.js`: the order, the counts, the
+search, the project filter, the addresses and the three openings. You never touch the page itself
+to add, change or remove an element.
+
+## Add a store's version to something that is already there
+
+Say Tanjore now has a quantity picker.
+
+1. In `list.js`, find the entry with `id: 'quantity'` and add `'tanjore'` to its `in` line.
+2. Write the element in `src/library/elements/tanjore/quantity.js` (see "Writing the file").
+3. Take its picture (see "The small pictures").
+
+## Add something new
+
+1. **One entry in `list.js`**, in the place where it should stand:
+
+   ```js
+   {
+     id: 'size-guide', group: 'product', name: 'Size guide', lay: 'cards', tall: [420, 480],
+     does: 'Shows the size in hand, so the customer picks the right one first time.',
+     also: 'measurements, chart, fit',
+     more: ['The drawing is to scale on every screen, worked out from the width of a bank card.'],
+     added: '2027-03-14',
+     in: ['shiva-opticals', 'khadi-india'],
+   },
+   ```
+
+   The top of `list.js` says what each line means. `does` is one sentence about the store's
+   customer. `more` takes up to three short facts for another developer. `added` shows "New"
+   beside the name for sixty days.
+
+2. **One file per project** at `src/library/elements/<project>/<id>.js`.
+3. **Its picture.**
+
+Run `npm run dev` and open `/elements/#size-guide`. If something is missing, the page or the
+build stops and says what, in plain words: a file that is not there, two entries with one id, a
+group that does not exist, a sentence that is too long.
+
+## Writing the file
+
+```js
+// What it is, and the one thing about it that is easy to get wrong.
+import { css, html } from '../../kit.js';
+import store from './_store.js';
+
+export default {
+  store,          // the project's own colours, fonts and stylesheet
+  middle: true,   // stand it in the middle of the stage (leave out for things that fill it)
+  css: css`
+.guide { padding: 20px; }
+@container stage (min-width: 750px) { .guide { padding: 40px; } }`,
+  html: html`<button class="btn guide" data-note="Opens the size guide">Size guide</button>`,
+  start(c) {
+    c.press('.guide', (el) => el.classList.toggle('is-open'));
+    c.demo(async (d) => { await d.tap('.guide'); });
+  },
+};
+```
+
+- It stands on a **stage** of its own (a shadow root), so its styles cannot reach the page or its
+  neighbours, and a store's real stylesheet can be used as it is.
+- The stage stands in for a window. Write `@container stage (min-width: 750px)` where you would
+  write `@media`, and `cqw` / `cqh` for `vw` / `vh`. That is what makes the edge work that people
+  drag from computer to phone width.
+- `start(c)` runs when it is put up. Use what `c` offers instead of page-wide listeners, and
+  everything is cleaned up by itself when the element is taken down again:
+
+  | `c.` | does |
+  |---|---|
+  | `$(s)`, `$$(s)` | find one thing, or all of them, inside this element |
+  | `on(s, type, fn)` | listen to an event |
+  | `press(s, fn)` | a press, also on things that are put in later |
+  | `after(ms, fn)`, `frame(fn)` | later, and every frame while it is on the screen |
+  | `glide(spring, from, to, set)` | move a number on one of the site's springs: `tap pop land turn travel` |
+  | `travel(fn)`, `pass(s, fn)` | follow the visitor's scrolling |
+  | `size(fn)`, `narrow` | the width of the stage, now and whenever it changes |
+  | `drag(el, { move, end })` | drag and throw |
+  | `note(text)` | the line at the foot, for what a button would do in the real store |
+  | `demo(async (d) => …)` | shows its main move once, by itself, when it comes into view: `d.tap(s)`, `d.over(s, ms)`, `d.type(s, text)`, `d.wait(ms)` |
+  | `hold()` | keep it standing while something is half filled in |
+
+- A button that would leave the page carries `data-note="Opens the cart"`.
+- Files that start with `_` are shared between a project's elements. `_store.js` is the project.
+
+## A new project
+
+1. One line in `projects.js`: its id, name, ground colour and the colour of words on it.
+2. `elements/<project>/_store.js`: its fonts, colours and stylesheet. `elements/tanjore/_store.js`
+   is a short one to copy.
+3. Its fonts go into `fonts.css`, its pictures into `pics/` as `.webp`.
+
+## The small pictures
+
+Each of the three looks opens on small pictures of all the elements. They are photographs of the
+real thing, taken by a script. With `npm run dev` running:
+
+```
+node tools/library-pics.mjs http://localhost:5173 size-guide/shiva-opticals size-guide/khadi-india
+```
+
+Without names it takes all of them, in about a minute. It finds the best part by itself. If it
+picks badly, put a better place in `tools/library-pics.json`.
+
+## The looks
+
+| Where | What |
+|---|---|
+| `page.js`, `page.css`, `markup.js` | the page itself: tray, search, filter, tabs, addresses |
+| `stage.js`, `stage.css`, `turns.js` | putting elements up and down, and their turn to play |
+| `looks/light/`, `looks/sides/`, `looks/drop/` | how the page opens, ends and is dressed in each direction |
+| `looks/shell.js`, `looks/common.css` | what the three share: header, lime button, tray |
+| `build.js`, `check.js` | writes the page into the HTML, and reads the list for mistakes |
+
+`/elements/` is the page without a look. `/v2/first-light/elements/`, `/v2/both-sides/elements/`
+and `/v2/one-drop/elements/` are the three. When one direction is picked, its folder stays and
+the other two can go.
+
+## Rules worth keeping
+
+- **Never change an `id`** once the page is public. Other pages and shared links point to it.
+- **Few at a time.** No more than 7 elements stand at once on a phone and 16 on a computer. That
+  limit (`keepNear` in `page.js`) is what keeps the page from running a phone out of memory.
+- **Nothing made up.** No star ratings, review counts or customer names for a real store, and no
+  offers that look like a real store's. The project's name is the only credit.
+- **No project status** ("live", "concept") anywhere.
+
+## Before you publish
+
+```
+npm test          the list, the files, the pictures and the words on the page
+npm run build
+```

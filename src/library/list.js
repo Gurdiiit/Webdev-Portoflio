@@ -31,6 +31,7 @@ export const GROUPS = [
   { id: 'buying', name: 'Buying', line: 'From the first press to checkout. The offers here are made up.' },
   { id: 'asking', name: 'Asking first', line: 'For customers who want to talk before they pay.' },
   { id: 'reach', name: 'Always in reach', line: 'What stays with a customer down the whole page.' },
+  { id: 'team', name: 'Behind the counter', line: 'What your team works in. The numbers are made up.' },
   { id: 'materials', name: 'Materials and drawings', line: 'What makes each store look like itself.' },
 ];
 
@@ -40,31 +41,46 @@ export const ELEMENTS = [
     id: 'main-button', group: 'buttons', name: 'Main button', first: true, lay: 'band', tall: [112, 250],
     does: 'Gives a little under the thumb, so the customer knows the press counted.',
     also: 'call to action, cta, add to cart, shop now',
+    more: [
+      'It goes down in 80 milliseconds and takes longer to come back, the way a real button does.',
+      'Woodizm Studio’s is one picture of walnut that ends in blue resin. The glint that crosses it is CSS.',
+    ],
     in: ['khadi-india', 'shiva-opticals', 'tanjore', 'chothu-ram-sant-ram', 'woodizm-studio'],
   },
   {
     id: 'icon-buttons', group: 'buttons', name: 'Icon buttons', tall: [170, 210],
     does: 'Big enough for a thumb, and they keep count of what is saved and what is in the cart.',
     also: 'wishlist, heart, search, bag, badge, counter',
+    more: ['None is smaller than 44 pixels, whatever the drawing inside it measures.'],
     in: ['khadi-india', 'shiva-opticals', 'chothu-ram-sant-ram', 'woodizm-studio'],
   },
   {
     id: 'quantity', group: 'buttons', name: 'Quantity picker', tall: [170, 210],
     does: 'Change how many, and the price changes with it.',
     also: 'stepper, number, plus minus',
+    more: [
+      'The price rolls from the old total to the new one on a spring.',
+      'At Chothu Ram Sant Ram the number can be typed too, up to 999. Nobody presses plus two hundred times.',
+    ],
     in: ['khadi-india', 'shiva-opticals', 'woodizm-studio', 'chothu-ram-sant-ram'],
   },
   {
     id: 'tabs', group: 'buttons', name: 'Tabs and chips', tall: [320, 320],
     does: 'One press changes what is shown, and the page stays where it was.',
     also: 'switch, toggle, segmented control',
+    more: ['Shiva Opticals’ marker runs on a spring. Press twice quickly and it turns round from where it is, without a jump.'],
     in: ['shiva-opticals', 'khadi-india', 'tanjore'],
   },
   {
-    id: 'day-night', group: 'buttons', name: 'Day and night switch', tall: [420, 400],
-    does: 'The whole store turns dark for people who browse in bed.',
+    id: 'day-night', group: 'buttons', name: 'Day and night switch', tall: [426, 430],
+    does: 'One press turns everything dark, for people who browse in bed.',
     also: 'dark mode, light mode, theme',
-    in: ['shiva-opticals'],
+    more: [
+      'Both looks are on the page. The new one opens as a circle, a clip path that grows from the button you pressed to the farthest corner.',
+      'The look underneath is inert, so the keyboard can’t wander into it.',
+      'In the Daybreak Dashboard one switch turns five screens, because all five take their colours from one list.',
+    ],
+    in: ['shiva-opticals', 'daybreak-dashboard'],
   },
 
   /* ---------- first look ---------- */
@@ -72,31 +88,56 @@ export const ELEMENTS = [
     id: 'first-banner', group: 'first-look', name: 'First banner', lay: 'wide', tall: [600, 640],
     does: 'Says what the store sells and gives the customer one thing to press.',
     also: 'hero, opening, landing, motion',
+    more: [
+      'Khadi India’s runs on GSAP. DrawSVG pulls the thread and MotionPath carries the needle.',
+      'On a phone it is a film of the same thing. The live one asks for more memory than an iPhone can spare.',
+      'Safari wants video in pieces and our host sends it whole, so the film is fetched first and played from a blob.',
+    ],
     in: ['khadi-india', 'shiva-opticals', 'tanjore', 'chothu-ram-sant-ram', 'woodizm-studio'],
   },
   {
     id: 'garland', group: 'first-look', name: 'Products on a thread', lay: 'wide', tall: [560, 600],
     does: 'Best sellers hang on a thread, and a push sets them swinging.',
     also: 'hero, carousel, swing, physics',
+    more: [
+      'Every card is a pendulum with its own weight, and each one pulls a little on the next.',
+      'Once they all hang still, the physics stops until something touches them.',
+    ],
     in: ['khadi-india'],
   },
   {
     id: 'top-line', group: 'first-look', name: 'Line above the header', lay: 'cards', tall: [150, 170],
     does: 'One line above everything, for free delivery, a code or a festival.',
     also: 'announcement bar, marquee, ticker, offer, free delivery',
+    more: ['Khadi India’s moves in CSS alone, and holds still under a pointer or a thumb so it can be read.'],
     in: ['khadi-india', 'shiva-opticals', 'woodizm-studio'],
   },
   {
     id: 'picture-frames', group: 'first-look', name: 'Picture frames', lay: 'cards', tall: [360, 400],
     does: 'Pictures sit in the store’s own shape: an arch, a polaroid, a stitched edge.',
     also: 'image, photo, mask, arch, polaroid',
+    more: [
+      'Khadi India’s arch is a clip path, so any picture fits it without being cut first. The bottle is multiplied into the cloth, which makes its white background disappear.',
+      'Woodizm Studio’s polaroid can be picked up. It gives less the further you pull, and a spring takes it home.',
+    ],
     in: ['khadi-india', 'tanjore', 'woodizm-studio', 'shiva-opticals'],
   },
   {
     id: 'brand-row', group: 'first-look', name: 'Row of brands', lay: 'wide', tall: [150, 150],
     does: 'The names a customer came looking for, right under the first banner.',
     also: 'logos, marquee, brand strip',
+    more: [
+      'A flick carries as far as its speed says, then settles on a name.',
+      'Tab to a name that is out of sight and the row brings it in.',
+    ],
     in: ['shiva-opticals'],
+  },
+  {
+    id: 'no-blank', group: 'first-look', name: 'No blank screens', lay: 'cards', tall: [360, 360],
+    does: 'A page shows its own shape while it loads, and the second time it is just there.',
+    also: 'loading, skeleton, spinner, speed, cache, fast, performance',
+    more: ['The shapes are the page itself with its words hidden, so nothing moves when the figures come in.'],
+    in: ['daybreak-dashboard'],
   },
 
   /* ---------- menus ---------- */
@@ -104,18 +145,28 @@ export const ELEMENTS = [
     id: 'header', group: 'menus', name: 'Header that makes room', lay: 'wide', tall: [520, 600],
     does: 'Stays at the top and gets smaller, so the products keep the screen.',
     also: 'navigation, sticky header, top bar',
+    more: [
+      'Shiva Opticals’ slims after 64 pixels of scroll and grows back at 24. The gap between the two is what stops it flickering.',
+      'Tanjore’s follows the scroll itself. One CSS variable runs from 0 to 1, and the height, the logo and the buttons all read it.',
+    ],
     in: ['khadi-india', 'shiva-opticals', 'tanjore'],
   },
   {
     id: 'mega-menu', group: 'menus', name: 'Mega menu', lay: 'pan', tall: [560, 580],
     does: 'Everything the store sells, one press from any page.',
     also: 'dropdown, navigation, categories',
+    more: [
+      'It opens on a press and shuts with Escape, so a finger or a keyboard gets the same menu as a mouse.',
+      'On hover it waits 320 milliseconds before it closes, because people cut corners on the way to the last column.',
+      'Going from one list to the next swaps what is inside. The opening doesn’t play again.',
+    ],
     in: ['khadi-india', 'shiva-opticals', 'tanjore', 'chothu-ram-sant-ram'],
   },
   {
     id: 'phone-menu', group: 'menus', name: 'Phone menu', lay: 'phones', tall: [640, 660],
     does: 'The whole store under one thumb, without leaving the page.',
     also: 'mobile, hamburger, drawer, navigation',
+    more: ['At Shiva Opticals and Chothu Ram Sant Ram a list opens right where it was pressed, and the one before it folds away.'],
     in: ['khadi-india', 'shiva-opticals', 'tanjore', 'chothu-ram-sant-ram', 'woodizm-studio'],
   },
   {
@@ -136,18 +187,27 @@ export const ELEMENTS = [
     id: 'search', group: 'finding', name: 'Search as you type', lay: 'cards', tall: [440, 460],
     does: 'Answers from the first letters, by name or by product code.',
     also: 'find, autocomplete, sku, suggestions',
+    more: [
+      'Chothu Ram Sant Ram’s codes are compared without dashes or spaces. SPMG 0602, spmg-0602 and spmg0602 all find the same insert.',
+      'Rows that still fit slide to their new place. The hidden ones leave the tab order.',
+    ],
     in: ['tanjore', 'chothu-ram-sant-ram'],
   },
   {
     id: 'filters', group: 'finding', name: 'Filters', lay: 'wide', tall: [620, 600],
     does: 'Shows how many are left before a customer presses, so no filter leads to an empty page.',
     also: 'facets, sort, narrow, brand, shape',
+    more: [
+      'Each number is worked out with the other filters taken into account, so it is exactly what a press would give. At 0 it can’t be pressed.',
+      'Frames that stay glide to their new place, which lets the eye follow them.',
+    ],
     in: ['shiva-opticals'],
   },
   {
     id: 'shop-by', group: 'finding', name: 'Shop by need', lay: 'cards', tall: [470, 480],
     does: 'For customers who know the herb or the frame shape they want, and no product names.',
     also: 'concern, ingredient, shape, category, herb',
+    more: ['Shiva Opticals’ shapes are plain SVG lines that draw themselves. Where there is a photograph of that shape, the real frame takes over.'],
     in: ['khadi-india', 'shiva-opticals'],
   },
   {
@@ -160,6 +220,7 @@ export const ELEMENTS = [
     id: 'product-row', group: 'finding', name: 'Row of products', lay: 'wide', tall: [530, 570],
     does: 'A whole range in one row, by swipe, by drag or by arrow.',
     also: 'carousel, slider, scroller',
+    more: ['In the Khadi India theme the thread under the row is tied to the scroll in CSS alone, with animation-timeline.'],
     in: ['khadi-india', 'shiva-opticals', 'woodizm-studio'],
   },
   {
@@ -174,30 +235,41 @@ export const ELEMENTS = [
     id: 'product-pictures', group: 'product', name: 'Product pictures', lay: 'cards', tall: [470, 500],
     does: 'Every picture of the product, a swipe apart.',
     also: 'gallery, images, thumbnails, zoom',
+    more: ['A quick flick turns the picture however short it is. A slow drag has to pass half way.'],
     in: ['khadi-india', 'shiva-opticals'],
   },
   {
     id: 'colour-picker', group: 'product', name: 'Colour picker', lay: 'wide', tall: [560, 500],
     does: 'Pick a colour and the picture changes to the one that will arrive.',
     also: 'variant, swatch, option, size',
+    more: [
+      'All three pictures are taken from the same spot, so the new colour can be wiped across the old one.',
+      'It waits until the next picture is decoded. The wipe never starts on an empty frame.',
+    ],
     in: ['shiva-opticals'],
   },
   {
     id: 'fold-away', group: 'product', name: 'Fold-away details', lay: 'cards', tall: [400, 400],
     does: 'Long answers stay folded until they are wanted, so the buy button stays close.',
     also: 'accordion, faq, details, expand',
+    more: [
+      'The height runs on a spring, and an answer can’t be reached by keyboard until it is open.',
+      'One opens at a time, which keeps the buy button from drifting away.',
+    ],
     in: ['khadi-india', 'shiva-opticals'],
   },
   {
     id: 'facts', group: 'product', name: 'Facts at a glance', lay: 'cards', tall: [300, 310],
     does: 'What people ask at the counter, answered in one small table.',
     also: 'specifications, table, details, measurements',
+    more: ['At Chothu Ram Sant Ram diameter, material, fit, size, pack, grade and pitch each have a field of their own. The filters read the same fields.'],
     in: ['khadi-india', 'shiva-opticals', 'chothu-ram-sant-ram'],
   },
   {
     id: 'ingredients', group: 'product', name: 'What’s inside', lay: 'wide', tall: [520, 480],
     does: 'Every herb by name, next to a drawing of it, for customers who read the label first.',
     also: 'ingredients, herbs, composition',
+    more: ['Each drawing is split where the pen lifts, and the lines draw one after another.'],
     in: ['khadi-india'],
   },
 
@@ -206,6 +278,7 @@ export const ELEMENTS = [
     id: 'ratings', group: 'trust', name: 'Star ratings', tall: [280, 300],
     does: 'What other customers thought, right where a new one is deciding.',
     also: 'reviews, stars, score, feedback',
+    more: ['It is a radio group: the arrow keys move along the stars, and a screen reader says how many.'],
     in: ['khadi-india'],
   },
   {
@@ -226,18 +299,27 @@ export const ELEMENTS = [
     id: 'sticky-cart', group: 'buying', name: 'Sticky cart', lay: 'wide', tall: [600, 620],
     does: 'Price and buy button stay in reach, however far the customer reads.',
     also: 'sticky add to cart, buy bar, fixed bar',
+    more: [
+      'It comes in when the page’s own button has gone under the header, and leaves when that button is back.',
+      'Both quantity pickers are the same counter, so they can’t disagree.',
+    ],
     in: ['khadi-india', 'shiva-opticals'],
   },
   {
     id: 'cart-drawer', group: 'buying', name: 'Cart drawer', lay: 'wide', tall: [640, 640],
     does: 'The cart opens over the page, so nobody loses their place.',
     also: 'side cart, mini cart, bag, basket, checkout',
+    more: [
+      'Swipe it out, press Escape or press the dark part. The keyboard goes back to the button that opened it.',
+      'At Khadi India it is part of the theme, with no cart app to pay for.',
+    ],
     in: ['khadi-india', 'shiva-opticals', 'woodizm-studio'],
   },
   {
     id: 'added-note', group: 'buying', name: 'Added to cart note', lay: 'cards', tall: [280, 280],
     does: 'Says it went in, then gets out of the way.',
     also: 'toast, notification, confirmation, snackbar',
+    more: ['It stays for three seconds, and the clock stops while the pointer rests on it.'],
     in: ['woodizm-studio', 'shiva-opticals'],
   },
   {
@@ -250,6 +332,7 @@ export const ELEMENTS = [
     id: 'offer-code', group: 'buying', name: 'Offer code', lay: 'cards', tall: [280, 280],
     does: 'One press copies the code and the next one puts it in.',
     also: 'coupon, discount, promo, voucher',
+    more: ['Small letters and a stray space are forgiven: the code is tidied before it is checked.'],
     in: ['khadi-india'],
   },
   {
@@ -264,24 +347,34 @@ export const ELEMENTS = [
     id: 'one-enquiry', group: 'asking', name: 'One enquiry for many products', lay: 'wide', tall: [660, 640],
     does: 'Collect ten products, send one message.',
     also: 'quote, enquiry tray, b2b, wholesale, rfq',
+    more: [
+      'What you typed stays while tools are added or taken out.',
+      'The catalogue at Chothu Ram Sant Ram is a WooCommerce plugin of our own, apart from the theme, so the look can change without touching a product.',
+    ],
     in: ['chothu-ram-sant-ram'],
   },
   {
     id: 'whatsapp', group: 'asking', name: 'WhatsApp button', lay: 'cards', tall: [336, 310],
     does: 'Opens WhatsApp with the message already started.',
     also: 'chat, message, contact, click to chat',
+    more: ['The first line is written from the tool and the quantity, or from what the question is about.'],
     in: ['chothu-ram-sant-ram', 'tanjore'],
   },
   {
     id: 'chat', group: 'asking', name: 'Chat for common questions', lay: 'cards', tall: [540, 540],
     does: 'Hours, menu and catering, answered from the café’s own list.',
     also: 'chatbot, faq, assistant, help',
+    more: ['There is no AI in it. A typed question is matched to the café’s own answers, and when none fits it says so and asks for an enquiry instead.'],
     in: ['tanjore'],
   },
   {
     id: 'form-fields', group: 'asking', name: 'Form fields', lay: 'cards', tall: [430, 430],
     does: 'The label never disappears, and a mistake is pointed out next to the field it is in.',
     also: 'input, form, label, error, checkbox, consent',
+    more: [
+      'A field is checked when you leave it. Once it is wrong it is checked on every key, and the message goes the moment it is right.',
+      'The message is tied to its field, so a screen reader reads the two together.',
+    ],
     in: ['khadi-india', 'chothu-ram-sant-ram', 'tanjore'],
   },
 
@@ -296,7 +389,67 @@ export const ELEMENTS = [
     id: 'back-to-top', group: 'reach', name: 'Back to the top', lay: 'cards', tall: [420, 440],
     does: 'Shows how far down the page a customer is, and one press goes back up.',
     also: 'scroll, progress, reading ring',
+    more: ['Shiva Opticals’ ring is one SVG line, and the length of its dash is how far you have read.'],
     in: ['khadi-india', 'shiva-opticals'],
+  },
+
+  /* ---------- behind the counter ---------- */
+  {
+    id: 'day-line', group: 'team', name: 'The day in one sentence', lay: 'wide', tall: [600, 560],
+    does: 'The first line says what matters this morning and what still needs somebody.',
+    also: 'dashboard, headline, summary, goal, greeting, kpi, clinic, restaurant, wholesaler, agency',
+    more: [
+      'The sun is the week’s goal. Its height, its figure and the warmth of the sky are one number.',
+      'Each trade is a few lines of text in one file, so a new one needs no design.',
+    ],
+    in: ['daybreak-dashboard'],
+  },
+  {
+    id: 'number-cards', group: 'team', name: 'Number cards', lay: 'wide', tall: [560, 330],
+    does: 'Sales, channels and the two things that need a look, read in one glance.',
+    also: 'dashboard, kpi, figures, cards, sparkline, chart, alerts, tasks, report',
+    more: [
+      'All three cards read the same figures, so dealing with one thing moves every number it touches.',
+      'Each digit is a reel with the ten digits on it twice, which lets a 9 roll on to 0 without going back.',
+    ],
+    in: ['daybreak-dashboard'],
+  },
+  {
+    id: 'brief', group: 'team', name: 'A brief that plays itself', lay: 'wide', tall: [600, 560],
+    does: 'The Monday meeting in three short chapters, with no slides to make.',
+    also: 'report, presentation, story, slides, summary, chart, dashboard',
+    more: [
+      'The clock runs only while the brief can be seen, so nobody scrolls back to find it over.',
+      'The sun is the head of the line and travels along it as it is drawn.',
+    ],
+    in: ['daybreak-dashboard'],
+  },
+  {
+    id: 'sales-map', group: 'team', name: 'Every product on one map', lay: 'wide', tall: [620, 560],
+    does: 'Bigger sells more. Orange is falling, and one press tells you why.',
+    also: 'dashboard, treemap, heat map, chart, analytics, stock, inventory, report',
+    more: [
+      'The tiles are worked out for the room there is, each one as close to a square as it can be.',
+      'When a reason opens, the map makes room and all ten find a new place.',
+    ],
+    in: ['daybreak-dashboard'],
+  },
+  {
+    id: 'one-filter', group: 'team', name: 'One filter for every chart', lay: 'wide', tall: [640, 420],
+    does: 'Pick a product and the total, the share, the channels and the days all follow.',
+    also: 'dashboard, chart, graph, ring, bars, analytics, report, segment',
+    more: ['The total, the share and the channels all come from one small table. Press twice quickly and the charts turn round from where they are.'],
+    in: ['daybreak-dashboard'],
+  },
+  {
+    id: 'missing-file', group: 'team', name: 'Missing file check', lay: 'wide', tall: [610, 480],
+    does: 'Shows which days have not come in yet. Drop the file and every page counts them.',
+    also: 'upload, drag and drop, import, excel, spreadsheet, data, reconciliation, erp',
+    more: [
+      'The file swings with the hand that carries it, because its angle is the speed of the drag.',
+      'Press it and it goes in by itself, so it works from a keyboard too.',
+    ],
+    in: ['daybreak-dashboard'],
   },
 
   /* ---------- materials and drawings ---------- */
@@ -304,18 +457,25 @@ export const ELEMENTS = [
     id: 'textures', group: 'materials', name: 'Materials', lay: 'band', tall: [150, 340],
     does: 'Cloth, glass, clay, steel and wood. Each store is built from what it sells.',
     also: 'texture, background, surface, fabric',
+    more: ['Each Khadi India cloth is one small picture of the weave that repeats without a seam. The ivory one is 9 KB.'],
     in: ['khadi-india', 'shiva-opticals', 'tanjore', 'chothu-ram-sant-ram', 'woodizm-studio'],
   },
   {
     id: 'drawings', group: 'materials', name: 'Drawings', lay: 'cards', tall: [420, 440],
     does: 'Drawn line by line for one store. No other store has them.',
     also: 'illustration, icon, svg, kolam, herbs, line art',
+    more: ['Tanjore’s kolam is a single line that goes round every dot, and then its twin.'],
     in: ['khadi-india', 'tanjore', 'shiva-opticals'],
   },
   {
     id: 'stitches', group: 'materials', name: 'Running stitch', lay: 'wide', tall: [260, 260],
     does: 'A line of thread runs round the buttons and cards, as if one hand had sewn the whole store.',
     also: 'border, dashed, outline, thread, needle',
+    more: [
+      'A whole number of stitches is fitted to the outline, so the last one meets the first.',
+      'The usual way to draw a line in uses up its dashes. Here the dash pattern itself grows, one stitch at a time.',
+      'The needle reads its place and its angle from the path.',
+    ],
     in: ['khadi-india'],
   },
 ];

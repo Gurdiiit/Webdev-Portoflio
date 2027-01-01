@@ -41,13 +41,25 @@ Two readers:
 4. An element that reacts to scrolling follows its own way up the window. No scroll box inside the page, so a thumb never gets stuck.
 5. Each element shows its main move once when it arrives, one at a time, and stops as soon as it is touched.
 6. Buttons that would leave the page say where they would go instead.
-7. The page's look is a set of tokens in one place (`look.css`), so each of the three directions can dress it without touching the elements.
-8. No status words, no made-up figures. The project's name is the credit.
+7. The page's look is separate from its contents: each of the three directions dresses it from a folder of its own (`looks/light`, `looks/sides`, `looks/drop`) without touching the elements.
+8. No status words: the project's name is the credit. No made-up figures either, except where a demo cannot do without them (the dashboard, the offers), and there the group's own line says they are made up.
 
 ## Groups
 
-Buttons and controls · First look · Menus · Finding a product · Product page · Trust · Buying · Asking first · Always in reach · Materials and drawings.
+Buttons and controls · First look · Menus · Finding a product · Product page · Trust · Buying · Asking first · Always in reach · Behind the counter · Materials and drawings.
+
+## The three looks
+
+One page, three ways to open and dress it. The words, the list, the addresses and the elements are the same in all three.
+
+- **First light**, `looks/light`. A model city under one lamp. A street for each group, a building for each element, a floor for each project that has it. The lamp follows the pointer, and a press goes to that element. Drawn with the small WebGL helpers of version 2 (`src/v2/lib/gl.js`) in four draw calls: the ground, the buildings, the walkers, the lamp.
+- **Both sides**, `looks/sides`. The wall of discs, with a small picture of every element on them. The cards below turn over: the element in front, how it works behind.
+- **One drop**, `looks/drop`. PRESS ANYTHING in soft letters that go down under a finger. The drop jumps to whatever is pressed and bursts into that group's elements. Each group stands in a soft tray.
+
+The pictures in the openings are photographs of the elements themselves, taken by `tools/library-pics.mjs`.
+
+An opening never holds the page up: the words are there before any script, and a device without 3D gets the same page without the moving opening.
 
 ## Left out on purpose
 
-Daybreak Dashboard's pieces wait for their own thread. Yes'No, Pummy Wears and Bon-Ton are not shown. What exists only on Gurdit's computer is listed in `docs/ui-elements-inventory.md`.
+Yes'No, Pummy Wears and Bon-Ton are not shown. The full inventory, with what was left out and why, is in the project's own files (`v2/elements/inventory.md`), not in this repository.

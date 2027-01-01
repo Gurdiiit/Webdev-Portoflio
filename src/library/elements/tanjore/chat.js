@@ -30,7 +30,7 @@ export default {
 .dock [data-chat][aria-expanded='true'] { background: #ffffff2e; }
 @container stage (max-width: 749px) { .panel { right: 12px; bottom: 84px; width: min(392px, 100cqw - 24px); height: calc(100% - 96px); border-radius: 24px; } .panel h4 { font-size: 24px; } .chips { padding: 8px 12px 2px; gap: 6px; } .chips button { padding: 0 11px; font-size: 12.5px; } }`,
   html: html`<div class="page" inert>${hero}</div><section class="panel" role="dialog" aria-label="Ask Tanjore" inert style="visibility:hidden"><header class="terra">${kolam()}<div><h4 class="serif">Vanakkam! Ask Tanjore</h4><p>Menu, cafés and thoughtful help</p></div><button class="x" aria-label="Close" data-shut>${ic.close(18)}</button></header>
-<div class="log" aria-live="polite"><p class="m">Welcome to Tanjore. I can help with our menu, hours, cafés, catering, franchising and enquiry updates.</p></div>
+<div class="log" role="log" aria-label="The conversation" tabindex="0"><p class="m">Welcome to Tanjore. I can help with our menu, hours, cafés, catering, franchising and enquiry updates.</p></div>
 <div class="chips">${ASK.map(([q], i) => `<button data-ask="${i}">${q}</button>`).join('')}</div><p class="hint">Please leave personal details out of this chat.</p><form class="type"><input aria-label="Ask about Tanjore" placeholder="Ask about Tanjore…" autocomplete="off"><button class="terra" aria-label="Send">${go}</button></form></section>${dock}`,
   start(c) {
     const panel = c.$('.panel'), log = c.$('.log'), open = c.$('[data-chat]'), box = c.$('.type input');

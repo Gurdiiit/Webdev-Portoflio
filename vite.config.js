@@ -1,7 +1,7 @@
 import { defineConfig } from 'vite';
-import { elementsPage } from './src/library/build.js';
 import { existsSync, readdirSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
+import { elementsPage } from './src/library/build.js';
 import { talkForm } from './src/talk/build.js';
 import { contactPages } from './contact/build.js';
 
@@ -70,7 +70,7 @@ export default defineConfig(({ mode }) => ({
   base: './',
   // __LIVE__: the version visitors get, without the panel for trying accent colours
   define: { __GROUP__: mode === 'group', __LIVE__: LIVE },
-  plugins: [elementsPage, words, about, contactPages, talkForm, linkPreview],
+  plugins: [words, about, contactPages, elementsPage, talkForm, linkPreview],
   build: {
     outDir: mode === 'group' ? 'dist-group' : 'dist',
     target: 'es2022',
@@ -84,6 +84,8 @@ export default defineConfig(({ mode }) => ({
         // the contact page and the About page, once for each direction
         ...Object.fromEntries(V2.map((n) => [`contact-${n}`, `contact/${n}/index.html`])),
         ...Object.fromEntries(['floors', 'sides', 'drop'].map((n) => [n, `about/${n}/index.html`])),
+        // the Elements page in each look (src/library/looks)
+        ...Object.fromEntries(V2.filter((n) => existsSync(`v2/${n}/elements/index.html`)).map((n) => [`${n}-elements`, `v2/${n}/elements/index.html`])),
       },
     },
   },

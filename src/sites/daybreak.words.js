@@ -40,7 +40,7 @@ export default {
     { trade: 'Restaurant', lines: ['Saturday ran out of dosa\u00a0by\u00a09.', 'The batter was short\u00a0again.'], goal: 'Best Saturday', part: 86, of: 'of it', press: 'Order more batter', done: 'Double batter for\u00a0Saturday.', better: 97 },
     { trade: 'Wholesaler', lines: ['Rice runs out on\u00a0Thursday.', 'Nobody has reordered\u00a0it.'], goal: 'Stock you need', part: 46, of: 'in stock', press: 'Reorder rice', done: 'Forty bags are on\u00a0their\u00a0way.', better: 90 },
     { trade: 'Agency', lines: ['Two projects are late.', 'One developer is free\u00a0today.'], goal: 'All on time', part: 62, of: 'on time', press: 'Move the work', done: 'Both are back on\u00a0schedule.', better: 95 },
-    { trade: 'Shop', lines: ['Sunday was your best\u00a0day.', 'Blue has sold\u00a0out.'], goal: "This month's goal", part: 78, of: 'there', press: 'Restock blue', done: 'Blue is back on\u00a0Tuesday.', better: 90 },
+    { trade: 'Shop', lines: ['Sunday was your best\u00a0day.', 'Blue has sold\u00a0out.'], goal: 'This month’s goal', part: 78, of: 'there', press: 'Restock blue', done: 'Blue is back on\u00a0Tuesday.', better: 90 },
   ],
   take: 'Try it yourself', give: 'Watch it play', again: 'Start again',
   end: (seconds) => (seconds ? `That was the whole morning, done in ${seconds} seconds.` : 'That was the whole morning, done.'),

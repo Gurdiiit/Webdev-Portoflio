@@ -1,0 +1,34 @@
+/* What the three looks share: the header's and the page's own styles lie in layers, so a look
+   (light, sides or drop) writes its rules after them and never has to shout. */
+@layer site, lb.base, lb.look;
+@import '../../v2/shared/base.css' layer(site);
+@import '../page.css';
+
+:root { color-scheme: dark; --talk-z: 45; }
+html { background: var(--ground); }
+body { overflow-x: clip; }
+
+/* ---- the header, as on every page */
+.top.is-away:not(.has-menu, .has-sheet) { transform: translateY(-100%); }
+.top__link { color: var(--soft); transition: color .16s; } .top__link:hover, .is-open > .top__link, .top__link[aria-current] { color: var(--text); }
+.top::before { content: ''; position: absolute; inset: 0 0 auto; height: 180%; pointer-events: none; opacity: 0; transition: opacity .3s; background: linear-gradient(color-mix(in srgb, var(--ground) 95%, transparent), color-mix(in srgb, var(--ground) 70%, transparent) 45%, transparent); z-index: -1; }
+.top.is-solid::before, .top.has-menu::before, .top.has-sheet::before { opacity: 1; }
+.mm-pic img, .mm-job img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; }
+.sheet { opacity: 0; transition: opacity .18s; } .sheet.is-in { opacity: 1; }
+
+/* ---- the page under it */
+.lb { --edge: var(--side); --head: var(--top); max-width: none; padding-bottom: 0; overflow-x: clip; }
+.lb-tray { z-index: 38; left: var(--talk-side, 18px); right: calc(var(--talk-side, 18px) + var(--talk-wide, 122px) + 8px); bottom: var(--talk-foot, 18px); } .lb-bar { height: var(--talk-h, 52px); } .lb-panel { width: calc(100vw - 2 * var(--talk-side, 18px)); } .is-sheet .lb-tray { visibility: hidden; }
+/* it waits below the screen until the opening has been read, and comes up with a bounce */
+.lb-tray { transition: opacity .12s, transform var(--pop, .4s), visibility 0s; }
+.lb-tray.is-done { opacity: 0; transform: translateY(calc(100% + 40px)); transition: opacity .1s .14s, transform .24s cubic-bezier(.5, 0, .9, .4), visibility 0s .24s; }
+.lb-from a, .lb-more summary { min-height: 24px; }
+
+/* ---- the end */
+.lb-end { padding: clamp(110px, 14vw, 220px) 0 clamp(60px, 7vw, 110px); }
+.lb-end h2 { font-size: clamp(38px, 6vw, 96px); }
+.lb-end__go { display: flex; align-items: center; gap: 26px; margin-top: 34px; }
+.dock { display: inline-grid; place-items: center; width: 168px; height: var(--talk-h, 52px); border-radius: var(--talk-r, 26px); background: var(--lime); color: #14180a; font-weight: 600; }
+.see { flex: none; padding: 12px 0; white-space: nowrap; font-weight: 500; color: var(--soft); transition: color .16s; } .see:hover { color: var(--text); }
+
+@media (min-width: 1000px) { .lb { --edge: var(--side); --head: var(--top); } .lb-tray { left: 50%; right: auto; } .lb-panel { width: 660px; } }

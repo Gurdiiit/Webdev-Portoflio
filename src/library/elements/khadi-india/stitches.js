@@ -24,6 +24,7 @@ export default {
         len = line.getTotalLength(); put(1);
       };
       const put = (t) => {
+        if (!len) return; // not laid out yet
         // a whole number of stitches, so the last one meets the first
         const all = Math.round(len / (DASH + GAP)), step = len / all, dash = step * (DASH / (DASH + GAP)), k = clamp(t) * all, whole = Math.floor(k), rest = Math.min(dash, (k - whole) * step);
         line.style.strokeDasharray = `${`${dash.toFixed(2)} ${(step - dash).toFixed(2)} `.repeat(whole)}${whole < all ? `${rest.toFixed(2)} 9999` : ''}`;
@@ -32,6 +33,7 @@ export default {
         n.setAttribute('transform', `translate(${p.x.toFixed(1)} ${p.y.toFixed(1)}) rotate(${((Math.atan2(q.y - o.y, q.x - o.x) * 180) / Math.PI).toFixed(1)}) translate(${(Math.sin(k * Math.PI * 2) * 3 + 12).toFixed(1)} 0) scale(${(0.84 + Math.cos(k * Math.PI * 2) * 0.1).toFixed(3)})`);
       };
       const sew = () => {
+        if (!len) shape();
         const t0 = performance.now(), ms = Math.max(1100, len * 2.6);
         stop?.(); b.classList.add('is-sewing');
         stop = c.frame(() => { const t = Math.min(1, (performance.now() - t0) / ms); put(t); if (t === 1) { stop(); b.classList.remove('is-sewing'); } });

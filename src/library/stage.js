@@ -2,8 +2,12 @@
 // Each stands in a shadow root, so a store's own stylesheet can be used as it is and never
 // touches the page or its neighbours.
 import base from './stage.css?inline';
-import { Spring } from '../spring.js';
+import { Spring, SPRINGS } from '../spring.js';
 import { takeTurns } from './turns.js';
+
+// The page round an element may have a hand of its own (spring.js, `feel`). What stands on a
+// stage belongs to a store and moves the way it does there, so the plain springs are kept here.
+const OWN = { ...SPRINGS };
 
 const files = import.meta.glob(['./elements/*/*.js', '!./elements/*/_*.js'], { import: 'default' });
 export const known = (key) => `./elements/${key}.js` in files;
@@ -121,7 +125,7 @@ function context(act, host, root) {
     // c.glide('land', 0, 1, (x) => ...): from one number to another on one of the site's springs.
     // What it returns stops it, and says how far it got.
     glide(kind, from, to, set, done) {
-      const s = new Spring(kind, from);
+      const s = new Spring(OWN[kind] ?? kind, from);
       const end = c.frame((dt) => { s.step(dt, to); set(s.x); if (s.still) { end(); done?.(); } });
       set(from);
       return () => { end(); return s.x; };
@@ -180,11 +184,12 @@ function context(act, host, root) {
         };
         const done = (m) => {
           if (m.pointerId !== e.pointerId) return;
-          el.removeEventListener('pointermove', track); el.removeEventListener('pointerup', done); el.removeEventListener('pointercancel', done);
+          removeEventListener('pointermove', track); removeEventListener('pointerup', done); removeEventListener('pointercancel', done);
           if (going) el.addEventListener('click', (k2) => { k2.preventDefault(); k2.stopPropagation(); }, { capture: true, once: true, signal: AbortSignal.timeout(60) });
           end?.({ x, y, vx, moved: going, event: m });
         };
-        el.addEventListener('pointermove', track, { signal }); el.addEventListener('pointerup', done, { signal }); el.addEventListener('pointercancel', done, { signal });
+        // on the window, because a quick hand is off a small knob before the first move arrives
+        addEventListener('pointermove', track, { signal }); addEventListener('pointerup', done, { signal }); addEventListener('pointercancel', done, { signal });
       }, { signal });
     },
     // A line at the foot of the stage, for what a button would do in the real store.

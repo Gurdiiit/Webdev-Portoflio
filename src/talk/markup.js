@@ -192,7 +192,7 @@ export function kit(id = 'tk', art = drawings) {
   /* ---------- the contact page: the same questions, all in view ---------- */
   const group = (name, inner, more) => `
     <section class="tk-group" data-group="${name}" aria-labelledby="${id}-${name}">
-      <h2 class="tk-group__name" id="${id}-${name}">${esc(page.groups[name])}</h2>${more ? `<span class="tk-group__more">${more}</span>` : ''}
+      <div class="tk-group__head"><h2 class="tk-group__name" id="${id}-${name}">${esc(page.groups[name])}</h2>${more ? `<span class="tk-group__more">${more}</span>` : ''}</div>
       ${inner}
     </section>`;
   const full = () => `

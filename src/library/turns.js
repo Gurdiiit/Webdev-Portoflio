@@ -72,6 +72,7 @@ async function go(stage, w) {
   act.end = () => { if (act.over) return; act.over = true; for (const f of act.ends.splice(0)) f(); };
   try { await w.play(d); } catch (e) { if (e !== STOP) console.error(`The element ${w.key} stopped half way:`, e); }
   act.end();
+  stage.dataset.shown = ''; // for the tests: it has played to the end
   if (playing === act) playing = null;
   soon(REST);
 }

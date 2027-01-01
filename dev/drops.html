@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>One drop: one scene by itself</title>
+<link rel="stylesheet" href="/src/v2/one-drop/style.css">
+<style>html, body { background: none !important; margin: 0; height: 100vh; overflow: hidden; } .gel { position: absolute; inset: 0; width: 100%; height: 100%; } .bit, .bit * { transition: none !important; animation: none !important; } .bit--type i { display: none; }</style></head>
+<body><canvas class="gel"></canvas><div class="bits"></div>
+<script type="module">
+// Shows one scene of One drop at one moment, on nothing. tools/drops.mjs takes the menu's pictures here.
+import { Gel } from '/src/v2/drop/index.js';
+import { Play } from '/src/v2/one-drop/story.js';
+import { SCENES } from '/src/v2/one-drop/scenes.js';
+history.replaceState(0, '', '?film');
+await document.fonts.load('600 20px "Onest"');
+const gel = new Gel(document.querySelector('.gel')), play = new Play({ gel, bits: document.querySelector('.bits'), phone: false }), blank = Object.assign(document.createElement('canvas'), { width: 1, height: 1 });
+window.scene = (id, t, u = .93, up = 16) => {
+  const w = 354 * u, h = 238 * u, room = { x: (innerWidth - w) / 2, y: innerHeight - up - h, w, h, floor: innerHeight - up, narrow: true, u, type: 14.5 };
+  play.start(id, room, { x: innerWidth / 2, y: -60 }); for (let i = 0; i < t * 60; i++) play.step(1 / 60); gel.time = 2; gel.sky = [room.x, room.y, w, h]; play.draw(); gel.behind(blank, 0, 0, 1, 1); gel.draw(); return Object.keys(SCENES);
+};
+const wait = setInterval(() => { if (gel.ready) { clearInterval(wait); window.ready = 1; } }, 50);
+</script></body></html>

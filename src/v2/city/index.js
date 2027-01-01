@@ -291,7 +291,7 @@ export class City {
   draw() {
     const { gl, p, look: l } = this, W = this.canvas.width, H = this.canvas.height;
     if (gl.isContextLost()) return;
-    this.setCamera(); if (this.things?.ready) { this.things.place(); this.things.scene.updateMatrixWorld(); }
+    this.setCamera(); if (this.things?.ready) { this.things.warm(); this.things.place(); this.things.scene.updateMatrixWorld(); }
     const n = Math.hypot(...this.sun), sun = this.sun.map((v) => v / n), from = this.beam || sun, bl = Math.hypot(...from), beam = from.map((v) => v / bl), shadows = l.tall > .02 ? clamp(l.dawn * 4) * (beam[1] > .03 ? 1 : 0) : 0;
     if (this.fresh) {
       gl.activeTexture(gl.TEXTURE1);

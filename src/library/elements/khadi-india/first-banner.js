@@ -8,6 +8,9 @@ import { header, headerCss } from './_header.js';
 import film from '../../films/khadi-parcel.mp4?url';
 import still from '../../films/khadi-parcel.webp?url';
 
+// at the top of the site, one step up from the built files, however deep the page is that shows this
+const PAGE = import.meta.env?.DEV ? '/khadi.html' : '../khadi.html';
+
 export default {
   store,
   css: headerCss + homeCss + css`
@@ -30,7 +33,7 @@ video.real { object-fit: cover; object-position: 50% 0; }`,
       return;
     }
     const f = document.createElement('iframe');
-    f.className = 'real'; f.title = 'The first banner of the Khadi India store'; f.src = new URL('../khadi.html', document.baseURI).href;
+    f.className = 'real'; f.title = 'The first banner of the Khadi India store'; f.src = new URL(PAGE, import.meta.url).href;
     f.addEventListener('load', () => c.after(250, () => { try { if (f.contentWindow.__hd) f.classList.add('is-on'); } catch { /* the drawn parcel stays */ } }), { signal: c.signal });
     all.append(f);
   },

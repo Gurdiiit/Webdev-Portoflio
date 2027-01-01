@@ -25,10 +25,7 @@ export function shell(hand) {
   const top = document.querySelector('[data-top]'), sheet = document.getElementById('sheet');
   const talk = createTalk();
   setup({ look: FORM[hand], button: talk }); // "Let's talk" opens the short contact form out of itself
-  // the wide menu's pictures are fetched when somebody comes near the header, and never on a phone
-  const nav = top.querySelector('.top__nav'), near = () => { if (nav.offsetWidth) root.classList.add('is-near'); }, panel = createPanel(top, { talk });
-  for (const e of ['pointerover', 'touchstart', 'focusin']) top.addEventListener(e, near, { passive: true });
-  menu(top, { onOpen(now, was) { near(); panel.show(now, was); } });
+  menu(top, { onOpen: createPanel(top, { talk }).show });
   createScreen(top, sheet, { talk });
   daybreakLabel(document.querySelector('.foot [data-now]'));
   const logo = headerLogo(top.querySelector('.logo'), LOGO[hand], { still: FILM });

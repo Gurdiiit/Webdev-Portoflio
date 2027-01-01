@@ -450,12 +450,13 @@ export const ELEMENTS = [
   {
     id: 'one-enquiry', group: 'asking', name: 'One enquiry for many products', lay: 'wide', tall: [660, 640],
     does: 'Collect ten products, send one message.',
-    also: 'quote, enquiry tray, b2b, wholesale, rfq',
+    also: 'quote, enquiry tray, b2b, wholesale, rfq, catering, event, party',
     more: [
       'What you typed stays while tools are added or taken out.',
+      'At Tanjore the dishes you pick land on a banana leaf. The leaf folds over them, and the parcel is one message to the café.',
       'The catalogue at Chothu Ram Sant Ram is a WooCommerce plugin of our own, apart from the theme, so the look can change without touching a product.',
     ],
-    in: ['chothu-ram-sant-ram'],
+    in: ['chothu-ram-sant-ram', 'tanjore'],
   },
   {
     id: 'ask-for-a-day', group: 'asking', name: 'Asking for a day', lay: 'wide', tall: [680, 590],

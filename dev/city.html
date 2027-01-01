@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>City on its own</title>
+<style>html,body{margin:0;height:100%;background:#0b0d12;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}</style>
+<canvas id="c"></canvas>
+<script type="module">
+import { City, PAGES, KEYS } from '../src/v2/city/index.js';
+const phone = innerWidth < innerHeight, city = window.city = new City(document.getElementById('c'), { phone, size: phone ? '-s' : '' });
+city.look.rise = 1; const pics = import.meta.glob('../src/v2/city/plates/*.webp', { eager: true, query: '?url', import: 'default' });
+await city.load((id) => pics[`../src/v2/city/plates/${id}${phone ? '-s' : ''}.webp`]);
+window.shot = (s) => { const { cam, look, sun, ball, pages, keys } = s; Object.assign(city.cam, cam); Object.assign(city.look, look); if (sun) city.sun = sun; Object.assign(city.ball, ball); if (pages) for (const [k, v] of Object.entries(pages)) Object.assign(city.pages[k], v); if (keys) for (const [k, v] of Object.entries(keys)) city.keys[KEYS.indexOf(k)] = v; city.draw(); return city.gl.getError(); };
+window.shot({}); window.ready = 1;
+</script>

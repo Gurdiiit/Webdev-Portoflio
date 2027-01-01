@@ -1,0 +1,16 @@
+<!doctype html><meta charset="utf-8"><title>The nine solutions on their plots</title>
+<style>@font-face{font-family:'DL Wide';src:url('../src/assets/fonts/dl-wide.woff2') format('woff2-variations');font-weight:400 700}@font-face{font-family:'DL Text';src:url('../src/assets/fonts/dl-text.woff2') format('woff2-variations');font-weight:400 600}
+html,body{margin:0;height:100%;background:#0b0d12;overflow:hidden}canvas{position:fixed;inset:0;width:100%;height:100%;display:block}</style>
+<canvas id="c"></canvas>
+<script type="module">
+import { City } from '../src/v2/city/index.js'; import { Plots } from '../src/v2/city/plots.js';
+const q = new URLSearchParams(location.search), phone = innerWidth < 600 && !q.has('still'), city = window.city = new City(document.getElementById('c'), { phone, size: '-s' });
+await Promise.all([document.fonts.load("560 20px 'DL Wide'"), document.fonts.load("500 20px 'DL Text'")]);
+const pic = (n) => new Promise((r) => { const i = new Image(); i.onload = () => r(i); i.src = `/src/v2/city/plates/${n}-s.webp`; }), names = ['store', 'tanjore', 'crsr', 'woodizm'], pics = Object.fromEntries(await Promise.all(names.map(async (n) => [n, await pic(n)])));
+const plots = window.plots = new Plots(city, { phone }); plots.paint(pics);
+if (phone) plots.frame({ px: (innerWidth - 20) / 7.5 * 7.9, one: 0, mid: .58 }); else plots.frame({ px: (innerWidth - 2 * innerWidth * .032 + 24) / 3, mid: .56 });
+plots.plots.forEach((p) => { p.slab = 1; });
+// shot({ show: [a, b, c], t, sun, one }): what stands on each plot, t seconds later
+window.shot = (s) => { if (s.show) s.show.forEach((id, i) => id && plots.plots[i].show(id, s.at)); if (s.sun !== undefined) plots.light(s.sun); if (s.one !== undefined) plots.frame({ ...plots, px: plots.px, one: s.one, mid: plots.mid }); for (let i = Math.round((s.t || 0) * 60); i > 0; i--) plots.step(1 / 60); plots.draw(); return city.gl.getError(); };
+window.ready = 1;
+</script>

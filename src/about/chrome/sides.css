@@ -1,0 +1,15 @@
+/* Header, menu and footer for "Both sides", as on its home page (src/v2/both-sides/style.css):
+   a disc in front of everything that can be pressed, which turns over to its lime side. */
+:root {
+  --raised: #15171d; --raised2: #1d2028; --text: #f2f1f4; --quiet: #9a9dab;
+  --top: 72px; --edge: clamp(18px, 3.4vw, 52px); --r: 6px; --body: var(--sans); --wide: var(--sans);
+  --panel-bg: #13151b; --panel-r: 10px; --panel-ring: #ffffff14;
+}
+.top { transition: transform .4s cubic-bezier(.2, .8, .2, 1); } .top.is-away:not(.has-menu) { transform: translateY(-100%); }
+.top__link { color: var(--soft); transition: color .16s; } .top__link:hover, .is-open > .top__link, .top__link[aria-current] { color: var(--text); }
+.top::before { content: ''; position: absolute; inset: 0 0 auto; height: 180%; pointer-events: none; opacity: 0; transition: opacity .3s; background: linear-gradient(#0d0e12f2, #0d0e12b0 45%, #0d0e1200); z-index: -1; } .top.is-solid::before, .top.has-menu::before, .top.has-sheet::before { opacity: 1; }
+.mm-item { position: relative; padding: 9px 0 9px 46px; } .mm-item .face::before { content: ''; position: absolute; left: 4px; top: 13px; width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(from 20deg, #3a3e4c, #232631 22%, #3f4454 48%, #242732 74%, #3a3e4c); box-shadow: inset 0 0 0 1px #ffffff1f; transition: transform var(--turn), background .12s .1s; } @media (hover: hover) { .mm-item:hover .face::before { transform: rotateX(180deg); background: var(--lime); } }
+.mm-pic .face, .mm-job .face { display: block; overflow: hidden; border-radius: var(--r); background: #08090c; } .mm-pic img, .mm-job img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; }
+.sheet { opacity: 0; transition: opacity .16s; } .sheet.is-in { opacity: 1; } .sheet__group { border-top: 1px solid #ffffff1c; } .sheet__group > button { padding: 17px 0; font-size: 21px; font-weight: 560; letter-spacing: -.02em; }
+.talk .talk__at { font-family: var(--wide); text-transform: none; letter-spacing: -.01em; font-weight: 600; }
+@media (max-width: 860px) { :root { --top: 58px; } }

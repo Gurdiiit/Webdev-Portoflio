@@ -394,6 +394,16 @@ export const ELEMENTS = [
     added: '2027-01-01', in: ['khadi-india'],
   },
   {
+    id: 'goes-with', group: 'buying', name: 'Goes well with it', lay: 'wide', tall: [704, 580],
+    does: 'Offers the step that is missing, and says why it fits.',
+    also: 'upsell, cross-sell, recommendations, related products, routine, bundle, suggestions',
+    more: [
+      'The choice follows a rule the store can read: the next step first, then a shared herb, then the price.',
+      'Never two products for the same step, and never one that is in the cart already.',
+    ],
+    added: '2027-01-01', in: ['khadi-india'],
+  },
+  {
     id: 'free-delivery', group: 'buying', name: 'Free delivery bar', lay: 'cards', tall: [280, 280],
     does: 'Shows how much more makes delivery free.',
     also: 'shipping, progress, threshold, upsell',

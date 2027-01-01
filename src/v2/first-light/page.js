@@ -23,7 +23,7 @@ export default () => `${header({ mark: logo, name: '', models: (id) => `/src/v2/
     </div>
   </div>
 </section>
-${work()}
+<div class="land">${work()}</div>
 ${solutions().replace('data-scene></div>', 'data-scene><p class="solve__say" data-say aria-hidden="true"></p></div>').replace('</p></header>', '</p><a class="solve__talk" href="/contact/" data-talk-dock>Let’s talk</a></header>')}
 ${ending('light').replace('<div class="end__talk" data-dock></div>', `<a class="end__talk" href="/contact/" data-talk-dock>Let’s talk</a>`).replace('<h2', '<div class="end__sky" data-sky aria-hidden="true"></div>\n  <h2').replace(/\n  <p class="end__who">.*?<\/p>/, '')}
 </main>

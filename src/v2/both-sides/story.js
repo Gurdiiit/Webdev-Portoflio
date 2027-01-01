@@ -28,10 +28,10 @@ const EYE = {
   },
   tall: {
     rest: { p: [42, 48], w: 80, yaw: .10, pitch: 0, fov: 50, t: 1.4 },
-    title: { p: [42, 64], w: 86, yaw: -.40, pitch: -.06, fov: 58, t: 1.1 },
-    photo: { p: [43, 92], w: 84, yaw: .36, pitch: .10, fov: 58, t: 1.1 },
+    title: { p: [42, 69], w: 86, yaw: -.40, pitch: -.06, fov: 58, t: 1.1 },
+    photo: { p: [43, 103], w: 87, yaw: .36, pitch: .10, fov: 58, t: 1.1 },
     shade: { p: [42, 100], w: 86, yaw: -.30, pitch: .26, fov: 58, t: 1.1 },
-    buy: { p: [42, 92], w: 90, yaw: .28, pitch: -.28, fov: 58, t: 1.0 },
+    buy: { p: [42, 104], w: 92, yaw: .28, pitch: -.24, fov: 58, t: 1.0 },
     press: { p: [41, 128], w: 86, yaw: -.18, pitch: .22, fov: 56, t: 1.0 },
     order: { p: [42, 90], w: 90, yaw: PI + .20, pitch: -.04, fov: 52, t: 1.2 },
   },
@@ -39,11 +39,11 @@ const EYE = {
 
 export class Story {
   constructor(wall, boards, { phone }) {
-    Object.assign(this, { wall, boards, phone, eye: phone ? EYE.tall : EYE.desk, stop: 0, time: 0, since: 0, through: 0, queue: [] });
+    Object.assign(this, { wall, boards, phone, stop: 0, time: 0, since: 0, through: 0, queue: [] });
     this.cam = Object.fromEntries(['x', 'y', 'w', 'yaw', 'pitch', 'fov', 'sx', 'sy'].map((k) => [k, new Ease(0)]));
     this.lean = [new Ease(0, .7), new Ease(0, .7)];
     this.look = { ring: new Ease(0, .9), plain: new Ease(0, .5), sharp: new Ease(0, .4), key: new Ease(1, 1), glow: new Ease(.12, .8) };
-    this.opened = 0; this.free = null; this.up = 0; this.barsAt = 0; this.tiles = null; this.shore = null;
+    this.stand(); this.opened = 0; this.free = null; this.up = 0; this.barsAt = 0; this.tiles = null; this.shore = null;
     wall.size.fill(0); wall.packed = false; wall.look.see = 2;
     const c = this.middle = this.closest(boards.at(...(phone ? [42, 88] : [176, 70]))); wall.size[c] = 1; // the one disc that loads the page
     wall.show(boards.still); wall.hide(boards.bare); wall.one = [wall.px(c), wall.py(c), .62, 0]; this.shown = 0; this.soon = [];
@@ -54,6 +54,14 @@ export class Story {
   closest([x, y]) { return this.wall.index(x, y); }
 
   // ---------------------------------------------------------------- the eye
+  // On a phone the picture starts right below the words (`foot`, in pixels). Where the window is
+  // short for its width the eye stands further back and looks further down, so that what happens at
+  // the foot of the page stays clear of the button.
+  stand(foot = 348) {
+    const { w, h } = this.wall; this.eye = this.phone ? EYE.tall : EYE.desk; if (!this.phone) return; const eye = this.eye = { ...this.eye };
+    for (const [id, k] of [['title', .3], ['photo', .55], ['shade', .8], ['buy', 1], ['press', 0], ['order', 1]]) { const e = eye[id], W = Math.max(e.w, 146 * w / h); eye[id] = { ...e, w: W, p: [e.p[0], e.p[1] + Math.max(0, 1.95 * e.w - W * h / w) / 2 * k] }; }
+    eye.rest = { ...eye.rest, p: [42, clamp(39 - (foot + 14 - h / 2) * eye.rest.w / w, 28, 54)] };
+  }
   place(id, now = false) {
     const e = this.eye[id], [x, y] = this.boards.at(...e.p), asp = this.wall.w / this.wall.h, k = this.cam;
     let w = e.w; if (!this.phone) { const need = { title: 62, photo: 92, shade: 58, buy: 84, press: 50, order: 158 }[id]; if (need) w = Math.max(w, need * asp); }
@@ -177,11 +185,12 @@ export class Story {
   }
 
   // ---------------------------------------------------------------- the end: the discs close up into the pages
+  get cell() { const { w, h, nx, ny } = this.wall; return Math.max(this.phone ? 5 : 6, Math.ceil(w / (nx - 4)), Math.ceil(h / (ny - 4))); } // how large a disc is here, so that the wall fills the window
   above() {
-    const { wall: w, cam: c } = this, cell = this.phone ? 5 : 6, W = w.w / cell; for (const [n, v] of Object.entries({ x: 0, y: 0, w: Math.log(W), yaw: PI, pitch: 0, fov: 34, sx: 0, sy: 0 })) { c[n].t = 1.15; c[n].goal = v; }
+    const { wall: w, cam: c, cell } = this, W = w.w / cell; for (const [n, v] of Object.entries({ x: 0, y: 0, w: Math.log(W), yaw: PI, pitch: 0, fov: 34, sx: 0, sy: 0 })) { c[n].t = 1.15; c[n].goal = v; }
   }
   lay6() {
-    const { wall: w, boards: b, look } = this; if (!this.rects) return; const cell = this.phone ? 5 : 6;
+    const { wall: w, boards: b, look, cell } = this; if (!this.rects) return;
     if (!this.laid && this.since > .05 && this.through >= 1) {
       this.laid = true; this.laidAt = this.time; const board = w.board();
       w.rects = Array.from({ length: 6 }, (_, i) => { const r = this.rects[i]; if (!r) return [1e6, 1e6, 1e6 + 1, 1e6 + 1]; const [x, y, a, c] = r; return [-(x + a - w.w / 2) / cell, (w.h / 2 - y - c) / cell, -(x - w.w / 2) / cell, (w.h / 2 - y) / cell]; });

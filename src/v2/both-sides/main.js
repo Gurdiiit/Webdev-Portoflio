@@ -8,6 +8,8 @@ import { Wall } from '../wall/index.js';
 import { Boards } from './boards.js';
 import { Story, STOPS } from './story.js';
 import { Sides } from './sides.js';
+import { Path } from './path.js';
+import { Ending } from './ending.js';
 import { SOLUTIONS } from '../shared/words.js';
 import { Letters } from '../lib/letters.js';
 import { clamp, span } from '../lib/gl.js';
@@ -19,7 +21,7 @@ import f1 from '../../sites/img/shiva-prada-02v.webp'; import f2 from '../../sit
 feel('light');
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const FILM = new URLSearchParams(location.search).has('film'), root = document.documentElement;
-const phone = matchMedia('(max-width: 860px), (pointer: coarse) and (max-width: 1100px)').matches, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
+const phone = matchMedia('(max-width: 860px), (pointer: coarse) and (max-width: 1100px) and (orientation: portrait)').matches, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const pics = import.meta.glob('../city/plates/*.webp', { eager: true, query: '?url', import: 'default' });
 
 const hero = $('[data-hero]'), stage = $('.stage', hero), canvas = $('[data-wall]'), first = $('.half'), top = $('[data-top]');
@@ -28,17 +30,17 @@ root.style.setProperty('--walk', `${WALK * 100}vh`);
 createPress();
 const mark = headerLogo($('.logo'), 'smooth-over-dots', { still: FILM });
 
-let story = null, wall = null, letters = null, talk = null, sides = null;
+let story = null, wall = null, letters = null, talk = null, sides = null, path = null, end = null, blocks = [], on_ = null;
 const tiles = $$('.job__pic', first), tileImgs = tiles.map((t) => $('img', t));
 const page = { w: 0, h: 0, walk: 1, vh: innerHeight };
 function measure() {
-  sides?.measure(scrollY); page.w = innerWidth; page.h = stage.clientHeight; page.walk = hero.offsetHeight - page.h; page.edge = hero.offsetTop + page.walk;
-  const top0 = first.getBoundingClientRect().top;
-  if (story) { story.rects = tiles.map((p) => { const b = p.getBoundingClientRect(); return [b.left, b.top - top0, b.width, b.height]; }); story.round = parseFloat(getComputedStyle(tiles[0]).borderTopLeftRadius) || 0; }
+  sides?.measure(scrollY); path?.measure(scrollY); end?.measure(scrollY); page.w = innerWidth; page.h = stage.clientHeight; page.walk = hero.offsetHeight - page.h; page.edge = hero.offsetTop + page.walk;
+  const top0 = first.getBoundingClientRect().top; if (sides) sides.boards[0].top += Math.max(0, page.edge - top0 - scrollY); // until the landing is over, it still has to move that far down the page
+  if (story) { story.rects = tiles.map((p) => { const b = p.getBoundingClientRect(); return [b.left, b.top - top0, b.width, b.height]; }); story.round = parseFloat(getComputedStyle(tiles[0]).borderTopLeftRadius) || 0; if (phone) { const g = $('.open__go'); story.stand($('.open').offsetTop + g.offsetTop + g.offsetHeight); } }
 }
 try { wall = new Wall(canvas, phone ? { phone, nx: 112, ny: 212 } : {}); } catch { root.classList.add('is-still'); }
 
-const AT = phone ? [0, .03, .17, .30, .42, .54, .66, .82] : [0, .03, .17, .30, .42, .54, .66, .82];
+const AT = [0, .03, .17, .30, .42, .54, .66, .82]; root.style.setProperty('--late', 1.03 - AT[7]); // from the last turn on, the first section stands still where the pages land
 function reached(y) { const p = y / page.walk; let i = 0; while (i < 7 && p >= AT[i + 1] - (story && i + 1 <= story.stop ? .018 : 0)) i++; return i; }
 const turns = $$('[data-turns] li');
 function say(stop) { root.classList.toggle('is-walking', stop > 0); root.classList.toggle('is-above', stop === 7); turns.forEach((d, i) => { d.classList.toggle('is-over', i < stop); d.classList.toggle('is-now', i === stop - 1); }); }
@@ -49,11 +51,13 @@ let shown = false, landed = false, pointer = null, awake = false, last_ = null, 
 const first_ = canvas.nextSibling; let sits = stage;
 function sit(host, w) { if (sits === host) return; sits = host; if (host === stage) stage.insertBefore(canvas, first_); else host.append(canvas); canvas.classList.toggle('is-off', host === stage ? landed : true); w.resize(); }
 function below(dt, y) {
-  const vh = innerHeight; let best = null, most = .12; for (const b of sides.boards) { if (b.top < y + vh * 2 && b.top + b.high > y - vh) sides.fetch(b); const s = b.share(y, vh) + (b === sides.now ? .15 : 0); if (s > most) { most = s; best = b; } }
-  if (!best) return; if (wall) sit(best.host, sides.wall);
-  const on = sides.step(dt, best, best.share(y, vh)); if (!wall) return; if (on && !quiet) sides.wall.draw(); if (!on !== canvas.classList.contains('is-off')) canvas.classList.toggle('is-off', !on);
+  const vh = innerHeight; let best = null, most = .04; for (const b of blocks) { if (b.top < y + vh * 2 && b.top + b.high > y - vh) b.near?.(); const s = b.share(y, vh) + (b === on_ ? .12 : 0); if (b.share(y, vh) && s > most) { most = s; best = b; } }
+  on_ = best; if (!best) return; if (wall) sit(best.host, best.wall);
+  const on = best.run(dt, best.share(y, vh)); if (!wall) return; if (on && !quiet) best.wall.draw(); if (!on !== canvas.classList.contains('is-off')) canvas.classList.toggle('is-off', !on);
 }
+let over = false;
 function frame(dt, y) {
+  if (talk && y > page.edge !== over) { over = !over; if (over) talk.update(); } // its links are where they stay only now
   if (sides && awake && y > page.edge + page.h * .1 && (!story || story.settled)) below(dt, y); else if (wall) sit(stage, wall);
   if (story) {
     const walking = y < page.edge + page.h * .1, past = y > page.edge - 2 && awake;
@@ -83,13 +87,13 @@ const image = async (src) => { const i = new Image(); i.src = src; await i.decod
 async function begin() {
   await document.fonts.load('560 40px "Geist"');
   letters = new Letters($('[data-title]'), { dot: true, cell: .088, reach: Math.max(80, innerWidth * .07) });
-  talk = createTalk({ href: '/contact/' }); sides = new Sides({ wall, phone, mouse, onpick: (id) => talk.hop({ word: SOLUTIONS[id].word, href: `/contact/?need=${id}` }) });
+  talk = createTalk({ href: '/contact/' }); sides = new Sides({ wall, phone, mouse, onpick: (id) => talk.hop({ word: SOLUTIONS[id].word, href: `/contact/?need=${id}` }) }); path = new Path({ wall, el: $('[data-path-play]'), phone, mouse }); end = new Ending({ wall, section: $('.end'), phone, mouse }); blocks = [...sides.boards, path, end];
   daybreakLabel($('[data-now]')); menu(top, { onOpen: createPanel(top, { talk }).show }); createScreen(top, document.getElementById('sheet'), { talk }); window.talk = talk;
   measure();
   if (wall) {
     first.classList.add('is-waiting');
     const [pg, photo, still] = await Promise.all([image(phone ? page1s : page1), image(photoUrl), image(phone ? still1s : still1)]); T0.load = .5;
-    story = new Story(wall, new Boards(wall, { page: pg, photo, still }, phone), { phone }); story.moved = say; measure();
+    story = new Story(wall, new Boards(wall, { page: pg, photo, still }, phone), { phone }); story.moved = (to, from) => { say(to); if (to === 6) tileImgs.forEach((i) => i.decode().catch(() => {})); }; measure(); story.place('rest', true);
     // while the lime disc is on its way there is no other lime thing on the screen; it ends as the button
     story.lime = (on, out) => talk.hold(on ? '' : 'away', { who: 'story', out }); story.corner = () => ({ x: page.w - Math.max(18, Math.min(52, page.w * .034)) - 62, y: innerHeight - 47, size: 50 });
     wall.load(['store', 'shiva', 'tanjore'].map((id) => pics[`../city/plates/${id}${phone ? '-s' : ''}.webp`]), phone ? [960, 600] : [1600, 1000]).then(() => { T0.load = 1; tileImgs.forEach((i) => { i.loading = 'eager'; }); return Promise.all([f1, f2, f3, f4].map(image)); }).then((frames) => { story.boards.further(frames); if (FILM) window.ready2 = 1; });
@@ -100,7 +104,12 @@ async function begin() {
   if (mouse) {
     addEventListener('pointermove', (e) => { pointer = [e.clientX, e.clientY]; if (story) { story.lean[0].goal = (e.clientX / innerWidth) * 2 - 1; story.lean[1].goal = (e.clientY / innerHeight) * 2 - 1; } if (scrollY < page.h * .5) letters.point(e.clientX, e.clientY); }, { passive: true });
     document.addEventListener('pointerleave', () => { pointer = last_ = null; });
-  } else canvas.addEventListener('pointerdown', (e) => { const p = wall.hit(e.clientX, e.clientY); if (p) wall.touch(p[0], p[1], 8, 1.1); }, { passive: true });
+  } else if (wall) { // a finger turns the discs under it, and along its way when it is drawn across
+    let from = null; const on = (e) => { const p = story?.stop < 5 && story.opened >= 1 && !e.target.closest('a') ? wall.hit(e.clientX, e.clientY) : null; if (p) { const q = from || p, n = Math.ceil(Math.hypot(p[0] - q[0], p[1] - q[1]) / 3) || 1; for (let i = 1; i <= n; i++) wall.touch(q[0] + (p[0] - q[0]) * i / n, q[1] + (p[1] - q[1]) * i / n, 7, .5); } from = p; };
+    stage.addEventListener('pointerdown', on, { passive: true }); stage.addEventListener('pointermove', (e) => { if (from) on(e); }, { passive: true }); for (const k of ['pointerup', 'pointercancel']) stage.addEventListener(k, () => { from = null; });
+  }
+  // a press anywhere on the wall sends a ring through it
+  if (wall) stage.addEventListener('click', (e) => { const p = story?.stop < 5 && story.opened >= 1 && !e.target.closest('a') ? wall.hit(e.clientX, e.clientY) : null; if (p) wall.ring(...p); });
   let lastY = scrollY;
   addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) < 6) return; top.classList.toggle('is-away', y > lastY && y > page.h * .6); top.classList.toggle('is-solid', y > page.edge); lastY = y; }, { passive: true });
   let glide = null;
@@ -111,7 +120,7 @@ async function begin() {
   let last = performance.now();
   const loop = (now) => {
     const dt = clamp((now - last) / 1000, 0, .05); glide?.raf(now);
-    if (wall?.ready !== false) { opening(dt); frame(dt, scrollY); if (wall && shown && (!landed || sides?.live) && wall.pace.frame((now - last) / 1000)) wall.resize(); }
+    if (wall?.ready !== false) { opening(dt); frame(dt, scrollY); if (wall && shown && (!landed || on_) && wall.pace.frame((now - last) / 1000)) (landed && on_ ? on_.wall : wall).resize(); }
     last = now; requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
@@ -126,7 +135,7 @@ function film() {
     while (left-- > 0) { t += 1 / 60; const k = span(t, t0, to); y = y0 + (y1 - y0) * k; if (hand) { pointer = [h0[0] + (hand[0] - h0[0]) * k, h0[1] + (hand[1] - h0[1]) * k]; story.lean[0].goal = pointer[0] / innerWidth * 2 - 1; story.lean[1].goal = pointer[1] / innerHeight * 2 - 1; letters.point(...pointer); } if (left === 0) { wall.draw = real; quiet = false; } opening(1 / 60); frame(1 / 60, y); }
     wall.draw = real; quiet = false; scrollTo(0, y1); y = y1; talk.look(); document.getAnimations().forEach((a) => { try { a.finish(); } catch {} }); return [STOPS[story.stop], story.settled, +story.through.toFixed(2)];
   };
-  Object.assign(window, { story, wall, letters, page, measure, talk, sides }); sides.boards.forEach((b) => sides.fetch(b));
+  Object.assign(window, { story, wall, letters, page, measure, talk, sides, path, end }); sides.boards.forEach((b) => sides.fetch(b));
   const wait = setInterval(() => { if (T0.load >= 1 && wall.ready && window.ready2) { clearInterval(wait); window.ready = 1; } }, 50);
 }
 begin();

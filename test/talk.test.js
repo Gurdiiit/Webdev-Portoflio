@@ -17,6 +17,21 @@ test('a link with anything unknown in it is ignored', () => {
   assert.deepEqual(readLink('?need=free-money&kind=x&from=<b>hi</b>'), { need: [], kind: {}, from: '', side: '', trade: '' });
   assert.deepEqual(readLink('?need=__proto__,constructor,store&kind=erp'), { need: ['store'], kind: {}, from: '', side: '', trade: '' });
 });
+test('"one like this" names the project, for as long as that answer stands', () => {
+  const b = make();
+  useLink(b, '?need=store&kind=new&from=khadi-india');
+  assert.equal(text(b).split('\n')[1], 'I need a new Shopify store. Something like your Khadi India store.');
+  b.toggle('need', 'seo');
+  assert.match(text(b), /^I need a new Shopify store and .+\. Something like your Khadi India store\.$/m);
+  b.toggle('need', 'store');
+  assert.doesNotMatch(text(b), /Khadi/);
+  useLink(b, '?need=dashboard&kind=dashboard&from=daybreak-dashboard');
+  assert.match(text(b), /Something like your Daybreak Dashboard\./);
+  useLink(b, '?need=store'); // a plain link afterwards: no longer "like" anything
+  assert.doesNotMatch(text(b), /like your/);
+  useLink(b, '?need=store&from=somewhere-else');
+  assert.doesNotMatch(text(b), /like your|somewhere/);
+});
 test('a link without a need leaves earlier answers alone', () => {
   const b = make({ need: ['store'] });
   assert.equal(useLink(b, '?from=tanjore').need, false);

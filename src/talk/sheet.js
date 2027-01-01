@@ -3,7 +3,7 @@
 import './talk.css';
 import './sheet.css';
 import { needs, when, budget, words } from './options.js';
-import { message } from './brief.js';
+import { message, likeOf } from './brief.js';
 import { kit } from './markup.js';
 import { connect } from './fields.js';
 import { rolling } from './controls.js';
@@ -309,7 +309,11 @@ class Sheet {
     const list = this.step().querySelector('[data-sofar]');
     if (!list) return;
     const b = this.brief.all, here = this.brief.here, out = [];
-    for (const id of b.need) out.push([id, needs[id].kinds?.find((k) => k.id === b.kind[id])?.name || needs[id].name, 'need']);
+    const like = likeOf(b);
+    for (const id of b.need) {
+      const name = needs[id].kinds?.find((k) => k.id === b.kind[id])?.name || needs[id].name;
+      out.push([id, like && id === b.like ? words.like(name, like.name) : name, 'need']);
+    }
     if (this.at === 'who') {
       const t = when.choices.find((w) => w.id === b.when);
       if (t) out.push(['when', t.short, 'plan']);

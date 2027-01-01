@@ -19,9 +19,10 @@ const options = {};
 // setup({ look: () => import('./talk/looks/first-light.js'), button: createTalk(…) })
 export function setup(more) { Object.assign(options, more); }
 
-let code = null;
-// Fetches it now. A page may call this itself when its opening has finished.
-export const prepare = () => (code ||= Promise.all([import('./form.js'), options.look?.()]).then(([form, look]) => form.ready({ ...options, look: look?.default })));
+let files = null, code = null;
+const fetchIt = () => (files ||= Promise.all([import('./form.js'), options.look?.()]));
+// Fetches it now and builds it. A page may call this itself when its opening has finished.
+export const prepare = () => (code ||= fetchIt().then(([form, look]) => form.ready({ ...options, look: look?.default })));
 export async function openTalk(from, search = '') {
   const still = stir(from);
   try { (await prepare()).open(from, search); } finally { still(); }
@@ -52,9 +53,14 @@ const link = (t) => {
   if (!a || a.dataset.talk === 'no' || !/\/contact(\/|\.html|\/index\.html)?($|[?#])/.test(a.href) || there()) return null;
   return 'talk' in a.dataset || /[?&](need|side)=/.test(a.href) ? a : null;
 };
-// Long after the first picture, and only when the browser is idle. Not for visitors who asked
-// to save data: they get it with their first press.
-const later = () => { if (!there() && !navigator.connection?.saveData) (window.requestIdleCallback || ((f) => setTimeout(f, 300)))(async () => { (await prepare()).sheet.warm(); }); };
+// Long after the first picture. Its files come when the browser is idle, or after four seconds
+// if a moving picture never lets it rest; it is built only when there is nothing better to do.
+// Not for visitors who asked to save data: they get it with their first press.
+const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300));
+const later = () => {
+  if (there() || navigator.connection?.saveData) return;
+  idle(async () => { await fetchIt(); idle(async () => { (await prepare()).sheet.warm(); }); }, { timeout: 4000 });
+};
 if (document.readyState === 'complete') setTimeout(later, 2500); else addEventListener('load', () => setTimeout(later, 2500), { once: true });
 
 document.addEventListener('pointerover', (e) => { if (link(e.target)) prepare(); }, { passive: true });

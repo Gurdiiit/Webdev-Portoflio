@@ -296,6 +296,7 @@ export const words = {
   quickLabel: 'Just message Gurdit on WhatsApp',
   allInOne: 'See it all on one page',
   sofar: 'Your answers so far',
+  like: (answer, project) => `${answer}, like ${project}`,
   change: 'change',
   step: (n, of) => `${n} of ${of}`,
   carried: 'Your number comes with the message.',
@@ -333,6 +334,17 @@ export const words = {
     preview: { title: 'This is where it goes.', text: 'A preview, so nothing was sent. On the site, this message is on its way to me now.', app: 'A preview, so nothing was sent. On the site, WhatsApp opens now with this message in it.', again: 'Open it in WhatsApp' },
     restart: 'Start again',
   },
+};
+
+// Where a visitor can come from: "One like this" on a project leads here with &from=khadi-india.
+// `name` is added to the answer, `say` is how the message puts it. Ids as in /work/<id>/.
+export const projects = {
+  'khadi-india': { name: 'Khadi India', say: 'your Khadi India store' },
+  'daybreak-dashboard': { name: 'Daybreak Dashboard', say: 'your Daybreak Dashboard' },
+  'shiva-opticals': { name: 'Shiva Opticals', say: 'your Shiva Opticals store' },
+  tanjore: { name: 'Tanjore', say: 'your Tanjore website' },
+  'chothu-ram-sant-ram': { name: 'Chothu Ram Sant Ram', say: 'your Chothu Ram Sant Ram website' },
+  'woodizm-studio': { name: 'Woodizm Studio', say: 'your Woodizm Studio store' },
 };
 
 // The page around the one-page form.

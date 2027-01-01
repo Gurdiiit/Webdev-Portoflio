@@ -1,7 +1,7 @@
 // The one set of answers behind both forms. The short form and the contact page read and
 // write the same brief, so whatever was answered in one is already there in the other. It
 // lives in this tab only and is gone when the tab closes.
-import { person, needs, sides, today, trade, matters, when, budget, hours } from './options.js';
+import { person, needs, sides, today, trade, matters, when, budget, hours, projects } from './options.js';
 import { place } from './place.js';
 
 const KEPT = 'talk';
@@ -10,7 +10,8 @@ const BRAND = 'brand'; // shared with the "Yours" window at the end of the Work 
 const blank = () => ({
   need: [], kind: {}, problem: '', size: '', today: '', trade: '', matters: [], when: '', budget: '',
   name: '', business: '', site: '', reply: '', phone: '', email: '', hours: '', note: '',
-  from: '', own: null, // own: the message as the visitor rewrote it by hand
+  from: '', like: '', // the project they came from, and the answer that came with it
+  own: null, // the message as the visitor rewrote it by hand
 });
 
 const store = {
@@ -71,7 +72,8 @@ export const sizeOf = ({ need }) => needs[need.find((id) => needs[id]?.size)]?.s
 
 // Links from the rest of the site: /contact/?need=store&kind=redesign&from=khadi-india, or
 // /contact/?side=tools, which chooses nothing and puts that group of keys first.
-// &trade=food fills in what they do.
+// &trade=food fills in what they do. A need together with &from= is "one like this": the
+// project is named for as long as that answer stands.
 // Anything not on the list is ignored, so an address can't put words in the form.
 export function readLink(search) {
   const q = new URLSearchParams(search);
@@ -91,9 +93,12 @@ export function useLink(brief, search) {
   if (need.length) brief.set('need', need);
   if (Object.keys(kind).length) brief.set('kind', { ...brief.get('kind'), ...kind });
   if (from) brief.set('from', from);
+  if (need.length) brief.set('like', from ? need[0] : '');
   if (line) brief.set('trade', line);
   return { need: need.length > 0, side };
 }
+
+export const likeOf = (b) => (b.need.includes(b.like) && Object.hasOwn(projects, b.from) ? projects[b.from] : null);
 
 /* ---------- what is still missing ---------- */
 const email = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
@@ -148,8 +153,8 @@ export function letter(b, here) {
 
   const wants = b.need.filter((id) => id !== 'other').map((id) => needSaid(b, id));
   const else_ = b.need.includes('other');
-  const own = else_ && b.problem.trim(), told = own && (/[.!?…:;]$/.test(own) ? own : `${own}.`);
-  if (wants.length) add('need', `I need ${list(wants)}${else_ && !own ? `, and ${needs.other.say}` : ''}.`);
+  const own = else_ && b.problem.trim(), told = own && (/[.!?…:;]$/.test(own) ? own : `${own}.`), like = likeOf(b);
+  if (wants.length) add('need', `I need ${list(wants)}${else_ && !own ? `, and ${needs.other.say}` : ''}.${like ? ` Something like ${like.say}.` : ''}`);
   else if (else_) add('need', own ? `What I need help with: ${told}` : 'I would like to talk through what I need.');
   if (wants.length && own) add('problem', `I also need help with this: ${told}`);
   add('trouble', b.need.map((id) => by(needs[id].kinds, b.kind[id])?.tell).filter(Boolean).join(' '));

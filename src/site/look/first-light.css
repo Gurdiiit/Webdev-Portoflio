@@ -5,6 +5,9 @@
 /* the typefaces of this site: here and nowhere else, so that every page has the same ones */
 @font-face { font-family: 'DL Wide'; src: url('../../assets/fonts/dl-wide.woff2') format('woff2-variations'); font-weight: 400 700; font-display: block; }
 @font-face { font-family: 'DL Text'; src: url('../../assets/fonts/dl-text.woff2') format('woff2-variations'); font-weight: 400 600; font-display: swap; }
+/* the é in café: the two files above hold the plain letters only */
+@font-face { font-family: 'DL Wide'; src: url('../../assets/fonts/dl-wide-signs.woff2') format('woff2-variations'); font-weight: 400 700; font-display: swap; unicode-range: U+E9; }
+@font-face { font-family: 'DL Text'; src: url('../../assets/fonts/dl-text-signs.woff2') format('woff2-variations'); font-weight: 400 600; font-display: swap; unicode-range: U+E9; }
 :root { --top: 76px; --edge: max(clamp(18px, 3.2vw, 48px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --talk-side: max(clamp(18px, 3.2vw, 46px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --talk-foot: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px)); --panel-bg: #12151d; --panel-r: 16px; }
 .top, .sheet, .foot {
   --ground: #0b0d12; --raised2: #1a1e29; --text: #eef0f8; --soft: #b9c0d6; --quiet: #9aa3bf; --dawn: #ffb27d; --r: 10px; --logo: 21.8px; --under: #07090d;

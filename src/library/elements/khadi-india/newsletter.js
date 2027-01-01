@@ -6,9 +6,9 @@ import store, { sw } from './_store.js';
 
 const FLAP = 'M0 0H250L136 81Q125 89 114 81Z';
 export default {
-  store,
+  store, middle: true,
   css: css`
-.ltb { position: absolute; inset: 0; margin: auto; width: min(860px, 100cqw - 28px); height: fit-content; display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 26px 30px; align-items: end; padding: 34px; border-radius: 30px; --r: 30px; --si: 8px; color: #2a1703; }
+.ltb { position: relative; width: min(860px, 100cqw - 28px); display: grid; grid-template-columns: minmax(0, 1fr) 250px; gap: 26px 30px; align-items: end; padding: 34px; border-radius: 30px; --r: 30px; --si: 8px; color: #2a1703; }
 .wds { display: grid; gap: 10px; padding-bottom: 4px; } .wds .lab { color: #7a0e1e; } .wds h4 { font-size: 42px; line-height: 1.04; } .wds p { max-width: 42ch; margin: 2px 0 0; font-size: 16px; line-height: 1.55; text-wrap: pretty; }
 .ev { position: relative; width: 250px; height: 150px; margin-top: 84px; } .ev > * { position: absolute; } .ev::before { content: ''; position: absolute; inset: auto -12px -15px; height: 30px; background: radial-gradient(closest-side, #2a170366, transparent); }
 .ei { left: 0; bottom: calc(100% - 2px); width: 250px; height: 84px; background-color: #1f4d36; background-blend-mode: normal; clip-path: path('M0 84L114 7Q125-1 136 7L250 84Z'); transform-origin: 50% 100%; transition: transform .16s .5s cubic-bezier(0, .6, .5, 1); } .ei::after { content: ''; position: absolute; inset: 0; background: #0c211780; }

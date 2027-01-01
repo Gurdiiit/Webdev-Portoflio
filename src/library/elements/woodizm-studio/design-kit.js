@@ -1,6 +1,6 @@
 // Two complete looks for one shop, and two surfaces for every button. A river of blue resin runs
 // across the page; what it leaves behind is the other look.
-import { clamp, css, html, mix, pic } from '../../kit.js';
+import { clamp, css, html, icon, mix, pic } from '../../kit.js';
 import store, { star } from './_store.js';
 import { RIBBON } from './_home.js';
 
@@ -43,7 +43,7 @@ export default {
 <div class="world"><div class="sh" data-look="a" data-surface="1"><section class="he"><div class="cp"><p class="caps">${star(16)} Diwali / The coaster edit</p><h4 class="serif">${LOOKS.a[2]}</h4><div class="ln">${slab('Explore coasters', 'data-note="Opens the coasters"')}<a href="#">Meet Woodizm</a></div></div>
 <div class="ar"><figure class="ph"><img src="${pic('woodizm-coasters')}" alt=""></figure><div class="nt"><p>Nature has<br>the best</p><em>ideas.</em></div><figure class="pl"><img src="${pic('woodizm-table')}" alt=""><figcaption>Step into<br>the Woodizm world.</figcaption></figure></div></section>
 <p class="rb caps">${RIBBON.map((r) => `<span>${r}</span>${star(17)}`).join('')}</p>
-<div class="st"><div><small>Main</small>${slab('Add to bag', 'data-add')}</div><div><small>Second</small><button type="button" class="two" data-note="Opens the story of the studio"><span>Inside Woodizm</span><i>↗</i></button></div><div><small>Chosen</small><button type="button" class="two is-on" aria-pressed="true" data-other><span data-chosen></span><i>✓</i></button></div><div><small>Sold out</small><button type="button" class="two" disabled><span>Unavailable</span><i>–</i></button></div></div></div><i class="rv"></i></div></div>`,
+<div class="st"><div><small>Main</small>${slab('Add to bag', 'data-add')}</div><div><small>Second</small><button type="button" class="two" data-note="Opens the story of the studio"><span>Inside Woodizm</span><i>↗</i></button></div><div><small>Chosen</small><button type="button" class="two is-on" aria-pressed="true" data-other><span data-chosen></span><i>${icon('m5 12.5 4.5 4.5L19 7.5', 16, 2.2)}</i></button></div><div><small>Sold out</small><button type="button" class="two" disabled><span>Unavailable</span><i>–</i></button></div></div></div><i class="rv"></i></div></div>`,
   start(c) {
     const world = c.$('.world'), shop = c.$('.sh'), river = c.$('.rv'), inks = c.$('[data-inks]');
     let look = 'a', face = '1', stop = null, old = null;

@@ -8,8 +8,8 @@ import { css, html, pic, rupees } from '../../kit.js';
 export const PIECES = [
   ['Oreo Cookie Centre Table', 'Tables', 95000, 'brown white'], ['“Cherry on the cake” Wall Clock', 'Clocks', 5900, 'red white'], ['Warm and Woody Wall Clock', 'Clocks', 6400, 'brown white'],
   ['Arctic Breeze Wall Clock', 'Clocks', 6900, 'blue sea shells'], ['Ivory Pearl Serving Tray', 'Trays', 6500, 'white'], ['Blue Pearl Serving Tray', 'Trays', 6500, ''],
-  ['Gold Coal Serving Tray', 'Trays', 6500, 'black'], ['Lava Red Serving Tray', 'Trays', 6500, ''], ['Multi Color Chess Board 17″', 'Chessboards', 16500, ''],
-  ['Rose Gold Chess Board 17″', 'Chessboards', 16500, ''], ['Lava Red Chess Board 12″', 'Chessboards', 12500, ''], ['Champagne Gold Chess Board 21″', 'Chessboards', 21000, ''],
+  ['Gold Coal Serving Tray', 'Trays', 6500, 'black'], ['Lava Red Serving Tray', 'Trays', 6500, ''], ['Multi Color Chess Board 17"', 'Chessboards', 16500, ''],
+  ['Rose Gold Chess Board 17"', 'Chessboards', 16500, ''], ['Lava Red Chess Board 12"', 'Chessboards', 12500, ''], ['Champagne Gold Chess Board 21"', 'Chessboards', 21000, ''],
   ['Charcoal Grey Chess Board', 'Chessboards', 15000, 'black'], ['Pista Gold Chess Board', 'Chessboards', 17500, 'green teal'], ['Curved Coasters, Blue Pearl, set of 4', 'Coasters', 3800, ''],
   ['Wood Coasters, Blue Pearl, set of 4', 'Coasters', 3800, ''], ['Island View Centre Table', 'Tables', 54000, 'red white'], ['Blue Lagoon Centre Table', 'Tables', 65000, ''],
   ['Wave Effect Coffee Table', 'Tables', 24000, 'blue'], ['Blackrose Centre Table', 'Tables', 65000, ''], ['Geode Wall Art', 'Art', 15000, 'gold white'],
@@ -22,7 +22,7 @@ const FEET = [[46, 92, 'named'], [20, 52, 'priced'], [0, 0, '']];
 export const piecesCss = css`
 .pcs { --sp: .62s cubic-bezier(.3, 1.22, .4, 1); position: relative; min-width: 0; min-height: 0; } .pc { position: absolute; left: 0; top: 0; text-align: left; transition: transform var(--sp), opacity .22s; } .pc b { position: absolute; left: 0; top: 0; width: ${W}px; height: ${H}px; transform-origin: 0 0; background: #cbbfa8 url(${pic('woodizm-pieces')}) 0 0 / 600% 500%; transition: transform var(--sp), filter .25s; } .pc img { width: 100%; height: 100%; opacity: 0; transition: opacity .3s; } .pc .is-in { opacity: 1; } .pc:is(:hover, .is-over) b { filter: brightness(1.1); } .pc:is(:hover, .is-over) { z-index: 2; }
 .pc span { position: absolute; left: 0; top: 7px; display: block; font-size: 12.5px; font-weight: 500; line-height: 1.25; opacity: 0; transition: transform var(--sp), opacity .12s; } .pc span em { display: block; margin-top: 2px; font: 400 11.5px/1.3 'DM Sans', system-ui, sans-serif; letter-spacing: 0; color: var(--muted); } .pc i { text-wrap: pretty; } :is(.named, .priced) .pc span { opacity: 1; transition: transform var(--sp), opacity .3s .3s; } .priced .pc i { display: none; } .priced .pc span { top: 3px; } .pc.off { opacity: 0; pointer-events: none; transition: transform .62s, opacity .16s; } .jump :is(.pc, b, span) { transition: none !important; }`;
-export const pieces = () => html`<div class="pcs">${PIECES.map(([name, , price], i) => `<button class="pc" data-note="Opens the piece" aria-label="${name}, ${rupees(price)}"><b style="background-position: ${(i % 6) * 20}% ${Math.floor(i / 6) * 25}%"></b><span><i>${name}</i><em>${rupees(price)}</em></span></button>`).join('')}</div>`;
+export const pieces = () => html`<div class="pcs">${PIECES.map(([name, , price], i) => `<button class="pc" data-note="Opens the piece" aria-label="${name.replace('"', '&quot;')}, ${rupees(price)}"><b style="background-position: ${(i % 6) * 20}% ${Math.floor(i / 6) * 25}%"></b><span><i>${name}</i><em>${rupees(price)}</em></span></button>`).join('')}</div>`;
 
 // lay([…]) hangs these pieces in this order, as large as they can be; sorted by price, each shows it
 export const wall = (c) => {

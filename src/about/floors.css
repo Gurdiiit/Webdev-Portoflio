@@ -10,7 +10,7 @@
   --e: var(--edge); --tower: 1240px;
 }
 body { background: linear-gradient(180deg, #07090d, var(--ground) 420px, #12141f 1500px); }
-h1, h2 { font-family: var(--wide); font-weight: 560; letter-spacing: -0.03em; line-height: 1.02; }
+h1, h2 { font-family: var(--wide); font-weight: 560; letter-spacing: -0.026em; line-height: 1.03; }
 .house { position: relative; overflow: clip; }
 
 /* ---------- the lobby ---------- */

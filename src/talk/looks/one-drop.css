@@ -23,8 +23,8 @@
     --daybreak: linear-gradient(100deg, #8fa9ff, #c39ff6 34%, #ff9ebd 64%, #ffc07f);
     --wet: inset 0 1.5px 0 -0.5px var(--tk-top), inset 0 0 0 1px var(--tk-ring);
   }
-  .tk-title, .tk-intro__title, .tk-group__name, .tk-budget__value, .tk-next h3 { font-weight: 600; letter-spacing: -0.038em; }
-  .tk-intro__title { font-size: clamp(47px, 5.7vw, 90px); font-weight: 620; line-height: 0.95; letter-spacing: -0.052em; }
+  .tk-title, .tk-intro__title, .tk-group__name, .tk-budget__value, .tk-next h3 { font-weight: 640; letter-spacing: -0.038em; }
+  .tk-intro__title { font-size: clamp(47px, 5.7vw, 90px); font-weight: 640; line-height: 0.98; letter-spacing: -0.045em; }
 
   /* gel: light along its upper edge, a shine near the top, and colour coming out below */
   .tk-drop__face, .tk-small > [data-face], .tk-round > [data-face], .tk-quick > [data-face] { box-shadow: var(--wet); }

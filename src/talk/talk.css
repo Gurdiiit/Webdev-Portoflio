@@ -72,7 +72,7 @@
   .tk [data-title]:focus { outline: none; }
   .tk [data-tk-press] { cursor: pointer; user-select: none; -webkit-user-select: none; }
   .tk-label { display: block; font-size: var(--tk-t-label); line-height: 1.3; color: var(--tk-soft); letter-spacing: -0.003em; }
-  .tk-title { font-size: var(--tk-t-title); font-weight: 520; line-height: 1.08; letter-spacing: -0.034em; text-wrap: balance; }
+  .tk-title { font-size: var(--tk-t-title); font-weight: 540; line-height: 1.08; letter-spacing: -0.034em; text-wrap: balance; }
 }
 
 /* ---------- raised things ---------- */

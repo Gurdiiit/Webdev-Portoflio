@@ -23,7 +23,7 @@
     --windows: repeating-linear-gradient(90deg, currentColor 0 4px, transparent 4px 9px);
   }
   .tk-title, .tk-intro__title, .tk-group__name, .tk-budget__value, .tk-next h3 { font-family: var(--tk-head-font); font-weight: 560; letter-spacing: -0.026em; }
-  .tk-intro__title { font-size: clamp(41px, 5vw, 78px); line-height: 0.98; letter-spacing: -0.034em; }
+  .tk-intro__title { font-size: clamp(41px, 5vw, 78px); line-height: 1.02; letter-spacing: -0.026em; }
 
   /* a key: the roof, and the wall under it that moves with it and is cut off by the ground */
   .tk-key { --tk-depth: 13px; --tk-press: 9px; --tk-latched: 5px; clip-path: inset(-20px -20px 0); }

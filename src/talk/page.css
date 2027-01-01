@@ -11,7 +11,7 @@
   html:has(.tk-contact) { scroll-padding: 84px 0 116px; }
   .tk-contact { --tk-edge-x: var(--edge, 18px); --tk-inset: 0px; --tk-head: var(--top, 58px); --tk-foot: 78px; --tk-t-title: 26px; padding: var(--tk-clear, 0px) var(--tk-edge-x) 72px; max-width: 1480px; margin: 0 auto; }
   .tk-intro { padding: 26px var(--tk-inset) 18px; }
-  .tk-intro__title { max-width: 9ch; font-size: clamp(46px, 5.6vw, 88px); font-weight: 520; line-height: 0.96; letter-spacing: -0.048em; }
+  .tk-intro__title { max-width: 9ch; font-size: clamp(46px, 5.6vw, 88px); font-weight: 540; line-height: 0.98; letter-spacing: -0.042em; }
   .tk-intro__line { max-width: 37ch; margin-top: 16px !important; color: var(--tk-soft); text-wrap: pretty; }
   .tk-direct { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px !important; }
   .tk-direct a:target { outline: 2px solid var(--tk-light-a); outline-offset: 3px; }
@@ -21,7 +21,7 @@
   /* the hint ("Optional") stands at the end of the heading's line, or under it where the line is too short */
   .tk-group__head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 5px 12px; margin: 0 var(--tk-inset) 14px; }
   .tk-group__more { font-size: var(--tk-t-label); line-height: 1.2; color: var(--tk-faint); }
-  .tk-group__name { margin: 0 0 14px var(--tk-inset) !important; font-size: var(--tk-t-title); font-weight: 520; letter-spacing: -0.034em; line-height: 1.1; }
+  .tk-group__name { margin: 0 0 14px var(--tk-inset) !important; font-size: var(--tk-t-title); font-weight: 540; letter-spacing: -0.034em; line-height: 1.1; }
   .tk-group__head .tk-group__name { margin: 0 !important; }
   .tk-grid { display: grid; gap: 10px; grid-template-columns: 1fr 1fr; align-items: start; }
   .tk-grid > * { min-width: 0; grid-column: 1 / -1; }

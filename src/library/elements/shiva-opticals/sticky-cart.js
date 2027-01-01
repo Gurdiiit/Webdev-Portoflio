@@ -1,6 +1,6 @@
 // A pane of the store's glass with the frame, the colour picked and the price. It comes up when
 // the button on the page has gone, and picks up a change of colour on the way.
-import { again, counter, css, html, pic, says } from '../../kit.js';
+import { again, counter, css, html, pic, says, spot } from '../../kit.js';
 import store, { ic } from './_store.js';
 import { header, headerCss } from './_header.js';
 import { COLOURS, COST, price, productCss, rows, top } from './_product.js';
@@ -19,7 +19,7 @@ export default {
     let edge = 0, held = 0, at = 0;
     c.$('.all').classList.add('is-compact');
     const n = counter(c, { price: COST, write: price });
-    c.size(() => { edge = row.getBoundingClientRect().bottom - page.getBoundingClientRect().top - 90; page.style.minHeight = `${edge / 0.42 + c.host.offsetHeight}px`; });
+    c.size(() => { edge = spot(row, page).foot - 90; page.style.minHeight = `${edge / 0.42 + c.host.offsetHeight}px`; });
     const way = c.pass('.page', (y) => { const on = y > edge; if (on !== bar.classList.contains('on')) { bar.classList.toggle('on', on); bar.toggleAttribute('inert', !on); } }, () => edge / 0.42);
     const show = (k) => { view.src = pic(COLOURS[at].pics[k] ?? COLOURS[at].pics[0]); view.animate([{ opacity: 0, transform: 'translateX(18px)' }, { opacity: 1, transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16,1,.3,1)' }); c.$$('.thumb').forEach((t, i) => t.setAttribute('aria-pressed', i === k)); };
     c.press('[data-colour]', (b) => {

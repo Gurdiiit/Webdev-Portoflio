@@ -30,6 +30,13 @@ export const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
 export const mix = (a, b, t) => a + (b - a) * t;
 // A number that rolls to its new value instead of jumping: roll(c, el, 185, 370, rupees)
 export const roll = (c, el, from, to, write = String) => { el._stop?.(); el._stop = c.glide('land', 0, 1, (t) => { el.textContent = write(Math.round(from + (to - from) * clamp(t))); }); };
+// Where something stands inside `top`, as it is laid out. While a board turns over to another store
+// getBoundingClientRect gives the tilted size, this does not: use it for what is measured at the start.
+export const spot = (el, top) => {
+  const sum = (from) => { let x = 0, y = 0; for (let at = from; at; at = at.offsetParent) { x += at.offsetLeft + (at === from ? 0 : at.clientLeft); y += at.offsetTop + (at === from ? 0 : at.clientTop); } return [x, y]; };
+  const [x, y] = sum(el), [a, b] = sum(top), w = el.offsetWidth, h = el.offsetHeight;
+  return { x: x - a, y: y - b, w, h, mid: [x - a + w / 2, y - b + h / 2], foot: y - b + h };
+};
 // Restarts a CSS animation that is set by a class.
 export const again = (el, name) => { el.classList.remove(name); void el.offsetWidth; el.classList.add(name); };
 

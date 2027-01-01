@@ -179,8 +179,9 @@ export const ELEMENTS = [
     more: [
       'Shiva Opticals’ slims after 64 pixels of scroll and grows back at 24. The gap between the two is what stops it flickering.',
       'Tanjore’s follows the scroll itself. One CSS variable runs from 0 to 1, and the height, the logo and the buttons all read it.',
+      'Under Woodizm Studio’s the hairline turns into the edge of a board, and blue resin runs along it as far as the page has been read.',
     ],
-    in: ['khadi-india', 'shiva-opticals', 'tanjore'],
+    in: ['khadi-india', 'shiva-opticals', 'tanjore', 'woodizm-studio'],
   },
   {
     id: 'mega-menu', group: 'menus', name: 'Mega menu', lay: 'pan', tall: [560, 580],
@@ -374,13 +375,13 @@ export const ELEMENTS = [
   /* ---------- buying ---------- */
   {
     id: 'sticky-cart', group: 'buying', name: 'Sticky cart', lay: 'wide', tall: [600, 620],
-    does: 'Price and buy button stay in reach, however far the customer reads.',
-    also: 'sticky add to cart, buy bar, fixed bar',
+    does: 'The product and its button stay in reach, however far the customer reads.',
+    also: 'sticky add to cart, buy bar, fixed bar, price, enquiry',
     more: [
       'It comes in when the page’s own button has gone under the header, and leaves when that button is back.',
-      'Both quantity pickers are the same counter, so they can’t disagree.',
+      'The page and the bar share one count, so they can’t disagree.',
     ],
-    in: ['khadi-india', 'shiva-opticals'],
+    in: ['khadi-india', 'shiva-opticals', 'chothu-ram-sant-ram'],
   },
   {
     id: 'cart-drawer', group: 'buying', name: 'Cart drawer', lay: 'wide', tall: [640, 640],

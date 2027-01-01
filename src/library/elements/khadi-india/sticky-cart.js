@@ -1,6 +1,6 @@
 // While the button on the page is in view the bar stays away. The moment it goes under the
 // header the bar slides up, and the count on both is the same count.
-import { again, counter, css, html, pic, rupees, says } from '../../kit.js';
+import { again, counter, css, html, pic, rupees, says, spot } from '../../kit.js';
 import store, { ic, sw } from './_store.js';
 import { header, headerCss } from './_header.js';
 import { P, details, herbs, productCss, qty, top } from './_product.js';
@@ -18,7 +18,7 @@ export default {
     c.$('.all').classList.add('compact');
     const n = counter(c, { price: P.price, pop: 'tug-a' });
     const look = (y) => { const on = y > edge; if (on === bar.classList.contains('on')) return; bar.classList.toggle('on', on); bar.toggleAttribute('inert', !on); };
-    c.size(() => { edge = row.getBoundingClientRect().bottom - page.getBoundingClientRect().top - 66; page.style.minHeight = `${edge / 0.42 + c.host.offsetHeight}px`; });
+    c.size(() => { edge = spot(row, page).foot - 66; page.style.minHeight = `${edge / 0.42 + c.host.offsetHeight}px`; });
     const way = c.pass('.page', look, () => edge / 0.42);
     c.press('[data-buy]', (b) => {
       count.textContent = held += n.n; again(count, 'tug-a');

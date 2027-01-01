@@ -35,7 +35,7 @@
 .talk.is-made { visibility: hidden; left: auto; top: auto; }
 .talk.is-in { visibility: visible; }
 .talk.is-away { pointer-events: none; }
-.talk:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; }
+.talk:focus-visible { outline: 2px solid var(--focus, #fff); outline-offset: 4px; }
 .talk__body { position: absolute; left: 50%; top: 50%; width: 0; height: var(--talk-h); margin-top: calc(var(--talk-h) / -2); }
 .talk__body > *, .talk__side > *, .talk__face > *, .talk__words > * { position: absolute; left: 0; top: 0; }
 .talk__side, .talk__face, .talk__words { width: 0; height: 100%; }
@@ -47,8 +47,9 @@
 .talk .talk__mid { left: -50px; width: 100px; border-width: 1px 0; }
 .talk__side > * { background: var(--talk-under) border-box; border-color: transparent; }
 /* the light it gives off, and the shadow that lifts it off a pale picture: painted once and
-   only ever stretched */
-.talk .talk__glow { left: -60px; top: 30%; width: 120px; height: 130%; background: radial-gradient(closest-side, var(--talk-glow), transparent), radial-gradient(43% 40% at 50% 46%, rgba(6, 8, 2, 0.6), transparent); opacity: 0.6; transition: opacity var(--settle, 0.3s); }
+   only ever stretched. It reaches past the button, so it must not take the presses meant for
+   the links down there. */
+.talk .talk__glow { pointer-events: none; left: -60px; top: 30%; width: 120px; height: 130%; background: radial-gradient(closest-side, var(--talk-glow), transparent), radial-gradient(43% 40% at 50% 46%, rgba(6, 8, 2, 0.6), transparent); opacity: 0.6; transition: opacity var(--settle, 0.3s); }
 .talk__at { height: 100%; display: flex; align-items: center; }
 .talk__at > span { opacity: 0; }
 .talk__at--own > span { opacity: 1; }

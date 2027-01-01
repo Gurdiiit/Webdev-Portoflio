@@ -33,7 +33,7 @@ const unit = (s) => `
 page.innerHTML = `
   <section class="top"><h1>${T.title}</h1><p>${T.line}</p></section>
   <div class="town">${T.groups.map((g) => `
-    <section class="block" aria-label="${esc(g.name)}"><header class="block__sign"><h2>${esc(g.name)}</h2><p>${esc(g.line)}</p></header>${SOLUTIONS.filter((s) => s.group === g.id).map(unit).join('')}</section>`).join('')}
+    <section class="block" aria-label="${esc(g.name)}"><header class="block__sign"><div class="lot" aria-hidden="true"></div><h2>${esc(g.name)}</h2><p>${esc(g.line)}</p></header>${SOLUTIONS.filter((s) => s.group === g.id).map(unit).join('')}</section>`).join('')}
   </div>
   <p class="first">${T.first}</p>
   <section class="after"><p>${T.other.title} ${T.other.text}</p><a href="${talkTo({ need: 'other' })}">${T.other.link}</a></section>`;
@@ -52,7 +52,8 @@ const units = $$('.unit').map((el, i) => {
   const press = $('.unit__press', el), spring = springy(front, { deep: 0.04, wide: 0.012 });
   const down = () => spring.go(1, { response: 0.16, damp: 0.86 }), up = () => spring.go(0, { response: 0.44, damp: 0.4 });
   press.addEventListener('pointerdown', down); for (const e of ['pointerup', 'pointerleave', 'pointercancel']) press.addEventListener(e, up);
-  if (!touch) { press.addEventListener('pointerenter', () => { if (open !== i) { sh.leak(0.2); warm(s.id); } }); press.addEventListener('pointerleave', () => { if (open !== i) sh.leak(REST); }); }
+  if (!touch) { press.addEventListener('pointerenter', () => { if (open !== i) { warm(s.id); look(i); } }); press.addEventListener('pointerleave', () => { if (open !== i) look(-1); }); }
+  press.addEventListener('focus', () => { if (open < 0 && press.matches(':focus-visible')) look(i); }); press.addEventListener('blur', () => { if (at === i && !isPhone()) look(-1); });
   const u = { el, s, front, sh, press, win: $('.unit__win', el), add: $('.key--add', el), box: el.parentNode, smp: null, i };
   press.addEventListener('click', () => show(open === i ? -1 : i));
   $('.key--shut', el).addEventListener('click', () => { show(-1); press.focus({ preventScroll: true }); });
@@ -65,6 +66,33 @@ const units = $$('.unit').map((el, i) => {
 function mark(u, on) { u.el.classList.toggle('is-listed', on); u.add.setAttribute('aria-pressed', on); u.add.firstElementChild.textContent = on ? T.added : T.add; }
 
 const REST = 0.022; // how far a shut shutter stands off the ground: enough for a line of light
+
+// ---------- the building beside each row ----------
+// The shutter it belongs to stands a little higher than the others, so the two are seen together.
+// A mouse points at one; on a phone it is the one nearest the middle of the screen; and while
+// nobody does anything, one of the three changes every few seconds.
+const ROWS = T.groups.length, EACH = units.length / ROWS, shown = Array.from({ length: ROWS }, (_, r) => r * EACH), row = (i) => Math.floor(i / EACH);
+let land = null, at = -1, tour = null, left = 12;
+const lift = (i) => { const u = units[i]; if (i !== open) u.sh.leak(i === at ? (isPhone() ? 0.15 : 0.2) : land && shown[row(i)] === i ? 0.06 : REST); };
+function stand(i) { const r = row(i), was = shown[r]; if (was === i) return; shown[r] = i; if (land) land.show(r, units[i].s.id, isPhone() || open >= 0 ? [0, 2.3] : [3.2, 0.3]); lift(was); }
+function look(i) {
+  const was = at; if (was === i) return; at = i; if (was >= 0) lift(was);
+  if (i >= 0) { stand(i); lift(i); left = 12; } else if (open >= 0) stand(open);
+  if (land) land.light(i >= 0 ? row(i) : open >= 0 ? row(open) : null); rest();
+}
+function rest() { // one change every few seconds, a dozen at most
+  if (tour) tour(); tour = null; if (!land || isPhone() || at >= 0 || open >= 0 || left <= 0) return;
+  tour = after(5.2, () => { left--; const r = (ROWS * 100 - left) % ROWS, i = r * EACH + ((shown[r] + 1) % EACH); stand(i); units[i].sh.leak(0.2); after(1.1, () => lift(i)); rest(); });
+}
+function near() { // on a phone: the one nearest the middle of the screen
+  if (!isPhone() || open >= 0 || !land) return; const line = innerHeight * 0.52; let best = -1, far = 90;
+  units.forEach((u) => { const b = u.el.getBoundingClientRect(), d = Math.abs(b.top + b.height / 2 - line); if (d < far) { far = d; best = u.i; } });
+  if (best !== at) look(best);
+}
+let soon = null; addEventListener('scroll', () => { if (isPhone() && !soon) soon = after(0.09, () => { soon = null; near(); }); }, { passive: true });
+const grounds = $$('.lot'); grounds.forEach((el, r) => { el.addEventListener('click', () => { const i = shown[r]; if (open !== i) show(i); }); });
+const build = () => import('./lots.js').then(({ lots }) => lots(grounds, { phone: isPhone() })).then((o) => { land = o; grounds.forEach((_, r) => after(r * 0.16, () => { o.show(r, units[shown[r]].s.id); lift(shown[r]); })); after(1, () => { if (scrollY > 40) near(); rest(); }); });
+
 let open = -1, busy = false, next = null; const lit = new Set();
 const fit = (u, big) => u.sh.fit({ hold: big ? sign() : 1 });
 const sign = () => (isPhone() ? 88 : 52);
@@ -106,7 +134,7 @@ function move(was, now) {
   go.set(0).go(1);
 }
 function settle() { // put the shut one back into the row at its own size
-  if (shrink) { const { u } = shrink; u.front.removeAttribute('style'); u.sh.hang(0); u.el.style.zIndex = ''; if (u.smp) { u.smp.stop(); u.smp = null; } fit(u, false); u.sh.leak(REST); }
+  if (shrink) { const { u } = shrink; u.front.removeAttribute('style'); u.sh.hang(0); u.el.style.zIndex = ''; if (u.smp) { u.smp.stop(); u.smp = null; } fit(u, false); lift(u.i); near(); }
   if (grow) { const { u } = grow; u.front.style.transform = ''; u.front.style.clipPath = ''; u.sh.hang(0); }
   list.forEach((m) => { m.e.style.transform = ''; }); shrink = null; list = []; talk.update();
 }
@@ -115,7 +143,7 @@ function show(i) {
   if (busy) { next = i; return; } if (i === open) return;
   busy = true; const was = open, u = units[i]; open = i;
   if (was >= 0) { if (units[was].smp) units[was].smp.hold(); units[was].sh.close(); units[was].el.classList.remove('is-lit'); }
-  if (u) { warm(u.s.id); u.sh.x.go(0, { response: 0.2, damp: 0.7 }); }
+  if (u) { warm(u.s.id); u.sh.x.go(0, { response: 0.2, damp: 0.7 }); stand(i); } at = -1; if (land) land.light(u ? row(i) : null); rest();
   talk.say(u ? u.s.talk : '', u ? { need: u.s.id } : null);
   after(was >= 0 ? 0.24 : 0.05, () => {
     move(was, i);
@@ -129,14 +157,15 @@ function show(i) {
 
 const layAll = () => units.forEach((u) => { fit(u, u.i === open); });
 letters(() => {
-  layAll(); units.forEach((u, i) => after(0.2 + i * 0.05, () => u.sh.leak(REST)));
+  layAll(); units.forEach((u, i) => after(0.2 + i * 0.05, () => lift(i)));
   // one of them lifts for a moment, so it is plain that they open
-  after(1.5, () => { if (open < 0) { units[0].sh.leak(0.24); after(0.7, () => { if (open < 0) units[0].sh.leak(REST); }); } });
+  after(1.5, () => { if (open < 0 && at < 0) { units[0].sh.leak(0.24); after(0.7, () => lift(0)); } });
+  after(0.3, build);
   talk.update(); after(1, () => { const r = units.at(-1).front.getBoundingClientRect(); talk.enter({ x: r.right - 70, y: Math.min(innerHeight - 90, r.bottom - 14), size: 30, fall: 520 }); });
   const from = units.findIndex((u) => `#${u.s.id}` === location.hash); if (from >= 0) after(0.6, () => show(from));
 }, () => layAll());
 addEventListener('hashchange', () => { const n = units.findIndex((u) => `#${u.s.id}` === location.hash); if (n >= 0) show(n); });
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { visit.read(e.target.id); io.unobserve(e.target); } }), { threshold: 0.9 }); units.forEach((u) => io.observe(u.el));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && open >= 0) { const u = units[open]; show(-1); u.press.focus({ preventScroll: true }); } });
-onWidth(() => { layAll(); talk.update(); });
+onWidth(() => { layAll(); talk.update(); if (land) land.fit(); });
 window.__sol = { units, show, go, clamp };

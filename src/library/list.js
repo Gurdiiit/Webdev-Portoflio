@@ -518,6 +518,17 @@ export const ELEMENTS = [
     ],
     in: ['daybreak-dashboard'],
   },
+  {
+    id: 'design-kit', group: 'team', name: 'One setting, every button', lay: 'wide', tall: [730, 660],
+    does: 'Change a colour or a material once, and every page of the shop follows.',
+    also: 'design system, theme settings, brand kit, tokens, colour palette, dark mode, buttons, shopify',
+    more: [
+      'One button can have a look of its own. The others keep theirs, and one press brings it back.',
+      'It works out how well the text reads on the chosen colour, so nobody has to guess.',
+    ],
+    added: '2027-01-01',
+    in: ['tanjore', 'woodizm-studio'],
+  },
 
   /* ---------- materials and drawings ---------- */
   {

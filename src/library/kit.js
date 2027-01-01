@@ -201,7 +201,7 @@ export const shelf = (c, row, onMove) => {
     const card = [...el.children].find((k) => k.contains(e.target)), left = card.offsetLeft - el.children[0].offsetLeft;
     if (left < x || left + card.offsetWidth > x + view.clientWidth) go(left);
   });
-  return { go, step, by: (n) => go((Math.round(x / step()) + n) * step()), get x() { return x; }, get far() { return far; } };
+  return { go, step, by: (n) => go((Math.round(x / step()) + n) * step()), set(to) { stop?.(); stop = null; put(clamp(to, 0, far)); }, get x() { return x; }, get far() { return far; } };
 };
 // A form that points at the mistake, beside the field it is in. A field is checked when it is
 // left, and again with every key once it is wrong, so the message goes the moment it is right.

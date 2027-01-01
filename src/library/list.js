@@ -154,14 +154,15 @@ export const ELEMENTS = [
     in: ['khadi-india', 'tanjore', 'woodizm-studio', 'shiva-opticals'],
   },
   {
-    id: 'brand-row', group: 'first-look', name: 'Row of brands', lay: 'wide', tall: [150, 150],
+    id: 'brand-row', group: 'first-look', name: 'Row of brands', lay: 'wide', tall: [204, 204],
     does: 'The names a customer came looking for, right under the first banner.',
     also: 'logos, marquee, brand strip',
     more: [
       'A flick carries as far as its speed says, then settles on a name.',
       'Tab to a name that is out of sight and the row brings it in.',
+      'Under Chothu Ram Sant Ram’s thirteen brands lies a caliper. Its jaw shows which ones are in view, and pulling it moves the row.',
     ],
-    in: ['shiva-opticals'],
+    in: ['shiva-opticals', 'chothu-ram-sant-ram'],
   },
   {
     id: 'no-blank', group: 'first-look', name: 'No blank screens', lay: 'cards', tall: [360, 360],

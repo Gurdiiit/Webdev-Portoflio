@@ -49,6 +49,7 @@ function still() {
 // Nine steps: rest, six stops, morning, above. The first comes at a touch of the wheel; the last leaves
 // the camera a full screen to come down on the tiles.
 const AT = phone ? [0, .03, .165, .28, .405, .505, .605, .715, .855] : [0, .025, .16, .27, .39, .495, .60, .715, .86];
+$('.open__talk').dataset.until = (AT[1] * WALK - .004).toFixed(3); // the button leaves with the light
 root.style.setProperty('--late', 1.03 - AT[LAST]); // from the last step on, Work stands still where the camera lands
 function reached(y) { const p = y / page.walk; let i = 0; while (i < LAST && p >= AT[i + 1] - (story && i + 1 <= story.stop ? .018 : 0)) i++; return i; }
 

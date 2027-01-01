@@ -1,13 +1,14 @@
 // Takes the pictures of the nine solutions for the menu of One drop: the same scenes as in its
 // Solutions section (src/v2/one-drop/scenes.js), at the moment each has made its point, cut out.
-//   npm run dev, then:  node tools/drops.mjs [http://localhost:5173]
+//   npm run dev, then:  node tools/drops.mjs [http://localhost:5173] [only these, such as seo,automation]
 // Writes src/v2/drop/scenes/<id>.webp, and <id>-s.webp for the three groups of the phone menu.
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const base = process.argv[2] || 'http://localhost:5173', out = new URL('../src/v2/drop/scenes/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
-const W = 360, H = 268, AT = { store: 4.4, landing: 4.7, website: 4.7, dashboard: 4.4, systems: 4.6, automation: 3.1, seo: 4.6, speed: 2.6, conversion: 5.25 };
+const W = 360, H = 268, AT = { store: 4.4, landing: 4.7, website: 4.7, dashboard: 4.4, systems: 4.6, automation: 2.6, seo: 4.6, speed: 2.6, conversion: 5.25 }, LESS = { seo: [.84, 30] }; // LESS: [size, room below] of a scene that would not fit
+const only = process.argv[3]?.split(',');
 // A picture is taken twice, on black and on white. What changes with the ground is not the scene.
 const CUT = async ([dark, light, w, edge]) => {
   const load = async (b) => { const i = new Image(); i.src = `data:image/png;base64,${b}`; await i.decode(); const c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }).getContext('2d'); c.drawImage(i, 0, 0); return c.getImageData(0, 0, i.width, i.height); };
@@ -22,13 +23,16 @@ await Promise.all([0, 1, 2].map(async (g) => {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 }); page.on('pageerror', (e) => console.log(e.message));
   await page.goto(`${base}/dev/drops.html?film`); await page.waitForFunction('window.ready', null, { timeout: 60000 }); const on = (c) => page.evaluate((c) => { document.documentElement.style.setProperty('background', c, 'important'); }, c);
   for (const id of Object.keys(AT).slice(g * 3, g * 3 + 3)) {
-    await page.evaluate(([id, t]) => { scene(id, t); }, [id, AT[id]]); await page.waitForTimeout(200);
+    if (only && !only.includes(id)) continue;
+    await page.evaluate(([id, t, u, up]) => { scene(id, t, u, up); }, [id, AT[id], ...(LESS[id] || [])]); await page.waitForTimeout(200);
     const shots = []; for (const c of ['#000', '#fff']) { await on(c); await page.waitForTimeout(60); shots.push((await page.screenshot()).toString('base64')); }
     const b64 = await page.evaluate(CUT, [...shots, 720, .05]); writeFileSync(`${out}${id}.webp`, Buffer.from(b64, 'base64')); console.log(id, Math.round(b64.length * .75 / 1024), 'KB');
     if ('store dashboard seo'.includes(id)) { const s = await page.evaluate(CUT, [...shots, 312, .05]); writeFileSync(`${out}${id}-s.webp`, Buffer.from(s, 'base64')); console.log(`${id}-s`, Math.round(s.length * .75 / 1024), 'KB'); }
   }
   await page.close();
 }));
+
+if (only) { await browser.close(); process.exit(); }
 
 // The opening and the ending as pictures, for a device that can't draw in 3D (src/v2/drop/still/)
 const rest = new URL('../src/v2/drop/still/', import.meta.url).pathname; mkdirSync(rest, { recursive: true });

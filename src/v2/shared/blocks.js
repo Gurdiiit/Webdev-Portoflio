@@ -3,6 +3,8 @@
 // get the words without waiting for any script. Each direction dresses them in its own CSS.
 import { GROUPS, SOLUTIONS, PROJECTS, ENDING, HEADS, MENU, LINKS, NAME, SMALL } from './words.js';
 
+// How a picture of a project is described: the client first, then what it is.
+export const described = (p) => `${p.client}, ${p.kind[0].toLowerCase()}${p.kind.slice(1)}`;
 const pic = (p, small = false) => `src="/src/v2/city/plates/${p.plate}${small ? '-s' : ''}.webp" width="${small ? 960 : 1600}" height="${small ? 600 : 1000}"`, tiny = (p) => `<img src="/src/v2/city/plates/${p.plate}-xs.webp" width="384" height="240" alt="" loading="lazy" decoding="async">`;
 export const talk = (extra = '') => `<a class="talk" href="/contact/" data-talk ${extra}><span class="talk__face"><b>Let’s talk</b></span></a>`;
 
@@ -37,7 +39,7 @@ export function header({ mark, name = NAME, models, size = [720, 536], small = [
 </header>
 <div class="sheet" id="sheet" hidden><div class="sheet__in">
   ${GROUPS.map((g, i) => `<section class="sheet__group${i ? '' : ' is-open'}"><button type="button" aria-expanded="${!i}"><span class="face">${g.name}${models ? `<img class="sheet__model" src="${models(`${g.items[0]}-s`)}" width="${small[0]}" height="${small[1]}" alt="" loading="lazy" decoding="async">` : ''}</span></button><div class="sheet__list"><ul>${g.items.map((id) => `<li><a href="/solutions/#${id}">${SOLUTIONS[id].name}</a></li>`).join('')}</ul></div></section>`).join('\n  ')}
-  <section class="sheet__work"><a href="/work/">Work</a><ul>${PROJECTS.map((p) => `<li><a href="/work/${p.page}/" aria-label="${p.kind}, ${p.client}"><span class="face">${tiny(p)}</span></a></li>`).join('')}</ul></section>
+  <section class="sheet__work"><a href="/work/">Work</a><ul>${PROJECTS.map((p) => `<li><a href="/work/${p.page}/" aria-label="${described(p)}"><span class="face">${tiny(p)}</span></a></li>`).join('')}</ul></section>
   <nav class="sheet__more" aria-label="Pages"><a href="/elements/">Elements</a><a href="/about/">About</a></nav>
 </div></div>`;
 }
@@ -45,7 +47,7 @@ export function header({ mark, name = NAME, models, size = [720, 536], small = [
 export const work = () => `<section class="work" id="work" aria-labelledby="work-h">
   <header class="head"><h2 id="work-h">${HEADS.work[0]}</h2><p>${HEADS.work[1]}</p></header>
   <ul class="jobs">${PROJECTS.map((p, i) => `
-    <li class="job${p.id === 'daybreak' ? ' job--says' : ''}" data-job="${p.id}"><a href="/work/${p.page}/"><span class="job__pic"><span class="face"><picture><source media="(max-width: 860px)" srcset="/src/v2/city/plates/${p.plate}-s.webp"><img ${pic(p)} alt="${p.kind} for ${p.client}" loading="lazy" decoding="async"></picture></span></span>
+    <li class="job${p.id === 'daybreak' ? ' job--says' : ''}" data-job="${p.id}"><a href="/work/${p.page}/"><span class="job__pic"><span class="face"><picture><source media="(max-width: 860px)" srcset="/src/v2/city/plates/${p.plate}-s.webp"><img ${pic(p)} alt="${described(p)}" loading="lazy" decoding="async"></picture></span></span>
       <span class="job__words"><b>${p.kind}</b><i>${p.client}</i><small>${p.line}</small></span></a></li>`).join('')}
   </ul>
 </section>`;

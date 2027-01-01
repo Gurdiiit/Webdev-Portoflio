@@ -1,7 +1,7 @@
 // Takes the pictures of the nine small buildings for the menu of First light: the same models as
 // in the Solutions section (src/v2/city/nine.js), at the moment their little scene is over. Their
 // edges fade out, so they stand straight on whatever is behind them.
-//   npm run dev, then:  node tools/models.mjs [http://localhost:5173]
+//   npm run dev, then:  node tools/models.mjs [http://localhost:5173] [only these, such as seo,speed]
 // Writes src/v2/city/models/<id>.webp, and <id>-s.webp for the three that stand on the blocks of
 // the phone menu: those are cut out, without the ground they stand on.
 import { createRequire } from 'node:module';
@@ -9,13 +9,14 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const { chromium } = createRequire(import.meta.url)('playwright');
 
 const base = process.argv[2] || 'http://localhost:5173', out = new URL('../src/v2/city/models/', import.meta.url).pathname; mkdirSync(out, { recursive: true });
-const W = 360, H = 268, AT = { store: 2.5, landing: 3.4, website: 5.4, dashboard: 5.6, systems: 3.9, automation: 5.2, seo: 5.2, speed: 5.3, conversion: 7.2 }; // the second at which each one has made its point
+const only = process.argv[3]?.split(','), W = 360, H = 268, AT = { store: 2.5, landing: 3.4, website: 5.4, dashboard: 5.6, systems: 3.9, automation: 5.2, seo: 5.2, speed: 5.3, conversion: 7.2 }; // the second at which each one has made its point
 
 const browser = await chromium.launch({ args: ['--use-angle=swiftshader', '--enable-webgl', '--ignore-gpu-blocklist', '--enable-unsafe-swiftshader'] });
 await Promise.all([0, 1, 2].map(async (g) => {
   const page = await browser.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: 2 }); page.on('pageerror', (e) => console.log(e.message));
   await page.goto(`${base}/dev/plots.html?still`); await page.waitForFunction('window.ready && plots.ready', null, { timeout: 60000 });
   for (const id of Object.keys(AT).slice(g * 3, g * 3 + 3)) {
+    if (only && !only.includes(id)) continue;
     const b64 = await page.evaluate(([id, t, W, H]) => {
       city.look.ground = [18 / 255, 21 / 255, 29 / 255]; city.resize(); plots.frame({ px: W / 7.5 * 7.9, one: 0, mid: .55, turns: [-.24, 0, 0], pitch: .80 }); plots.pan.set?.((0 - 1) * 7.9 * 1.12);
       shot({ show: [id, null, null], t }); const a = document.createElement('canvas'); a.width = city.canvas.width; a.height = city.canvas.height; const c = a.getContext('2d'); plots.draw(); c.drawImage(city.canvas, 0, 0);

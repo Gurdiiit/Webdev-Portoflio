@@ -118,7 +118,7 @@ function sparse(frames, tall) {
 }
 const still = (g) => ({ L: g.L, R: g.R, Y: g.Y, n: g.R - g.L, b: g.b, d: g.d, k: g.k, w: g.w, q: g.q, a: 0, floor: 0, vL: 0, vR: 0, vY: 0, vn: 0, vb: 0, vd: 0, vk: 0, vw: 0, vq: 0, va: 0 });
 
-export function createTalk({ words = "Let's talk", href, docks = '[data-talk-dock]', sections = '[data-talk-word], [data-talk-away]', header = () => 0, root = document.body } = {}) {
+export function createTalk({ words = 'Let’s talk', href, docks = '[data-talk-dock]', sections = '[data-talk-word], [data-talk-away]', header = () => 0, root = document.body } = {}) {
   const el = document.querySelector('a[data-talk]') || document.createElement('a');
   href = href || el.getAttribute('href') || '#contact';
   el.classList.add('talk', 'is-made');

@@ -5,7 +5,8 @@ import { arriving, head } from '../../site/head.js';
 export const root = document.documentElement;
 export const mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 export const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-export const phone = matchMedia('(max-width: 860px), (pointer: coarse) and (max-width: 1100px)').matches;
+// a phone, upright or lying down, or a tablet held upright. A tablet lying down has the room, and the means, of a laptop
+export const phone = matchMedia('(max-width: 860px), (pointer: coarse) and (max-width: 1100px) and (orientation: portrait), (pointer: coarse) and (max-height: 520px)').matches;
 // Somebody who comes from another page of the site has just seen the pages change: then the headline, the
 // button and the scene stand within half a second, and the long opening is left out.
 export { arriving };

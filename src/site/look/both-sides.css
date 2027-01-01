@@ -4,15 +4,16 @@
 /* the typefaces of this site: here and nowhere else, so that every page has the same ones */
 @font-face { font-family: 'Geist'; src: url('../../assets/fonts/geist-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: block; }
 @font-face { font-family: 'Doto'; src: url('../../assets/fonts/doto-latin-full-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
-:root { --top: 72px; --edge: clamp(18px, 3.4vw, 52px); --talk-side: var(--edge); --talk-foot: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px)); --panel-bg: #13151b; --panel-r: 10px; --panel-ring: #ffffff14; }
+:root { --top: 72px; --edge: max(clamp(18px, 3.4vw, 52px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --talk-side: var(--edge); --talk-foot: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px)); --panel-bg: #13151b; --panel-r: 10px; --panel-ring: #ffffff14; }
 .top, .sheet, .foot {
   --ground: #0d0e12; --raised2: #1d2028; --text: #f2f1f4; --soft: #bfc1cc; --quiet: #9a9dab; --r: 6px; --logo: 21.8px;
   --wide: 'Geist', system-ui, sans-serif; --body: 'Geist', system-ui, sans-serif;
   --metal: conic-gradient(from 20deg, #3a3e4c, #232631 22%, #3f4454 48%, #242732 74%, #3a3e4c);
 }
 .top { transition: transform .4s cubic-bezier(.2, .8, .2, 1); } .top__link { transition: color .16s; }
-.top::before { height: 132%; background: linear-gradient(#0d0e12f5, #0d0e12c8 52%, #0d0e1200); }
+.top::before { height: 132%; background: linear-gradient(#0d0e12f5, #0d0e12c8 52%, #0d0e1200); } @media (min-width: 861px) { .top::before { height: 124%; background: linear-gradient(#0d0e12fa 52%, #0d0e12c8 66%, #0d0e1200); } } /* dense behind its words, gone before the small line under it */
 [data-page='contact'] .top::before { height: 118%; background: linear-gradient(#0d0e12 62%, #0d0e1200); } /* its scene stands right under the header */
+@media (min-width: 861px) { [data-page='about'] .top::before { opacity: 1; } } /* the portrait reaches up behind its words */
 
 .mm-item { position: relative; padding: 9px 0 9px 46px; } .mm-item .face { display: block; }
 .mm-item .face::before { content: ''; position: absolute; left: 4px; top: 13px; width: 28px; height: 28px; border-radius: 50%; background: var(--metal); box-shadow: inset 0 0 0 1px #ffffff1f; transition: transform var(--turn), background .12s .1s; }

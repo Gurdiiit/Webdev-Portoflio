@@ -5,14 +5,14 @@
 /* the typefaces of this site: here and nowhere else, so that every page has the same ones */
 @font-face { font-family: 'DL Wide'; src: url('../../assets/fonts/dl-wide.woff2') format('woff2-variations'); font-weight: 400 700; font-display: block; }
 @font-face { font-family: 'DL Text'; src: url('../../assets/fonts/dl-text.woff2') format('woff2-variations'); font-weight: 400 600; font-display: swap; }
-:root { --top: 76px; --edge: clamp(18px, 3.2vw, 48px); --talk-side: clamp(18px, 3.2vw, 46px); --talk-foot: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px)); --panel-bg: #12151d; --panel-r: 16px; }
+:root { --top: 76px; --edge: max(clamp(18px, 3.2vw, 48px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --talk-side: max(clamp(18px, 3.2vw, 46px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --talk-foot: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px)); --panel-bg: #12151d; --panel-r: 16px; }
 .top, .sheet, .foot {
   --ground: #0b0d12; --raised2: #1a1e29; --text: #eef0f8; --soft: #b9c0d6; --quiet: #9aa3bf; --dawn: #ffb27d; --r: 10px; --logo: 21.8px; --under: #07090d;
   --wide: 'DL Wide', 'DL Text', system-ui, sans-serif; --body: 'DL Text', system-ui, sans-serif;
   --press: cubic-bezier(.3, 1.5, .5, 1); --down: cubic-bezier(.22, 1.18, .36, 1);
 }
 .top { transition: transform .5s var(--down), color .4s; } .top__link { border-radius: 8px; transition: color .2s; }
-.top::before { height: 200%; background: linear-gradient(#0b0d12f2, #0b0d12b8 45%, #0b0d1200); } .top.has-sheet::before { height: 112%; background: linear-gradient(#0b0d12 72%, #0b0d1200); }
+.top::before { height: 170%; background: linear-gradient(#0b0d12fa 46%, #0b0d12c8 64%, #0b0d1200); } .top.has-sheet::before { height: 112%; background: linear-gradient(#0b0d12 72%, #0b0d1200); }
 [data-page='contact'] .top::before { height: 118%; background: linear-gradient(#0b0d12 62%, #0b0d1200); } /* its scene stands right under the header */
 :is(.top, .sheet) .face { display: block; border-radius: inherit; background: var(--raised2); transform: translateY(calc(var(--lift, 0px) * -1)); transition: transform .34s var(--press), background-color .2s; }
 

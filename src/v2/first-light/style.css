@@ -4,7 +4,7 @@
 :root {
   --ground: #0b0d12; --raised: #12151d; --raised2: #1a1e29; --edge2: #262c3b; --text: #eef0f8; --soft: #b9c0d6; --quiet: #9aa3bf; --dawn: #ffb27d; --dawn2: #ff7d5c; --lime: #d2ff3a; --lime2: #8fae1f;
   --wide: 'DL Wide', 'DL Text', system-ui, sans-serif; --body: 'DL Text', system-ui, sans-serif;
-  --top: 76px; --edge: clamp(18px, 3.2vw, 48px); --r: 10px;
+  --top: 76px; --edge: max(clamp(18px, 3.2vw, 48px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --r: 10px;
   /* heavy springs, written as steps so no phone has to work them out */
   --press: cubic-bezier(.3, 1.5, .5, 1); --settle: cubic-bezier(.22, 1.18, .36, 1);
 }
@@ -94,7 +94,7 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em
 .is-still .job__pic { --lift: 7px; } .is-still .solve__scene { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding: 0 var(--edge); align-items: end; margin-top: 0; } .solve__model { width: 100%; height: auto; } .is-still .end__sky { background: url(../city/still/end.webp) 50% 100% / cover; }
 
 /* ---- the one lime button */
-:root { --talk-side: clamp(18px, 3.2vw, 46px); --talk-foot: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px)); }
+:root { --talk-side: max(clamp(18px, 3.2vw, 46px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --talk-foot: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px)); }
 
 
 /* ---- the phone menu */

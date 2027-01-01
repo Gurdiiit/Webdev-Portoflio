@@ -4,7 +4,7 @@
 :root {
   --ground: #0d0e12; --raised: #15171d; --raised2: #1d2028; --edge2: #2b2f3b; --text: #f2f1f4; --soft: #bfc1cc; --quiet: #9a9dab; --lime: #d2ff3a; --lime-ink: #14180a; --lime-glow: #d2ff3a52; --focus: #f2f1f4;
   --wide: 'Geist', system-ui, sans-serif; --body: 'Geist', system-ui, sans-serif; --dots: 'Doto', 'Geist', monospace;
-  --top: 72px; --edge: clamp(18px, 3.4vw, 52px); --g: var(--edge); --r: 6px; --t-button: 15px;
+  --top: 72px; --edge: max(clamp(18px, 3.4vw, 52px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --g: var(--edge); --r: 6px; --t-button: 15px;
 }
 h1, h2, h3 { font-family: var(--wide); font-weight: 540; letter-spacing: -.042em; line-height: .98; text-wrap: balance; }
 
@@ -19,6 +19,7 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 540; letter-spacing: -.042em
 .top { transition: transform .4s cubic-bezier(.2, .8, .2, 1); } .top.is-away:not(.has-menu) { transform: translateY(-100%); }
 .top__link { color: var(--soft); transition: color .16s; } .top__link:hover, .is-open > .top__link { color: var(--text); }
 .top::before { content: ''; position: absolute; inset: 0 0 auto; height: 132%; pointer-events: none; opacity: 0; transition: opacity .3s; background: linear-gradient(#0d0e12f5, #0d0e12c8 52%, #0d0e1200); z-index: -1; } .is-walking .top::before, .top.is-solid::before, .top.has-menu::before, .top.has-sheet::before { opacity: 1; }
+@media (min-width: 861px) { .top:not(.is-solid, .has-menu, .has-sheet)::before { opacity: 1; height: 170%; background: linear-gradient(#0d0e12d9, #0d0e12b8 34%, #0d0e1200); } } /* the store on the wall is bright right behind "About" */
 :root { --panel-bg: #13151b; --panel-r: 10px; --panel-ring: #ffffff14; } /* the sheet under the menu: src/panel.js */
 .mm-item { position: relative; padding: 9px 0 9px 46px; } .mm-item .face::before { content: ''; position: absolute; left: 4px; top: 13px; width: 28px; height: 28px; border-radius: 50%; background: conic-gradient(from 20deg, #3a3e4c, #232631 22%, #3f4454 48%, #242732 74%, #3a3e4c); box-shadow: inset 0 0 0 1px #ffffff1f; transition: transform var(--turn), background .12s .1s; } .mm-item.is-lit .face::before { transform: rotateX(180deg); background: #faf0e2; box-shadow: 0 0 14px #ffb27d40; } @media (hover: hover) { .mm-item:hover .face::before { transform: rotateX(180deg); background: #faf0e2; box-shadow: 0 0 14px #ffb27d40; } }
 /* the picture is a thin sheet: one turns away over its edge, the next one comes round */

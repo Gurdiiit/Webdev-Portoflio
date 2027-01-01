@@ -17,7 +17,7 @@ export function ours(a) {
   if (u.pathname === location.pathname && (u.hash || u.search)) return null;
   const at = u.pathname.slice(home.length), id = at.match(/^work\/([\w-]+)\/$/)?.[1] || '', page = id ? 'project' : at === '' ? 'home' : at.match(/^(solutions|work|elements|about|contact)\/$/)?.[1];
   if (!page) return null;
-  if (a.matches('[data-menu] > .top__link') && a.getAttribute('aria-expanded') !== 'true') return null;
+  if (a.matches('[data-menu] > .top__link') && a.getAttribute('aria-expanded') !== 'true' && !a.goes) return null;
   if (page === 'contact' && a.dataset.talk !== 'no' && ('talk' in a.dataset || /[?&](need|side)=/.test(u.search))) return null;
   return { page, id, href: u.href };
 }

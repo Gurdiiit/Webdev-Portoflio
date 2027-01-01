@@ -20,7 +20,7 @@ body :where(.top, .sheet, .foot) :where(:focus-visible) { outline: 2px solid var
 /* The logo draws itself once in a visit. Until the script that does it is here (head.js) the plain one is held back, but not for long. */
 @media (scripting: enabled) { html:not(.is-dressed, .is-arriving) .top .logo { animation: logo-late .2s 1s backwards; } } @keyframes logo-late { from { opacity: 0; } }
 .top__nav { display: flex; align-items: center; gap: 6px; }
-.top__link { display: inline-flex; align-items: center; height: 44px; padding: 0 14px; font-size: 15px; font-weight: 500; line-height: 1.5; color: var(--soft); } .top__link:hover, .is-open > .top__link, .top__link[aria-current] { color: var(--text); }
+.top__link { position: relative; z-index: 1; /* a press on the word stays one while the panel comes in over it */ display: inline-flex; align-items: center; height: 44px; padding: 0 14px; font-size: 15px; font-weight: 500; line-height: 1.5; color: var(--soft); } .top__link:hover, .is-open > .top__link, .top__link[aria-current] { color: var(--text); }
 .top::before { content: ''; position: absolute; inset: 0 0 auto; height: 180%; pointer-events: none; opacity: 0; transition: opacity .3s; z-index: -1; } .top.is-solid::before, .top.has-menu::before, .top.has-sheet::before { opacity: 1; }
 .burger { display: none; height: 44px; padding: 0 4px; font-weight: 500; font-size: 15px; } .burger [data-close], .has-sheet .burger [data-open] { display: none; } .has-sheet .burger [data-close] { display: inline; }
 

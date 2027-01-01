@@ -4,7 +4,7 @@
 :root {
   --ground: #0d0e12; --raised: #15171d; --raised2: #1d2028; --edge2: #2b2f3b; --text: #f2f1f4; --soft: #bfc1cc; --quiet: #9a9dab; --lime: #d2ff3a; --lime-glow: #d2ff3a52; --peach: #ffb27d;
   --wide: 'Geist', system-ui, sans-serif; --body: 'Geist', system-ui, sans-serif; --dots: 'Doto', 'Geist', monospace;
-  --top: 72px; --side: clamp(18px, 3.4vw, 52px); --edge: var(--side); --r: 6px;
+  --top: 72px; --side: max(clamp(18px, 3.4vw, 52px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --edge: var(--side); --r: 6px;
   --metal: conic-gradient(from 20deg, #3a3e4c, #232631 22%, #3f4454 48%, #242732 74%, #3a3e4c); --settle: cubic-bezier(.2, .8, .2, 1);
   --panel-bg: #13151b; --panel-r: 10px; --panel-ring: #ffffff14; --talk-side: var(--side); --talk-wide: 134px; --talk-foot: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px));
 }

@@ -80,8 +80,9 @@ const scene = {
 function place() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   // the headline keeps its place when a project is chosen and the list under it gets shorter
-  if (!phone && !store) { say.style.minHeight = ''; say.style.minHeight = `${say.offsetHeight}px`; }
-  if (phone) return wall.resize([2, h * .065, w - 2, h * .935], { left: [0, 0], top: [12, 1.1], bottom: [12, 1.1] });
+  const under = matchMedia('(max-width: 860px)').matches; // as in style.css. "phone" also means a tablet, which gets the lighter pictures but has the words beside the discs
+  if (!under && !store) { say.style.minHeight = ''; say.style.minHeight = `${say.offsetHeight}px`; }
+  if (under) return wall.resize([2, h * .065, w - 2, h * .935], { left: [0, 0], top: [12, 1.1], bottom: [12, 1.1] });
   const text = Math.max(say.getBoundingClientRect().right, ...links.map((a) => a.lastElementChild.getBoundingClientRect().right + 14)) - canvas.getBoundingClientRect().left, top = parseFloat(getComputedStyle(root).getPropertyValue('--top')), foot = h - open.clientHeight;
   wall.resize([text + w * .085, top + h * .012, w + 24, h - foot - h * .035], { left: [text - 10, 3.4], top: [46, 1], bottom: [0, 1.7] });
 }

@@ -11,10 +11,10 @@ const lin = (hex) => [1, 3, 5].map((i) => (parseInt(hex.slice(i, i + 2), 16) / 2
 
 export class Model {
   // streets: [{ id, name, jobs: [{ id, name, stores: [0, 2, ...], square }] }], stores: ['#faf8f3', ...]
-  constructor(canvas, { streets, stores, phone = false, ground = '#0b0d12' }) {
+  constructor(canvas, { streets, stores, phone = false, light = phone, ground = '#0b0d12' }) {
     const gl = context(canvas); if (!gl) throw new Error('no webgl2');
     Object.assign(this, { canvas, gl, phone, streets, stores: stores.map(lin), ground: [1, 3, 5].map((i) => parseInt(ground.slice(i, i + 2), 16) / 255) });
-    this.pace = new Pace(phone); this.time = 0; this.power = 0; this.goal = 0; this.pick = [0, 0, 0, 0]; this.news = [];
+    this.pace = new Pace(light); this.time = 0; this.power = 0; this.goal = 0; this.pick = [0, 0, 0, 0]; this.news = [];
     this.lamp = { x: 0, y: 0, z: 1.75, vx: 0, vy: 0, tx: 0, ty: 0 };
     this.plan(); this.build(); this.resize();
   }

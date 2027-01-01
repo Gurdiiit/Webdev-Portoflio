@@ -3,7 +3,7 @@
 // see, the back is what was built to make it work.
 import { WORK, WORK_PAGE as T, SOLUTIONS, talkTo } from '../content.js';
 import { Spring, after, every, clamp, FEEL } from '../springs.js';
-import { letters, make, esc, $, $$, onWidth, watch, isPhone, touch, brand } from '../kit.js';
+import { letters, make, esc, $, $$, onWidth, watch, remember, isPhone, touch, brand } from '../kit.js';
 import { shell } from '../shell.js';
 import { handed } from '../carry.js';
 import { pane } from '../pane.js';
@@ -90,8 +90,10 @@ function choose(r, e) {
   turn(r, r === 6 ? 0 : panes[r].now, () => { alone(r); if (!w) return; mark(panes[r].now, 6, panes[r].theirs); if (seen) return panes[r].play(); }, was);
   if (w) panes[r].warm(); if (WORK[r + 1]) after(1.2, () => { W && front(panes[r + 1], 0); });
 }
-dials.forEach((k, r) => k.addEventListener('click', (e) => { choose(r, e.clientX ? e : null); if (r === 6) { field.hidden = false; field.focus({ preventScroll: true }); } }));
-addEventListener('keydown', (e) => { if (e.target.closest('input') || e.metaKey || e.ctrlKey || e.altKey) return; const n = +e.key; if (n >= 1 && n <= 7) { plate.tap(dials[n - 1]); choose(n - 1); } });
+// the chosen one stands in the address: a reload opens the same
+const NAMES = [...WORK.map((w) => w.id), 'yours'];
+dials.forEach((k, r) => k.addEventListener('click', (e) => { remember(NAMES[r]); choose(r, e.clientX ? e : null); if (r === 6) { field.hidden = false; field.focus({ preventScroll: true }); } }));
+addEventListener('keydown', (e) => { if (e.target.closest('input') || e.metaKey || e.ctrlKey || e.altKey) return; const n = +e.key; if (n >= 1 && n <= 7) { plate.tap(dials[n - 1]); remember(NAMES[n - 1]); choose(n - 1); } });
 
 // ---------- the visitor's own name, spelled in discs ----------
 const mine = W && W.sheet(1), pen = document.createElement('canvas'); let name = '';
@@ -132,7 +134,7 @@ let seen = true; watch(scr, (e) => { seen = e.isIntersecting; const p = panes[cu
 onWidth(() => { if (W) W.size(); talk.update(); });
 // the lime button is a disc of the wall that came loose: it drops into its place among the keys
 letters(() => {
-  if (W) W.size(); choose(Math.max(0, WORK.findIndex((w) => w.id === handed?.id))); talk.update();
+  if (W) W.size(); choose(Math.max(0, NAMES.indexOf(WORK.some((w) => w.id === handed?.id) ? handed.id : location.hash.slice(1)))); talk.update();
   if (landing) after(0.08, landing.open);
   if (handed?.lime) talk.enter(handed.lime); else after(1, () => { const r = scr.getBoundingClientRect(); talk.enter({ x: r.right - 46, y: r.bottom - 40, size: 20, turn: true }); });
 }, () => talk.update());

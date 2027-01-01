@@ -1,6 +1,7 @@
-// How the menu behaves, in any look: a press opens it at once, a mouse resting on the word for
-// 0.3 s opens it too, it closes half a second after the pointer has left, on Escape, or on a
-// press outside. The words themselves are real links, so they work before this file arrives.
+// How the menu behaves, in any look: a mouse resting on the word for 0.3 s opens it, and a press with
+// it goes to the page, however soon it comes. A finger or the Enter key opens the menu first, and the
+// next press goes. It closes half a second after the pointer has left, on Escape, or on a press
+// outside. The words themselves are real links, so they work before this file arrives.
 export function menu(top, { onOpen = () => {}, onItem = () => {} } = {}) {
   const items = [...top.querySelectorAll('[data-menu]')]; let open = null, wait = 0;
   // the menu's pictures are fetched when somebody comes near the header, not with the page (base.css)
@@ -18,7 +19,10 @@ export function menu(top, { onOpen = () => {}, onItem = () => {} } = {}) {
     word.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse') soon(m, open ? .12 : .3); });
     m.addEventListener('pointerenter', (e) => { if (e.pointerType === 'mouse' && open === m) clearTimeout(wait); });
     m.addEventListener('pointerleave', (e) => { if (e.pointerType === 'mouse') soon(null, .5); });
-    word.addEventListener('click', (e) => { if (open !== m) { e.preventDefault(); clearTimeout(wait); set(m); } });
+    // goes: this press leads to the page, also while the menu is shut (src/site/ways.js asks). On that page itself it opens the menu.
+    const by = (e) => { word.goes = e.pointerType === 'mouse' && word.getAttribute('aria-current') !== 'page'; };
+    word.addEventListener('pointerover', by); word.addEventListener('pointerdown', by); word.addEventListener('pointerleave', () => { word.goes = false; });
+    word.addEventListener('click', (e) => { if (word.goes) clearTimeout(wait); else if (open !== m && !e.defaultPrevented) { e.preventDefault(); clearTimeout(wait); set(m); } });
     m.addEventListener('keydown', (e) => {
       const all = [word, ...m.querySelectorAll('.mm-panel a')], k = all.indexOf(document.activeElement);
       if (e.key === 'ArrowDown') { e.preventDefault(); if (open !== m) set(m); requestAnimationFrame(() => all[Math.min(all.length - 1, k + 1)].focus()); }
@@ -30,6 +34,7 @@ export function menu(top, { onOpen = () => {}, onItem = () => {} } = {}) {
       const show = () => { for (const p of m.querySelectorAll('[data-pic]')) p.classList.toggle('is-on', p.dataset.pic.split(' ').includes(c.dataset.shows)); for (const a of m.querySelectorAll('.mm-item')) a.classList.toggle('is-lit', a.dataset.shows === c.dataset.shows); };
       c.addEventListener('pointerenter', show); c.addEventListener('focusin', show);
     }
+    m.querySelector('.mm-panel')?.addEventListener('click', (e) => { if (e.target.closest('a') && !e.metaKey && !e.ctrlKey && !e.shiftKey) { clearTimeout(wait); set(null); } }); // it makes room for what was picked, also when that is on this page
     for (const a of m.querySelectorAll('.mm-item, .mm-job')) { a.addEventListener('pointerenter', () => onItem(a, true)); a.addEventListener('pointerleave', () => onItem(a, false)); }
   }
   addEventListener('keydown', (e) => { if (e.key === 'Escape' && open) { const w = open.querySelector('.top__link'); set(null); w.focus(); } });

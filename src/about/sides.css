@@ -97,7 +97,7 @@ h1 + .read, h2 + .read { margin-top: 18px; }
   .sides__run { display: contents; }
   .wall { grid-area: 1 / 2 / 3 / 3; top: 0; height: 100svh; }
   .wall::before, .wall::after { display: none; }
-  .turn { right: 24px; bottom: auto; top: 84px; height: 44px; padding: 0 16px 0 14px; font-size: 14px; }
+  .turn { right: max(24px, env(safe-area-inset-right, 0px)); bottom: auto; top: 84px; height: 44px; padding: 0 16px 0 14px; font-size: 14px; }
   .words, .step--close { padding: 0 0 0 var(--e); position: relative; z-index: 6; }
   .step { scroll-margin-top: 16svh; }
   .step + .step { margin-top: 0; }
@@ -112,6 +112,6 @@ h1 + .read, h2 + .read { margin-top: 18px; }
 }
 @media (min-width: 600px) and (max-height: 520px) and (orientation: landscape) {
   :root { --t-head: 30px; --t-say: 28px; --t-read: 16px; --nav: 54px; }
-  .turn { top: 62px; right: 14px; }
+  .turn { top: 62px; right: max(14px, env(safe-area-inset-right, 0px)); }
   .say--back { min-height: 40svh; }
 }

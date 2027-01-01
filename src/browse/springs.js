@@ -34,19 +34,24 @@ function frame(t) {
   // a tab that was asleep picks up where it left off instead of jumping
   const dt = Math.max(0.001, far((t - last) / 1000));
   last = t;
-  steps(dt, advance);
+  steps(dt, move); show(dt);
   raf = busy() ? requestAnimationFrame(frame) : 0;
 }
-export function advance(dt) {
+/** the clock, what waits on it and the springs: in small steps */
+function move(dt) {
   clock.now += dt;
   if (timers.length) {
     const due = timers.filter((o) => o.at <= clock.now);
     if (due.length) { timers = timers.filter((o) => o.at > clock.now); due.sort((a, b) => a.at - b.at).forEach((o) => o.fn()); }
   }
   for (const s of live) s.step(dt);
+}
+/** what draws: once a picture, however many steps the clock took for it */
+function show(dt) {
   for (const f of ticks) f(dt, clock.now);
   if (dirty.size) { const list = [...dirty]; dirty.clear(); for (const o of list) o.draw(clock.now, dt); }
 }
+export function advance(dt) { move(dt); show(dt); }
 /** Draw what is waiting now instead of on the next frame: for things that must be right the first time they are seen. */
 export function flush() { const list = [...dirty]; dirty.clear(); for (const o of list) o.draw(clock.now, 0); }
 // Between two steps the page gets a moment to run whatever was waiting on the clock.

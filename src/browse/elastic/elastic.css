@@ -45,13 +45,17 @@ h1, h2, h3 { font-weight: 640; letter-spacing: -.045em; line-height: 1.03; }
 }
 /* a low window of a laptop, or a tablet lying down: stack.js asks for this when the word would be left with nothing */
 @media (min-width: 900px) {
-  .say:is([data-tight='1'], [data-tight='2']) {
+  .say:is([data-tight='1'], [data-tight='2'], [data-tight='3']) {
     h2 { font-size: clamp(21px, 1.8vw, 28px); }
     .say__keys { margin: 14px 0 10px; grid-template-columns: repeat(auto-fit, minmax(clamp(23%, (590px - 100%) * 999, 46%), 1fr)); max-width: 660px; } /* four beside each other, or two and two */
     .gel { height: 44px; border-radius: 22px; font-size: 15px; padding: 0 18px; } .gel--key { padding: 0 6px; font-size: 14.5px; }
     .say__gain { max-width: none; font-size: 15px; line-height: 20px; } .say__go { margin-top: 12px; height: 44px; }
   }
-  .say[data-tight='2'] .say__gain { display: none; }
+  .say:is([data-tight='2'], [data-tight='3']) .say__gain { display: none; }
+  .say[data-tight='3'] { /* a phone lying down */
+    h2 { font-size: 19px; line-height: 21px; } .say__keys { margin: 9px 0 8px; gap: 6px; } .gel { height: 38px; border-radius: 19px; } .gel--key { padding: 0 6px; font-size: 14px; }
+    .say__go { margin-top: 0; height: 38px; } .say__go .gel { height: 38px; padding: 0 16px; }
+  }
 }
 /* ---------- the last word is theirs ---------- */
 .say--yours { gap: 12px; } .say--yours ul { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; } .say--yours .gel { width: 100%; padding: 0 4px; font-size: 14px; height: 48px; border-radius: 24px; }

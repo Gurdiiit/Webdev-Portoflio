@@ -148,7 +148,7 @@ function show(i) {
   busy = true; const was = open, u = units[i]; open = i;
   if (was >= 0) { if (units[was].smp) units[was].smp.hold(); units[was].sh.close(); units[was].el.classList.remove('is-lit'); }
   if (u) { warm(u.s.id); u.sh.x.go(0, { response: 0.2, damp: 0.7 }); stand(i); } at = -1; if (land) land.light(u ? row(i) : null); rest();
-  talk.say(u ? u.s.talk : '', u ? { need: u.s.id } : null); remember(u ? u.s.id : '');
+  talk.say(u && !isPhone() ? u.s.talk : '', u ? { need: u.s.id } : null); remember(u ? u.s.id : '');
   after(was >= 0 ? 0.24 : 0.05, () => {
     move(was, i);
     if (u) sample(u.win, u.s.id, { skin: 'shutters' }).then((o) => { if (open !== i || u.smp) return o.stop(); u.smp = o; o.fix(true); });

@@ -56,6 +56,7 @@ const press = async (find, arg) => {
   const how = await page.waitForFunction(find, arg, { timeout: 9000, polling: 120 }).then((h) => h.jsonValue(), () => null); if (!how) return false;
   if (phone) await page.touchscreen.tap(how.x, how.y); else { await page.mouse.move(how.x - 3, how.y); await page.mouse.click(how.x, how.y); } return true;
 };
+const point = async (find, arg) => { const how = await page.waitForFunction(find, arg, { timeout: 9000, polling: 120 }).then((h) => h.jsonValue(), () => null); if (how) { await page.mouse.move(how.x - 3, how.y); await page.mouse.move(how.x, how.y); } return !!how; };
 /** in the page: the middle of the first of these that can be pressed just now */
 const free = (sel) => { for (const e of document.querySelectorAll(sel)) { const r = e.getClientRects()[0]; if (!r || r.top < 0 || r.bottom > innerHeight) continue; const x = r.left + r.width / 2, y = r.top + r.height / 2, hit = document.elementFromPoint(x, y); if (hit && (hit === e || e.contains(hit))) return { x, y }; } return null; };
 const end = () => page.evaluate(() => scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
@@ -66,8 +67,8 @@ async function go(from, to, n) {
   await page.evaluate(async () => { const top = document.querySelector('.top'); for (let i = 0; i < 12 && top.getBoundingClientRect().top < -4; i++) { scrollBy({ top: -40, behavior: 'instant' }); await new Promise((r) => setTimeout(r, 60)); } }); // it goes up while one scrolls down and comes back with the first move up
   if (to === 'home') return [path, await press(free, '.top .logo'), 'logo'];
   if (phone) { if (!await press(free, '.burger')) return [path, false, 'Menu']; await page.waitForTimeout(450); if (to === 'project') await page.evaluate((h) => document.querySelector(`.sheet a[href="${h}"]`).scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'instant' }), path); return [path, await press(free, to === 'solutions' ? '.sheet .is-open a' : `.sheet a[href="${path}"]`), 'phone menu']; }
-  if (to === 'project') { if (!await press(free, `.top__link[href="${root}work/"]`)) return [path, false, 'Work']; await page.waitForTimeout(500); return [path, await press(free, `.mm.is-open a.mm-job[href="${path}"]`), 'menu']; }
-  if (to === 'solutions' || to === 'work') { if (!await press(free, `.top__link[href="${path}"]`)) return [path, false, 'header']; await page.waitForTimeout(450); return [path, await press(free, `.top__link[href="${path}"]`), 'header']; }
+  if (to === 'project') { if (!await point(free, `.top__link[href="${root}work/"]`)) return [path, false, 'Work']; await page.waitForTimeout(700); return [path, await press(free, `.mm.is-open a.mm-job[href="${path}"]`), 'menu']; }
+  if ((to === 'solutions' || to === 'work') && n % 2) { if (!await point(free, `.top__link[href="${path}"]`)) return [path, false, 'header']; await page.waitForTimeout(450); } // with the menu open under it, and pressed at once
   return [path, await press(free, `.top__link[href="${path}"]`), 'header'];
 }
 

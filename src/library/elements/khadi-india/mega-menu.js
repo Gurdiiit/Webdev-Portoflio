@@ -24,7 +24,10 @@ export default {
 .mega .lab { margin: 0 0 10px; } .mh b { display: block; font-size: 15px; font-weight: 600; line-height: 1.2; } .mh .herb-lat { font-size: 14px; }
 .mpk { display: grid; grid-template-columns: 68px 1fr; gap: 14px; align-items: center; padding: 7px 0; } .mpk .ph { width: 68px; height: 86px; border-radius: 12px; } .mpk b { display: block; font-size: 15.5px; line-height: 1.2; } .mpk em { display: block; margin-top: 5px; font-style: normal; font-weight: 800; }
 .mega-feat b { font-size: 15px; } .mega-img { height: 190px; }
-@container stage (max-width: 1180px) { .hdr .logo { width: 180px; } .nl { padding: 0 9px; font-size: 14px; } .mega-in { gap: 22px; padding: 26px 28px; } .hdr-in { padding: 0 24px; gap: 10px; } }`,
+@container stage (max-width: 1180px) { .hdr .logo { width: 180px; } .nl { padding: 0 9px; font-size: 14px; } .mega-in { gap: 22px; padding: 26px 28px; } .hdr-in { padding: 0 24px; gap: 10px; } }
+@container stage (max-width: 940px) { .nl:not([data-nav]) { display: none; } /* the two words without a sheet: there is no room for them between the logo and the cart */ }
+@container stage (max-width: 700px) { .hdr .logo { width: 126px; } .nl { padding: 0 5px; } .hdr-in { padding: 0 16px; } .mega-in { grid-template-columns: none !important; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); min-height: 0; padding: 20px 24px; } .mega-feat { display: none !important; } }
+@container stage (max-width: 624px) { .hdr .logo { width: 104px; } .nl { padding: 0 3px; font-size: 13px; gap: 3px; } .hdr-in { padding: 0 12px; gap: 6px; } }`,
   html: html`<div class="page">${parcel}</div>${header({ after: '<div class="mega" hidden></div>' })}`,
   start(c) {
     const box = c.$('.mega'), tabs = c.$$('.nl[data-nav]');

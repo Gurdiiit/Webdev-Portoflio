@@ -13,6 +13,7 @@ const PAPER = '#eef0f8';
 // how tall the rows around the one with the room stay: on a tall screen, and in the low window of a laptop
 const HIGH = [58, 42, 31, 24, 20, 18, 17, 16, 16], LOW = [40, 30, 23, 18, 15, 13, 12, 12, 12];
 const LEAST = 84; // a word keeps this much of its height, whatever is said about it
+const LYING = [13, 8, 6, 5], OVER = 86; // a phone lying down: the other words close up to lines, and a picture ends this far above the foot, where the lime button stands
 
 /**
  * wrap: the tall section that is scrolled. stage: the screen inside it that stays put.
@@ -27,7 +28,7 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
   const cv = make('<canvas class="words" aria-hidden="true"></canvas>'), cx = cv.getContext('2d');
   stage.prepend(cv);
   const N = rows.length, C = touch ? 9 : 13, d = drawing(draw);
-  let W = 0, S = 0, D = 1, gap = 6, phone = true, focus = -1, lock = -1, hover = -1, G = null, begun = false;
+  let W = 0, S = 0, D = 1, gap = 6, phone = true, lying = false, focus = -1, lock = -1, hover = -1, G = null, begun = false;
   const total = d.spring(0, PULL); total.rest = 0.05;
   const R = rows.map((o, r) => {
     const link = make(`<a class="row" href="#${o.id}"><span class="sr">${o.label}</span></a>`);
@@ -47,38 +48,39 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
   // Neighbours keep more than rows further off, so the words close up towards the edges.
   function plan(f) {
     const inView = f < 0 ? S - Math.max(0, stage.getBoundingClientRect().top) : S;
-    const top = phone ? 10 : 14, lime = phone ? 80 : 92;
+    const top = phone || lying ? 10 : 14, lime = phone ? 80 : lying ? 0 : 92;
     if (f < 0) {
       const air = rows.map((o) => (o.head ? (phone ? 20 : 28) : 0)), all = Math.max(120, inView - top - (phone ? 14 : 20) - gap * (N - 1) - air.reduce((a, b) => a + b, 0)), one = all / N;
       const h = rows.map((_, r) => (hover < 0 ? one : r === hover ? one * 1.5 : (all - one * 1.5) / (N - 1)));
       return { top, all, h, air };
     }
-    const near = thin ? thin[phone ? 0 : 1] : phone ? [30, 21, 15, 12, 10, 9, 9, 9, 9] : HIGH.map((v, i) => lerp(LOW[i], v, clamp((S - 600) / 280))), k = phone ? clamp(S / 760, 0.72, 1.12) : clamp(S / 900, 0.72, 1.2);
-    const h = rows.map((_, r) => (r === f ? 0 : Math.max(phone ? 7 : 9, near[Math.min(near.length, Math.abs(r - f)) - 1] * k) * (r === hover ? 1.35 : 1))); // lower than that it is no longer a word
+    const near = lying ? LYING : thin ? thin[phone ? 0 : 1] : phone ? [30, 21, 15, 12, 10, 9, 9, 9, 9] : HIGH.map((v, i) => lerp(LOW[i], v, clamp((S - 600) / 280))), k = lying ? 1 : phone ? clamp(S / 760, 0.72, 1.12) : clamp(S / 900, 0.72, 1.2);
+    const h = rows.map((_, r) => (r === f ? 0 : Math.max(lying ? 5 : phone ? 7 : 9, near[Math.min(near.length, Math.abs(r - f)) - 1] * k) * (r === hover ? 1.35 : 1))); // lower than that it is no longer a word
     let below = 0; for (let r = f + 1; r < N; r++) below += h[r] + gap;
-    const foot = Math.max(phone ? 12 : 20, lime - below), all = S - top - foot - gap * (N - 1);
+    const foot = Math.max(phone ? 12 : lying ? 14 : 20, lime - below), all = S - top - foot - gap * (N - 1);
     h[f] = all - h.reduce((a, b) => a + b, 0);
     return { top, all, h, air: rows.map(() => 0) };
   }
   /** the picture and the words of a row, once its room is known */
   function dress(o, room) {
-    const { win, say } = o; o.room = room;
+    const { win, say } = o; o.room = room; let y = G.top; for (let i = 0; i < o.r; i++) y += G.h[i] + gap;
+    o.lift = lying && win ? Math.max(0, OVER - (S - y - room)) : 0;
     if (phone) {
       const w = W; if (say) { say.style.width = `${w}px`; o.sayH = say.offsetHeight; } else o.sayH = 0;
       o.winW = w; o.winH = win ? Math.max(120, Math.min(o.tall ? 1e4 : w * (o.ratio || 0.625), room - o.sayH - (say ? 10 : 0) - (strip ? strip[0] : S < 640 ? 42 : 56) - gap)) : 0;
       if (win) { win.style.width = `${w}px`; win.style.height = `${o.winH}px`; }
       o.push = o.winH + (win && say ? 10 : 0) + o.sayH;
     } else if (over && win) {
-      const side = say ? Math.min(310, W * 0.215) : 0;
-      o.winH = Math.max(200, room - (strip ? strip[1] : 92) - gap); o.winW = W - (side ? side + 32 : 0); o.side = side;
+      const side = say ? Math.min(310, W * (lying ? 0.27 : 0.215)) : 0;
+      o.winH = lying ? Math.max(150, room - 48 - gap) : Math.max(200, room - (strip ? strip[1] : 92) - gap); o.winW = W - (side ? side + 32 : 0); o.side = side;
       win.style.width = `${o.winW}px`; win.style.height = `${o.winH}px`;
       if (say) { say.style.width = `${side}px`; o.sayH = say.offsetHeight; } o.push = o.winH;
     } else {
-      o.winW = win ? Math.round(Math.min(room / 0.625, W * 0.655, W - 32 - clamp(W * 0.38, 340, 460))) : 0; o.winH = Math.round(o.winW * 0.625);
+      o.winW = win ? Math.round(Math.min((room - o.lift) / 0.625, W * 0.655, W - 32 - clamp(W * 0.38, 340, 460))) : 0; o.winH = Math.round(o.winW * 0.625);
       if (win) { win.style.width = `${o.winW}px`; win.style.height = `${o.winH}px`; }
-      const left = W - (win ? o.winW + 32 : 0);
+      const left = W - (win ? o.winW + 32 : lying && talk?.corner ? talk.corner.w + 16 : 0);
       // in a low window what is said gets tighter, in two steps, until the word has enough left
-      if (say) { say.style.width = `${left}px`; for (const t of ['0', '1', '2']) { say.dataset.tight = t; o.sayH = say.offsetHeight; if (room - o.sayH - 12 >= LEAST) break; } }
+      if (say) { say.style.width = `${left}px`; for (const t of lying ? ['2', '3'] : ['0', '1', '2']) { say.dataset.tight = t; o.sayH = say.offsetHeight; if (room - o.sayH - 12 >= (lying ? 48 : LEAST)) break; } }
       o.push = o.sayH + 12;
     }
     o.pn.style.height = `${room + 60}px`;
@@ -146,7 +148,7 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
           o.win.style.transform = `translate3d(0,${t.toFixed(2)}px,0)`;
           if (o.say) o.say.style.transform = `translate3d(${o.winW + 32}px,${(t + 6 + (1 - x) * 60).toFixed(2)}px,0)`;
         } else {
-          if (o.win) o.win.style.transform = `translate3d(${(W - x * o.winW + (1 - x) * 40).toFixed(2)}px,${(60 + (o.room - o.winH)).toFixed(2)}px,0)`;
+          if (o.win) o.win.style.transform = `translate3d(${(W - x * o.winW + (1 - x) * 40).toFixed(2)}px,${(60 + (o.room - o.lift - o.winH)).toFixed(2)}px,0)`;
           if (o.say) o.say.style.transform = `translate3d(0,${(bottom - x * o.sayH).toFixed(2)}px,0)`;
         }
       }
@@ -202,7 +204,7 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
   function go(r) { lock = r; give(r); scrollTo({ top: scrollY + top() + (r + 0.62) * stepPx(), behavior: 'smooth' }); clearTimeout(idle); idle = setTimeout(() => { lock = -1; look(); }, 1200); }
 
   function size() {
-    phone = isPhone(); gap = phone ? 6 : 9; W = stage.clientWidth; S = stage.offsetHeight; D = Math.min(phone ? 2.5 : 2, devicePixelRatio || 1);
+    W = stage.clientWidth; S = stage.offsetHeight; phone = isPhone(); lying = !phone && S < 520; gap = phone ? 6 : lying ? 4 : 9; D = Math.min(phone ? 2.5 : 2, devicePixelRatio || 1);
     cv.width = Math.round(W * D); cv.height = Math.round(S * D); cv.style.height = `${S}px`;
     wrap.style.height = `${Math.round(S + stepPx() * (N + 0.12))}px`;
     place(true); d.ask();

@@ -12,7 +12,7 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 .top { position: fixed; z-index: 40; left: 0; right: 0; top: 0; height: var(--top); padding: 0 var(--edge); display: flex; align-items: center; justify-content: space-between; }
 .logo { display: flex; align-items: center; min-height: 44px; } .logo svg { height: var(--logo, 21.8px); width: auto; }
 .top__nav { display: flex; align-items: center; gap: 6px; }
-.top__link { display: inline-flex; align-items: center; height: 44px; padding: 0 14px; font-size: 15px; font-weight: 500; }
+.top__link { position: relative; z-index: 1; /* a press on the word stays one while the panel comes in over it */ display: inline-flex; align-items: center; height: 44px; padding: 0 14px; font-size: 15px; font-weight: 500; }
 .burger { display: none; height: 44px; padding: 0 4px; font-weight: 500; font-size: 15px; } .burger [data-close], .has-sheet .burger [data-open] { display: none; } .has-sheet .burger [data-close] { display: inline; }
 .mm-panel { position: absolute; left: var(--edge); right: var(--edge); top: calc(var(--top) - 4px); visibility: hidden; pointer-events: none; }
 .mm.is-open .mm-panel { visibility: visible; pointer-events: auto; }

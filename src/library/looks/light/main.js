@@ -107,7 +107,8 @@ async function begin() {
   if (arriving) site.wake();
   if (mouse) title.addEventListener('pointermove', (e) => letters.point(e.clientX, e.clientY), { passive: true });
   try {
-    model = new Model(canvas, { streets, stores: PROJECTS.map((p) => p.ground), phone });
+    // the streets stand under each other exactly where style.css gives them a high picture; a phone lying down has a wide one
+    model = new Model(canvas, { streets, stores: PROJECTS.map((p) => p.ground), phone: matchMedia('(max-width: 860px)').matches, light: phone });
   } catch (e) { console.warn('The model city is left out:', e.message); return flat(); }
   const cs = getComputedStyle(title); model.paintGround({ family: cs.fontFamily, weight: cs.fontWeight }); place();
   tour = ['sticky-cart', 'mega-menu', 'first-banner', 'filters', 'whatsapp', 'cart-drawer'].map((id) => model.built.find((h) => h.id === id)).filter(Boolean);

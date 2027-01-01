@@ -4,9 +4,9 @@
 :root {
   --ground: #0b0d12; --raised: #12151d; --raised2: #1a1e29; --edge2: #262c3b; --text: #eef0f8; --soft: #b9c0d6; --quiet: #9aa3bf; --dawn: #ffb27d; --dawn2: #ff7d5c; --lime: #d2ff3a; --under: #05070a;
   --wide: 'DL Wide', 'DL Text', system-ui, sans-serif; --body: 'DL Text', system-ui, sans-serif;
-  --top: 76px; --side: clamp(18px, 3.2vw, 48px); --edge: var(--side); --r: 10px;
+  --top: 76px; --side: max(clamp(18px, 3.2vw, 48px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --edge: var(--side); --r: 10px;
   --press: cubic-bezier(.3, 1.5, .5, 1); --settle: cubic-bezier(.22, 1.18, .36, 1);
-  --panel-bg: var(--raised); --panel-r: 16px; --talk-side: clamp(18px, 3.2vw, 46px); --talk-foot: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px));
+  --panel-bg: var(--raised); --panel-r: 16px; --talk-side: max(clamp(18px, 3.2vw, 46px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); --talk-foot: max(18px, calc(env(safe-area-inset-bottom, 0px) + 8px));
 }
 h1, h2, h3, .lb-title, .lb-name { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em; line-height: 1.03; text-wrap: balance; }
 
@@ -68,6 +68,7 @@ h1, h2, h3, .lb-title, .lb-name { font-family: var(--wide); font-weight: 560; le
 /* ---- the end: the lamp goes out and the sky begins */
 .lb-end { position: relative; margin: clamp(80px, 9vw, 140px) calc(var(--side) * -1) 0; padding: clamp(110px, 13vw, 210px) var(--side) clamp(90px, 9vw, 150px); text-align: center; background: linear-gradient(#0b0d12, #171828 34%, #33263f 64%, #7c4152 88%, #a4574d); } .lb-end__go { justify-content: center; } .lb-end .dock { width: min(300px, 54vw); height: 62px; border-radius: 12px; } .lb-end .see { color: #ffe9de; }
 
+@media (min-width: 861px) and (max-height: 520px) { .room .sign { display: none; } } /* a phone lying down: it would hang over the headline */
 @media (max-width: 860px) {
   :root { --top: 60px; }
   .lb-say { display: block; padding-top: 2.6svh; } .lb-say h1 { font-size: clamp(44px, 15.4vw, 72px); } .lb-say p { margin: 16px 0 0; max-width: 36ch; }

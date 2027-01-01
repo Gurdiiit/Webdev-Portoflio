@@ -16,11 +16,12 @@
 }
 /* a low window: see elastic.css */
 @media (min-width: 900px) {
-  .say--sol:is([data-tight='1'], [data-tight='2']) {
+  .say--sol:is([data-tight='1'], [data-tight='2'], [data-tight='3']) {
     gap: 10px;
     .swap > h2 { font-size: clamp(21px, 1.8vw, 28px); }
     ul { gap: 2px 22px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr)); } li { font-size: 15px; line-height: 20px; padding-left: 22px; } li::before { top: 6px; }
     .say__result { font-size: 17px; line-height: 22px; padding: 6px 13px; }
     .say__end { height: 44px; overflow: clip; overflow-clip-margin: 5px; } .say__end .gel { height: 44px; } .say__end p { flex-basis: auto; white-space: nowrap; margin: 0 0 0 8px; }
   }
+  .say--sol[data-tight='3'] { gap: 7px; .swap > h2 { font-size: 19px; line-height: 21px; } ul { gap: 0 18px; } li { font-size: 14px; line-height: 18px; } li::before { top: 5px; } .say__end { height: 38px; } .say__end .gel { height: 38px; padding: 0 16px; } }
 }

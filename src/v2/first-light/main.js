@@ -67,7 +67,7 @@ function nameThem() {
   signs.forEach((s, i) => {
     const [x, y, k] = story.sign(i), on = k > .01; if (!on && !s.on) return;
     if (on && !s.on) { s.w = s.el.offsetWidth; s.h = s.el.offsetHeight; if (s.post === undefined) { ({ post: s.post, hang: s.hang } = story.names[i]); s.el.style.setProperty('--post', `${Math.max(0, s.post)}px`); } } s.on = on; s.el.style.visibility = on ? 'visible' : 'hidden'; if (!on) return;
-    const left = clamp(x - s.w * s.hang, 10, page.w - s.w - 10), foot = Math.round(x - left), fits = foot > 9 && foot < s.w - 9; // near the edge the sign slides along its post; past it there is none
+    const left = clamp(x - s.w * s.hang, 10, page.w - s.w - 10), foot = Math.round(x - left), fits = s.post < 0 ? x > 0 && x < page.w : foot > 9 && foot < s.w - 9; // near the edge the sign slides along its post; past it there is none
     if (s.fits !== fits) { s.fits = fits; s.el.classList.toggle('is-off', !fits); } if (fits && s.foot !== foot && s.post > 0) { s.foot = foot; s.el.style.setProperty('--foot', `${foot}px`); }
     s.el.style.transform = `translate3d(${left.toFixed(1)}px,${(y - (s.post > 0 ? s.h + s.post : s.post)).toFixed(1)}px,0) scale(${Math.max(0, k).toFixed(3)})`;
   });

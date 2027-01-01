@@ -32,7 +32,7 @@ function ins([x, z], y) { return [x, y, z]; }
 // `tall`: the same on a phone held upright, where three projects stand in a row.
 export const SIGNS = [
   { at: [162, 247], high: 2.18, post: 22, hang: .5, wait: .50 }, { at: [560, 70], high: .55, post: 46, hang: .5, wait: .75 }, { at: [128, 60], high: .72, post: 30, hang: .3, wait: 1.15, tall: { at: [618, 300], high: .1, post: 22, hang: .12 } },
-  { at: [397, 214], high: 1.35, post: 24, hang: .5, wait: .95 }, { at: [455, 176], high: 2.66, post: 22, hang: .5, wait: 1.75, tall: { at: [536, 402], high: .05, post: -18, hang: .5, still: 1 } }, { at: [40, 392], high: .05, post: -14, hang: 0, wait: 1.45, tall: { off: 1 } },
+  { at: [397, 214], high: 1.35, post: 24, hang: .5, wait: .95 }, { at: [455, 176], high: 2.66, post: 22, hang: .88, wait: 1.75, tall: { at: [536, 402], high: .05, post: -18, hang: .5, still: 1 } }, { at: [40, 392], high: .05, post: -14, hang: 0, wait: 1.45, tall: { off: 1 } },
 ];
 // the taps, in order. `at` is where the light lands.
 export const STOPS = [

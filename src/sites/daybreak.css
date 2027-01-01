@@ -38,8 +38,9 @@
   }
 }
 .db h3 { font: 650 28px/1 var(--head); letter-spacing: -0.02em; white-space: nowrap; }
-.db-page { position: absolute; inset: 0; opacity: 0; transition: opacity 0.18s; }
-.at-home .db-home, .at-map .db-map, .at-files .db-files { opacity: 1; transition-duration: 0.25s; }
+/* one page is gone before the next one shows, so two headings never stand on each other */
+.db-page { position: absolute; inset: 0; opacity: 0; transition: opacity 0.09s; }
+.at-home .db-home, .at-map .db-map, .at-files .db-files { opacity: 1; transition: opacity 0.2s 0.09s; }
 
 /* the rail: a pill of light slides to the page that is open */
 .db-rail { position: absolute; left: 0; top: 0; bottom: 0; width: 46px; border-right: 1px solid #1b202f; background: #0b1020; }
@@ -208,7 +209,7 @@
 .db-map > h3, .db-files > h3 { position: absolute; left: 58px; top: 17px; }
 .db-map > p { position: absolute; left: 58px; top: 50px; font-size: 15px; color: var(--ink-2); line-height: 1; white-space: nowrap; }
 .db-tiles { position: absolute; left: 56px; top: 74px; width: 574px; height: 318px; }
-.db-tile { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); padding: 10px 11px; border-radius: 10px; display: flex; flex-direction: column; justify-content: space-between; color: #f3f5fa; line-height: 1; opacity: 0; scale: 0.3; transition: opacity 0.12s, scale 0.18s; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1); }
+.db-tile { position: absolute; left: var(--x); top: var(--y); width: var(--w); height: var(--h); padding: 10px 11px; border-radius: 10px; display: flex; flex-direction: column; justify-content: space-between; color: #f3f5fa; line-height: 1; opacity: 0; scale: 0.3; transform-origin: 50% min(50%, var(--y)); transition: opacity 0.12s, scale 0.18s; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.1); } /* the top row swings down, clear of the heading */
 .db-tile b { font-size: 17px; font-weight: 550; letter-spacing: -0.01em; }
 .db-tile span { font-size: 23px; font-weight: 640; letter-spacing: -0.03em; }
 .db-tile--l b { font-size: 21px; } .db-tile--l span { font-size: 36px; }
@@ -377,7 +378,7 @@
 .is-tall .db-map > p { left: 14px; top: 57px; }
 .is-tall .db-tiles { left: 10px; top: 80px; width: 380px; height: 360px; }
 .is-tall .db-tile--xs { padding: 4px 6px 5px; } .is-tall .db-tile--xs b { font-size: 12px; } .is-tall .db-tile--xs span { font-size: 13px; }
-.is-tall .db-tile { left: var(--tx); top: var(--ty); width: var(--tw); height: var(--th); }
+.is-tall .db-tile { left: var(--tx); top: var(--ty); width: var(--tw); height: var(--th); transform-origin: 50% min(50%, var(--ty)); }
 .is-tall .db-panel { right: 0; left: 0; top: auto; bottom: 0; width: auto; height: 316px; border-radius: 26px 26px 0 0; padding: 22px 22px 0; translate: 0 120px; scale: 1 0.9; transform-origin: 50% 100%; z-index: 20; }
 .is-tall:not(.is-panel) .db-panel { translate: 0 120px; }
 .is-tall.is-panel .db-panel { translate: none; scale: 1; }

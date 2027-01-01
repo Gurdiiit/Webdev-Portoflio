@@ -1,0 +1,21 @@
+html[data-look='preview'] { background: #111318; }
+html.is-viewing, html.is-viewing body { overflow: hidden; height: 100%; }
+.pv__top { padding: 34px var(--e) 8px; display: grid; gap: 10px; }
+.pv__top h1 { font-size: clamp(32px, 3.4vw, 52px); font-weight: 560; } .pv__top p { color: var(--soft); }
+.pv__grid { display: grid; gap: 44px; padding: 26px var(--e) 60px; }
+.pv__col h2 { font-size: 24px; font-weight: 560; } .pv__col > p { color: var(--soft); font-size: 16px; margin-top: 6px; max-width: 42ch; min-height: 0; }
+.pv__cards { display: grid; grid-template-columns: repeat(var(--pages), minmax(0, 1fr)); gap: 10px; margin-top: 16px; }
+.pv__card { display: block; } .pv__card img { width: 100%; height: auto; border-radius: 10px; background: #1b1e26; transition: scale .3s cubic-bezier(.2, 1.4, .4, 1); }
+.pv__card b { display: block; padding: 10px 2px 0; font-weight: 520; font-size: 15px; }
+.pv__card:active img { scale: .975 .955; }
+.pv__view { position: fixed; inset: 0; z-index: 50; background: #111318; display: grid; grid-template-rows: 44px minmax(0, 1fr); } .pv__view[hidden] { display: none; }
+.pv__view iframe { width: 100%; height: 100%; border: 0; display: block; background: #111318; }
+.pv__strip { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; font-size: 15px; border-bottom: 1px solid var(--line); }
+.pv__strip a, .pv__strip button { height: 44px; display: flex; align-items: center; padding: 0 16px; color: var(--ink); font-weight: 560; }
+.pv__strip b { font-weight: 450; color: var(--soft); text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (hover: hover) { .pv__card:hover img { scale: 1.012; } .pv__strip a:hover, .pv__strip button:hover { background: rgba(255, 255, 255, .07); } }
+@media (min-width: 900px) {
+  .pv__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; padding-top: 30px; }
+  .pv__col > p { min-height: 2.9em; } .pv__cards { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .pv__top { grid-template-columns: 1fr auto; align-items: end; }
+}

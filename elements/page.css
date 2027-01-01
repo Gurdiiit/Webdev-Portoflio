@@ -1,0 +1,24 @@
+/* What stands round the Elements page: the header and the Let's talk button, both stand-ins
+   for the ones each design brings. */
+@import '../src/library/page.css';
+@font-face { font-family: 'Geist'; src: url('../src/assets/fonts/geist-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-style: normal; font-display: swap; }
+
+:root { color-scheme: dark; --ground: oklch(0.19 0.01 270); --sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif; }
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body { margin: 0; background: var(--ground); color: #eef0f6; font-family: var(--sans); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+.top { position: sticky; top: 0; z-index: 25; display: flex; align-items: center; justify-content: space-between; height: 58px; padding: 0 16px; font-size: 14px; letter-spacing: -0.01em; background: linear-gradient(180deg, var(--ground) 72%, transparent); }
+.top a { color: inherit; text-decoration: none; padding: 10px 0; }
+.top nav { display: flex; gap: 13px; color: rgba(238, 240, 246, 0.64); }
+.top nav a:hover, .top [aria-current] { color: #eef0f6; }
+.top__name { font-size: 15px; font-weight: 540; letter-spacing: -0.025em; white-space: nowrap; }
+.talk { position: fixed; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); z-index: 39; display: grid; place-items: center; height: 52px; padding: 0 22px; border-radius: 26px; background: #d2ff3a; color: #11140a; font-size: 15px; font-weight: 580; letter-spacing: -0.01em; text-decoration: none; transition: transform 0.4s cubic-bezier(0.3, 1.5, 0.5, 1); }
+.talk:hover { transform: scale(1.04); }
+.talk:active { transform: scale(0.95, 0.9); transition-duration: 0.09s; }
+.talk:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
+@media (min-width: 1000px) {
+  .top { height: 76px; padding: 0 24px; font-size: 16px; }
+  .top nav { gap: 28px; }
+  .top__name { font-size: 18px; }
+  .talk { right: 24px; bottom: 20px; }
+}

@@ -8,8 +8,10 @@
 // It comes up like the day the first time it is seen: the window rises and lands, its light
 // grows behind it, the words follow. { rise: false } leaves the way in to the page.
 //
-// The host is told `tour-done`, with the seconds it took, once everything has been done: the
-// moment to bring up "Let's talk". Everything a look may change is a variable in tour.css.
+// The host is told `tour-hand`, true when the visitor takes it over and false when they give it
+// back: on a phone whatever floats over the page should step aside meanwhile. And it is told
+// `tour-done`, with the seconds it took, once everything has been done: the moment to bring up
+// "Let's talk". Everything a look may change is a variable in tour.css.
 import gsap from 'gsap';
 import { Spring, squash } from '../spring.js';
 import { cuesOf, mountMini, playsFilm } from './index.js';
@@ -101,6 +103,7 @@ export function createTour(host, words, { rise = true } = {}) {
     if (mini.hand) mini.hand(now);
     began = performance.now();
     on = -1; turnTo(0);
+    host.dispatchEvent(new CustomEvent('tour-hand', { detail: now, bubbles: true }));
     // the window gives a little as it changes hands
     win.animate([{ scale: 1 }, { scale: '0.975 0.965', offset: 0.22 }, { scale: '1.008 1.012', offset: 0.55 }, { scale: '0.998', offset: 0.8 }, { scale: 1 }], { duration: 520, easing: 'ease-out' });
   }

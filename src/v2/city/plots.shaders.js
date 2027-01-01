@@ -86,6 +86,10 @@ void main(){
   float y = gl_FragCoord.y/uEdge.y, edge = smoothstep(0., uEdge.z, y)*smoothstep(1., 1. - uEdge.w, y);
   o = vec4(uGround + film(lit)*edge*.92 + grain(gl_FragCoord.xy), 1.);
 }`;
+// the same without the ground: only the light and the shadows in it, a round pool of it
+export const LIGHT_FS = GROUND_FS.replace(/  float y = [^]*$/, `  float e = smoothstep(1., .42, length(gl_FragCoord.xy/uEdge.xy*2. - 1.));
+  vec3 c = film(lit)*e; o = vec4(c, max(c.r, max(c.g, c.b)));
+}`);
 
 // the lights that come by: small, warm, and drawn out the way they are moving
 export const LAMP_VS = `layout(location=0) in vec2 aQ; layout(location=1) in vec4 a0; layout(location=2) in vec4 a1; // place, radius | way and how far drawn out, strength
@@ -93,4 +97,4 @@ uniform mat4 uVP; uniform vec3 uRight; uniform vec3 uUp; out vec2 vQ; out float 
 void main(){ vec3 f = cross(uRight, uUp), ax = a1.xyz - f*dot(a1.xyz, f); float l = length(ax); ax = l > .01 ? ax/l : uUp; vec3 s = cross(f, ax); float k = 1. + l;
   vQ = aQ*6.; vec2 q = vQ*a0.w; gl_Position = uVP*vec4(a0.xyz + s*q.x + ax*(q.y*k - q.y*0. - max(0., -vQ.y)*0.), 1.); vQ.y *= 1.; vK = a1.w; }`;
 export const LAMP_FS = `in vec2 vQ; in float vK; out vec4 o;
-void main(){ float r = length(vQ), w = fwidth(r), core = smoothstep(1. + w, 1. - w, r), g = max(0., 1. - r/6.); o = vec4((vec3(1.,.97,.90)*core + vec3(1.,.66,.34)*(g*g*g*.55 + exp(-r*r*.55)*.5))*vK, 0.); }`;
+void main(){ float r = length(vQ), w = fwidth(r), core = smoothstep(1. + w, 1. - w, r), g = max(0., 1. - r/6.); vec3 c = (vec3(1.,.97,.90)*core + vec3(1.,.66,.34)*(g*g*g*.55 + exp(-r*r*.55)*.5))*vK; o = vec4(c, max(c.r, max(c.g, c.b))); }`;

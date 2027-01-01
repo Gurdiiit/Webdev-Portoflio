@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-look="{look}">
+<head>
+  <meta charset="utf-8">
+  <title>{name}: a page to open the short form from</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+  <meta name="theme-color" content="{ground}">
+  <link rel="stylesheet" href="../page.css">
+</head>
+<body>
+  <!-- Written by vite.config.js from start.html. A stand-in for the site round the form. -->
+  <header class="top"><span class="top__logo" role="img" aria-label="Daybreak Labs">{logo}</span><a href="./contact.html">Contact page</a></header>
+  <main>
+    <section class="open">
+      <div class="tk open__scene"><div class="tk-scene" data-demo aria-hidden="true"></div></div>
+      <div class="open__words">
+        <h1>{line}</h1>
+        <p>{more}</p>
+        <a data-talk-dock data-until="0.12" class="open__dock" href="./contact.html">Let's talk</a>
+      </div>
+    </section>
+    <section class="ask" aria-labelledby="ask">
+      <h2 id="ask">Open it with an answer already in</h2>
+      <p>On the site, every solution and every project does this. Press one.</p>
+      <ul>
+        <li><a href="./contact.html?need=store&amp;kind=redesign">Shopify store</a></li>
+        <li><a href="./contact.html?need=store&amp;kind=new&amp;from=khadi-india">A store like Khadi India</a></li>
+        <li><a href="./contact.html?need=dashboard&amp;trade=clinic" data-greet="For your clinic">Dashboard for a clinic</a></li>
+        <li><a href="./contact.html?need=speed">Speed and checkout</a></li>
+        <li><a href="./contact.html?need=seo">SEO</a></li>
+        <li><a href="./contact.html?side=tools">Any business software</a></li>
+        <li><a href="./contact.html?need=other">Not sure yet</a></li>
+      </ul>
+      <p class="ask__page"><a href="./contact.html">Or see the contact page, with every question on one page</a></p>
+      <p class="ask__note">The form and the contact page are finished. This page only stands in for the home page, the shop names are made up, and sending is switched off.</p>
+    </section>
+  </main>
+  <script type="module">
+    import look from '../../../../src/talk/looks/{look}.page.js';
+    import { start } from '../start.js';
+    start(look, () => import('../../../../src/talk/looks/{look}.js'));
+  </script>
+</body>
+</html>

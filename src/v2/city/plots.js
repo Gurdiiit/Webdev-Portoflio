@@ -2,6 +2,7 @@
 // arrange themselves into whichever of the nine solutions is asked for: the same blocks jump,
 // stretch and sink, nothing is swapped for a new picture. Then the solution shows what it does.
 // Uses the city's canvas, its shadow map and the shape of its blocks.
+// clear: the ground is left out and only the light on it is drawn, for a canvas that lies over a page.
 import { Program, shape, texture, params, m4, clamp, mix, smooth } from '../lib/gl.js';
 import { Ease, Bounce } from '../lib/move.js';
 import { boxShape } from './index.js';
@@ -87,14 +88,14 @@ class Plot {
 }
 
 export class Plots {
-  constructor(city, { phone = false } = {}) {
+  constructor(city, { phone = false, clear = false } = {}) {
     const { gl } = city; Object.assign(this, { city, gl, phone, plots: [0, 1, 2].map((i) => new Plot(i)), pan: new Ease(0, .7), lean: new Ease(0, .6), rise: 0 });
     const g = boxShape(phone ? 5 : 7, [[0, 0, 0], [0, 1, -1], [.3, 1, -.3], [1, 1, 0]]), quad = new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]); this.n = 3 * (COUNT + 1);
     this.data = [0, 1, 2, 3, 4].map(() => new Float32Array(this.n * 4)); const own = this.data.map((d, i) => [2 + i, 4, d, 1, gl.DYNAMIC_DRAW]);
     this.boxes = shape(gl, [[0, 4, g[0]], [1, 3, g[1]], ...own], g[2]); this.feet = shape(gl, [[0, 2, quad]]);
     gl.bindVertexArray(this.feet.vao); this.boxes.buffers.slice(2, 7).forEach((b, i) => { gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.enableVertexAttribArray(2 + i); gl.vertexAttribPointer(2 + i, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(2 + i, 1); }); gl.bindVertexArray(null);
     this.lampData = [new Float32Array(LAMPS * 4), new Float32Array(LAMPS * 4)]; this.lamps = shape(gl, [[0, 2, quad], [1, 4, this.lampData[0], 1, gl.DYNAMIC_DRAW], [2, 4, this.lampData[1], 1, gl.DYNAMIC_DRAW]]);
-    this.p = { block: new Program(gl, S.BLOCK_VS, S.BLOCK_FS, 'plot'), shade: new Program(gl, S.SHADE_VS, S.SHADE_FS, 'plot shade'), feet: new Program(gl, S.FOOT_VS, S.FOOT_FS, 'plot feet'), ground: new Program(gl, S.GROUND_VS, S.GROUND_FS, 'plot ground'), lamp: new Program(gl, S.LAMP_VS, S.LAMP_FS, 'lamp') };
+    this.p = { block: new Program(gl, S.BLOCK_VS, S.BLOCK_FS, 'plot'), shade: new Program(gl, S.SHADE_VS, S.SHADE_FS, 'plot shade'), feet: new Program(gl, S.FOOT_VS, S.FOOT_FS, 'plot feet'), ground: new Program(gl, S.GROUND_VS, clear ? S.LIGHT_FS : S.GROUND_FS, 'plot ground'), lamp: new Program(gl, S.LAMP_VS, S.LAMP_FS, 'lamp') };
   }
   get ready() { return !!this.faces && Object.values(this.p).every((p) => p.ready); }
   // the faces are painted here, from the fonts and the project pictures the page already has
@@ -141,8 +142,8 @@ export class Plots {
     p.ground.use().set({ uVP: vp, uLight: light, uMid: mid, uShade: shade, uGround: city.look.ground, uEye: eye, uBeam: beam, uPlot: PL, uLamp: LA, uEdge: [W, H, .10, .30] });
     gl.disable(gl.CULL_FACE); gl.bindVertexArray(city.quad.vao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); gl.enable(gl.CULL_FACE);
     p.block.use().set({ uVP: vp, uLight: light, uPlot: PL, uFace: this.faces, uShade: shade, uEye: eye, uBeam: beam, uLamp: LA, uMirror: 1 });
-    gl.frontFace(gl.CW); blocks(3); gl.frontFace(gl.CCW); gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); p.block.set({ uMirror: 0 }); blocks(0, 3); gl.disable(gl.BLEND); blocks(3);
-    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
+    gl.frontFace(gl.CW); blocks(3); gl.frontFace(gl.CCW); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); p.block.set({ uMirror: 0 }); blocks(0, 3); gl.disable(gl.BLEND); blocks(3);
+    gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false); gl.disable(gl.CULL_FACE); gl.enable(gl.POLYGON_OFFSET_FILL); gl.polygonOffset(-1, -2);
     p.feet.use().set({ uVP: vp, uPlot: PL }); gl.bindVertexArray(this.feet.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, this.n); gl.disable(gl.POLYGON_OFFSET_FILL);
     if (list.length) { gl.blendFunc(gl.ONE, gl.ONE); p.lamp.use().set({ uVP: vp, uRight: x, uUp: up }); gl.bindVertexArray(this.lamps.vao); gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, list.length); }
     gl.enable(gl.CULL_FACE); gl.depthMask(true); gl.disable(gl.BLEND); gl.bindVertexArray(null);

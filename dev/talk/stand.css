@@ -1,0 +1,27 @@
+/* A stand-in for the rest of the site, only to try the contact form on. Not part of it. */
+@import '../../src/talk/talk.css';
+@font-face { font-family: 'Geist'; src: url('../../src/assets/fonts/geist-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'DL Wide'; src: url('../../src/assets/fonts/dl-wide.woff2') format('woff2-variations'); font-weight: 400 700; font-display: swap; }
+@font-face { font-family: 'DL Text'; src: url('../../src/assets/fonts/dl-text.woff2') format('woff2-variations'); font-weight: 400 600; font-display: swap; }
+@font-face { font-family: 'Doto'; src: url('../../src/assets/fonts/doto-latin-full-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'Onest'; src: url('../../src/assets/fonts/onest-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
+:root { color-scheme: dark; --lime: #d2ff3a; --lime-ink: #14180a; --lime-glow: rgba(210, 255, 58, 0.24); --g: 20px; --focus: #b9c6ff; --body: var(--type); --wide: 'DL Wide', 'DL Text', sans-serif; --ground: oklch(0.19 0.01 270); --type: 'Geist', system-ui, sans-serif; }
+[data-look='first-light'] { --ground: #0b0d12; --type: 'DL Text', system-ui, sans-serif; }
+[data-look='both-sides'] { --ground: #0d0e12; }
+[data-look='one-drop'] { --ground: #14161d; --type: 'Onest', system-ui, sans-serif; }
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
+body { margin: 0; background: var(--ground); color: #eef0f6; font-family: var(--type); -webkit-font-smoothing: antialiased; overflow-x: clip; }
+html:not(.is-set) body { opacity: 0; }
+.s-nav { position: sticky; top: 0; z-index: 25; display: flex; justify-content: space-between; align-items: center; height: 58px; padding: 0 20px; font-size: 15px; letter-spacing: -0.01em; background: linear-gradient(180deg, var(--ground) 72%, transparent); transition: transform 0.36s cubic-bezier(0.3, 0.9, 0.3, 1); }
+.s-nav.is-off { transform: translateY(-100%); }
+.s-nav a { color: inherit; text-decoration: none; } .s-nav nav { display: flex; gap: 18px; } .s-nav nav a { color: rgba(238,240,246,.64); }
+.s-hero { min-height: 92svh; display: flex; flex-direction: column; justify-content: flex-end; padding: 0 20px 110px; margin-top: -58px; background: radial-gradient(120% 60% at 50% 46%, rgba(205,214,255,.2), rgba(255,225,204,.07) 44%, transparent 62%); }
+.s-hero h1 { margin: 0; max-width: 12ch; font-size: clamp(44px, 5.6vw, 88px); line-height: .98; letter-spacing: -.045em; font-weight: 520; }
+[data-look='first-light'] .s-hero h1, [data-look='first-light'] .s-end h2 { font-family: 'DL Wide', sans-serif; letter-spacing: -.03em; font-weight: 560; }
+.s-hero p { margin: 18px 0 0; color: rgba(238,240,246,.64); font-size: 17px; }
+.s-end { padding: 60px 20px 180px; } .s-end h2 { margin: 0 0 18px; font-size: 30px; font-weight: 520; letter-spacing: -.035em; }
+.s-end a { color: inherit; } .s-keys { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; max-width: 520px; margin-bottom: 26px; }
+.s-keys a { min-height: 76px; padding: 14px; border-radius: 12px; background: rgba(238,240,246,.08); text-decoration: none; font-size: 15.5px; }
+.s-dock { display: inline-flex; align-items: center; width: 168px; height: 56px; margin-top: 26px; }
+@media (min-width: 960px) { .s-nav { height: 76px; padding: 0 24px; font-size: 16px; } .s-nav nav { gap: 28px; } }

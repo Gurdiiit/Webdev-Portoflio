@@ -1,0 +1,10 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>What was built, all scenes</title>
+<style>@font-face{font-family:'Geist Mono';src:url('../src/assets/fonts/geist-mono-latin-wght-normal.woff2') format('woff2-variations');font-weight:100 900}body{margin:0;padding:12px;background:#1b1d23;display:grid;gap:12px;grid-template-columns:repeat(3,1fr)}.w{position:relative;aspect-ratio:var(--r,16/10);border-radius:14px;overflow:hidden;background:#000}</style></head>
+<body><script type="module">
+import { PARTS, show } from '../src/browse/parts/index.js';
+const q = new URLSearchParams(location.search), only = q.get('only')?.split(','), r = q.get('r');
+if (r) document.body.style.setProperty('--r', r);
+if (q.get('cols')) document.body.style.gridTemplateColumns = `repeat(${q.get('cols')},1fr)`;
+for (const k in PARTS) for (const id of PARTS[k]) { if (only && !only.includes(k) && !only.includes(`${k}/${id}`)) continue; const w = document.createElement('div'); w.className = 'w'; document.body.append(w); show(w, k, id, { loop: !q.has('once') }); }
+</script></body></html>

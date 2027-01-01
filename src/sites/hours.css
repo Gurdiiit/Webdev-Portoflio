@@ -1,0 +1,51 @@
+/* Sixty hours of reports, and the five that are left (hours.js). Only transform and opacity move. */
+.hours {
+  /* what a look may change */
+  --hours-ink: var(--ink, #eef0f6);
+  --hours-weight: 620; --hours-face: var(--sans, system-ui, sans-serif); --hours-track: -0.035em;
+  --hours-text: 400 16px/1.45 var(--sans, system-ui, sans-serif);
+  --hours-way: sink;                                              /* sink, turn or drip */
+  --hours-radius: 22%;
+  --hours-shape: 1 / 0.9;
+  --hours-night: linear-gradient(#5473f5, #2c46c4);               /* an hour spent on reports */
+  --hours-night-edge: inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  --hours-empty: rgba(255, 255, 255, 0.05);                       /* an hour that is free */
+  --hours-ground: linear-gradient(90deg, #ff9a5c, #ffcf9a 14%, rgba(255, 154, 92, 0.32) 46%, rgba(140, 150, 255, 0.16));
+  container: hours / inline-size;
+  color: var(--hours-ink);
+}
+.hours p { margin: 0; }
+.hours__in { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.22fr); gap: 5cqw; align-items: end; }
+.hours__say { padding-bottom: 0.34em; font-family: var(--hours-face); font-weight: var(--hours-weight); font-size: clamp(34px, 5.1cqw, 66px); line-height: 1.05; letter-spacing: var(--hours-track); text-wrap: balance; }
+.hours__say b { font-weight: inherit; white-space: nowrap; transition: color 0.4s; }
+.hours__from { display: inline-block; color: #9db0ff; transform-origin: 50% 90%; }
+.hours__to { display: inline-block; min-width: 0.62em; color: #9db0ff; font-variant-numeric: tabular-nums; transform-origin: 50% 90%; }
+.hours:is(.is-warm, :not(.is-on)) .hours__to { color: #ffbd8a; }
+
+/* the wall is cut off at the ground, so that is where the towers come from and go to */
+.hours__wall {
+  display: grid; grid-auto-flow: column; grid-template-rows: repeat(5, auto); grid-auto-columns: minmax(0, 1fr); gap: clamp(4px, 0.7cqw, 9px);
+  margin: -70px -14px 0 -44px; padding: 70px 14px 0 44px; overflow: hidden; overflow: clip;
+  touch-action: pan-y; cursor: default;
+}
+.hours__wall i { position: relative; display: block; aspect-ratio: var(--hours-shape); border-radius: var(--hours-radius); background: var(--hours-empty); }
+.hours__wall b { position: absolute; inset: 0; display: block; border-radius: inherit; background: var(--hours-night); box-shadow: var(--hours-night-edge); transform-origin: 50% 100%; opacity: 0; }
+.is-on .hours__wall b { opacity: 1; }
+/* the five that stay: a small sunrise, palest at the top */
+.hours__wall i:nth-child(-n + 5) b::before, .hours__wall i:nth-child(-n + 5) b::after { content: ''; position: absolute; inset: 0; border-radius: inherit; opacity: 0; transition: opacity 0.34s calc(var(--late) * 1s); }
+.hours__wall i:nth-child(-n + 5) b::before { inset: -70%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 158, 96, 0.4), rgba(255, 150, 96, 0.12) 56%, transparent); }
+.hours__wall i:nth-child(-n + 5) b::after { background: var(--sun); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.55); }
+.hours__wall i:nth-child(1) { --sun: linear-gradient(#fff3dc, #ffe6bd); --late: 0.25; } .hours__wall i:nth-child(2) { --sun: linear-gradient(#ffe6bd, #ffd49c); --late: 0.19; }
+.hours__wall i:nth-child(3) { --sun: linear-gradient(#ffd49c, #ffbf80); --late: 0.13; } .hours__wall i:nth-child(4) { --sun: linear-gradient(#ffbf80, #ffa668); --late: 0.07; } .hours__wall i:nth-child(5) { --sun: linear-gradient(#ffa668, #ff8a55); --late: 0; }
+.is-warm .hours__wall i:nth-child(-n + 5) b::before, .is-warm .hours__wall i:nth-child(-n + 5) b::after { opacity: 1; }
+
+.hours__ground { display: block; position: relative; height: 2px; margin-top: 0; border-radius: 1px; background: rgba(255, 255, 255, 0.13); }
+.hours__ground::after { content: ''; position: absolute; inset: 0; border-radius: inherit; background: var(--hours-ground); transform: scaleX(0); transform-origin: 0 50%; transition: transform 1.1s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.is-warm .hours__ground::after { transform: none; }
+.hours p.hours__key { margin-top: 16px; font: var(--hours-text); color: color-mix(in srgb, var(--hours-ink) 66%, transparent); }
+
+@container hours (max-width: 759.9px) {
+  .hours__in { grid-template-columns: minmax(0, 1fr); gap: 34px; }
+  .hours__say { padding-bottom: 0; font-size: clamp(34px, 9.6cqw, 58px); }
+  .hours__wall { margin-top: -28px; padding-top: 28px; }   /* what comes from above comes from under the line, not over it */
+}

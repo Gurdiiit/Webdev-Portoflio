@@ -1,0 +1,42 @@
+/* A phone: a wall of discs for a screen, nine keys with a problem on the front and what fixes
+   it on the back, and the lime button where the call key is. */
+.con--nine { grid-template-columns: minmax(0, 1fr); } .con--nine .scr { cursor: default; } .con__line { display: none; }
+.con--nine .scr__site { visibility: visible; opacity: 0; } .con--nine .scr__site.is-on { opacity: 1; }
+.under { display: contents; } .con--nine > h1 { order: 0; } .scr { order: 1; } .tell { order: 2; } .pad--nine { order: 3; } .gets { order: 4; } .more { order: 5; }
+.tell { padding: 1px calc(var(--e) - var(--g)) 0; height: 64px; } .tell h2 { font-size: 20px; line-height: 23px; letter-spacing: -.03em; } .tell p { font-size: 15.5px; line-height: 19px; color: var(--soft); padding-top: 2px; } .undo { display: none; }
+
+.pad--nine { --row: clamp(50px, calc((100svh - 62.5vw - 288px) / 4), 78px); grid-auto-rows: auto; gap: 6px; margin: 0; }
+.pad__group { grid-column: 1 / -1; display: flex; gap: 7px; font-size: 13px; line-height: 15px; padding: 0 calc(var(--e) - var(--g)); color: var(--soft); white-space: nowrap; } .pad__group b { font-weight: 600; color: var(--ink); }
+.num { position: relative; height: var(--row); border-radius: 4px; background: #08090c; perspective: 520px; touch-action: manipulation; }
+.num__in, .num__s { position: absolute; inset: 0; border-radius: 4px; } .num__in { transform-style: preserve-3d; will-change: transform; }
+.num__s { display: flex; flex-direction: column; align-items: flex-start; justify-content: space-between; padding: 6px 9px 5px; font-size: clamp(14.5px, 3.86vw, 17px); line-height: 19px; font-weight: 580; letter-spacing: -.03em; white-space: nowrap; backface-visibility: hidden; -webkit-backface-visibility: hidden; background: linear-gradient(#232732, #191c24); box-shadow: inset 0 1px 0 rgba(214, 222, 255, .16), inset 0 0 0 1px rgba(160, 166, 186, .10), inset 0 -1px 0 rgba(0, 0, 0, .5); } .num__s b { font-weight: 580; }
+.num__b { transform: rotateX(180deg); background: linear-gradient(color-mix(in oklab, var(--tint) 30%, #232732), color-mix(in oklab, var(--tint) 16%, #191c24)); }
+.num[aria-pressed='true'] .num__s { box-shadow: inset 0 1px 0 rgba(255, 255, 255, .3), inset 0 0 0 1.5px color-mix(in oklab, var(--tint) 80%, transparent); }
+.num .disc { width: 13px; height: 13px; margin-top: 1px; } .num em { position: absolute; right: 9px; top: 6px; font: 900 17px/17px var(--dot); font-style: normal; color: #c2c8da; } .num small { display: none; }
+.add > span { height: 100%; padding: 0 9px; gap: 7px; font-size: 14.5px; min-height: 0; } .add { height: var(--row); }
+@media (max-width: 419px) { .add .disc { display: none; } } .add[aria-pressed='true'] > span { background: linear-gradient(#3a3f4e, #2a2e39); }
+
+.gets { padding: 10px calc(var(--e) - var(--g)) 4px; } .gets h3 { font-size: 18px; font-weight: 600; letter-spacing: -.02em; padding-bottom: 10px; } .gets[hidden] { display: none; }
+.gets li { display: flex; align-items: center; gap: 11px; font-size: 16px; line-height: 21px; padding: 4px 0; color: var(--soft); transition: color .3s; } .gets li.is-on { color: var(--ink); } .gets li .disc { width: 12px; height: 12px; }
+.gets__result { display: inline-block; font-size: 17px; line-height: 22px; font-weight: 600; letter-spacing: -.02em; padding: 7px 12px; margin-bottom: 8px; border-radius: 4px; background: linear-gradient(100deg, #ffb685, #ff8ca8 40%, #bd8cff 75%, #8aa8ff); color: #14121a; } .gets__result[hidden] { display: none; }
+.gets__proof { padding: 4px calc(var(--e) - var(--g)) 0; font-size: 16px; color: var(--soft); } .gets__proof a { display: inline-block; padding: 8px 10px 8px 0; color: var(--ink); font-weight: 580; border-bottom: 0; text-decoration: underline; text-decoration-color: rgba(160, 166, 186, .4); text-underline-offset: 4px; } .gets__proof[hidden] { display: none; }
+
+@media (max-width: 372px) { .num__s { font-size: 14px; padding-inline: 8px; } }
+@media (max-width: 899px) and (max-height: 735px) { .pad__group { display: none; } .pad--nine { --row: clamp(48px, calc((100svh - 62.5vw - 204px) / 4), 78px); } .tell { height: 60px; } .tell h2 { font-size: 18px; line-height: 21px; } .tell p { font-size: 14.5px; line-height: 18px; } .con--nine { gap: 8px; } }
+@media (max-width: 899px) and (max-height: 600px) { .pad--nine { --row: 44px; } .con--nine { gap: 6px; } .con--nine .scr { width: 100%; max-height: max(150px, calc(100svh - 368px)); } .num__s { padding-block: 4px 3px; } .tell { height: 58px; } }
+
+@media (min-width: 900px) {
+  .con--nine { --w: clamp(43vw, calc((100svh - 396px) * 1.6), 62vw); grid-template: auto auto auto / var(--w) minmax(0, 1fr); column-gap: 26px; }
+  .con--nine h1 { grid-area: 1 / 1; font-size: clamp(38px, calc(var(--w) * .0665), 74px); padding: 6px 0 20px; } .con__line { grid-area: 1 / 2; display: block; align-self: end; padding-bottom: 24px; font-size: 18px; line-height: 24px; color: var(--soft); text-wrap: balance; }
+  .con--nine .scr { grid-area: 2 / 1; max-height: none; }
+  .under { grid-area: 3 / 1; display: grid; grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); grid-template-rows: auto 1fr; column-gap: 32px; padding-top: 20px; min-height: 213px; }
+  .tell { height: 118px; padding: 0; } .tell h2 { font-size: 27px; line-height: 30px; } .tell p { font-size: 18px; line-height: 25px; padding-top: 5px; } .more { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; align-self: start; padding-top: 12px; } .undo { display: block; flex: none; } .undo > span { height: 46px; padding: 0 18px; font-size: 16px; }
+  .gets { padding: 0; grid-area: 1 / 2 / 3 / 3; } .gets h3 { font-size: 16px; line-height: 20px; padding-bottom: 6px; color: var(--soft); font-weight: 500; } .gets li { font-size: clamp(15px, 1.16vw, 18px); line-height: 21px; padding: 2px 0; } .gets li .disc { width: 13px; height: 13px; } .gets__result { font-size: 16.5px; line-height: 20px; padding: 6px 11px; margin-bottom: 6px; } .gets__proof { flex: 1 1 200px; padding: 0; font-size: 15.5px; line-height: 22px; } .gets__proof a { padding: 0; margin-right: 9px; }
+  .pad--nine { grid-area: 2 / 2 / 4 / 3; align-self: start; height: max(410px, calc(100svh - 184px)); grid-template-rows: auto minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1fr) clamp(58px, 8.4svh, 84px); gap: 8px; }
+  .pad__group { font-size: 16px; line-height: 20px; padding: 10px 0 1px; gap: 9px; } .pad__group:first-child { padding-top: 0; }
+  .num { height: auto; perspective: 900px; } .num__s { padding: 14px 16px 13px; line-height: 1.15; font-size: clamp(17px, 1.45vw, 24px); letter-spacing: -.03em; }
+  .num .disc { width: 20px; height: 20px; margin: 0; } .num em { right: 14px; top: 12px; font-size: 27px; line-height: 27px; } .add { height: auto; } .add > span { font-size: 17px; padding: 0 14px; gap: 10px; } .add .disc { width: 18px; height: 18px; }
+  .num__s::after { content: ''; position: absolute; inset: 0; border-radius: 4px; background: rgba(200, 210, 255, .07); opacity: 0; transition: opacity .18s; } .num:hover .num__s::after { opacity: 1; }
+}
+@media (min-width: 900px) and (max-height: 660px) { .num__s { padding: 11px 14px 10px; } .num .disc { width: 17px; height: 17px; } .num em { top: 10px; font-size: 22px; line-height: 22px; } .pad__group { padding-top: 6px; } }
+@media (min-width: 1180px) and (min-height: 780px) { .num__s b { margin-top: auto; } .num small { display: block; font-size: 14.5px; line-height: 18px; min-height: 58px; padding-top: 4px; font-weight: 400; letter-spacing: -.012em; white-space: normal; color: #a9afc3; text-wrap: pretty; } .num__b small { color: #c9cddb; } .num__s { padding: 14px 14px 10px; } }

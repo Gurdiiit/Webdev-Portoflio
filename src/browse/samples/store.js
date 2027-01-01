@@ -11,7 +11,7 @@ export default {
   html: `<div class="st-shop sm-card">
       <div class="st-page">
         <div class="st-head"><b class="st-brand">Untitled store</b><span class="st-cart">${bag}<em></em></span></div>
-        <div class="st-shot"><i class="st-raw">${noPhoto}</i>${lamp}<b class="st-tag">DAWN10</b></div>
+        <div class="st-shot"><i class="st-raw">${noPhoto}</i>${lamp}<b class="st-tag">TEST10</b></div>
         <div class="st-name">Untitled product</div>
         <div class="st-price"><b>₹0</b><s></s></div>
         <button class="st-add sm-key" type="button" tabindex="-1">Button</button>

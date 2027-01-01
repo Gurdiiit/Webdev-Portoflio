@@ -52,7 +52,7 @@ export class Thing {
         now.ball = c * k; now.dawn = mix(a.was.dawn, 1, c); now.light = mix(a.was.light, 0, c); now.clear = mix(a.was.clear, .8, c); now.glow = mix(a.was.glow, .5, c); this.high = true; return;
       }
       this.air = null; this.high = false; if (a.out) { this.gone = true; this.on = 0; a.to.took?.(this); a.then?.(); return; }
-      const s = this.drop; now.x = goal.x; now.turn = goal.turn; now.w = s * 1.35; now.h = s * .62; now.y = this.feet ? goal.y + goal.h - now.h : goal.y; now.r = s; now.ball = .9;
+      const s = this.drop; now.x = goal.x; now.y = goal.y; now.turn = goal.turn; now.w = s * 1.35; now.h = s * .62; now.r = s; now.ball = .9;
       v.x = a.vx * .05; v.y = this.feet ? 0 : a.end * .10; v.w = goal.w * 5; v.h = 0; v.r = v.turn = 0; this.hand = HAND.land; this.age = 0; a.then?.();
     }
     this.settle(dt);

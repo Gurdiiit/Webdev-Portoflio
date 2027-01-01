@@ -26,7 +26,7 @@ page.innerHTML = `
   <div class="walk">${WORK.map((w) => `
     <article class="shop" id="${w.id}" style="--tint:${w.tint}">
       <div class="front"><div class="front__in"></div><div class="front__dim"></div></div>
-      <div class="shop__ground"><div class="shop__say">
+      <div class="shop__ground"><div class="shop__say" data-talk-clear>
         <p class="shop__who"><b>${esc(w.client)}</b><span>${esc(w.kind)}</span></p>
         <h2><span class="sr">${esc(w.trade)}. </span>${esc(w.line)}</h2>
         <div class="feats" role="group" aria-label="${T.built}">${feats(w).map((f, i) => `<button class="feat" type="button" aria-pressed="${!i}"><span class="feat__in"><b>${esc(f.name)}</b>${f.gain ? `<span>${esc(f.gain)}</span>` : ''}<i></i></span></button>`).join('')}</div>
@@ -56,7 +56,10 @@ const stalls = $$('.stall').map((el, i) => {
   return { el, s };
 });
 const fitStalls = () => stalls.forEach(({ s }, i) => s.fit(i === 6 ? { max: isPhone() ? 54 : 132 } : { max: isPhone() ? 40 : 66 }));
-document.fonts.ready.then(() => { fitStalls(); wave(stalls.slice(0, 6).map((o) => o.s)); after(1.1, () => stalls[6].s.leak(isPhone() ? 0.14 : 0.06)); });
+document.fonts.ready.then(() => { fitStalls(); wave(stalls.slice(0, 6).map((o) => o.s)); after(1.1, () => stalls[6].s.leak(isPhone() ? 0.14 : 0.06));
+  // the lime button slides out from under the shop that is still to come
+  talk.update(); after(1.3, () => { const r = stalls[6].el.getBoundingClientRect(); talk.enter({ x: r.right - 70, y: Math.min(innerHeight - 90, r.bottom - 14), size: 30, fall: 520 }); });
+});
 
 // ---------- the walk ----------
 const shops = $$('.shop').map((el, i) => {
@@ -108,5 +111,5 @@ watch(y, (e) => { if (!y.classList.contains('is-open')) dawn.rise(e.isIntersecti
 // ---------- the lime button follows what is on screen ----------
 const now = new Set();
 shops.map((o, i) => [o.el, WORK[i]]).forEach(([el, w]) => watch(el, (e) => { if (e.isIntersecting) { now.add(w); talk.say('', { need: w.need, kind: w.needKind, from: w.id }); } else { now.delete(w); if (!now.size) talk.say(''); } }, { from: 0.6 }));
-onWidth(() => { fitStalls(); fitShops(); paint(name); });
+onWidth(() => { fitStalls(); fitShops(); paint(name); talk.update(); });
 window.__work = { stalls, shops, mine, go };

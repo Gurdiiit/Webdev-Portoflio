@@ -77,7 +77,7 @@ function draw(a, how) {
     const live = rowsOf.map((r) => { const win = make('<div class="win"></div>'), s = stand(win, w, r, { hand: true }); stands.push(s); return { win, s }; });
     const text = (r) => make(`<div class="say"><p class="say__gain">${esc(r.gain || r.line)}</p>${r.how ? `<p class="say__how">${esc(r.how)}</p>` : ''}</div>`);
     st = stack({
-      wrap: $('.wrap', page), stage: $('.stage', page), talk: { el: talk.el }, over: true, step: 0.56, strip: isPhone() ? [50, 0] : [0, 88],
+      wrap: $('.wrap', page), stage: $('.stage', page), talk, over: true, step: 0.56, strip: isPhone() ? [50, 0] : [0, 88],
       near: [[17, 11, 8, 6, 5, 5, 5], [26, 15, 10, 8, 7, 7, 7]],
       rows: rowsOf.map((r, i) => ({ id: r.id || r.key, word: SHORT[r.name] || r.name, label: r.name, win: live[i].win, say: text(r), tall: !r.drawn && !r.low, ratio: r.low || 1, // a scene of ours is as high as it is wide on a phone, and the word takes the rest
         head: i === 0 ? make(`<h2 class="head">${T.built}</h2>`) : i === a.pieces.length ? make(`<h2 class="head">${T.also}</h2>`) : null })),

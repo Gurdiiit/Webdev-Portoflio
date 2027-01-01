@@ -4,12 +4,13 @@
 // what is left on the screen is the fix, working, to be played with.
 import { SOLUTIONS, SOLUTIONS_PAGE as T, project, talkTo } from '../content.js';
 import { Spring, drawing, after, every, clamp, FEEL } from '../springs.js';
-import { make, esc, $, $$, onWidth, watch, isPhone, touch, toss } from '../kit.js';
+import { make, esc, $, $$, onWidth, watch, isPhone, touch } from '../kit.js';
+import { toss } from '../talk.js';
 import { shell } from '../shell.js';
 import { sample, warm } from '../samples/index.js';
 import { visit } from '../samples/visit.js';
 import { wall, PAGE } from './wall.js';
-import { plate, dock } from './plate.js';
+import { plate } from './plate.js';
 import { dotsIn, write } from './settle.js';
 import './dots.css';
 import './solutions.css';
@@ -26,12 +27,12 @@ page.innerHTML = `
     </div>
     <div class="pad pad--nine" role="group" aria-label="${T.title}">
       ${T.groups.map((g) => `<p class="pad__group"><b>${esc(g.name)}</b><span>${esc(g.line)}</span></p>${SOLUTIONS.map((s, i) => (s.group === g.id ? `<button class="num" type="button" aria-pressed="false" style="--tint:${s.tint}"><span class="sr">${esc(s.name)}. ${esc(s.pain)}</span><span class="num__in" aria-hidden="true">${side('a', i, s)}${side('b', i, s)}</span></button>` : '')).join('')}`).join('')}
-      <button class="plate add" type="button" aria-pressed="false"><span><i class="disc"></i><b>${T.add}</b></span></button><div class="pad__talk"></div>
+      <button class="plate add" type="button" aria-pressed="false"><span><i class="disc"></i><b>${T.add}</b></span></button><div class="pad__talk"><a data-talk-dock data-says data-fill="1.3" href="/contact/">Let’s talk</a></div>
     </div>
   </section>
   <p class="first">${T.first}</p>
   <section class="after"><p>${T.other.title} ${T.other.text}</p><a class="plate" href="${talkTo({ need: 'other' })}"><span>${T.other.link}</span></a></section>`;
-const { talk } = shell('solutions'), lime = dock(talk, $('.pad__talk'));
+const { talk } = shell('solutions');
 
 const scr = $('.scr'), inn = $('.scr__in'), head = $('.tell h2'), text = $('.tell p'), undo = $('.undo'), add = $('.add'), gets = $('.gets ul'), proof = $('.gets__proof'), result = $('.gets__result');
 const W = wall(scr, { cell: isPhone() ? 7 : 9, glass: true, speed: 1.22 });
@@ -106,7 +107,7 @@ function listed() { const on = talk.has(SOLUTIONS[cur].id); add.setAttribute('ar
 keys.forEach((k, r) => k.el.addEventListener('click', (e) => choose(r, e.clientX ? e : null)));
 undo.addEventListener('click', () => { if (now && now.ready) now.fixed ? hurt() : mend(); }); plate(undo);
 plate(add); add.addEventListener('click', () => {
-  if (cur < 0) return; const s = SOLUTIONS[cur]; if (talk.has(s.id)) { talk.give(s.id); keys[cur].light(false); listed(); } else { keys[cur].light(true); plate(add).flip.go(1); add.setAttribute('aria-pressed', 'true'); add.querySelector('b').textContent = T.added; toss(add, talk, s.id, { colour: s.tint, to: lime.at }); }
+  if (cur < 0) return; const s = SOLUTIONS[cur]; if (talk.has(s.id)) { talk.give(s.id); keys[cur].light(false); listed(); } else { keys[cur].light(true); plate(add).flip.go(1); add.setAttribute('aria-pressed', 'true'); add.querySelector('b').textContent = T.added; toss(add, talk, s.id, { colour: s.tint }); }
   visit.list($$('.num .is-lit').length / 2);
 });
 addEventListener('keydown', (e) => { if (e.target.closest('input, textarea') || e.metaKey || e.ctrlKey || e.altKey) return; const n = +e.key; if (n >= 1 && n <= 9) { keys[n - 1].tap(); choose(n - 1); } });
@@ -139,8 +140,9 @@ if (W) {
   ask = W.sheet(1); document.fonts.ready.then(() => { g.fillStyle = q; g.font = '700 560px Geist'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('?', w / 2, h / 2 + 26); ask && W.lay(ask.from(c, w, h)); });
 }
 let seen = true; watch(scr, (e) => { seen = e.isIntersecting; if (!now || !now.smp || !now.fixed) return; if (!seen) now.smp.hold(); }, { from: 0.3 });
-onWidth(() => { if (W) W.size(); });
+onWidth(() => { if (W) W.size(); talk.update(); });
 document.fonts.ready.then(() => {
+  talk.update(); after(0.8, () => { const r = scr.getBoundingClientRect(); talk.enter({ x: r.right - 46, y: r.bottom - 40, size: 20, turn: true }); });
   if (W) W.size(); keys.forEach((o, i) => after(0.12 + i * 0.05, () => o.over(o.fixed)));
   const n = SOLUTIONS.findIndex((s) => `#${s.id}` === location.hash); after(0.95, () => { if (cur < 0) choose(Math.max(0, n)); });
 });

@@ -4,7 +4,8 @@
 // Every shop that opens lets a little more morning into the sky.
 import { SOLUTIONS, SOLUTIONS_PAGE as T, project, talkTo } from '../content.js';
 import { drawing, after, clamp, lerp } from '../springs.js';
-import { esc, $, $$, onWidth, springy, isPhone, touch, toss } from '../kit.js';
+import { esc, $, $$, onWidth, springy, isPhone, touch } from '../kit.js';
+import { toss } from '../talk.js';
 import { shell } from '../shell.js';
 import { sample, warm } from '../samples/index.js';
 import { visit } from '../samples/visit.js';
@@ -23,7 +24,7 @@ const unit = (s) => `
           <h3>${esc(s.name)}</h3><p class="unit__line">${esc(s.line)}</p>${s.result ? `<p class="unit__result">${esc(s.result)}</p>` : ''}
           <ul>${s.gets.map((g) => `<li>${esc(g)}</li>`).join('')}</ul>
           ${s.proof.length ? `<p class="unit__proof">${T.like} ${s.proof.map((id) => `<a href="/work/${id}/">${esc(project(id).client)}</a>`).join('')}</p>` : ''}
-          <div class="keys"><button class="key key--add" type="button" aria-pressed="false"><span>${T.add}</span></button><button class="key key--shut" type="button"><span>Close</span></button></div>
+          <div class="keys" data-talk-clear><button class="key key--add" type="button" aria-pressed="false"><span>${T.add}</span></button><button class="key key--shut" type="button"><span>Close</span></button></div>
         </div></div><div class="front__dim"></div></div>
     <button class="unit__press" type="button" aria-expanded="false"><span class="sr">${esc(s.name)}. ${esc(s.pain)}</span></button>
   </article>`;
@@ -103,7 +104,7 @@ function move(was, now) {
 function settle() { // put the shut one back into the row at its own size
   if (shrink) { const { u } = shrink; u.front.removeAttribute('style'); u.sh.hang(0); u.el.style.zIndex = ''; if (u.smp) { u.smp.stop(); u.smp = null; } fit(u, false); u.sh.leak(REST); }
   if (grow) { const { u } = grow; u.front.style.transform = ''; u.front.style.clipPath = ''; u.sh.hang(0); }
-  list.forEach((m) => { m.e.style.transform = ''; }); shrink = null; list = [];
+  list.forEach((m) => { m.e.style.transform = ''; }); shrink = null; list = []; talk.update();
 }
 
 function show(i) {
@@ -127,10 +128,11 @@ document.fonts.ready.then(() => {
   layAll(); units.forEach((u, i) => after(0.2 + i * 0.05, () => u.sh.leak(REST)));
   // one of them lifts for a moment, so it is plain that they open
   after(1.5, () => { if (open < 0) { units[0].sh.leak(0.24); after(0.7, () => { if (open < 0) units[0].sh.leak(REST); }); } });
+  talk.update(); after(1, () => { const r = units.at(-1).front.getBoundingClientRect(); talk.enter({ x: r.right - 70, y: Math.min(innerHeight - 90, r.bottom - 14), size: 30, fall: 520 }); });
   const from = units.findIndex((u) => `#${u.s.id}` === location.hash); if (from >= 0) after(0.6, () => show(from));
 });
 addEventListener('hashchange', () => { const n = units.findIndex((u) => `#${u.s.id}` === location.hash); if (n >= 0) show(n); });
 const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { visit.read(e.target.id); io.unobserve(e.target); } }), { threshold: 0.9 }); units.forEach((u) => io.observe(u.el));
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && open >= 0) { const u = units[open]; show(-1); u.press.focus({ preventScroll: true }); } });
-onWidth(layAll);
+onWidth(() => { layAll(); talk.update(); });
 window.__sol = { units, show, go, clamp };

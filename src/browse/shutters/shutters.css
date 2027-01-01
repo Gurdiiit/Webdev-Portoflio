@@ -5,7 +5,6 @@
 :root {
   --ground: #0b0d12; --card: #12151d; --card-2: #1a1e29; --ink: #eef0f8; --soft: #9aa3bf; --line: rgba(154, 163, 191, .18); --steel: #343a4c;
   --sans: 'Mona Sans', system-ui, -apple-system, 'Segoe UI', sans-serif; --wide: 'Mona Wide', 'Mona Sans', system-ui, sans-serif;
-  --r-talk: 10px;
 }
 body { background: transparent; }
 h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.028em; line-height: 1.02; }

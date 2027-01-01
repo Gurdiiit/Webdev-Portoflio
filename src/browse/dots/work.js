@@ -8,7 +8,7 @@ import { shell } from '../shell.js';
 import { pane } from '../pane.js';
 import { still } from '../parts/stills.js';
 import { wall } from './wall.js';
-import { plate, dock } from './plate.js';
+import { plate } from './plate.js';
 import './dots.css';
 
 const page = $('#page'), names = [...WORK.map((w) => w.word), T.yours.word];
@@ -17,11 +17,10 @@ page.innerHTML = `
     <div class="scr"><div class="scr__in"></div><input class="scr__field" type="text" maxlength="18" autocomplete="organization" autocapitalize="words" spellcheck="false" enterkeyhint="done" aria-label="${T.yours.field}" hidden></div>
     <div class="info"><div class="info__say" aria-live="polite"><b></b><p></p></div><a class="plate open"><span>${T.open}</span></a><a class="plate like"><span>${T.like}</span></a></div>
     <div class="sides" role="group" aria-label="${T.built}"></div>
-    <div class="pad" role="group" aria-label="Projects">${names.map((n, i) => `<button class="plate dial" type="button" aria-pressed="false" style="--tint:${WORK[i] ? WORK[i].tint : '#ffb27d'}"><span><i class="disc"></i><b>${esc(n)}</b><em>${i + 1}</em></span></button>`).join('')}<div class="pad__talk"></div></div>
+    <div class="pad" role="group" aria-label="Projects">${names.map((n, i) => `<button class="plate dial" type="button" aria-pressed="false" style="--tint:${WORK[i] ? WORK[i].tint : '#ffb27d'}"><span><i class="disc"></i><b>${esc(n)}</b><em>${i + 1}</em></span></button>`).join('')}<div class="pad__talk"><a data-talk-dock data-says data-fill="1.3" href="/contact/">Let’s talk</a></div></div>
   </section>
   <section class="after"><p>${T.end.text}</p><a class="plate" href="./dots-solutions.html"><span>${T.end.link}</span></a></section>`;
 const { talk } = shell('work');
-dock(talk, $('.pad__talk'));
 
 const scr = $('.scr'), inn = $('.scr__in'), sides = $('.sides'), say = $('.info__say'), open = $('.open'), like = $('.like'), field = $('.scr__field'), dials = $$('.dial');
 const W = wall(scr, { cell: isPhone() ? 7 : 9 });
@@ -122,6 +121,7 @@ if (W && !touch) {
 scr.addEventListener('click', (e) => { if (cur >= 6 || cur < 0 || (W && W.turning)) return; const p = panes[cur]; spot = [e.clientX, e.clientY]; p.pick((p.now + 1) % p.list.length); });
 
 let seen = true; watch(scr, (e) => { seen = e.isIntersecting; const p = panes[cur]; if (!p) return; if (seen) p.play(); else p.rest(); }, { from: 0.3 });
-onWidth(() => { if (W) W.size(); });
-document.fonts.ready.then(() => { if (W) W.size(); choose(0); });
+onWidth(() => { if (W) W.size(); talk.update(); });
+// the lime button is a disc of the wall that came loose: it drops into its place among the keys
+document.fonts.ready.then(() => { if (W) W.size(); choose(0); talk.update(); after(1, () => { const r = scr.getBoundingClientRect(); talk.enter({ x: r.right - 46, y: r.bottom - 40, size: 20, turn: true }); }); });
 window.__work = { choose, panes, W };

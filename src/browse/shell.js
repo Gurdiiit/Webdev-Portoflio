@@ -1,5 +1,6 @@
 // Header, foot and lime button, standing in for the ones each version of the site will bring.
-import { make, talkButton } from './kit.js';
+import { make } from './kit.js';
+import { talkButton } from './talk.js';
 import { SOLUTIONS, talkTo } from './content.js';
 import './kit.css';
 
@@ -14,7 +15,7 @@ export function shell(page, { talk = true } = {}) {
   document.body.append(make(`<footer class="foot"><p>Daybreak Labs. Software, web development and marketing engineering.</p>
     <nav aria-label="More">${links}<a href="${talkTo()}">Contact</a><a href="https://www.linkedin.com/in/gurdit-s-444726118">LinkedIn</a><a href="https://github.com/Gurdiiit">GitHub</a><a href="/contact/#privacy">Privacy</a></nav></footer>`));
   if (page !== 'project') tell(`${look}-${page}`);
-  return { talk: talk ? talkButton(document.body) : null };
+  return { talk: talk ? talkButton() : null };
 }
 
 // ---------- only while these pages stand alone ----------

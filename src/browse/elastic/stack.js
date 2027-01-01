@@ -1,7 +1,7 @@
 // A screen full of words that share its height. Give one more room and the others are squeezed;
 // put something beside a word and it is pushed aside. Every word is drawn letter by letter on
 // one canvas, and each letter feels the pull at its own place, so a change travels along it.
-import { drawing, after, clamp, lerp, FEEL } from '../springs.js';
+import { drawing, after, every, clamp, lerp, FEEL } from '../springs.js';
 import { isPhone, onWidth, touch, make } from '../kit.js';
 import { spell, setWord, weight, drawLetter } from './type.js';
 
@@ -83,7 +83,7 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
     if (focus >= 0) dress(R[focus], G.h[focus]);
     if (now) total.set(G.all); else total.go(G.all);
     const from = place.x ?? 0.5; let y = G.top;
-    const box = talk ? talk.el.getBoundingClientRect() : null, st = stage.getBoundingClientRect(), b0 = box ? box.top - Math.min(0, st.top) - Math.max(0, st.top) - 8 : 1e9;
+    const c = talk && talk.corner, box = c ? { top: innerHeight - c.foot - c.h, height: c.h, width: c.w, right: innerWidth - c.side } : null, st = stage.getBoundingClientRect(), b0 = box ? box.top - Math.min(0, st.top) - Math.max(0, st.top) - 8 : 1e9;
     R.forEach((o, r) => {
       const h = G.h[r]; if (now) o.air.set(G.air[r]); else o.air.go(G.air[r]); y += G.air[r];
       o.cols.forEach((s, c) => { if (now) s.set(h); else if (focus < 0 || place.late === undefined) s.go(h, PULL); else { const t = Math.abs(c / (C - 1) - from) * 0.16; t < 0.01 ? s.go(h, PULL) : after(t, () => G && s.go(G.h[r], PULL)); } });
@@ -191,6 +191,16 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
     /** give a row the size it is going to have, so that what is put into it finds its room */
     ready(r) { const o = R[r]; if (!W || !o || r === focus || o.held) return; dress(o, plan(r).h[r]); o.pn.style.opacity = 0; if (o.win) o.win.style.transform = `translate3d(0,${o.room + 60}px,0)`; },
     ask: d.ask,
+    /** the lime button falls past the words into its corner, and each of them gives way as it goes by */
+    drip() {
+      const c = talk.corner, edge = stage.getBoundingClientRect().top; let r = 0;
+      talk.enter({ x: innerWidth - c.side - c.w / 2, y: -44, size: c.h * 0.62 });
+      const stop = every(() => {
+        const b = talk.rect(), low = b.top + b.height - edge;
+        for (; r < N; r++) { let y = G.top; for (let i = 0; i < r; i++) y += G.air[i] + G.h[i] + gap; if (low < y + G.air[r] + G.h[r] * 0.5) break; R[r].give.kick(phone ? 760 : 1150); }
+        if (r >= N || !talk.moving) stop();
+      });
+    },
     remove() { off(); removeEventListener('scroll', scrolled); removeEventListener('resize', moved); clearTimeout(idle); W = 0; },
   };
 }

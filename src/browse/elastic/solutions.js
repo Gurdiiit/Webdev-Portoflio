@@ -4,7 +4,8 @@
 // words keep the dawn, so the page turns from white to morning as it is read.
 import { SOLUTIONS, SOLUTIONS_PAGE as T, project, talkTo } from '../content.js';
 import { after, FEEL } from '../springs.js';
-import { make, esc, $, $$, springy, toss, isPhone } from '../kit.js';
+import { make, esc, $, $$, springy, isPhone } from '../kit.js';
+import { toss } from '../talk.js';
 import { shell } from '../shell.js';
 import { puppet } from '../parts/kit.js';
 import { sample, warm } from '../samples/index.js';
@@ -80,6 +81,6 @@ function focus(r) {
 springy($('.after .gel'), GEL);
 // past the nine the lime button is about nothing in particular again
 new IntersectionObserver(([e]) => { const u = units[on]; if (e.isIntersecting) talk.say('', null); else if (u) talk.say(u.s.talk, { need: u.s.id }); }, { rootMargin: '0px 0px -30% 0px' }).observe($('.first'));
-document.fonts.ready.then(() => { S.size(); S.begin(); warm('store'); const f = SOLUTIONS.findIndex((s) => `#${s.id}` === location.hash); if (f >= 0) after(0.5, () => S.go(f)); });
+document.fonts.ready.then(() => { talk.update(); S.size(); S.begin(); after(1.15, S.drip); warm('store'); const f = SOLUTIONS.findIndex((s) => `#${s.id}` === location.hash); if (f >= 0) after(0.5, () => S.go(f)); });
 addEventListener('hashchange', () => { const n = SOLUTIONS.findIndex((s) => `#${s.id}` === location.hash); if (n >= 0) S.go(n); });
 window.__sol = { S, units, fix, hurt, isPhone, FEEL, show: (i) => S.go(i) };

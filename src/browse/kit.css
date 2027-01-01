@@ -3,7 +3,7 @@
 @font-face { font-family: 'Geist Mono'; src: url('../assets/fonts/geist-mono-latin-wght-normal.woff2') format('woff2-variations'); font-weight: 100 900; font-display: swap; }
 :root {
   --ground: oklch(0.19 0.01 270); --card: oklch(0.235 0.012 270); --ink: #eef0f6; --soft: rgba(238, 240, 246, .64); --line: rgba(238, 240, 246, .12);
-  --lime: #d2ff3a; --on-lime: #11140a;
+  --lime: #d2ff3a; --lime-ink: #11140a; --talk-z: 40;
   --sans: 'Geist', system-ui, -apple-system, 'Segoe UI', sans-serif; --mono: 'Geist Mono', ui-monospace, Menlo, monospace;
   --t-head: clamp(44px, 5.6vw, 88px); --t-say: clamp(32px, 3.9vw, 64px); --t-title: clamp(24px, 2.2vw, 34px); --t-item: clamp(20px, 1.7vw, 26px);
   --e: 20px; --g: 12px; --nav: 58px;
@@ -28,11 +28,6 @@ img, video { display: block; }
 .bar nav a { padding: 12px 10px; color: var(--soft); transition: color .2s; } .bar nav a[aria-current], .bar nav a:hover { color: var(--ink); }
 @media (min-width: 900px) { .bar { font-size: 16px; } .bar nav { gap: 14px; } }
 
-.tk { position: fixed; z-index: 40; right: max(14px, env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); height: 54px; border-radius: var(--r-talk, 99px); background: var(--lime); color: var(--on-lime); font-weight: 600; font-size: 16px; letter-spacing: -.012em; transform-origin: 100% 60%; overflow: hidden; will-change: transform; box-shadow: 0 10px 30px rgba(0, 0, 0, .34); }
-.tk__in { display: flex; align-items: center; height: 100%; padding: 0 23px; width: max-content; }
-.tk__words { display: inline-flex; white-space: pre; } .tk__b { font-style: normal; opacity: 0; }
-.tk__n { flex: none; min-width: 26px; height: 26px; margin-left: 10px; margin-right: -10px; border-radius: 99px; background: var(--on-lime); color: var(--lime); font-size: 14px; line-height: 26px; text-align: center; transform: scale(0); } .tk__n:empty { position: absolute; }
-@media (min-width: 900px) { .tk { right: 24px; bottom: 24px; height: 58px; font-size: 17px; } .tk__in { padding: 0 26px; } }
 .toss { position: fixed; left: -9px; top: -9px; z-index: 41; width: 18px; height: 18px; border-radius: 99px; background: var(--lime); pointer-events: none; }
 
 .foot { position: relative; padding: 40px var(--e) calc(100px + env(safe-area-inset-bottom)); font-size: 14px; color: var(--soft); display: grid; gap: 22px; border-top: 1px solid var(--line); }

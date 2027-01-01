@@ -59,5 +59,5 @@ field.addEventListener('keydown', (e) => { if (e.key === 'Enter') field.blur(); 
 s.rows[6].press = () => { fit(); field.hidden = false; field.focus({ preventScroll: true }); };
 if (brand.get()) { field.value = brand.get(); s.rows[6].text = brand.get().toUpperCase().replace(/[^A-Z0-9&\-'. ]/g, ''); }
 
-document.fonts.ready.then(() => { s.size(); s.begin(); after(1.4, () => panes[0].warm()); });
+document.fonts.ready.then(() => { talk.update(); s.size(); s.begin(); after(1.05, s.drip); after(1.4, () => panes[0].warm()); });
 window.__work = { s, panes };

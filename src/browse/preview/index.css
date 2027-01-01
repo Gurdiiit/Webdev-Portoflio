@@ -1,4 +1,4 @@
-html[data-look='preview'] { background: #111318; }
+html[data-look='preview'] { background: #111318; --e: 20px; --nav: 0px; } @media (min-width: 900px) { html[data-look='preview'] { --e: 32px; } }
 html.is-viewing, html.is-viewing body { overflow: hidden; height: 100%; }
 .pv__top { padding: 34px var(--e) 8px; display: grid; gap: 10px; }
 .pv__top h1 { font-size: clamp(32px, 3.4vw, 52px); font-weight: 560; } .pv__top p { color: var(--soft); }

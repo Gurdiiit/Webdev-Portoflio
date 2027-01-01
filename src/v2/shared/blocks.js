@@ -3,20 +3,25 @@
 // get the words without waiting for any script. Each direction dresses them in its own CSS.
 import { GROUPS, SOLUTIONS, PROJECTS, ENDING, HEADS, MENU, LINKS, NAME, SMALL } from './words.js';
 
-const pic = (p, small = false) => `src="/src/v2/city/plates/${p.plate}${small ? '-s' : ''}.webp" width="${small ? 960 : 1600}" height="${small ? 600 : 1000}"`;
+const pic = (p, small = false) => `src="/src/v2/city/plates/${p.plate}${small ? '-s' : ''}.webp" width="${small ? 960 : 1600}" height="${small ? 600 : 1000}"`, tiny = (p) => `<img src="/src/v2/city/plates/${p.plate}-xs.webp" width="384" height="240" alt="" loading="lazy" decoding="async">`;
 export const talk = (extra = '') => `<a class="talk" href="/contact/" data-talk ${extra}><span class="talk__face"><b>Let’s talk</b></span></a>`;
 
-export function header({ mark, name = NAME }) {
-  const col = (g) => `<div class="mm-col" data-shows="${g.shows}"><p class="mm-col__name">${g.name}</p><p class="mm-col__line">${g.line}</p><ul>${g.items.map((id) => `
-        <li><a class="mm-item" href="/solutions/#${id}" data-need="${id}"><span class="face"><b>${SOLUTIONS[id].name}</b><small>${SOLUTIONS[id].short}</small></span></a></li>`).join('')}</ul></div>`;
+// models: (id of a solution) => its picture in this look. With it the menu shows each solution itself,
+// and below it the project it can be seen in.
+export function header({ mark, name = NAME, models }) {
+  const col = (g) => `<div class="mm-col" data-shows="${models ? g.items[0] : g.shows}"><p class="mm-col__name">${g.name}</p><p class="mm-col__line">${g.line}</p><ul>${g.items.map((id) => `
+        <li><a class="mm-item${models && id === 'store' ? ' is-lit' : ''}" href="/solutions/#${id}" data-need="${id}"${models ? ` data-shows="${id}"` : ''}><span class="face"><b>${SOLUTIONS[id].name}</b><small>${SOLUTIONS[id].short}</small></span></a></li>`).join('')}</ul></div>`;
   const shown = (p, i) => `<figure class="mm-pic${i ? '' : ' is-on'}" data-pic="${p.id}"><span class="face"><img ${pic(p, true)} alt="" loading="lazy" decoding="async"></span><figcaption><b>${p.kind}</b><small>${p.client}</small></figcaption></figure>`;
+  const model = (id, i) => `<img class="mm-pic${i ? '' : ' is-on'}" data-pic="${id}" src="${models(id)}" width="720" height="536" alt="" loading="lazy" decoding="async">`;
+  const seen = (g, i) => { const p = PROJECTS.find((q) => q.id === g.shows); return `<a class="mm-seen mm-pic${i ? '' : ' is-on'}" data-pic="${g.items.join(' ')}" href="/work/${p.page}/"><span class="face">${tiny(p)}</span><span><b>${p.kind}</b><small>${p.client}</small></span></a>`; };
+  const pics = models ? `<div class="mm-pics mm-pics--models"><div class="mm-models">${GROUPS.flatMap((g) => g.items).map(model).join('')}</div><div class="mm-seens">${GROUPS.map(seen).join('')}</div></div>` : `<div class="mm-pics">${GROUPS.map((g, i) => shown(PROJECTS.find((p) => p.id === g.shows), i)).join('')}</div>`;
   return `<header class="top" data-top>
   <a class="logo" href="/" aria-label="${NAME}, home">${mark}<span>${name}</span></a>
   <nav class="top__nav" aria-label="Main">
     <div class="mm" data-menu><a class="top__link" href="/solutions/" aria-expanded="false" aria-controls="mm-solutions">Solutions</a>
-      <div class="mm-panel mm-panel--solutions" id="mm-solutions"><div class="mm-in">
+      <div class="mm-panel mm-panel--solutions${models ? ' has-models' : ''}" id="mm-solutions"><div class="mm-in">
         ${GROUPS.map(col).join('\n        ')}
-        <div class="mm-pics">${GROUPS.map((g, i) => shown(PROJECTS.find((p) => p.id === g.shows), i)).join('')}</div>
+        ${pics}
         <p class="mm-foot"><a href="/contact/?need=other">${MENU.unsure}</a><a href="/solutions/">${MENU.solutions}</a></p>
       </div></div></div>
     <div class="mm" data-menu><a class="top__link" href="/work/" aria-expanded="false" aria-controls="mm-work">Work</a>
@@ -30,8 +35,9 @@ export function header({ mark, name = NAME }) {
   <button class="burger" type="button" aria-expanded="false" aria-controls="sheet"><span data-open>${MENU.open}</span><span data-close>${MENU.close}</span></button>
 </header>
 <div class="sheet" id="sheet" hidden><div class="sheet__in">
-  ${GROUPS.map((g, i) => `<section class="sheet__group${i ? '' : ' is-open'}"><button type="button" aria-expanded="${!i}"><span class="face">${g.name}</span></button><div class="sheet__list"><ul>${g.items.map((id) => `<li><a href="/solutions/#${id}">${SOLUTIONS[id].name}</a></li>`).join('')}</ul></div></section>`).join('\n  ')}
-  <nav class="sheet__more" aria-label="Pages"><a href="/work/">Work</a><a href="/elements/">Elements</a><a href="/about/">About</a></nav>
+  ${GROUPS.map((g, i) => `<section class="sheet__group${i ? '' : ' is-open'}"><button type="button" aria-expanded="${!i}"><span class="face">${g.name}${models ? `<img class="sheet__model" src="${models(`${g.items[0]}-s`)}" width="312" height="232" alt="" loading="lazy" decoding="async">` : ''}</span></button><div class="sheet__list"><ul>${g.items.map((id) => `<li><a href="/solutions/#${id}">${SOLUTIONS[id].name}</a></li>`).join('')}</ul></div></section>`).join('\n  ')}
+  <section class="sheet__work"><a href="/work/">Work</a><ul>${PROJECTS.map((p) => `<li><a href="/work/${p.page}/" aria-label="${p.kind}, ${p.client}"><span class="face">${tiny(p)}</span></a></li>`).join('')}</ul></section>
+  <nav class="sheet__more" aria-label="Pages"><a href="/elements/">Elements</a><a href="/about/">About</a></nav>
 </div></div>`;
 }
 

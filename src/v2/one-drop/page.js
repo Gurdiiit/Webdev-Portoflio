@@ -8,7 +8,7 @@ const wishes = [...Object.entries(SOLUTIONS).filter(([, s]) => s.wish).map(([id,
 const pic = (p) => `<picture><source media="(max-width: 860px)" srcset="/src/v2/city/plates/${p.plate}-s.webp"><img src="/src/v2/city/plates/${p.plate}.webp" width="1600" height="1000" alt="${p.kind} for ${p.client}" loading="lazy" decoding="async"></picture>`;
 const ask = ([id, s]) => `<li><a class="ask${id === 'store' ? ' is-on' : ''}" href="/contact/?need=${id}" data-need="${id}"><b>${s.name}</b><small>${s.pain}</small></a></li>`;
 
-export default () => `${header({ mark: logo, name: '' })}
+export default () => `${header({ mark: logo, name: '', models: (id) => `/src/v2/drop/scenes/${id}.webp` })}
 <main>
 <div class="air" data-air>
 <section class="hero" id="top" data-hero>
@@ -39,8 +39,9 @@ export default () => `${header({ mark: logo, name: '' })}
   <ul class="jobs" data-row>${PROJECTS.map((p) => `<li class="job${p.id === 'daybreak' ? ' job--says' : ''}" data-job="${p.id}"><a href="/work/${p.page}/"><span class="job__pic">${pic(p)}</span><span class="job__words"><b>${p.kind}</b><i>${p.client}</i><small>${p.line}</small></span></a></li>`).join('')}</ul>
 </section>
 <section class="path" id="path" aria-labelledby="path-h">
-  <header class="head"><h2 id="path-h">${HEADS.path[0]}</h2><p>${HEADS.path[1]}</p></header>
+  <header class="head"><h2 id="path-h">${HEADS.path[0]}</h2><div class="path__side"><p>${HEADS.path[1]}</p><span class="dock path__talk" data-talk-dock></span></div></header>
   <ol class="path__stops" data-path-stops>${PATH.map(([id, n, l]) => `<li data-path="${id}"><i class="dent" aria-hidden="true"></i><b>${n}</b><small>${l}</small></li>`).join('')}</ol><i class="hopper" data-hopper aria-hidden="true"></i>
+  <p class="path__after"><a href="/solutions/#dashboard">${HEADS.after}</a></p>
 </section>
 <section class="end" id="end" aria-labelledby="end-h" data-end>
   <canvas class="bed" data-end-bed aria-hidden="true"></canvas>

@@ -165,7 +165,7 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
   function update() {
     vh = window.innerHeight;
     const css = getComputedStyle(el), sy = window.scrollY;
-    size.tall = parseFloat(css.height); size.pad = parseFloat(css.getPropertyValue('--talk-pad')); size.gap = parseFloat(css.getPropertyValue('--talk-gap'));
+    size.tall = parseFloat(getComputedStyle(body).height); size.pad = parseFloat(css.getPropertyValue('--talk-pad')); size.gap = parseFloat(css.getPropertyValue('--talk-gap'));
     size.dot = dot.offsetWidth; size.base = base.offsetWidth; wAfter = said.after ? after.offsetWidth : 0; wBefore = said.before ? before.offsetWidth : 0;
     places = [...document.querySelectorAll(docks)].map((d) => {
       d.classList.add('is-kept');
@@ -241,7 +241,7 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
       body: `translate3d(${x.toFixed(2)}px, ${y.toFixed(2)}px, 0) scale(${(f.k * Math.cos(f.a)).toFixed(4)}, ${(f.k * s).toFixed(4)})`,
       face: `translate3d(0, ${(-clamp(lift * (1 + f.q * 6.6), Math.min(lift, 1), lift * 1.7)).toFixed(2)}px, 0)`,
       left: to(-w / 2), right: to(w / 2 - half),
-      mid: `scaleX(${((w - size.tall + 2) / 100).toFixed(4)})`,
+      mid: `scaleX(${((w - size.tall + 6) / 100).toFixed(4)})`, // three pixels under each end, so no edge shows between them
       glow: `scaleX(${(w / 100).toFixed(4)})`,
       text: `scale(${(f.w * clamp(long ** 0.62, 0.8, 1.22)).toFixed(4)}, ${f.w.toFixed(4)})`,
       base: to(f.b), before: to(f.b - size.gap - wBefore), after: to(f.b + size.base + size.gap), dot: to(f.d),
@@ -384,7 +384,8 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
       held = all.includes('above') ? 'corner' : all.includes('away') ? 'away' : all.length ? 'corner' : '';
       if (out && shown && at === 'away' && where() !== 'away') appear(out); else look();
     },
-    rect() { const f = now(), high = size.tall * f.k, up = lift * f.k; return { left: f.L, top: f.Y - high / 2 - up, width: f.R - f.L, height: high + up }; },
+    // (before it has come in there is nowhere it is yet: then it is the corner, where it will be)
+    rect() { const f = goal ? now() : still(box('corner')), high = size.tall * f.k, up = lift * f.k; return { left: f.L, top: f.Y - high / 2 - up, width: f.R - f.L, height: high + up }; },
     get place() { return at && at.el ? 'dock' : at; },
     get moving() { return !!trip; },
     get trip() { return trip; },

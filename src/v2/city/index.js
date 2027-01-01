@@ -20,7 +20,7 @@ const RISE = { btn: 1.15, ico: 1.35, tag: 1.1 }; // pages further from the story
 export const KEYS = ['search', 'photo', 'price', 'buy', 'pay', 'bar', 'add', 'basket'];
 
 // ---------------------------------------------------------------- one box, drawn thousands of times
-function boxShape(seg, rows) {
+export function boxShape(seg, rows) {
   const ring = [], P = [], Q = [], I = [];
   for (let c = 0; c < 4; c++) for (let i = 0; i <= seg; i++) {
     const a = ((c + i / seg) * Math.PI) / 2, s = [[1, 1], [-1, 1], [-1, -1], [1, -1]][c];
@@ -102,7 +102,7 @@ export class City {
     this.keys = KEYS.map(() => [0, 0, 0, 0]);             // pressed (z), lit (w)
     this.duck = HOME.map(() => 1);                         // blocks in front of the camera get out of its way
     this.look = { rise: 0, tall: 1, plain: 1, dawn: 0, day: 0, haze: .030, clear: 6, night: 1, gold: 0, windows: 1, exact: 0, wet: 1, page: 0, time: 0, cars: 1, ground: [11 / 255, 13 / 255, 18 / 255] };
-    this.sun = [0, .02, -1]; this.beam = null; this.bright = 1; // the light may fall steeper than the sun hangs, and stronger
+    this.sun = [0, .02, -1]; this.beam = null; this.bright = 1; this.large = 1; this.deep = 0; // the light may fall steeper than the sun hangs, and stronger
     this.cam = { at: [0, 1, 0], yaw: 0, pitch: 0, far: 10, fov: 38, sx: 0, sy: 0 };
     this.ball = { at: [0, .1, 0], r: .06, glow: 1, on: 0, way: [0, 1, 0], stretch: 1 };
     this.tint = [210 / 255, 1, 58 / 255];
@@ -312,10 +312,10 @@ export class City {
     gl.viewport(0, 0, W, H); gl.clear(gl.DEPTH_BUFFER_BIT);
 
     // the sun is round wherever it stands in the frame (a wide lens would stretch it near the edge)
-    const sp = this.project(sun.map((v, i) => this.eye[i] + v * 60)), disc = [sp[0] * this.ratio, H - sp[1] * this.ratio, .0470 * H / (2 * Math.tan((this.cam.fov * Math.PI) / 360)), sp[2] > 0 ? 1 : 0];
+    const sp = this.project(sun.map((v, i) => this.eye[i] + v * 60)), disc = [sp[0] * this.ratio, H - sp[1] * this.ratio, .0470 * this.large * H / (2 * Math.tan((this.cam.fov * Math.PI) / 360)), sp[2] > 0 ? 1 : 0];
     const wet = [l.wet, l.page, 0, 0], one = [...this.ball.at, this.ball.on * this.ball.glow * .55];
     gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
-    p.sky.use().set({ uBack: this.back, uEye: this.eye, uSun: sun, uAir: air, uGold: l.gold, uWet: wet, uGround: l.ground, uDisc: disc });
+    p.sky.use().set({ uBack: this.back, uEye: this.eye, uSun: sun, uAir: air, uGold: l.gold, uWet: wet, uGround: l.ground, uDisc: disc, uDeep: this.deep });
     gl.bindVertexArray(this.quad.vao); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
 

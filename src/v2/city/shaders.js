@@ -240,9 +240,9 @@ void main(){
 
 export const SKY_VS = `layout(location=0) in vec2 aQ; uniform mat4 uBack; uniform vec3 uEye; out vec3 vD;
 void main(){ vec4 a = uBack*vec4(aQ, 1., 1.); vD = a.xyz/a.w - uEye; gl_Position = vec4(aQ, 1., 1.); }`;
-export const SKY_FS = `in vec3 vD; uniform vec4 uWet; uniform vec3 uGround; uniform vec4 uDisc; out vec4 o; ${SKY} // uDisc: the sun's middle, its radius, px; in front of us or not
-void main(){ vec3 d = normalize(vD), c = air(d); vec2 q = (gl_FragCoord.xy - uDisc.xy)/uDisc.z; float e = length(q), w = 1.2/uDisc.z;
-  c = mix(c, disc(q.y*.040, uGold), smoothstep(1. + w, 1. - w, e)*step(-.002, d.y)*uDisc.w*uAir.x*(1. - uAir.y)); c = film(c); o = vec4(mix(c, uGround, uWet.y) + grain(gl_FragCoord.xy), 1.); }`;
+export const SKY_FS = `in vec3 vD; uniform vec4 uWet; uniform vec3 uGround; uniform vec4 uDisc; uniform float uDeep; out vec4 o; ${SKY} // uDisc: the sun's middle, its radius, px; in front of us or not. uDeep: how dark it gets high up
+void main(){ vec3 d = normalize(vD), c = air(d); c *= mix(vec3(1.), vec3(.10,.085,.15), uDeep*smoothstep(.03, .40, d.y)); vec2 q = (gl_FragCoord.xy - uDisc.xy)/uDisc.z; float e = length(q), w = 1.2/uDisc.z;
+  c = mix(c, disc(q.y*.040 - uDeep*.016, uGold), smoothstep(1. + w, 1. - w, e)*step(-.002, d.y)*uDisc.w*uAir.x*(1. - uAir.y)); c = film(c); o = vec4(mix(c, uGround, uWet.y) + grain(gl_FragCoord.xy), 1.); }`;
 
 // ---- traffic: every small light is a visit. Long streaks, as in a long photograph.
 export const CARS_VS = `layout(location=0) in vec2 aQ; layout(location=1) in vec4 c0; layout(location=2) in vec4 c1; // start x z, way x z | length, speed, phase, colour

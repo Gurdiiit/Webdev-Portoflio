@@ -69,7 +69,7 @@ export const SCENES = {
       k.tap(call, 1.15, () => { cell.fly(call); k.at2(.16, () => yes.fly(call)); });
       // it rings, twice
       for (const t of [2.0, 2.75]) for (let i = 0; i < 6; i++) k.at(t + i * .075, () => { const s = i % 2 ? -1 : 1; cell.v.turn += s * (i ? 1.9 : 1) * 1.6; yes.push(s * 60, 0); if (i % 3 === 0) yes.knock(-3 * k.room.u); });
-      const hello = k.day(n ? [88, -100, 172, 38] : [424, -128, 256, 76], n ? 'Do you cater for sixty?' : 'Do you cater for sixty?', 'bit--mid bit--talk', { layer: 4, r: 38 });
+      const hello = k.day(n ? [84, -100, 184, 38] : [424, -128, 256, 76], n ? 'Do you cater for sixty?' : 'Do you cater for sixty?', 'bit--mid bit--talk', { layer: 4, r: 38 });
       k.at(3.45, () => { yes.knock(6 * k.room.u); hello.fly(cell, { time: .42 }); });
     },
   },
@@ -130,15 +130,15 @@ export const SCENES = {
   conversion: {
     time: 5.3,
     play(k) {
-      const n = k.narrow, u = k.room.u, w = n ? 74 : 214, xs = n ? [-138, -54, 46, 138] : [-440, -192, 140, 440], hs = n ? [128, 110, 94, 128] : [150, 128, 108, 150], names = ['Google', 'Product', 'Cart', 'Paid'];
+      const n = k.narrow, u = k.room.u, w = n ? 74 : 214, xs = n ? [-138, -54, 46, 138] : [-440, -208, 156, 440], hs = n ? [128, 110, 94, 128] : [150, 128, 108, 150], names = ['Google', 'Product', 'Cart', 'Paid'];
       const steps = names.map((t, i) => k.dark([xs[i], -hs[i] / 2, w, hs[i]], `<b>${t}</b>`, 'bit--step', { layer: 1, r: n ? 16 : 24, bev: 14, feet: true })); k.enter(steps, 0, .08);
-      const r = n ? 12 : 21, hole = n ? -4 : -26, top = (i) => -hs[i] - r;
+      const r = n ? 11.5 : 21, hole = n ? -4 : -26, top = (i) => -hs[i] - r; let paid = 0;
       const people = (t, falls) => { // hops from step to step
         const b = k.ball(xs[0], top(0), r, { layer: 4, glow: .35 }); k.at(t, () => b.fly({ x: k.X(xs[0] - (n ? 60 : 160)), y: k.Y(n ? -236 : -330) }, { time: .36, then: () => steps[0].knock(3 * u) }));
         const hop = (i, at, x, y, then) => k.at(at, () => { const f = { x: b.now.x, y: b.now.y }; b.goal.x = k.X(x); b.goal.y = k.Y(y); b.fly(f, { time: .34, then }); });
         hop(1, t + .42, xs[1], top(1), () => steps[1].knock(3 * u));
         if (falls) hop(2, t + .84, hole, n ? 6 : 10, () => { b.gone = true; b.on = 0; });
-        else { hop(2, t + .84, xs[2], top(2), () => steps[2].knock(3 * u)); hop(3, t + 1.26, xs[3] + ((falls === false ? (t * 7.3) % 1 : 0) - .5) * w * .5, top(3), () => { steps[3].knock(5 * u); steps[3].to({ dawn: Math.min(1, steps[3].goal.dawn + .28), glow: Math.min(.4, steps[3].goal.glow + .1) }, 'land'); }); }
+        else { const i = paid++, up = i > 2; hop(2, t + .84, xs[2], top(2), () => steps[2].knock(3 * u)); hop(3, t + 1.26, xs[3] + (up ? i - 3.5 : i - 1) * r * 2.02, top(3) - (up ? r * 1.74 : 0), () => { steps[3].knock(5 * u); steps[3].to({ dawn: Math.min(1, steps[3].goal.dawn + .28), glow: Math.min(.4, steps[3].goal.glow + .1) }, 'land'); }); }
       };
       [.7, 1.0, 1.3].forEach((t) => people(t, true));
       const patch = k.dawn([(xs[1] + xs[2]) / 2, -(n ? 78 : 88), Math.abs(xs[2] - xs[1]) - w + (n ? 14 : 22), n ? 30 : 52], n ? '' : 'Guest checkout', 'bit--mid bit--key', { layer: 2, r: n ? 12 : 22 });
@@ -155,7 +155,7 @@ export const SCENES = {
       const tail = [k.day(n ? [-96, -66, 40, 40] : [-196, -78, 58, 58], '', '', { r: 40, bev: 18, melt: 0 }), k.day(n ? [-126, -30, 20, 20] : [-240, -28, 28, 28], '', '', { r: 20 })]; k.enter([say, ...tail], 0, .09);
       const dots = [-1, 0, 1].map((i) => k.ball(i * (n ? 38 : 58), n ? -138 : -170, n ? 9 : 14, { layer: 3, dawn: 0, clear: 0, glow: 0 })); k.enter(dots, .45, .06, { x: k.X(0), y: k.Y(n ? -200 : -260) });
       for (let r = 0; r < 3; r++) dots.forEach((d, i) => k.at(1.15 + r * .5 + i * .09, () => d.push(0, -250 * u)));
-      k.at(2.7, () => { dots.forEach((d) => { d.to({ w: 1, h: 1 }, 'calm'); k.at2(.16, () => { d.gone = true; }); }); say.knock(9 * u); say.mute = false; say.age = 0; });
+      k.at(2.7, () => { dots.forEach((d) => { d.to({ w: 1, h: 1 }, 'calm'); k.at2(.16, () => { d.gone = true; }); }); say.knock(9 * u); k.at2(.13, () => { say.mute = false; say.age = 0; }); });
     },
   },
 

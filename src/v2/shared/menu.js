@@ -21,9 +21,9 @@ export function menu(top, { onOpen = () => {}, onItem = () => {} } = {}) {
       if (e.key === 'ArrowUp') { e.preventDefault(); all[Math.max(0, k - 1)].focus(); }
     });
     m.addEventListener('focusout', (e) => { if (open === m && e.relatedTarget && !m.contains(e.relatedTarget)) set(null); });
-    // the picture follows the column under the pointer
+    // the picture follows the column, or the line, under the pointer
     for (const c of m.querySelectorAll('[data-shows]')) {
-      const show = () => m.querySelectorAll('[data-pic]').forEach((p) => p.classList.toggle('is-on', p.dataset.pic === c.dataset.shows));
+      const show = () => { for (const p of m.querySelectorAll('[data-pic]')) p.classList.toggle('is-on', p.dataset.pic.split(' ').includes(c.dataset.shows)); for (const a of m.querySelectorAll('.mm-item')) a.classList.toggle('is-lit', a.dataset.shows === c.dataset.shows); };
       c.addEventListener('pointerenter', show); c.addEventListener('focusin', show);
     }
     for (const a of m.querySelectorAll('.mm-item, .mm-job')) { a.addEventListener('pointerenter', () => onItem(a, true)); a.addEventListener('pointerleave', () => onItem(a, false)); }

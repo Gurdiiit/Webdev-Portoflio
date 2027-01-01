@@ -12,7 +12,7 @@ import '../../talk-looks.css';
 feel('heavy');
 
 const $ = (s, el = document) => el.querySelector(s), $$ = (s, el = document) => [...el.querySelectorAll(s)];
-const FILM = new URLSearchParams(location.search).has('film'), root = document.documentElement;
+const ask = new URLSearchParams(location.search), FILM = ask.has('film'), BARE = ask.has('bare'), root = document.documentElement;
 const phone = matchMedia('(max-width: 860px), (pointer: coarse) and (max-width: 1100px)').matches, mouse = matchMedia('(hover: hover) and (pointer: fine)').matches;
 const pics = import.meta.glob('../city/plates/*.webp', { eager: true, query: '?url', import: 'default' });
 
@@ -28,13 +28,22 @@ function measure() {
   // each tile, measured from the top of its section: that is where it will be when the opening lets go
   const top0 = work.getBoundingClientRect().top;
   if (story) { story.rects = $$('.job__pic', work).map((p) => { const b = p.getBoundingClientRect(); return [b.left, b.top - top0, b.width, b.height]; }); if (story.stop === LAST) story.above(); story.wait(); }
-  talk.update();
+  streets?.measure(); talk.update();
 }
+let streets = null;
 const firstTiles = $$('.job__pic img').slice(0, phone ? 3 : 4); let ripe = false;
 let story = null, city = null, letters = null;
 const talk = createTalk(), mark = headerLogo($('.logo'), 'breaking-line', { still: FILM });
 
-try { city = new City(canvas, { phone, size: phone ? '-s' : '' }); } catch { root.classList.add('is-still'); }
+try { city = new City(canvas, { phone, size: phone ? '-s' : '' }); } catch { still(); }
+// A device that can't draw in 3D gets the same page with pictures: the sleeping city, the nine models, the morning street.
+function still() {
+  root.classList.add('is-still'); const scene = $('[data-scene]'), model = (id) => $(`.mm-models [data-pic="${id}"]`).src;
+  $$('.solve__col').forEach((col) => {
+    const cards = $$('.ask', col), i = Object.assign(new Image(720, 536), { src: model(cards[0].dataset.need), alt: '', className: 'solve__model' }); scene.append(i);
+    const show = (c) => { cards.forEach((o) => o.classList.toggle('is-lit', o === c)); i.src = model(c.dataset.need); }; show(cards[0]); cards.forEach((c) => { c.addEventListener('pointerenter', () => show(c)); c.addEventListener('focus', () => show(c)); });
+  });
+}
 
 // ---------------------------------------------------------------- what the scroll has reached
 // Nine steps: rest, six stops, morning, above. The first comes at a touch of the wheel; the last leaves
@@ -65,6 +74,7 @@ function nameThem() {
 // ---------------------------------------------------------------- one frame of everything
 let shown = false, landed = false, pointer = null, awake = false;
 function frame(dt, y) {
+  if (streets && streets.frame(dt, y, pointer)) return; // the canvas is further down the page
   if (story) {
     const walking = y < page.edge + page.h * .1;
     if (walking || !story.settled) {
@@ -91,13 +101,24 @@ function opening(dt) { // returns nothing; runs until the headline stands
   const most = T0.load >= 1 ? 1 : .30 + .45 * T0.load; story.rise = Math.min(most, story.rise + dt / 1.9);
   if (!T0.words && story.rise > .42) T0.words = T0.t;
   if (T0.words) { const t = clamp((T0.t - T0.words) / 1.25); letters.set(t); if (t > .72 && !awake) { awake = true; root.classList.add('is-awake'); talk.enter(); mark.arrive(); } if (t >= 1 && !mouse && letters.canvas.isConnected) { $('[data-title]').style.setProperty('--ink', 1); letters.canvas.remove(); } }
-  if (!story.start && story.rise > .8 && awake) { story.start = story.time; if (!FILM) setTimeout(() => city.furnish(() => { for (const o of Object.values(story.out)) o.set(0); }).catch(() => {}), 500); } // the products are fetched while the headline is read
+  if (!story.start && story.rise > .8 && awake) { story.start = story.time; if (!FILM) setTimeout(() => (BARE ? Promise.resolve() : city.furnish(() => { for (const o of Object.values(story.out)) o.set(0); })).catch(() => {}).then(further), 500); } // the products are fetched while the headline is read
+}
+
+// The rest of the page's scenes: fetched once the opening stands, built when there is time.
+const scenePics = { store: 0, tanjore: 3, crsr: 4, woodizm: 5 };
+async function further() {
+  const imgs = $$('.job__pic img'), pictures = {}, [{ Streets }] = await Promise.all([import('./streets.js'), document.fonts.load("500 20px 'DL Text'"), ...Object.entries(scenePics).map(async ([id, i]) => { imgs[i].loading = 'eager'; await imgs[i].decode().catch(() => {}); pictures[id] = imgs[i]; })]);
+  streets = new Streets({ city, story, phone, mouse, stage, pictures });
+  streets.onleave = () => { // jumped past the opening (a link, the End key, a reload further down): it stands at its end, with the real tiles in place
+    for (let i = 0; i < 600 && !(story.stop === LAST && story.settled); i++) story.step(1 / 60, LAST); if (!landed) land(true);
+  }; if (FILM || BARE) Object.assign(window, { streets, story });
 }
 
 async function begin() {
   await document.fonts.load('560 40px "DL Wide"');
   letters = new Letters($('[data-title]'), { reach: Math.max(80, innerWidth * .07) });
-  if (city) { story = new Story(city, { phone }); story.said = say; story.home = () => talk.knock(4); story.corner = () => { const r = talk.rect(); return city.back && city.under(r.left + r.width / 2, r.top + r.height / 2, .4); }; work.classList.add('is-waiting'); }
+  if (city) { story = new Story(city, { phone }); story.said = say; story.home = () => talk.knock(4); story.corner = () => { if (!talk.place) return null; const r = talk.rect(); return city.back && city.under(r.left + r.width / 2, r.top + r.height / 2, .4); }; work.classList.add('is-waiting'); }
+  if (!phone) $$('.solve__col ul').forEach((u) => { u.dataset.talkClear = ''; }); // with three columns of cards the button would lie on the third
   page.vh = innerHeight; measure();
   daybreakLabel($('[data-now]'));
   const panel = createPanel(top, { talk }); createScreen(top, document.getElementById('sheet'), { talk }); window.talk = talk;
@@ -118,7 +139,9 @@ async function begin() {
       if (scrollY < page.h * .5) letters.point(e.clientX, e.clientY);
     }, { passive: true });
     document.addEventListener('pointerleave', () => { pointer = null; });
-  }
+  } else stage.addEventListener('pointerdown', (e) => { // a tap on the sleeping city: the ground gives, its windows light up
+    if (!story || story.stop > 0 || e.target.closest('a, button') || !city.back) return; const p = city.under(e.clientX, e.clientY, .35); if (p && Math.hypot(p[0], p[2]) < 12) { city.push(p[0], p[2], 1.1, -5); city.shine(p[0], p[2], 1.5, 1); }
+  }, { passive: true });
   let lastY = scrollY;
   addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - lastY) < 6) return; top.classList.toggle('is-away', y > lastY && y > page.h * .6); top.classList.toggle('is-solid', y > page.edge); lastY = y; }, { passive: true });
   document.addEventListener('click', (e) => { // the page's own links glide
@@ -131,7 +154,7 @@ async function begin() {
   let last = performance.now();
   const loop = (now) => {
     const dt = clamp((now - last) / 1000, 0, .05); glide?.raf(now);
-    if (city?.ready !== false) { opening(dt); frame(dt, scrollY); if (city && shown && !landed && city.pace.frame((now - last) / 1000)) city.resize(); }
+    if (city?.ready !== false) { opening(dt); frame(dt, scrollY); if (city && shown && (!landed || (streets && streets.busy)) && city.pace.frame((now - last) / 1000)) city.resize(); }
     last = now; requestAnimationFrame(loop);
   };
   requestAnimationFrame(loop);
@@ -144,11 +167,11 @@ function film() {
   document.head.append(Object.assign(document.createElement('style'), { textContent: '*,*::before,*::after{transition-duration:1ms!important;transition-delay:0s!important;animation-duration:1ms!important;animation-delay:0s!important}.talk,.talk *{transition:none!important}' }));
   window.film = (to, screens, hand) => {
     const y0 = y, t0 = t, y1 = screens * page.h; if (hand) { pointer = hand; story.lean[0].goal = hand[0] / innerWidth * 2 - 1; story.lean[1].goal = hand[1] / innerHeight * 2 - 1; letters.point(...hand); }
-    const real = city.draw.bind(city); let left = Math.round((to - t0) * 60); city.draw = () => { city.setCamera(); };
-    while (left-- > 0) { t += 1 / 60; y = y0 + (y1 - y0) * span(t, t0, to); if (hand) letters.point(...hand); if (left === 0) city.draw = real; opening(1 / 60); frame(1 / 60, y); }
+    const real = city.draw.bind(city); let left = Math.round((to - t0) * 60); city.draw = () => { city.setCamera(); }; if (streets) streets.blind = true;
+    while (left-- > 0) { t += 1 / 60; y = y0 + (y1 - y0) * span(t, t0, to); if (hand) letters.point(...hand); if (left === 0) { city.draw = real; if (streets) streets.blind = false; } opening(1 / 60); frame(1 / 60, y); }
     city.draw = real; scrollTo(0, y1); y = y1; talk.look(); document.getAnimations().forEach((a) => { try { a.finish(); } catch {} }); return [story.stop, story.settled, story.ball.moves.length];
   };
   Object.assign(window, { story, city, letters, page, measure });
-  const wait = setInterval(() => { if (T0.load >= 1 && city.ready) { clearInterval(wait); (new URLSearchParams(location.search).has('bare') ? Promise.resolve() : city.furnish()).then(() => { window.ready = 1; }); } }, 50);
+  const wait = setInterval(() => { if (T0.load >= 1 && city.ready) { clearInterval(wait); (BARE ? Promise.resolve() : city.furnish()).then(further).then(() => { window.ready = 1; }); } }, 50);
 }
 begin();

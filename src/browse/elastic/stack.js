@@ -29,8 +29,9 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
   const R = rows.map((o, r) => {
     const link = make(`<a class="row" href="#${o.id}"><span class="sr">${o.label}</span></a>`);
     const pn = make('<div class="pn"></div>');
-    if (o.win) pn.append(o.win); if (o.say) pn.append(o.say);
-    stage.append(pn, link);
+    // the keyboard goes from a word to what is said about it, and then into the site; on screen the words lie over the site
+    if (o.say) { pn.append(o.say); o.say.style.zIndex = 1; } if (o.win) pn.append(o.win);
+    stage.append(link, pn);
     link.addEventListener('click', (e) => { e.preventDefault(); if (focus !== r) go(r); if (me.press) me.press(); });
     if (!touch) { link.addEventListener('pointerenter', () => { hover = r; still(); place(); }); link.addEventListener('pointerleave', () => { if (hover === r) { hover = -1; place(); } }); }
     link.addEventListener('pointerdown', (e) => { const u = e.clientX / innerWidth * (C - 1); me.cols.forEach((s, c) => s.kick(-Math.max(0, 1 - Math.abs(c - u) / 3) * (phone ? 260 : 420))); });
@@ -124,7 +125,7 @@ export function stack({ wrap, stage, rows, talk, onFocus = () => {}, step = 0.62
       }
       // what the row holds comes in from its edge and shoves the word
       const on = x > 0.004;
-      if (on !== o.held) { o.held = on; o.pn.style.visibility = on ? 'visible' : 'hidden'; o.pn.style.opacity = on ? 1 : 0; }
+      if (on !== o.held) { o.held = on; o.pn.style.visibility = on || o.r === focus ? 'visible' : 'hidden'; o.pn.style.opacity = on ? 1 : 0; }
       if (on) {
         o.pn.style.transform = `translate3d(0,${(ym - 60 + (mid[r] - o.room)).toFixed(2)}px,0)`;
         const bottom = o.room + 60;

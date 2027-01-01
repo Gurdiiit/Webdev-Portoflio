@@ -20,6 +20,7 @@ import './solutions.css';
 const page = $('#page');
 const unit = (s) => `
   <article class="unit" id="${s.id}" style="--tint:${s.tint}">
+    <button class="unit__press" type="button" aria-expanded="false"><span class="sr">${esc(s.name)}. ${esc(s.pain)}</span></button>
     <div class="front"><div class="unit__in">
         <div class="unit__win"></div>
         <div class="unit__say">
@@ -28,7 +29,6 @@ const unit = (s) => `
           ${s.proof.length ? `<p class="unit__proof">${T.like} ${s.proof.map((id) => `<a href="/work/${id}/">${esc(project(id).client)}</a>`).join('')}</p>` : ''}
           <div class="keys" data-talk-clear><button class="key key--add" type="button" aria-pressed="false"><span>${T.add}</span></button><button class="key key--shut" type="button"><span>Close</span></button></div>
         </div></div><div class="front__dim"></div></div>
-    <button class="unit__press" type="button" aria-expanded="false"><span class="sr">${esc(s.name)}. ${esc(s.pain)}</span></button>
   </article>`;
 page.innerHTML = `
   <section class="top"><h1>${T.title}</h1><p>${T.line}</p></section>

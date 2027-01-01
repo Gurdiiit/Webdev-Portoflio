@@ -32,7 +32,7 @@ p.more { font-size: 15px; line-height: 1.5; margin-top: 10px; }
 .fall { max-width: 1920px; margin: 0 auto; padding: var(--nav) var(--e) 0; }
 .step { display: grid; gap: 16px; margin-bottom: 58px; scroll-margin-top: calc(var(--nav) + 12px); }
 .stage { --u: calc(var(--stage) / 100); position: relative; width: var(--stage); height: calc(var(--u) * 72); user-select: none; -webkit-user-select: none; }
-html:not(.js) .stage[role='img'] { display: none; } /* the pictures are drawn by the script */
+@media (scripting: none) { .stage[role='img'] { display: none; } } /* the pictures are drawn by the script */
 .stage[role='img'] { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 
 /* Trays are where the drop will settle. Lit, they are under the light. Afterwards they stay
@@ -47,7 +47,7 @@ html:not(.js) .stage[role='img'] { display: none; } /* the pictures are drawn by
 .is-set .good.is-on, .is-set .photo.is-on, .is-set .shop span, .is-set .phone { opacity: 0.42; }
 .no-gel .is-lit > .tray, .no-gel .kit.is-lit .is-under::before { background: linear-gradient(165deg, #ffd6a3, #ff946b 40%, #e86b9e 72%, #8c7dff); }
 
-/* The first screen: the drop lands on the name, then opens behind him. */
+/* The first screen: the drop lands on the name, then opens behind the portrait. */
 .step--me { position: relative; margin-bottom: 56px; gap: 12px; }
 .step--me .stage { --stage: min(100vw - 2 * var(--e), 41svh); height: calc(var(--u) * 97); margin: 0 auto; }
 .me { position: absolute; z-index: 3; left: calc(var(--u) * 8); top: 0; width: calc(var(--u) * 84); height: calc(var(--u) * 95.5); border-radius: 0 0 calc(var(--u) * 42) calc(var(--u) * 42); overflow: hidden; pointer-events: none; }
@@ -55,8 +55,12 @@ html:not(.js) .stage[role='img'] { display: none; } /* the pictures are drawn by
 .me img { width: 100%; height: auto; }
 /* the same picture twice: in the dark, and in the light that comes up behind it */
 .me img + img { position: absolute; inset: 0; transition: opacity 0.34s; }
-.js .me img + img { opacity: 0; }
-.js .is-lit .me img + img { opacity: 1; }
+/* (if the script never comes, the light is on after four seconds) */
+@media (scripting: enabled) {
+  .me img + img { opacity: 0; }
+  .is-lit .me img + img { opacity: 1; }
+  html:not(.is-dressed) .me img + img { animation: show 0.01s 4s forwards; }
+}
 .step--me h1 { font-size: var(--t-name); }
 .step--me h1 > span { display: block; }
 .step--me h1 small { display: block; font-size: var(--t-does); font-weight: 600; letter-spacing: -0.04em; line-height: 1.12; margin-top: 14px; text-wrap: balance; }
@@ -155,7 +159,7 @@ html:not(.js) .stage[role='img'] { display: none; } /* the pictures are drawn by
 .tile p i svg { width: 64%; height: 64%; }
 .on--tiny { font-size: calc(var(--u) * 3.3); font-weight: 560; }
 
-/* What he works with. The drop lies behind the row that is open. */
+/* "What I work with". The drop lies behind the row that is open. */
 .kit { height: auto; }
 .kit details { position: relative; z-index: 3; color: var(--soft); transition: color 0.2s; }
 .kit details::before { content: ''; position: absolute; z-index: -1; inset: 0; border-radius: 22px; }

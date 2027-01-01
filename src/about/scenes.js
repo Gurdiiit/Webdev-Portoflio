@@ -46,7 +46,7 @@ const leaky = P({ 0: row(0, 100), 1: row(1, 84), 2: row(2, 70), 3: row(3, 58), 4
 const fixed = P({ 0: row(0, 100), 1: row(1, 84), 2: row(2, 70), 3: row(3, 62), 4: row(4, 54) }, { step: 0.05, soft: 5.4 });
 
 export const SCENES = {
-  // The drop opens behind him like the sun, and he gives a little.
+  // The drop opens behind the portrait like the sun, and the portrait gives a little.
   me: {
     mouth: [50, 40],
     beats: [

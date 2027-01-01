@@ -141,7 +141,7 @@ async function sign() {
   if (playing) { finish(); return; }
   await sleep(0.25);
   if (playing) return;
-  // one place is not his to fill
+  // one place is the visitor's to fill
   await hand.go(field, 0.06, 0.86);
   hand.click(); squash(field, 0.06);
   field.parentElement.classList.add('is-asking');

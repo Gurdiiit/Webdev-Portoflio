@@ -52,7 +52,8 @@ export function spring(el, draw, kind = 'land', delay = 0) {
 export function squash(el, amount = 0.08, kind = 'jelly') {
   if (!el || now.fast) return Promise.resolve();
   const points = turns(kind), down = 0.07, total = down + points[points.length - 1][0], by = amount / Math.sqrt(hand.give);
-  const at = (s) => bulk(s, Math.min(1, el.offsetHeight / (el.offsetWidth || 1))).map((n) => n.toFixed(4)).join(' ');
+  const flat = el.offsetWidth ? Math.min(1, el.offsetHeight / el.offsetWidth) : 1; // a drawing (svg) has no such sizes: it counts as square
+  const at = (s) => bulk(s, flat).map((n) => n.toFixed(4)).join(' ');
   const frames = [{ scale: '1 1', offset: 0, easing: SOFT },
     ...points.map(([t, x]) => ({ scale: at(-by * (1 - x)), offset: (down + t) / total, easing: SOFT }))];
   return el.animate(frames, { duration: total * 1000 }).finished.catch(() => {});

@@ -31,8 +31,13 @@ export function sky({ low = 0.3 } = {}) {
     D = Math.min(1.5, devicePixelRatio || 1);
     W = innerWidth; H = el.offsetHeight || innerHeight; el.width = Math.round(W * D); el.height = Math.round(H * D); d.ask();
   };
+  const o = {
+    el, /** 0 night, 1 the sun is up */ rise: (v) => up.go(v), /** the same at once, while nobody can see it */ set(v) { up.set(v); d.ask(); },
+    /** how far the night is gone: 0 to 1 */ get now() { return clamp(day + up.x * 0.5 + was.x); },
+    /** the page before had this sky: start with it */ from(v) { if (v === undefined) return; was.set(v - clamp(day + up.x * 0.5)); d.draw(); was.go(0); },
+  };
   const d = drawing(() => {
-    const p = clamp(day + up.x * 0.5), c = at(p), n = clamp(up.x);
+    const p = o.now, c = at(p), n = clamp(up.x);
     g.setTransform(D, 0, 0, D, 0, 0);
     const q = g.createLinearGradient(0, 0, 0, H);
     q.addColorStop(0, css(c[0])); q.addColorStop(0.45, css(c[1])); q.addColorStop(0.8, css(c[2])); q.addColorStop(1, css(c[3]));
@@ -61,9 +66,9 @@ export function sky({ low = 0.3 } = {}) {
       }
     });
   });
-  const up = d.spring(0, { response: 1.7, damp: 0.9 });
+  const up = d.spring(0, { response: 1.7, damp: 0.9 }), was = d.spring(0, { response: 1.2, damp: 1 });
   const look = () => { const end = document.documentElement.scrollHeight - innerHeight; day = ramp(scrollY, 200, Math.max(900, end)) * 0.62; d.ask(); };
   addEventListener('scroll', look, { passive: true });
   let w0 = 0; const re = () => { if (innerWidth !== w0) { w0 = innerWidth; size(); } }; addEventListener('resize', re); re(); look();
-  return { el, /** 0 night, 1 the sun is up */ rise: (v) => up.go(v), /** the same at once, while nobody can see it */ set(v) { up.set(v); d.ask(); } };
+  return o;
 }

@@ -2,15 +2,17 @@
 // has the client's name on it and rolls up on their site, working. Scrolling takes you inside,
 // until the site is the whole screen. In there every piece has a shutter of its own. The way
 // out leads into the morning, and to the next shop.
-import { drawing, after, clamp, FEEL } from '../springs.js';
+import { drawing, after, clamp, flush } from '../springs.js';
 import { letters, make, esc, $, $$, watch, onWidth, isPhone, touch } from '../kit.js';
-import { shell } from '../shell.js';
+import { shell, ours } from '../shell.js';
 import { PAGE as T } from '../project/words.js';
 import { pages, behind, dashboard, rest, aside } from '../project/core.js';
 import { stand } from '../project/stand.js';
 import { shutter } from './shutter.js';
 import { sky } from './sky.js';
 import { block } from './block.js';
+import { handed, onLinks } from '../carry.js';
+import { STRIP, SIGN, all, between, pose, cover, go as away } from './go.js';
 import { feel } from '../../spring.js';
 import { createTalk } from '../../talk-button.js';
 import '../../talk-looks.css';
@@ -21,7 +23,6 @@ feel('heavy');
 const page = $('#page');
 shell('project', { talk: false });
 const dawn = sky(), talk = createTalk({ words: 'Let’s talk', href: '/contact/' });
-const STRIP = () => (isPhone() ? 84 : 92); // what stays free under the site when you are inside
 const signs = () => (isPhone() ? { max: 30, pad: 14, hold: 50 } : { max: 58, pad: 22, hold: 84 });
 
 const front = (cls = '') => `<div class="front ${cls}"><div class="front__in"></div><div class="front__dim"></div></div>`;
@@ -57,29 +58,31 @@ function draw(a, how) {
   const sides = $$('.step__next', page).map((el, i) => { const p = i ? a.next : a.prev, s = shutter(el, { word: p.client }); if (!touch) { el.addEventListener('pointerenter', () => s.leak(0.05)); el.addEventListener('pointerleave', () => s.leak(0)); } el.addEventListener('click', (e) => { e.preventDefault(); leave(p); }); return s; });
   let W = 0, H = 0, full = 0, s0 = 1, fx = 0, fy = 0, long = 1, sign = 84;
   const d = drawing(() => {
-    const p = Math.max(back.x, clamp(scrollY / long)), z = s0 ** (1 - p);
-    cam.style.transform = `translate3d(${(fx * (1 - z)).toFixed(2)}px,${(fy * (1 - z)).toFixed(2)}px,0) scale(${z.toFixed(5)})`;
-    say.style.transform = `translate3d(0,${(-Math.min(scrollY, H)).toFixed(1)}px,0)`; say.style.opacity = clamp((1 - back.x - 0.72) / 0.28).toFixed(3); // the words wait until the shop has stepped back
+    const p = clamp(scrollY / long), z = s0 ** (1 - p), t = trip.x, here = { x: fx * (1 - z), y: fy * (1 - z), w: W * z, h: full * z, r: 0 }, q = pose(how ? between(here, how, t) : here, [W, full]);
+    cam.style.transform = q.move; main.style.clipPath = q.cut;
+    sides.forEach((s) => { s.el.parentElement.style.opacity = t > 0.001 ? clamp(1 - t * 1.25).toFixed(3) : ''; });
+    say.style.transform = `translate3d(0,${(-Math.min(scrollY, H)).toFixed(1)}px,0)`; say.style.opacity = clamp((1 - t - 0.72) / 0.28).toFixed(3); // the words wait until the shop has found its place
     door.hang(p * sign);
     const inside = clamp((p - 0.72) / 0.28);
     pin.style.setProperty('--in', inside.toFixed(3));
     go.style.visibility = p > 0.86 ? 'hidden' : '';
   });
-  const back = d.spring(how === 'shut' ? 1 : 0, { response: 1.05, damp: 0.94 });
+  // how: where the shop front was a moment ago, on the page before this one or under the shutter that came down here
+  const trip = d.spring(how ? 1 : 0, { response: 0.95, damp: 0.84 });
   const fit = () => {
     W = pin.clientWidth; H = pin.clientHeight; full = Math.min(H - STRIP(), isPhone() && a.first.ratio ? W * a.first.ratio : 1e4); long = Math.max(1, step.offsetHeight - H);
     pin.style.setProperty('--full', `${full}px`); inner.style.marginTop = `${full + STRIP() - H}px`; // a site that is shorter than the screen lets what follows move up
     const top = say.offsetTop + say.offsetHeight + (isPhone() ? 16 : 22), room = H - top - (isPhone() ? 74 : 92);
     s0 = Math.min(isPhone() ? 0.74 : 0.68, room / full); const y0 = top + (room - full * s0) * 0.3;
     fx = W / 2; fy = y0 / (1 - s0);
-    const o = isPhone() ? { max: 44, pad: 18, hold: 62 } : { max: 88, pad: 30, hold: 112 };
-    sign = o.hold; door.fit(o); sides.forEach((s) => s.fit(o)); d.ask();
+    sign = SIGN().hold; door.fit(SIGN()); sides.forEach((s) => s.fit(SIGN())); d.ask();
   };
   const onScroll = () => d.ask(); addEventListener('scroll', onScroll, { passive: true }); off.push(() => removeEventListener('scroll', onScroll));
   go.addEventListener('click', () => scrollTo({ top: long, behavior: 'smooth' }));
   const lay = () => { fit(); talk.update(); }; letters(lay, lay);
-  after(how === 'shut' ? 0.05 : 0.2, () => { back.go(0); door.leak(0.03); });
-  site.ready(1.6).then(() => after(how === 'shut' ? 0.75 : 0.45, () => door.open()));
+  if (how) { fit(); d.draw(); flush(); } // the first picture of this page is the last one of the page before
+  after(how ? 0.05 : 0.2, () => trip.go(0)); after(how ? 0.34 : 0.2, () => door.leak(0.03));
+  const opens = new Promise((ok) => after(how ? 0.78 : 0.45, ok)); Promise.all([site.ready(1.6), opens]).then(() => door.open());
 
   // ---------- inside: every piece has its own shutter ----------
   const stands = [site], fronts = [];
@@ -115,14 +118,15 @@ function draw(a, how) {
 
   /** the next shutter comes down over everything, and behind it the street moves on by one shop */
   function leave(p) {
-    const cover = make(`<div class="cover" style="--tint:${p.tint}"><div class="front"></div></div>`); document.body.append(cover);
-    const c = shutter(cover.firstElementChild, { word: p.client }); c.fit(isPhone() ? { max: 44, pad: 18, hold: 62 } : { max: 88, pad: 30, hold: 112 }); c.x.set(1.2);
-    c.close(); after(0.4, () => { P.go(p.id, 'shut'); dawn.set(0); after(0.04, () => cover.remove()); });
+    const at = all(), c = cover(p.id, at); c.shut(); c.el.style.zIndex = 90;
+    after(0.44, () => { P.go(p.id, at); dawn.set(0); after(0.04, c.remove); });
   }
 
   off.push(onWidth(() => { fit(); fitIn(); fitWay(); talk.update(); }));
   return () => { off.forEach((f) => f()); stands.forEach((s) => s.destroy()); };
 }
-const P = pages('shutters', draw);
-after(1.15, () => talk.enter());
+const P = pages('shutters', draw, handed?.rect);
+if (handed) { dawn.from(handed.sky); const root = document.documentElement.classList; root.add('is-arriving'); after(0.3, () => root.remove('is-arriving')); }
+if (handed?.lime) talk.enter(handed.lime); else after(1.15, () => talk.enter());
+onLinks((a) => { const it = ours(a); return it && it.page !== 'project' ? it : null; }, (it, e) => (it.page === 'work' ? away(`${it.href.split('#')[0]}#${P.at}`, { id: P.at, talk, dawn }) : away(it.href, { at: [e.clientX, e.clientY], talk, dawn })));
 window.__project = { P, talk, dawn };

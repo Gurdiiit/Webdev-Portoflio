@@ -19,6 +19,12 @@ export function shell(page, { talk = true } = {}) {
 }
 
 // ---------- only while these pages stand alone ----------
+const here = () => document.documentElement.dataset.look;
+/** What a link on these pages leads to, if that is one of them: { page, href, id }. In the joined site these are plain addresses. */
+export function ours(a) {
+  const h = a.getAttribute('href') || '', p = h.match(/^\/work\/([\w-]+)\/$/); if (p) return { page: 'project', href: `./${here()}-project.html#${p[1]}`, id: p[1] };
+  const m = h.match(/^\.\/\w+-(work|solutions)\.html(#[\w-]+)?$/); return m ? { page: m[1], href: h, id: '' } : null;
+}
 // The contact, Elements and About pages are other people's work and not here yet, so a press
 // says what will open instead of ending on a missing page.
 let note = null, gone = 0;
@@ -31,8 +37,7 @@ addEventListener('click', (e) => {
   const a = e.target.closest?.('a[href]'); if (!a || e.defaultPrevented) return;
   const h = a.getAttribute('href');
   if (h === './index.html' && parent !== window) { e.preventDefault(); return; }
-  const work = h.match(/^\/work\/([\w-]+)\/$/); // a project's own page, in the same look
-  if (work) { e.preventDefault(); location.href = `./${document.documentElement.dataset.look}-project.html#${work[1]}`; return; }
+  const it = ours(a); if (it?.page === 'project') { e.preventDefault(); location.href = it.href; return; }
   if (!/^\/(contact|elements|about)\//.test(h)) return;
   e.preventDefault();
   if (h === '/contact/#privacy') return say('Opens “Your details” on the contact page.');

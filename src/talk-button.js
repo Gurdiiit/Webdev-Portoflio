@@ -40,6 +40,8 @@
 //                     tell: a shop that was opened, a key that was pressed. It stays until the
 //                     next, and about(null) leaves it to the sections again
 //   talk.count(2);    a number on it, for a list the visitor is making. 0 takes it off
+//   talk.enter({ like: rect, says })  the page before this one had it there, saying that: it is
+//                     there at once, and goes on to its place here. talk.says and talk.rect() tell it
 //   talk.corner       how it lies in the corner: { w, h, side, foot }, for a page that makes room
 //   talk.knock(2);    something touched it: it wobbles once, 1 to 5
 //   talk.rect();      where it is drawn this moment, for whatever grows out of it
@@ -189,7 +191,7 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
     if (at && at.el && !places.includes(at)) at = null;
     if (!shown) return;
     const move = where();
-    if (move !== at) go(move); else if (!trip) put();
+    if (move !== at || (trip && at.el && goal && Math.abs(at.x - goal.x) + Math.abs(at.y - goal.y) > 2)) go(move); else if (!trip) put(); // (its place can move while it is on its way there)
   }
 
   // Where it belongs just now.
@@ -236,7 +238,7 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
     s.left = dock ? `${dock.x}px` : ''; s.top = dock ? `${dock.y + (dock.h - high) / 2}px` : ''; s.right = dock ? 'auto' : ''; s.bottom = dock ? 'auto' : '';
     const r = el.getBoundingClientRect(), line = r.top + r.height / 2;
     if (!dock) corner = { side: window.innerWidth - r.right, foot: vh - r.bottom, w: r.width, h: r.height };
-    return { L: r.left, R: r.right, Y: line + (place === 'away' ? size.tall * 2.4 : 0), b, d, k, w, q: pressed ? PRESS : 0, line, mid: (r.left + r.right) / 2, y0: window.scrollY, rides: !!(dock && !dock.pinned) };
+    return { x: dock ? dock.x : 0, y: dock ? dock.y : 0, L: r.left, R: r.right, Y: line + (place === 'away' ? size.tall * 2.4 : 0), b, d, k, w, q: pressed ? PRESS : 0, line, mid: (r.left + r.right) / 2, y0: window.scrollY, rides: !!(dock && !dock.pinned) };
   }
 
   // ----- drawing it -----
@@ -302,8 +304,14 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
   // lands with the speed that had), or comes up from under the edge in the corner.
   function appear(out) {
     at = where();
+    if (out && out.says) { after.firstChild.textContent = out.says; after.firstChild.style.opacity = 1; wAfter = after.offsetWidth; said = { before: '', after: out.says }; }
     if (at !== 'away') speak(at);
     goal = box(at);
+    if (out && out.like) { // it was on the page before this one: it goes on from where it was there
+      const o = out.like, k = o.height / (size.tall + lift);
+      go(at, { from: { ...still(goal), k, L: o.left, R: o.left + o.width, n: o.width, b: shape(null).b, d: shape(null).d, w: 1, Y: o.top + (lift + size.tall / 2) * k } });
+      return;
+    }
     const docked = !!at.el || !!out, c = out ? out.x : docked ? goal.mid : goal.R - size.tall / 2, k = out ? out.size / size.tall : docked ? 0.16 : goal.k, half = (size.tall * k) / 2, fall = out ? out.fall || 0 : 0;
     if (docked) for (const n of [base, dot]) run(n, [{ opacity: 0 }, { opacity: 1 }], { duration: 160, delay: 170 });
     go(at, { from: { ...still(goal), k, a: out && out.turn ? Math.PI / 2 : 0, L: c - half, R: c + half, n: half * 2, Y: out ? out.y : goal.Y + (docked ? 0 : size.tall * 2), floor: fall ? 1 : 0 }, kick: fall ? -clamp(fall / 170, 0, 5.6) : docked ? 2.4 : 0 });
@@ -396,6 +404,7 @@ export function createTalk({ words = "Let's talk", href, docks = '[data-talk-doc
       if (n > 0) run(dot.firstChild, [{ scale: first ? '0.2' : '0.7' }, { scale: '1' }], { duration: 340, easing: curve('pop').split(/ (.*)/)[1] });
       if (shown && at !== 'away') go(at, { kick: n ? 4 : 1.4 });
     },
+    /** the word it says after its own */ get says() { return said.after; },
     get corner() { return { w: shape(null).wide, h: size.tall, side: size.side, foot: size.foot }; },
     knock(v = 2) { if (shown && at !== 'away' && !pressed) go(at, { kick: v }); },
     hold(place, { who = 'page', out } = {}) {

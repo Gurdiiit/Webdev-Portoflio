@@ -6,12 +6,14 @@ import { SOLUTIONS, SOLUTIONS_PAGE as T, project, talkTo } from '../content.js';
 import { drawing, after, clamp, lerp } from '../springs.js';
 import { letters, esc, $, $$, onWidth, springy, isPhone, touch } from '../kit.js';
 import { toss } from '../talk.js';
-import { shell } from '../shell.js';
+import { shell, ours } from '../shell.js';
+import { handed, onLinks } from '../carry.js';
 import { sample, warm } from '../samples/index.js';
 import { visit } from '../samples/visit.js';
 import { shutter } from './shutter.js';
 import { sky } from './sky.js';
 import { block } from './block.js';
+import { enter, go as away, rise } from './go.js';
 import './shutters.css';
 import './solutions.css';
 
@@ -38,6 +40,8 @@ page.innerHTML = `
 
 const { talk } = shell('solutions');
 const dawn = sky({ low: 0.24 });
+onLinks(ours, (it, e) => (it.id ? enter(it.id, it.href, { talk, dawn }) : away(it.href, { at: [e.clientX, e.clientY], talk, dawn })));
+if (handed) { dawn.from(handed.sky); if (handed.lime) talk.enter(handed.lime); rise([$('.bar'), $('.top'), ...$$('.block__sign, .unit')], handed.spot); }
 $$('.key').forEach(block);
 
 // ---------- nine shutters ----------

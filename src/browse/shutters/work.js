@@ -5,11 +5,13 @@
 import { WORK, WORK_PAGE as T, SOLUTIONS, talkTo } from '../content.js';
 import { Spring, after, FEEL } from '../springs.js';
 import { letters, esc, $, $$, watch, onWidth, springy, isPhone, touch, brand } from '../kit.js';
-import { shell } from '../shell.js';
+import { shell, ours } from '../shell.js';
 import { pane } from '../pane.js';
 import { shutter, wave } from './shutter.js';
 import { sky } from './sky.js';
 import { block } from './block.js';
+import { handed, onLinks } from '../carry.js';
+import { enter, go as away, rise, cover, placeOf, between, all } from './go.js';
 import './shutters.css';
 
 const page = $('#page');
@@ -56,7 +58,7 @@ const stalls = $$('.stall').map((el, i) => {
   return { el, s };
 });
 const fitStalls = () => stalls.forEach(({ s }, i) => s.fit(i === 6 ? { max: isPhone() ? 54 : 132 } : { max: isPhone() ? 40 : 66 }));
-letters(() => { fitStalls(); wave(stalls.slice(0, 6).map((o) => o.s)); after(1.1, () => stalls[6].s.leak(isPhone() ? 0.14 : 0.06));
+letters(() => { fitStalls(); if (handed?.id) return stalls.forEach(({ s }, i) => (i < 6 ? s.x.set(1) : s.x.set(0.1))); wave(stalls.slice(0, 6).map((o) => o.s)); after(1.1, () => stalls[6].s.leak(isPhone() ? 0.14 : 0.06));
   // the lime button slides out from under the shop that is still to come
   talk.update(); after(1.3, () => { const r = stalls[6].el.getBoundingClientRect(); talk.enter({ x: r.right - 70, y: Math.min(innerHeight - 90, r.bottom - 14), size: 30, fall: 520 }); });
 }, fitStalls);
@@ -75,7 +77,7 @@ const shops = $$('.shop').map((el, i) => {
   keys.forEach((k, n) => { block(k); k.addEventListener('click', () => p.pick(n)); });
   let seen = false;
   watch(el, (e) => { if (e.isIntersecting) p.warm(); }, { from: 0, margin: '60% 0px' });
-  watch($('.front', el), (e) => { if (e.isIntersecting && !seen) { seen = true; s.leak(0.03); after(0.16, () => s.open()); } }, { from: 0.45 });
+  watch($('.front', el), (e) => { if (e.isIntersecting && !seen) { seen = true; if (handed?.id === w.id) return; s.leak(0.03); after(0.16, () => s.open()); } }, { from: 0.45 });
   watch($('.front', el), (e) => { if (e.isIntersecting) p.play(); else p.rest(); }, { from: 0.6 });
   return { el, s, p };
 });
@@ -112,4 +114,24 @@ watch(y, (e) => { if (!y.classList.contains('is-open')) dawn.rise(e.isIntersecti
 const now = new Set();
 shops.map((o, i) => [o.el, WORK[i]]).forEach(([el, w]) => watch(el, (e) => { if (e.isIntersecting) { now.add(w); talk.say('', { need: w.need, kind: w.needKind, from: w.id }); } else { now.delete(w); if (!now.size) talk.say(''); } }, { from: 0.6 }));
 onWidth(() => { fitStalls(); fitShops(); paint(name); talk.update(); });
+
+// ---------- to another page, and back ----------
+// A press on a project goes in through its own shutter. Whoever comes back out of a project
+// stands in front of that shop again.
+onLinks(ours, (it, e, a) => (it.id ? enter(it.id, it.href, { from: a.closest('.shop')?.querySelector('.front'), talk, dawn }) : away(it.href, { at: [e.clientX, e.clientY], talk, dawn })));
+if (handed) {
+  dawn.from(handed.sky);
+  if (handed.id) stepOut(shops[WORK.findIndex((w) => w.id === handed.id)]);
+}
+if (handed && !handed.id) { if (handed.lime) talk.enter(handed.lime); rise([$('.bar'), $('.top'), ...$$('.stall')], handed.spot); }
+function stepOut({ el, s }) {
+  const f = $('.front', el), root = document.documentElement.classList; fitShops();
+  history.replaceState(history.state, '', location.pathname + location.search); // or the browser goes to the shop its own way, later
+  scrollTo({ top: el.getBoundingClientRect().top + scrollY - (isPhone() ? 16 : Math.max(24, (innerHeight - el.offsetHeight) / 2)), behavior: 'instant' });
+  root.add('is-leaving', 'is-still'); el.classList.add('is-here', 'is-out');
+  const c = cover(handed.id, all()), d = new Spring(1, { response: 0.72, damp: 0.82 }, (t) => c.put(between(placeOf(f), all(), t)));
+  if (handed.lime) talk.enter(handed.lime);
+  after(0.05, () => { root.remove('is-still'); d.go(0); }); after(0.26, () => root.remove('is-leaving')); after(0.5, () => c.door.leak(0.03));
+  after(0.64, () => { s.x.set(1); el.classList.remove('is-out'); c.door.x.go(1.2, { response: 0.62, damp: 0.9 }); after(0.5, () => { c.remove(); el.classList.remove('is-here'); }); });
+}
 window.__work = { stalls, shops, mine, go };

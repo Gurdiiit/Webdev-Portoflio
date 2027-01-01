@@ -27,7 +27,7 @@ export function about(id) {
  * Opens the project the address names, and again whenever it names another. draw(about, how)
  * builds the page and gives back what takes it away. how: whatever go() was given.
  */
-export function pages(look, draw) {
+export function pages(look, draw, handed) {
   let gone = null, at = '';
   const read = () => { const id = document.documentElement.dataset.project || location.hash.slice(1); return project(id) ? id : WORK[0].id; };
   const open = (id, how) => {
@@ -38,7 +38,7 @@ export function pages(look, draw) {
   };
   addEventListener('hashchange', () => { const id = read(); if (id !== at) { scrollTo({ top: 0, behavior: 'instant' }); open(id); } });
   addEventListener('popstate', () => { const id = read(); if (id !== at) { scrollTo({ top: 0, behavior: 'instant' }); open(id); } });
-  open(read());
+  open(read(), handed);
   return { get at() { return at; }, go(id, how) { history.pushState(null, '', `#${id}`); scrollTo({ top: 0, behavior: 'instant' }); open(id, how); } };
 }
 

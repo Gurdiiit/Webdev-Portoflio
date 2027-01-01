@@ -9,6 +9,9 @@
   --e: 20px; --g: 12px; --nav: 58px;
 }
 @media (min-width: 900px) { :root { --e: 24px; --g: 24px; --nav: 76px; } }
+/* the next page takes over in one frame, and not before it has drawn that: see carry.js */
+@view-transition { navigation: auto; }
+::view-transition-group(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; } ::view-transition-old(root) { display: none; }
 *, *::before, *::after { box-sizing: border-box; }
 html { -webkit-text-size-adjust: 100%; overflow-x: clip; background: var(--ground); }
 body { margin: 0; position: relative; color: var(--ink); font: 400 17px/1.45 var(--sans); -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; overflow-x: clip; }

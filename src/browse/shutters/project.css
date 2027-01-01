@@ -55,5 +55,3 @@
 .way__all { font-size: 17px; color: var(--ink); padding: 10px 0; background: linear-gradient(currentColor, currentColor) 0 calc(100% - 8px) / 100% 1px no-repeat; }
 .way__next { position: relative; display: block; } .way__next .front { height: 300px; --slat: 18px; } .way__label { display: flex; justify-content: space-between; gap: 16px; font-size: 15px; color: var(--soft); padding: 0 calc(var(--e) - var(--g)) 10px; } .way__label b { font-weight: 560; color: var(--ink); }
 @media (min-width: 900px) { .way { grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); align-items: end; gap: 60px; padding: 200px var(--g) 46svh; } .way h2 { font-size: clamp(46px, 5.4vw, 92px); } .way__say { gap: 30px; padding-bottom: 10px; } .way__talk { width: 210px; height: 64px; } .way__next .front { height: min(52svh, 460px); --slat: 22px; } .way__label { font-size: 17px; } }
-
-.cover { position: fixed; z-index: 90; inset: 0; } .cover .front { position: absolute; left: 0; right: 0; bottom: 0; height: 114%; border-radius: 0; background: none; box-shadow: none; --slat: 24px; } .cover .front::after { display: none; }

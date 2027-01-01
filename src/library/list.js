@@ -448,6 +448,17 @@ export const ELEMENTS = [
     more: ['Shiva Opticals’ ring is one SVG line, and the length of its dash is how far you have read.'],
     in: ['khadi-india', 'shiva-opticals'],
   },
+  {
+    id: 'page-guide', group: 'reach', name: 'A guide on every page', lay: 'wide', tall: [600, 540],
+    does: 'Answers what a customer wonders on this page, and waits behind a tab the rest of the time.',
+    also: 'help, tips, onboarding, tour, assistant, mascot, tooltip',
+    more: [
+      'He has five tips for each kind of page, and says hello only once.',
+      'Whoever has heard enough can switch him to essential alerts in the account.',
+    ],
+    added: '2027-01-01',
+    in: ['chothu-ram-sant-ram'],
+  },
 
   /* ---------- behind the counter ---------- */
   {

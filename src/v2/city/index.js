@@ -3,6 +3,7 @@
 // tells it where the camera is, how far the night has gone and which block is pressed, and it
 // draws that. src/v2/first-light tells the story.
 import { context, Program, shape, texture, params, m4, dice, clamp, Pace } from '../lib/gl.js';
+import { letGo } from '../../let-go.js';
 import * as S from './shaders.js';
 import BLOCKS from './blocks.json';
 
@@ -388,5 +389,5 @@ export class City {
   }
 
   // Safari keeps a canvas's memory for a while after it leaves the page, so hand it back.
-  dispose() { this.gl.getExtension('WEBGL_lose_context')?.loseContext(); this.canvas.width = this.canvas.height = 1; }
+  dispose() { letGo(this.gl); }
 }

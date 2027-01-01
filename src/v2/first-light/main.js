@@ -1,4 +1,5 @@
 import '../../styled.js'; // first: Safari runs a script before the styles are in
+import '../../let-go.js'; // and a page that is left gives its memory back
 import '../shared/base.css';
 import { City, PAGES } from '../city/index.js';
 import { Story, LAST } from './story.js';

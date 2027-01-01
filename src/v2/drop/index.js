@@ -2,6 +2,7 @@
 // page; the story moves the pieces.
 import { GEL_VS, GEL_FS, DAWN_VS, DAWN_FS, MOST } from './shaders.js';
 import { Program, Pace, texture, params, clamp } from '../lib/gl.js';
+import { letGo } from '../../let-go.js';
 
 const TILE = 44, MANY = 16, SIZE = MANY + 8;
 export class Gel {
@@ -50,5 +51,5 @@ export class Gel {
     this.program.use().set({ uView: [this.w, this.h], uTile: TILE, uPx: 1 / this.ratio, uT: this.time, uKey: this.key, uFar: far, uSky: this.sky, uPatch: this.patch, uBack: { unit: 0 }, 'uP[0]': { many: '4', list: P }, 'uQ[0]': { many: '4', list: Q }, 'uC[0]': { many: '4', list: C }, 'uR[0]': { many: '4', list: R } });
     gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, n);
   }
-  dispose() { this.gl.getExtension('WEBGL_lose_context')?.loseContext(); }
+  dispose() { letGo(this.gl); }
 }

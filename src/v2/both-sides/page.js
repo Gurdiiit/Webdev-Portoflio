@@ -36,7 +36,11 @@ export default () => `${header({ mark: logo, name: '' })}
 </section>
 ${group(GROUPS[0], `<ul class="jobs jobs--three">${job('khadi', 'is-large', true)}${job('shiva', '', true)}${job('tanjore', '', true)}</ul>`)}
 ${group(GROUPS[1], `<ul class="jobs">${job('daybreak', 'is-large says')}</ul>`)}
-${group(GROUPS[2], `<ul class="jobs">${job('crsr')}${job('woodizm')}</ul>`, `<div class="path" id="path"><header class="head"><h3>${HEADS.path[0]}</h3><p>${HEADS.path[1]}</p></header><ol class="path__stops">${PATH.map(([id, n, l]) => `<li data-path="${id}"><i class="disc" aria-hidden="true"></i><b>${n}</b><small>${l}</small></li>`).join('')}</ol></div>`)}
-${ending('sides').replace('<div class="end__talk" data-dock></div>', `<p class="end__talk"><a class="dock" href="/contact/" data-talk-dock>${talk}</a></p>`)}
+${group(GROUPS[2], `<ul class="jobs">${job('crsr')}${job('woodizm')}</ul>`, `<div class="path" id="path" data-path-play><header class="head"><h3>${HEADS.path[0]}</h3><p>${HEADS.path[1]}</p></header>
+    <div class="ribbon" data-ribbon aria-hidden="true"></div>
+    <ol class="path__stops" data-talk-clear>${PATH.map(([id, n, l], i) => `<li data-path="${id}"${i ? '' : ' class="is-on"'}><button type="button"><b>${n}</b><small>${l}</small></button></li>`).join('')}</ol>
+    <p class="tell tell--path" data-path-line aria-hidden="true"><span class="is-on is-get"><b>${PATH[0][1]}.</b> ${PATH[0][2]}</span><span></span></p>
+    <p class="path__after"><a href="/solutions/#dashboard">${HEADS.after}</a></p></div>`)}
+${ending('sides').replace('<div class="end__talk" data-dock></div>', `<p class="end__talk"><a class="dock" href="/contact/" data-talk-dock>${talk}</a></p>`).replaceAll('<span class="face">', '<i class="disc" aria-hidden="true"></i><span class="face">')}
 </main>
 ${footer()}`;

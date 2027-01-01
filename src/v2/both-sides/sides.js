@@ -22,6 +22,9 @@ class Board {
     this.host.addEventListener('click', (e) => { this.touched = true; this.then = 0; this.show(this.at, !this.back, this.spot(e)); });
     if (all.mouse) { this.host.addEventListener('pointermove', (e) => { this.hand = this.spot(e); }, { passive: true }); this.host.addEventListener('pointerleave', () => { this.hand = this.was = null; }); }
   }
+  get wall() { return this.all.wall; }
+  near() { this.all.fetch(this); }
+  run(dt, seen) { return this.all.step(dt, this, seen); }
   measure(y) { const r = this.host.getBoundingClientRect(); this.top = r.top + y; this.high = r.height; this.wide = r.width; }
   share(y, vh) { return clamp((Math.min(y + vh, this.top + this.high) - Math.max(y, this.top)) / this.high); }
   // from a pointer to a place on the board, in discs

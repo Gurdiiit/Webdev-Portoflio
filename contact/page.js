@@ -1,44 +1,24 @@
-// Everything on a contact page that is not the form: the hand its springs have, the logo, and
-// the header with its menu, as on every other page. The form is src/talk/page.js.
-import { feel } from '../src/spring.js';
-import { createPanel, createScreen } from '../src/panel.js';
-import { menu, daybreakLabel } from '../src/v2/shared/menu.js';
-import { headerLogo } from '../src/v2/shared/logo.js';
+// Everything on a contact page that is not the form: the heading, and what the header and the links
+// have to know about the form. The frame is the one every page has (src/site/head.js), without the
+// travelling button. The form is src/talk/page.js.
+import { arriving, head } from '../src/site/head.js';
 import { contactPage } from '../src/talk/page.js';
 import { useLink } from '../src/talk/brief.js';
 import { heading } from './heading.js';
 
-const HAND = { 'first-light': 'heavy', 'both-sides': 'light', 'one-drop': 'soft' };
-const LOGO = { 'first-light': 'breaking-line', 'both-sides': 'smooth-over-dots', 'one-drop': 'two-soft-shapes' };
-
 // `look` is one of src/talk/looks/*.page.js, `delivery` how a message leaves (src/talk/deliver.js)
 export function contact(look, name, { delivery } = {}) {
-  feel(HAND[name]);
-  const main = document.querySelector('[data-talk-page]'), top = document.querySelector('[data-top]'), screen = document.getElementById('sheet');
-  // is-near lets the wide menu's pictures be fetched. The menu sets it when a pointer comes close; here
-  // it is also set when the menu opens without one, as it does for someone who says "click Solutions".
-  const panel = createPanel(top), menus = menu(top, { onOpen(now, was) { document.documentElement.classList.add('is-near'); panel.show(now, was); } });
-  createScreen(top, screen);
-  daybreakLabel(document.querySelector('[data-now]'));
-  headerLogo(top.querySelector('.logo'), LOGO[name]).arrive();
-  // page.css holds the heading back for a moment; if that is over, it is there and stays
-  const title = main.querySelector('.tk-intro__title'), fresh = getComputedStyle(title).visibility === 'hidden';
+  const main = document.querySelector('[data-talk-page]');
+  // The form is told when the header leaves, so that what stands still in it moves up into the room. It
+  // leaves sooner than elsewhere: a phone needs the room for the scene and the question under it.
+  const { top, menus, logo } = head({ talk: false, from: () => 120, solid: () => 12, moved: (away) => main.style.setProperty('--tk-head', away ? '0px' : '') });
+  logo.arrive();
+  // page.css holds the heading back for a moment; if that is over, it is there and stays. For somebody
+  // who comes from another page of the site it is there at once.
+  const title = main.querySelector('.tk-intro__title'), fresh = !arriving && getComputedStyle(title).visibility === 'hidden';
   heading(title, name, fresh);
-  document.documentElement.classList.add('is-dressed');
 
   const form = contactPage(main, { ...look, delivery });
-
-  // The header leaves on the way down and is back on the first scroll up. The form is told, so
-  // that what stands still in it moves up into the room.
-  let last = scrollY;
-  const scrolled = () => {
-    const y = Math.max(0, scrollY), away = y > 120 && y > last;
-    if (y && Math.abs(y - last) < 6) return;
-    last = y;
-    top.classList.toggle('is-away', away); top.classList.toggle('is-solid', y > 12);
-    main.style.setProperty('--tk-head', away ? '0px' : '');
-  };
-  addEventListener('scroll', scrolled, { passive: true }); scrolled();
 
   // Links to this page do their work here: "Not sure which one?" in the menu gives that answer,
   // "Contact" and "Privacy" in the footer travel there.

@@ -24,17 +24,20 @@ export const arriving = !!handed;
 
 /**
  * talk    a button the page has made already; options for createTalk(); or false, for the contact page
- * stays   () => true while the header keeps its place on the way down
- * solid   () => from how far down the header has a ground of its own
+ * from    () => how far down the page the header begins to leave on the way down
+ * stays   () => true while it keeps its place all the same
+ * solid   () => from how far down it has a ground of its own
  * moved   (away) told when the header leaves or comes back
  */
-export function head({ talk = {}, stays = () => false, solid = () => 40, moved = () => {} } = {}) {
+export function head({ talk = {}, from = () => innerHeight * 0.6, stays = () => false, solid = () => 40, moved = () => {} } = {}) {
   feel(hand); createPress();
   const top = document.querySelector('[data-top]'), sheet = document.getElementById('sheet');
   // what lies under the header is as good as gone: the button leaves its place before that gets there
   if (talk && !talk.el) talk = createTalk({ words: 'Let’s talk', href: '/contact/', header: () => top.offsetHeight, ...talk });
   if (talk) setup({ look: FORM[site], button: talk });
-  const panel = createPanel(top, { talk: talk || undefined }), menus = menu(top, { onOpen: panel.show });
+  // is-near lets the wide menu's pictures be fetched. The menu sets it when a pointer comes close; here
+  // it is also set when the menu opens without one, as it does for someone who says "click Solutions".
+  const panel = createPanel(top, { talk: talk || undefined }), menus = menu(top, { onOpen(now, was) { root.classList.add('is-near'); panel.show(now, was); } });
   createScreen(top, sheet, { talk: talk || undefined });
   daybreakLabel(document.querySelector('.foot [data-now]'));
   // the logo draws itself once in a visit; on the next page it is simply there
@@ -45,7 +48,7 @@ export function head({ talk = {}, stays = () => false, solid = () => 40, moved =
   let last = scrollY, away = false;
   const scrolled = (e) => {
     const y = Math.max(0, scrollY); if (e && Math.abs(y - last) < 6) return;
-    const gone = y > last && y > innerHeight * 0.6 && !stays();
+    const gone = y > last && y > from() && !stays();
     top.classList.toggle('is-away', gone); top.classList.toggle('is-solid', y > solid()); last = y;
     if (gone !== away) moved(away = gone);
   };

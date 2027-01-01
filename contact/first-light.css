@@ -1,0 +1,6 @@
+/* The contact page in "First light": it ends the way the home page does, with the sun coming up. */
+@import '../src/v2/first-light/style.css';
+@import './page.css';
+
+.dawn { height: clamp(150px, 20vw, 300px); margin-top: -40px; background: linear-gradient(#0b0d12, #1b1a2b 26%, #45304a 47%, #a4574d 66%, #ff9a6b 84%, #ffc79c); }
+.foot [aria-current] { color: #1a0c0e; }

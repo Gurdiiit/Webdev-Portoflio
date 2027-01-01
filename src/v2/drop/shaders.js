@@ -12,6 +12,22 @@ void main() {
   vec2 q = vP/uView*2. - 1.; gl_Position = vec4(q.x, -q.y, 0., 1.);
 }`;
 
+// The sky over the line on which the letters lie: first light while the drop still hangs, morning
+// while a wish is told. uAt: where the sun is (x, line), how wide and how high its light reaches.
+export const DAWN_VS = `
+uniform vec2 uView; uniform vec4 uBox; out vec2 vP;
+void main() { vP = uBox.xy + vec2(gl_VertexID & 1, gl_VertexID >> 1)*uBox.zw; vec2 q = vP/uView*2. - 1.; gl_Position = vec4(q.x, -q.y, 0., 1.); }`;
+export const DAWN_FS = `
+in vec2 vP; out vec4 o; uniform vec4 uAt; uniform float uOn, uT;
+void main() {
+  vec2 q = (vP - uAt.xy)/uAt.zw; float up = q.y < 0. ? -q.y : q.y*14., wave = .05*sin(q.x*3.1 + uT*.31) + .03*sin(q.x*7.3 - uT*.23), r = sqrt(q.x*q.x*.62 + up*up) + wave*up;
+  vec3 c = mix(vec3(1.10, .50, .16), vec3(1.00, .19, .17), smoothstep(.0, .36, r)); c = mix(c, vec3(.44, .125, .62), smoothstep(.22, .70, r)); c = mix(c, vec3(.075, .13, .72), smoothstep(.55, 1.05, r));
+  float light = .62*exp(-r*3.1) + .34*exp(-up*46. - q.x*q.x*2.2); light *= (1. - smoothstep(.80, 1.2, r))*smoothstep(0., .42*uAt.w, vP.y);   // and none of it at the upper edge of the canvas
+  vec3 l = 1. - exp(-c*light*uOn*1.45); l = pow(l, vec3(1./1.7))*.9;
+  uvec2 u = uvec2(gl_FragCoord.xy); uint z = u.x*1597334677u ^ u.y*3812015801u; z = (z ^ (z >> 15))*2246822519u; float j = (float(z & 255u)/255. - .5)/255.;
+  o = vec4(max(l + j*1.5, 0.), 0.);
+}`;
+
 export const GEL_FS = `
 flat in uvec4 vA, vB, vC, vD; in vec2 vP; out vec4 o;
 uniform vec4 uP[${MOST}];   // middle, half its size

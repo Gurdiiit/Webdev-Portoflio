@@ -79,8 +79,8 @@ export const NINE = {
   // Titles, pages and product data written for what your customers type into Google.
   seo: {
     blocks: { ask: f(60, 388, 'query1', .34, STEEL, { r: 20 }), r1: f(60, 22, 'found', 1.34, SLATE, { r: 14 }), r2: f(60, 92, 'found', 1.06, SLATE, { r: 14 }), r3: f(60, 162, 'found', .78, SLATE, { r: 14 }), key: f(60, 302, 'yours', .24, DAWN, { ...DAY, r: 14 }), r5: f(60, 232, 'found', .50, SLATE, { r: 14 }) },
-    play(p) { // the results are stairs: yours climbs them one at a time and the others step down
-      const y = [22, 92, 162, 232, 302], tall = [1.34, 1.06, .78, .50, .24], order = ['r5', 'r3', 'r2', 'r1']; p.lamp(.4, ['street', 'ask'], { on: { ask: () => p.press('ask', .8) } });
+    play(p) { // the results are stairs: yours climbs them one at a time and the others step down. It stops at the second: nobody can promise the first place
+      const y = [22, 92, 162, 232, 302], tall = [1.34, 1.06, .78, .50, .24], order = ['r5', 'r3', 'r2']; p.lamp(.4, ['street', 'ask'], { on: { ask: () => p.press('ask', .8) } });
       order.forEach((n, i) => p.later(1.5 + i * .52, () => { const to = 3 - i; p.set('key', { y: y[to], tall: tall[to] }); p.kick('key', 1.1); p.set(n, { y: y[to + 1], tall: tall[to + 1] }, .10); }));
       p.lamp(4.0, [['ask'], 'key'], { on: { key: () => p.press('key', 1.2) } });
       p.later(7.0, () => { p.set('ask', { face: p.odd ? 'query1' : 'query2' }); p.odd = !p.odd; p.press('ask', .8); p.set('key', { y: y[4], tall: tall[4] }); p.kick('key', .5); ['r1', 'r2', 'r3', 'r5'].forEach((n, i) => p.set(n, { y: y[i], tall: tall[i] }, .12 + i * .05)); });

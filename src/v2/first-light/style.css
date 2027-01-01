@@ -30,7 +30,7 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em
 .mm-item .face { padding: 12px 14px 13px; } .mm-item { transition: background-color .2s; } .mm-item.is-lit { background: var(--dawn); --lift: 6px; } .mm-item.is-lit .face { background: #232a39; } .mm-item.is-lit:hover { --lift: 10px; } .mm-item.is-lit:active { --lift: 1px; }
 .mm-pic > .face { overflow: hidden; background: #07090d; } .mm-pic img, .mm-job img { width: 100%; height: auto; aspect-ratio: 8 / 5; object-fit: cover; }
 .mm-models .mm-pic { transform: translateY(18px); transition: opacity .09s, transform .12s ease-in; } .mm-models .mm-pic.is-on { transform: none; transition: opacity .14s .05s, transform var(--pop, .34s ease-out) .05s; } /* the model steps down into the ground, the next one comes up */
-.mm-seen { transition: opacity .14s; } .mm-seen:hover b { text-decoration: underline; text-underline-offset: 3px; }
+.mm-seen { transition: opacity .14s; } .mm-seens .mm-seen > .face { border-radius: 6px; } .mm-seen:hover b { text-decoration: underline; text-underline-offset: 3px; }
 .mm-job { display: block; } .mm-job .face { overflow: hidden; box-shadow: 0 5px 0 #07090d; } @media (hover: hover) { .mm-job:hover .face { transform: translateY(-5px); box-shadow: 0 10px 0 #07090d; } }
 
 /* ---- the opening */
@@ -40,15 +40,15 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em
 .is-landed .stage { background: none; }
 .city { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; } .city.is-on { opacity: 1; transition: opacity .35s linear; } .city.is-off { visibility: hidden; }
 /* once the walk starts the words leave by themselves, however little was scrolled */
-.open { transition: opacity .35s .75s, transform .7s var(--settle) .75s; } .is-walking .open { opacity: 0; transform: translateY(-46px); pointer-events: none; transition: opacity .3s, transform .6s var(--settle); } /* and come back once the camera is home */
+.open { transition: opacity .35s, transform .7s var(--settle); } :is(.is-walking, .is-flying) .open { opacity: 0; transform: translateY(-46px); pointer-events: none; transition: opacity .3s, transform .6s var(--settle); } /* and come back once the camera is home */
 .open { position: absolute; left: var(--edge); right: var(--edge); top: clamp(104px, 15svh, 168px); display: flex; flex-direction: column; align-items: center; text-align: center; will-change: transform; }
 .open h1 { font-size: clamp(33px, 5.5vw, 88px); --ink: 0; } .open h1 span { display: block; color: color-mix(in srgb, var(--text) calc(var(--ink) * 100%), transparent); }
 .open h1 .letters { position: absolute; max-width: none; pointer-events: none; }
 .open__small { margin-top: 22px; max-width: 56ch; font-size: clamp(15.5px, 1.18vw, 18px); line-height: 1.5; color: var(--soft); text-wrap: pretty; }
 .open__talk { display: block; width: 148px; height: 49px; margin-top: 33px; }
 .open__small, .cue { opacity: 0; transform: translateY(14px); transition: opacity .5s, transform .7s var(--settle); } .is-awake .open__small, .is-awake .cue { opacity: 1; transform: none; }
-.cue { position: absolute; left: 0; right: 0; width: max-content; margin: 0 auto; bottom: calc(100lvh - 100svh + 14px); font-size: 14px; color: var(--soft); padding: 10px 16px; } 
-.is-walking .cue { opacity: 0; transform: translateY(10px); pointer-events: none; }
+.cue { position: absolute; left: 0; right: 0; width: max-content; margin: 0 auto; bottom: calc(100lvh - 100svh + 14px); font-size: 14px; color: var(--text); padding: 9px 15px 10px; border-radius: 9px; background: #0c0f16d9; } .cue::after { content: ''; position: absolute; inset: -8px; } 
+:is(.is-walking, .is-flying) .cue { opacity: 0; transform: translateY(10px); pointer-events: none; }
 
 /* what each project is, on a post beside it, while the sun comes up */
 .signs { position: absolute; inset: 0; pointer-events: none; } .is-above .signs { pointer-events: auto; } .is-landed .signs { display: none; }
@@ -61,7 +61,7 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em
 .stops { position: absolute; left: var(--edge); right: var(--edge); bottom: calc(100lvh - 100svh + 34px); pointer-events: none; opacity: 0; transition: opacity .35s; } .is-walking .stops { opacity: 1; } .is-above .stops { opacity: 0; }
 .stops::before { content: ''; position: absolute; inset: -120px calc(var(--edge) * -1) -40px; background: linear-gradient(#0b0d1200, #0b0d12c4 55%, #0b0d12e6); }
 .stops__say { position: relative; height: 84px; } .stops__say p { position: absolute; left: 0; bottom: 0; }
-.stops__say small, .stops__say b { display: block; } .stops__say small { font-size: 15px; color: var(--soft); } .stops__say b { font: 560 clamp(28px, 3.1vw, 48px)/1.08 var(--wide); letter-spacing: -.026em; }
+.stops__say small, .stops__say b { display: block; } .stops__say small { font-size: 15px; color: var(--soft); } .stops__say em { font-style: normal; font-size: 12.5px; color: var(--quiet); margin-left: 14px; } .stops__say b { font: 560 clamp(28px, 3.1vw, 48px)/1.08 var(--wide); letter-spacing: -.026em; }
 .stops__say p { opacity: 0; transform: translateY(26px); transition: opacity .14s, transform .3s; } .stops__say p.is-past { transform: translateY(-18px); } .stops__say p.is-on { opacity: 1; transform: none; transition: opacity .22s .1s, transform .55s var(--settle) .08s; }
 .stops__line { position: relative; display: flex; justify-content: space-between; margin-top: 24px; padding-top: 20px; max-width: calc(100% - 210px); } .stops__line::before { content: ''; position: absolute; left: 4px; right: 4px; top: 4px; height: 2px; background: #ffffff24; }
 .stops__line li { position: relative; font-size: 13px; color: var(--quiet); transition: color .2s; } .stops__line li::before { content: ''; position: absolute; left: 0; top: -20px; width: 10px; height: 10px; border-radius: 5px; background: #4a5164; box-shadow: 0 0 0 3px var(--ground); transition: background-color .2s; } .stops__line li.is-on { color: var(--text); } .stops__line li.is-past::before { background: var(--soft); }
@@ -89,7 +89,7 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.026em
 .end__sky .city { opacity: 1; } .end__sky::after { content: ''; position: absolute; inset: 0; background: linear-gradient(#0b0d12, #0b0d1200 30%, #0b0d1200 84%, #0b0d12 99.5%); }
 .end h2 { font-size: clamp(38px, 6.2vw, 104px); } .end__keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 38px; } .end .key { background: #05070b; } .end .key .face { padding: 15px 20px 16px; background: #151925; font-weight: 500; } @media (hover: hover) { .end .key:hover .face { background: #232a3b; } }
 .end__talk { display: block; width: min(420px, 100%); height: 68px; margin: 34px auto 24px; } .end__or { display: inline-block; padding: 9px 18px 10px; border-radius: 9px; background: #0f121bdb; color: #c9cfe2; font-size: 15px; } .end__or a { display: inline-block; margin-left: 10px; color: #fff; font-weight: 560; text-decoration: underline; text-decoration-color: #ffffff66; text-underline-offset: 4px; }
-.foot__who { flex-basis: 100%; font-size: 15px; color: var(--soft); } .foot__who a { display: inline; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
+.foot__who { flex-basis: 100%; font-size: 15px; color: var(--soft); } .foot .foot__who a { display: inline; white-space: nowrap; text-decoration: underline; text-underline-offset: 3px; }
 
 /* ---- on a device without 3D */
 .is-still { --walk: 0vh !important; } .is-still .stage { height: 100svh; position: relative; background: url(../city/still/open.webp) 50% 100% / cover; } .is-still :is(.city, .signs, .stops) { display: none; }

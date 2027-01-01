@@ -45,7 +45,7 @@ const seats = { air: { host: air, high: () => page.tall }, way: { host: $('.path
 function seat(to, anew) {
   if (to === sits && !anew) return; if (to !== sits) {
     if (sits === 'way' && way) { way.near = 0; way.draw(); left.width = gelCanvas.width; left.height = gelCanvas.height; left.style.height = gelCanvas.style.height; left.getContext('2d').drawImage(gelCanvas, 0, 0); seats.way.host.append(left); } else left.remove();
-    seats[sits].pieces = gel.pieces; sits = to; gel.pieces = seats[to].pieces; seats[to].host.append(gelCanvas); if (to === 'way') left.remove();
+    seats[sits].pieces = gel.pieces; sits = to; gel.pieces = seats[to].pieces; gel.dawn = null; seats[to].host.append(gelCanvas); if (to === 'way') left.remove();
   }
   gelCanvas.style.height = `${seats[to].high()}px`; gel.resize();
 }

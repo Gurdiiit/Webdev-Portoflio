@@ -78,7 +78,7 @@ export const SCENES = {
   dashboard: {
     time: 4.6,
     play(k) {
-      const n = k.narrow, names = ['Stores', 'Amazon', 'Phone', 'WhatsApp', 'Website'], tall = n ? [82, 104, 66, 122, 140] : [120, 158, 96, 186, 222];
+      const n = k.narrow, names = ['Stores', 'Trade', 'Phone', 'WhatsApp', 'Website'], tall = n ? [82, 104, 66, 122, 140] : [120, 158, 96, 186, 222];
       const w = n ? 54 : 108, gap = n ? 9 : 24, x0 = n ? -126 : -470, step = w + gap, turn = [-.10, .07, -.05, .12, -.08], up = n ? [-60, -96, -52, -104, -62] : [-92, -150, -84, -168, -96];
       const files = names.map((t, i) => k.day([x0 + i * step, up[i], w, n ? 70 : 128], `<b>${t}</b><small>.csv</small>`, 'bit--file', { layer: 2, r: n ? 10 : 16, turn: turn[i], dawn: 0 }));
       k.enter(files, 0, .10);
@@ -167,7 +167,7 @@ export const SCENES = {
       const say = field.label.firstChild; for (let i = 0; i <= text.length; i++) k.at(.6 + i * .05, () => { say.textContent = text.slice(0, i); if (i % 4 === 2) field.knock(1.2 * u); });
       const h = n ? 40 : 58, ys = [0, 1, 2, 3].map((i) => -(n ? 146 : 200) + i * (h + (n ? 7 : 9))), rows = ['A big marketplace', 'Another shop', 'A blog from 2016', 'Your store'].map((t, i) => k.dark([0, ys[i], w, h], `<b>${t}</b>`, 'bit--row', { layer: i === 3 ? 2 : 1, r: 18, bev: 10 })); k.enter(rows, 1.45, .06, field);
       k.at(2.7, () => { const y = rows[3]; y.to({ dawn: 1, glow: .4 }); y.label.classList.add('bit--warm'); });
-      [2, 1, 0].forEach((at, s) => k.at(2.95 + s * .26, () => { rows[3].to({ y: k.Y(ys[at]) }, 'land'); rows[3].knock(-3 * u); rows[at].to({ y: k.Y(ys[at + 1]) }, 'land'); }));
+      [2, 1].forEach((at, s) => k.at(2.95 + s * .3, /* stops at second: nobody can promise the first place */ () => { rows[3].to({ y: k.Y(ys[at]) }, 'land'); rows[3].knock(-3 * u); rows[at].to({ y: k.Y(ys[at + 1]) }, 'land'); }));
     },
   },
   speed: {

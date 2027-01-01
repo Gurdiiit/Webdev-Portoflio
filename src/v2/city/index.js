@@ -225,7 +225,17 @@ export class City {
     }
     this.awake = true;
   }
+  // A ring that runs out through the streets: every block hops as it passes, and its windows come on.
+  ring(x, z, { speed = 9, reach = 15, lit = 1.15, high = 4.6 } = {}) { (this.rings ||= []).push({ x, z, r: 0, speed, reach, lit, high }); this.awake = true; }
+  spread(dt) {
+    const { field: f, speed: v } = this, n = CELLS;
+    this.rings = this.rings.filter((q) => {
+      const a = q.r, k = 1 - a / q.reach, b = q.r += q.speed * dt; for (let j = 1; j < n - 1; j++) for (let i = 1; i < n - 1; i++) { const d = Math.hypot(i * CELL - this.half - q.x, j * CELL - this.half - q.z); if (d < a || d >= b) continue; const c = j * n + i; v[c] += q.high * k; f[c * 2 + 1] = Math.max(f[c * 2 + 1], q.lit * Math.min(1, k * 1.6)); }
+      return q.r < q.reach;
+    }); this.awake = true;
+  }
   step(dt) {
+    if (this.rings?.length) this.spread(dt);
     if (!this.awake) return;
     const { field: f, speed: v } = this, n = CELLS; let most = 0;
     for (let left = Math.min(dt, .05); left > 1e-5; left -= 1 / 120) {

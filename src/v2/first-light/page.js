@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import { OPENING, STOPS, PROJECTS, ENDING } from '../shared/words.js';
+import { OPENING, STOPS, PROJECTS, ENDING, DEMO_NOTE } from '../shared/words.js';
 import { header, work, solutions, ending, footer, talk } from '../shared/blocks.js';
 
 const logo = readFileSync('src/v2/shared/brand/light-logo.svg', 'utf8');
@@ -18,7 +18,7 @@ export default () => `${header({ mark: logo, name: '', models: (id) => `/src/v2/
     <a class="cue" href="#work" data-cue>See the work</a>
     <div class="signs" aria-hidden="true">${PROJECTS.map((p) => `<a class="sign" href="/work/${p.page}/" tabindex="-1"><span class="face">${p.kind}</span></a>`).join('')}</div>
     <div class="stops" data-stops aria-label="From search to dashboard">
-      <div class="stops__say">${STOPS.map(([id, name, line]) => `<p data-stop="${id}"><small>${name}</small><b>${line}</b></p>`).join('')}</div>
+      <div class="stops__say">${STOPS.map(([id, name, line]) => `<p data-stop="${id}"><small>${name}${id === STOPS.at(-1)[0] ? `<em>${DEMO_NOTE}</em>` : ''}</small><b>${line}</b></p>`).join('')}</div>
       <ol class="stops__line">${STOPS.map(([id, name]) => `<li data-dot="${id}"><span>${name}</span></li>`).join('')}<i data-bead></i></ol>
     </div>
   </div>

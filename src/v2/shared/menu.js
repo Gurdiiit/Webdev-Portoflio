@@ -56,6 +56,6 @@ export function menu(top, { onOpen = () => {}, onItem = () => {} } = {}) {
 // "It's daybreak in Lisbon, 07:47." Always true, and left out when it can't be.
 export async function daybreakLabel(el) {
   if (!el) return; const { daybreakNow } = await import('./daybreak-now.js');
-  const write = () => { const d = daybreakNow(); el.hidden = !d; if (d) el.textContent = `It's daybreak in ${d.city}, ${d.time}.`; };
+  const write = () => { const d = daybreakNow(); el.hidden = !d; if (d) el.textContent = `It’s daybreak in ${d.city}, ${d.time}.`; };
   write(); setInterval(write, 30000);
 }

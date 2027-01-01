@@ -1,11 +1,11 @@
 import { readFileSync } from 'node:fs';
 import { OPENING, SOLUTIONS, OTHER, PROJECTS, PATH, HEADS, ENDING, DEMO_NOTE, LINKS } from '../shared/words.js';
-import { header, ending, footer } from '../shared/blocks.js';
+import { header, ending, footer, described } from '../shared/blocks.js';
 
 const logo = readFileSync('src/v2/shared/brand/drop-logo.svg', 'utf8');
 const { title, small, talk, more } = OPENING.drop;
 const wishes = [...Object.entries(SOLUTIONS).filter(([, s]) => s.wish).map(([id, s]) => ({ id, ...s })), OTHER];
-const pic = (p) => `<picture><source media="(max-width: 860px)" srcset="/src/v2/city/plates/${p.plate}-s.webp"><img src="/src/v2/city/plates/${p.plate}.webp" width="1600" height="1000" alt="${p.kind} for ${p.client}" loading="lazy" decoding="async"></picture>`;
+const pic = (p) => `<picture><source media="(max-width: 860px)" srcset="/src/v2/city/plates/${p.plate}-s.webp"><img src="/src/v2/city/plates/${p.plate}.webp" width="1600" height="1000" alt="${described(p)}" loading="lazy" decoding="async"></picture>`;
 const ask = ([id, s]) => `<li><a class="ask${id === 'store' ? ' is-on' : ''}" href="/contact/?need=${id}" data-need="${id}"><b>${s.name}</b><small>${s.pain}</small></a></li>`;
 
 export default () => `${header({ mark: logo, name: '', models: (id) => `/src/v2/drop/scenes/${id}.webp` })}

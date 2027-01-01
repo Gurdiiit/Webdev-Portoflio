@@ -1,10 +1,10 @@
 import { readFileSync } from 'node:fs';
 import { OPENING, BACKS, GROUPS, SOLUTIONS, PROJECTS, PATH, HEADS, DEMO_NOTE } from '../shared/words.js';
-import { header, ending, footer } from '../shared/blocks.js';
+import { header, ending, footer, described } from '../shared/blocks.js';
 
 const logo = readFileSync('src/v2/shared/brand/sides-logo.svg', 'utf8');
 const { title, small, talk, more } = OPENING.sides;
-const P = Object.fromEntries(PROJECTS.map((p) => [p.id, p])), pic = (p, eager) => `<picture><source media="(max-width: 860px)" srcset="/src/v2/city/plates/${p.plate}-s.webp"><img src="/src/v2/city/plates/${p.plate}.webp" width="1600" height="1000" alt="${p.kind} for ${p.client}" ${eager ? 'decoding="sync"' : 'loading="lazy" decoding="async"'}></picture>`;
+const P = Object.fromEntries(PROJECTS.map((p) => [p.id, p])), pic = (p, eager) => `<picture><source media="(max-width: 860px)" srcset="/src/v2/city/plates/${p.plate}-s.webp"><img src="/src/v2/city/plates/${p.plate}.webp" width="1600" height="1000" alt="${described(p)}" ${eager ? 'decoding="sync"' : 'loading="lazy" decoding="async"'}></picture>`;
 const job = (id, big = '', eager) => { const p = P[id]; return `<li class="job ${big}" data-job="${id}"><a href="/work/${p.page}/"><span class="job__pic">${pic(p, eager)}</span><span class="job__words"><b>${p.kind}</b><i>${p.client}</i><small>${p.line.replace('60 hours to 5', '60&nbsp;hours&nbsp;to&nbsp;5')}</small></span></a></li>`; };
 // a solution's two sides: how it is now, and how it is once it is done (tools/sides.mjs)
 const side = (id, s, on) => `<img${on ? ' class="is-on"' : ''} src="/src/v2/both-sides/sides/${id}-${s}.webp" width="1080" height="675" alt="" loading="lazy" decoding="async">`;

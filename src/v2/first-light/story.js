@@ -17,7 +17,7 @@ const DUCK = [0, 0, .5, .75, .9, 1.05];    // and their blocks stand up once the
 const CAMERA = {
   rest: { at: [0, 1.86, 1.5], yaw: 0, pitch: .10, far: 8, fov: 40, sy: -.45, tall: { at: [0, 1.7, .6], far: 8.6, fov: 48, sy: -.30 }, t: 1.5 },
   chase: { yaw: -.05, pitch: .20, far: 3.4, fov: 58, sy: .05, t: .85 },
-  search: { at: [...ins(on(470, 60), .3)], yaw: .34, pitch: .56, fit: [5.4, 3.0], fov: 38, t: 1.15 },
+  search: { at: [...ins(on(470, 60), .3)], yaw: .34, pitch: .56, fit: [5.4, 3.0], fov: 38, t: 1.15, tall: { fit: [2.5, 2.2], yaw: .26, pitch: .60, sx: 0, sy: .14 } },
   load: { at: [...ins(on(330, 200), .1)], yaw: .16, pitch: .80, fit: [7.3, 4.9], fov: 34, t: 1.3 },
   photo: { at: [...ins(on(166, 236), .98)], yaw: .42, pitch: .33, fit: [4.4, 3.05], fov: 34, sx: .17, sy: .10, t: 1.2, tall: { fit: [4.2, 3.6], sx: 0, sy: .20 } },
   buy: { at: [...ins(on(330, 330), .25)], yaw: .10, pitch: .60, fit: [4.7, 2.7], fov: 36, t: 1.0 },
@@ -32,7 +32,7 @@ function ins([x, z], y) { return [x, y, z]; }
 // `tall`: the same on a phone held upright, where three projects stand in a row.
 export const SIGNS = [
   { at: [162, 247], high: 2.18, post: 22, hang: .5, wait: .50 }, { at: [560, 70], high: .55, post: 46, hang: .5, wait: .75 }, { at: [128, 60], high: .72, post: 30, hang: .3, wait: 1.15, tall: { at: [618, 300], high: .1, post: 22, hang: .12 } },
-  { at: [397, 214], high: 1.35, post: 24, hang: .5, wait: .95 }, { at: [455, 176], high: 2.66, post: 22, hang: .5, wait: 1.75, tall: { at: [392, 400], high: .05, post: -18, hang: .2, still: 1 } }, { at: [40, 392], high: .05, post: -14, hang: 0, wait: 1.45, tall: { off: 1 } },
+  { at: [397, 214], high: 1.35, post: 24, hang: .5, wait: .95 }, { at: [455, 176], high: 2.66, post: 22, hang: .88, wait: 1.75, tall: { at: [536, 402], high: .05, post: -18, hang: .5, still: 1 } }, { at: [40, 392], high: .05, post: -14, hang: 0, wait: 1.45, tall: { off: 1 } },
 ];
 // the taps, in order. `at` is where the light lands.
 export const STOPS = [
@@ -76,6 +76,9 @@ export class Story {
     const s = this.frame(c), k = this.cam;
     for (const [n, v] of Object.entries({ x: s.at[0], y: s.at[1], z: s.at[2], yaw: s.yaw, pitch: s.pitch, far: s.far, fov: s.fov, sx: s.sx, sy: s.sy })) { k[n].t = c.t || 1; if (now) k[n].set(v); else k[n].goal = v; }
   }
+
+  // The camera is as good as back at its first place: the headline would stand on clear sky again.
+  get atHome() { const k = this.cam, s = this.frame(CAMERA.rest); return this.stop === 0 && !this.ball.moves.length && Math.abs(k.far.x - s.far) < .9 && Math.abs(k.pitch.x - s.pitch) < .045 && Math.abs(k.yaw.x - s.yaw) < .05 && Math.abs(k.y.x - s.at[1]) < .25; }
 
   // The light waits on the avenue where the screen has room for it, right above "See the work".
   wait() { const c = this.city, keep = c.cam; c.cam = { ...this.frame(CAMERA.rest) }; c.setCamera(); const p = c.under(c.canvas.clientWidth / 2, c.canvas.clientHeight * (this.phone ? .80 : .835), .07); if (p) WAIT[1] = p[2]; c.cam = keep; }
@@ -176,7 +179,7 @@ export class Story {
     if (this.nod) { this.out.bottle.v -= .55; this.nod = 0; }
     this.arms.goal = this.out.glasses.x > .55 ? 1 : 0; this.arms.step(dt); this.spin += dt * .32; if (T) { T.open = this.arms.x; T.spin = this.spin - (1 - Math.min(1, this.out.drill.x)) * 11; T.lit = clamp(this.keys[KEYS.indexOf('photo')].lit.x, .82, 1.25); }
 
-    this.signs.forEach((g, i) => { g.goal = id === 'morning' && (this.dir < 0 ? since > .5 + i * .05 : since > SIGNS[i].wait && !this.names[i].off) ? 1 : 0; if (!g.goal) g.kind(.26, 0); else g.kind(.42, .34); g.step(dt); if (!g.goal && g.x < .01) g.set(0); });
+    this.signs.forEach((g, i) => { g.goal = id === 'morning' && !this.names[i].off && since > (this.dir < 0 ? .5 + i * .05 : SIGNS[i].wait) ? 1 : 0; if (!g.goal) g.kind(.26, 0); else g.kind(.42, .34); g.step(dt); if (!g.goal && g.x < .01) g.set(0); });
 
     this.duck.forEach((d, i) => { d.goal = (id === 'bar' && i >= 2) || (id === 'morning' && this.dir > 0 && this.since < DUCK[i]) ? .12 : 1; city.duck[i] = Math.max(.05, d.step(dt)); });
 

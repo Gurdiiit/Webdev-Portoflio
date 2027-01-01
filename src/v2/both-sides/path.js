@@ -13,7 +13,7 @@ export class Path {
   constructor({ wall, el, phone, mouse }) {
     const $ = (s) => el.querySelector(s); Object.assign(this, { el, phone, host: $('[data-ribbon]'), items: [...el.querySelectorAll('[data-path]')], line: [...el.querySelectorAll('[data-path-line] span')], at: 0, t: 0, tick: 0, lean: 0, hand: null });
     [this.nx, this.ny] = phone ? [78, 48] : [160, 46]; this.stay = STAY;
-    if (wall) { const w = this.wall = new Wall(wall.canvas, { share: wall, phone, nx: this.nx, ny: this.ny }); Object.assign(w.cam, { w: this.nx - .5, fov: 26 }); Object.assign(w.look, { ring: .18, key: 1.1 }); this.blank = this.night(w.board()); w.show(this.blank); this.trail = this.dawn(w.board()); w.reveal = () => this.trail; }
+    if (wall) { const w = this.wall = new Wall(wall.canvas, { share: wall, phone, nx: this.nx, ny: this.ny }); Object.assign(w.cam, { w: this.nx - .5, fov: 26 }); Object.assign(w.look, { ring: .18, key: 1.1, punch: .95 }); this.blank = this.night(w.board()); w.show(this.blank); this.trail = this.dawn(w.board()); w.reveal = () => this.trail; }
     else { this.flat = new Flat(this.host, this.nx, this.ny); this.blank = this.flat.board(); }
     this.board = this.blank.slice(); this.pen = new Pen(this.board, this.nx, this.ny); this.says(0, true);
     this.items.forEach((li, i) => { const b = li.firstElementChild; b.addEventListener('click', () => this.go(i, true)); if (mouse) b.addEventListener('pointerenter', () => { if (i !== this.at) this.go(i, true); }); });

@@ -12,8 +12,9 @@ export function shell(page, { talk = true } = {}) {
   const to = (p) => (mine[p] ? `./${look}-${p}.html` : `/${p}/`);
   const here = (p) => (p === page || (page === 'project' && p === 'work') ? ' aria-current="page"' : '');
   const links = NAV.map(([p, name]) => `<a href="${to(p)}"${here(p)}>${name}</a>`).join('');
-  document.body.prepend(make(`<header class="bar"><a class="bar__name" href="./index.html">Daybreak Labs</a><nav aria-label="Pages">${links}</nav></header>`));
-  document.body.append(make(`<footer class="foot"><p>Daybreak Labs. Software, web development and marketing engineering.</p>
+  const bar = make(`<header class="bar"><a class="bar__name" href="./index.html">Daybreak Labs</a><nav aria-label="Pages">${links}</nav></header>`); document.body.prepend(bar);
+  let last = scrollY; addEventListener('scroll', () => { const y = scrollY; if (Math.abs(y - last) < 6) return; bar.classList.toggle('is-away', y > last && y > innerHeight * 0.6); bar.classList.toggle('is-solid', y > 40); last = y; }, { passive: true });
+  document.body.append(make(`<footer class="tail"><p>Daybreak Labs. Software, web development and marketing engineering.</p>
     <nav aria-label="More">${links}<a href="${talkTo()}">Contact</a><a href="https://www.linkedin.com/in/gurdit-s-444726118">LinkedIn</a><a href="https://github.com/Gurdiiit">GitHub</a><a href="/contact/#privacy">Privacy</a></nav></footer>`));
   if (page !== 'project') tell(`${look}-${page}`);
   return { talk: talk ? talkButton() : null };

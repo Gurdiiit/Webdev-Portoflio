@@ -1,7 +1,7 @@
 /* A project whose site plays inside a letter of its name (project.js). Everything soft: big
    corners, gel, and one moving dawn. */
-:root { --wide: var(--sans); --body: var(--sans); --lime-ink: #14161d; --talk-side: 16px; --talk-z: 40; }
-@media (min-width: 900px) { :root { --talk-side: 24px; --talk-foot: 22px; } }
+:root { --wide: var(--sans); --body: var(--sans); --lime-ink: #14161d; --talk-side: var(--e); --talk-z: 40; }
+@media (min-width: 900px) { :root { --talk-foot: 22px; } }
 
 /* ---------- the name, and the window in it ---------- */
 .open { position: relative; height: calc(100svh + 86svh); margin-top: calc(-1 * var(--nav)); }

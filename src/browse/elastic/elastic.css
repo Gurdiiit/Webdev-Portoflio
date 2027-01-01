@@ -7,8 +7,8 @@
 html { background: var(--ground); }
 body { background: radial-gradient(120% 80svh at 50% 0, #2a2d3a, transparent 100%) no-repeat, var(--ground); }
 h1, h2, h3 { font-weight: 560; letter-spacing: -.035em; line-height: 1.04; }
-.top { padding: 4px var(--e) 16px; } .top h1 { font-size: clamp(30px, 8vw, 38px); } .top p { display: none; color: var(--soft); }
-@media (min-width: 900px) { .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; padding: 6px var(--e) 22px; } .top h1 { font-size: clamp(40px, 3.9vw, 62px); } .top p { display: block; font-size: 18px; max-width: 28ch; line-height: 1.4; margin-bottom: 2px; } }
+.intro { padding: 4px var(--e) 16px; } .intro h1 { font-size: clamp(30px, 8vw, 38px); } .intro p { display: none; color: var(--soft); }
+@media (min-width: 900px) { .intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; padding: 6px var(--e) 22px; } .intro h1 { font-size: clamp(40px, 3.9vw, 62px); } .intro p { display: block; font-size: 18px; max-width: 28ch; line-height: 1.4; margin-bottom: 2px; } }
 
 /* ---------- the words ---------- */
 .wrap { position: relative; }

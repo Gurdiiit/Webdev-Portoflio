@@ -29,14 +29,14 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.028em
 .front::after { content: ''; position: absolute; z-index: 3; left: 0; right: 0; top: 0; height: 12px; background: linear-gradient(rgba(5, 6, 10, .74), transparent); pointer-events: none; }
 
 /* ---------- the street: all of them at once ---------- */
-.top { padding: 8px var(--e) 20px; } .top h1 { font-size: clamp(33px, 8.7vw, 40px); } .top p { color: var(--soft); display: none; }
+.intro { padding: 8px var(--e) 20px; } .intro h1 { font-size: clamp(33px, 8.7vw, 40px); } .intro p { color: var(--soft); display: none; }
 .street { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 10px; padding: 0 var(--g); }
 .stall { position: relative; display: block; -webkit-tap-highlight-color: transparent; }
 .stall .front { height: clamp(112px, calc((100svh - 326px) / 3), 210px); --slat: 12px; border-radius: 8px; }
 .stall__name { display: block; padding: 7px 1px 0; font-size: 14px; line-height: 17px; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .stall--yours { grid-column: 1 / -1; } .stall--yours .front { height: 96px; }
 @media (min-width: 900px) {
-  .top { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; padding: 10px var(--e) 28px; } .top h1 { font-size: clamp(44px, 4.7vw, 76px); } .top p { display: block; max-width: 28ch; margin: 0 0 4px; font-size: 18px; line-height: 1.4; }
+  .intro { display: flex; align-items: flex-end; justify-content: space-between; gap: 40px; padding: 10px var(--e) 28px; } .intro h1 { font-size: clamp(44px, 4.7vw, 76px); } .intro p { display: block; max-width: 28ch; margin: 0 0 4px; font-size: 18px; line-height: 1.4; }
   .street { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 22px 18px; }
   .stall .front, .stall--yours .front { height: clamp(200px, calc((100svh - 330px) / 2), 380px); border-radius: 10px; --slat: 16px; }
   .stall--yours { grid-column: span 2; } .stall__name { font-size: 16px; line-height: 20px; padding-top: 9px; }
@@ -95,13 +95,12 @@ h1, h2, h3 { font-family: var(--wide); font-weight: 560; letter-spacing: -.028em
 .yours__go .key[hidden] { display: none; }
 @media (min-width: 900px) { .yours { padding-bottom: 44svh; } .yours .front { height: min(58svh, 540px); } .yours h2 { padding-bottom: 30px; } .yours .roll__word { left: 28px; bottom: 36px; } .yours__in { padding: 40px; gap: 26px; } .yours__in ul { gap: 10px; max-width: 860px; } .yours__in .key > span { height: 52px; font-size: 18px; } }
 .after { padding: 48px var(--e) 40px; display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: baseline; font-size: var(--t-item); background: var(--ground); } .after p { color: var(--soft); } .after a { border-bottom: 1px solid var(--soft); }
-.foot { background: var(--ground); }
+body > footer { background: var(--ground); }
 
 /* ---------- from page to page ---------- */
 .cover { position: fixed; z-index: 30; inset: 0; pointer-events: none; } .cover .front { position: absolute; left: 0; top: 0; transform-origin: 0 0; border-radius: 0; background: none; box-shadow: none; --slat: 26px; } .cover .front::after { display: none; } .cover .roll { height: calc(100% + 420px); } /* so much of it is left above when it bunches up on the floor */
 @media (min-width: 900px) { .cover .front { --slat: 24px; } }
-.bar, .foot, .top, .street, .shop, .shop__ground, .yours, .after { transition: opacity .3s; }
-.is-leaving :is(.bar, .foot, .top, .street, .yours, .after, .shop:not(.is-here), .shop__ground) { opacity: 0; transition: opacity .16s ease-in; } .is-still * { transition: none !important; }
+body > footer, .intro, .street, .shop, .shop__ground, .yours, .after { transition: opacity .3s; }
+.is-leaving :is(body > footer, .intro, .street, .yours, .after, .shop:not(.is-here), .shop__ground) { opacity: 0; transition: opacity .16s ease-in; } .is-still * { transition: none !important; }
 .shop.is-out > .front { visibility: hidden; }
-.is-arriving .bar { opacity: 0; transition: none; }
-.is-sinking :is(#page, .bar, .foot) { opacity: 0; transform: translateY(14px); transition: opacity .16s ease-in, transform .16s ease-in; }
+.is-sinking :is(#page, body > footer) { opacity: 0; transform: translateY(14px); transition: opacity .16s ease-in, transform .16s ease-in; }

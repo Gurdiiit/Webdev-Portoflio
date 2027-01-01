@@ -13,7 +13,7 @@ import './elastic.css';
 
 const page = $('#page');
 page.innerHTML = `
-  <section class="top"><h1>${T.title}</h1><p>${T.line}</p></section>
+  <section class="intro"><h1>${T.title}</h1><p>${T.line}</p></section>
   <section class="wrap"><div class="stage"></div></section>
   <section class="after"><p>${T.end.text}</p><a class="gel" href="./elastic-solutions.html">${T.end.link}</a></section>`;
 const { talk } = shell('work');

@@ -35,7 +35,7 @@ h1, h2, h3, .lb-title, .lb-name { font-family: var(--wide); font-weight: 540; le
 .lb-index a.is-here::before { background: linear-gradient(#fff0de, var(--peach)); box-shadow: 0 0 12px 1px #ffb27d5c; }
 .lb-index a:focus-visible { border-radius: var(--r); }
 .sign { position: absolute; z-index: 2; left: 0; top: 0; width: max-content; display: flex; align-items: baseline; gap: 10px; padding: 9px 13px 10px; border-radius: var(--r); background: #0b0c10f5; box-shadow: 0 0 0 1px #ffffff1f, 0 14px 30px -8px #000c; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .12s; } .sign.is-on { opacity: 1; } .sign b { font-weight: 560; font-size: 15px; letter-spacing: -.015em; } .sign small { font-size: 13.5px; color: var(--quiet); }
-.is-flat .lb-open { height: auto; min-height: 0; margin-bottom: 0; padding-top: calc(var(--top) + 40px); } .is-flat :is(.wall, .sign) { display: none; }
+.is-flat .lb-open { height: auto; min-height: 0; margin-bottom: 44px; padding-top: calc(var(--top) + 40px); } .is-flat :is(.wall, .sign) { display: none; }
 
 /* ---- the page */
 .lb, .lb-tray, .lb-said {

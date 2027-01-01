@@ -56,7 +56,7 @@ function hover(a) { wall.hover(a); wall.lens.on = Boolean(a) || Boolean(pointer?
 // one bare disc near the corner turns lime, leaves its hole, and is the button
 function leave() {
   if (button || T.t - T.open < (calm ? 0 : 1.75)) return;
-  if (site.awake) return void (button = true); // it is there already: the visitor was quicker
+  if (calm || site.awake) { button = true; return site.wake(); } // it is there already: the visitor was quicker, or wants nothing to move
   const at = [innerWidth - Math.max(18, Math.min(52, innerWidth * .034)) - 60, innerHeight - 46], box = canvas.getBoundingClientRect(); let near = phone ? 150 : 240;
   for (const a of wall.all) { if (a.d || a.size < .6) continue; const [x, y] = wall.screen([a.x, a.y, 0]), d = Math.hypot(x + box.left - at[0], y + box.top - at[1]); if (d < near && y + box.top < innerHeight - 20) { near = d; button = a; } }
   if (!button) { button = true; return site.wake(); }

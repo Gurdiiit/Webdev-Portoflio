@@ -183,7 +183,7 @@ export function kit(id = 'tk', art = drawings) {
       <h2 class="tk-title" id="${id}-after" tabindex="-1" data-title></h2>
       <p class="tk-after__text" data-after-text></p>
       <div class="tk-after__more" data-after-more>
-        <a class="tk-small" data-again data-tk-press target="_blank" rel="noopener"><span data-face></span></a>
+        <a class="tk-small" data-again data-tk-press href="/contact/" target="_blank" rel="noopener" hidden><span data-face></span></a>
         <button type="button" class="tk-small" data-copy data-tk-press><span data-face>${words.copy}</span></button>
         <button type="button" class="tk-small" data-restart data-tk-press><span data-face>${words.after.restart}</span></button>
       </div>`;

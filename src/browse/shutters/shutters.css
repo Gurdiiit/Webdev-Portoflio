@@ -84,4 +84,3 @@ body > footer { background: var(--ground); }
 body > footer, .intro, .street, .shop, .shop__ground, .yours, .after { transition: opacity .3s; }
 .is-leaving :is(body > footer, .intro, .street, .yours, .after, .shop:not(.is-here), .shop__ground) { opacity: 0; transition: opacity .16s ease-in; } .is-still * { transition: none !important; }
 .shop.is-out > .front { visibility: hidden; }
-.is-sinking :is(#page, body > footer) { opacity: 0; transform: translateY(14px); transition: opacity .16s ease-in, transform .16s ease-in; }

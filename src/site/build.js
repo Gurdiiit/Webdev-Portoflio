@@ -3,11 +3,17 @@
 // /contact/?need=store …); while three sites stand beside each other each one has a folder, and its
 // name is put in front of every address here, in the pages and in the scripts. Once one site is
 // chosen it is built with no folder, and nothing else has to change.
+import { createHash } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { minifySync } from 'rolldown/utils';
 import { PAGES, SITES } from './table.js';
 import { early, write } from './frame.js';
 
 const root = resolve(import.meta.dirname, '../..').replaceAll('\\', '/');
+/** first.js as it stands in every page, and the line that lets it run: nothing else that is written into a page may (public/_headers) */
+const FIRST = minifySync('first.js', readFileSync(resolve(root, 'src/site/first.js'), 'utf8')).code.trim();
+export const MAY = `'sha256-${createHash('sha256').update(FIRST).digest('base64')}'`;
 const NAMES = 'work|solutions|elements|about|contact';
 const inPages = new RegExp(`((?:href|data-talk-href)=")/(?="|(?:${NAMES})/(?![\\w./-]*\\.\\w+"))`, 'g');
 const inCode = new RegExp(`(["'\`=])/(${NAMES})/(?![\\w./-]*\\.(?:js|css|webp|png|svg)\\b)`, 'g');
@@ -56,9 +62,9 @@ export function site(which, folder) {
           // A page that draws itself is not shown before its script has drawn it: the builder forgets the word for that.
           if (early(p)) html = html.replaceAll('<script type="module" crossorigin', '<script type="module" blocking="render" crossorigin');
           const has = (f) => html.includes(f.split('/').pop());
-          // what the page before handed over is up on the first frame: src/site/arrive
-          const go = `<script type="module" blocking="render" crossorigin src="${up}${start.fileName}"></script>\n${[...first].slice(1).filter((f) => !has(f)).map((f) => `<link rel="modulepreload" crossorigin href="${up}${f}">`).join('\n')}`;
-          html = html.replace(/<script type="module"/, `${go}\n<script type="module"`).replace('</head>', `<link rel="stylesheet" crossorigin href="${up}${shell.fileName}">\n</head>`);
+          // what puts up again what the page before had up (src/site/arrive), and what that needs and this page does not
+          const cover = early(p) ? '' : ` data-cover="${[...first].filter((f, i) => !i || !has(f)).map((f) => up + f).join(' ')}"`;
+          html = html.replace('<!--first-->', () => `<script${cover}>${FIRST}</script>`).replace('</head>', `<link rel="stylesheet" crossorigin href="${up}${shell.fileName}">\n</head>`);
           if (p.kind === 'missing') html = html.replace(/(src|href)="(?:\.\.?\/)+assets\//g, '$1="/assets/'); // it is shown at whatever address was asked for
           page.source = html;
         }

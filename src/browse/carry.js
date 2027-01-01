@@ -1,8 +1,8 @@
 // From one page to the next with the picture kept up. The page that is left closes something
 // over itself (a shutter, a name, a wall of discs) and writes down what that was and where. The
 // next page has exactly that on its first frame, and opens it. In between the browser goes on
-// showing the last picture it has: the pages' scripts are marked blocking="render", and
-// @view-transition in kit.css holds the old page until the new one has drawn something.
+// showing the last picture it has: what draws the first picture is marked blocking="render", and
+// @view-transition in src/site/look/shell.css holds the old page until the new one has drawn something.
 import { after } from './springs.js';
 
 const look = document.documentElement.dataset.look;
@@ -41,7 +41,7 @@ export async function warm(href) {
   warmed.add(u.href);
   try {
     const doc = new DOMParser().parseFromString(await (await fetch(u.href)).text(), 'text/html');
-    for (const n of doc.querySelectorAll('script[src], link[rel="modulepreload"], link[rel="stylesheet"], [data-cover]')) fetch(new URL(n.getAttribute('src') || n.getAttribute('href') || n.dataset.cover, u.href).href).catch(() => {});
+    for (const n of doc.querySelectorAll('script[src], link[rel="modulepreload"], link[rel="stylesheet"], [data-cover]')) for (const f of (n.getAttribute('src') || n.getAttribute('href') || n.dataset.cover).split(' ')) fetch(new URL(f, u.href).href).catch(() => {});
   } catch { /* it loads when it is opened */ }
 }
 

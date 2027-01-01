@@ -10,10 +10,11 @@ import { pane } from '../pane.js';
 import { still } from '../parts/stills.js';
 import { wall } from './wall.js';
 import { plate } from './plate.js';
-import { go, landing } from './go.js';
+import { go, land } from './go.js';
 import { plain } from './spell.js';
 import './dots.css';
 
+const landing = land();
 const page = $('#page'), names = [...WORK.map((w) => w.word), T.yours.word];
 page.innerHTML = `
   <section class="con"><h1>${T.title}</h1>

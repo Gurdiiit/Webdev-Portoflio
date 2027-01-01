@@ -75,6 +75,7 @@ export async function write(site, page) {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover${part.viewport || ''}">
+<!--first-->
 <title>${words.title}</title>
 <meta name="description" content="${attr(words.line)}">
 <meta name="color-scheme" content="dark">

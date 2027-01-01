@@ -12,11 +12,11 @@ import { puppet } from '../parts/kit.js';
 import { sample, warm } from '../samples/index.js';
 import { visit } from '../samples/visit.js';
 import { stack } from './stack.js';
-import { go, landing, fall } from './go.js';
+import { go, land, fall } from './go.js';
 import './elastic.css';
 import './solutions.css';
 
-const page = $('#page');
+const landing = land(), page = $('#page');
 page.innerHTML = `
   <section class="intro"><h1>${T.title}</h1><p>${T.line}</p></section>
   <section class="wrap"><div class="stage"></div></section>

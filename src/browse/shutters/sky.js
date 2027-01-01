@@ -34,7 +34,7 @@ export function sky({ low = 0.3 } = {}) {
   const o = {
     el, /** 0 night, 1 the sun is up */ rise: (v) => up.go(v), /** the same at once, while nobody can see it */ set(v) { up.set(v); d.ask(); },
     /** how far the night is gone: 0 to 1 */ get now() { return clamp(day + up.x * 0.5 + was.x); },
-    /** the page before had this sky: start with it */ from(v) { if (v === undefined) return; was.set(v - clamp(day + up.x * 0.5)); d.draw(); was.go(0); },
+    /** the page before had this sky: start with it. It had none: this one comes up */ from(v) { if (v === undefined) { el.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 420, easing: 'ease-out' }); return; } was.set(v - clamp(day + up.x * 0.5)); d.draw(); was.go(0); },
   };
   const d = drawing(() => {
     const p = o.now, c = at(p), n = clamp(up.x);

@@ -8,10 +8,10 @@ import { shell } from '../shell.js';
 import { handed } from '../carry.js';
 import { pane } from '../pane.js';
 import { stack } from './stack.js';
-import { go, landing, settle, fall } from './go.js';
+import { go, land, settle, fall } from './go.js';
 import './elastic.css';
 
-const page = $('#page');
+const landing = land(), page = $('#page');
 page.innerHTML = `
   <section class="intro"><h1>${T.title}</h1><p>${T.line}</p></section>
   <section class="wrap"><div class="stage"></div></section>

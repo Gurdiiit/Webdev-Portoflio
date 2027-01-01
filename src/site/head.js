@@ -39,8 +39,9 @@ export function head({ from = () => innerHeight * 0.6, stays = () => false, soli
   const panel = createPanel(top, { talk: talk || undefined }), menus = menu(top, { onOpen(now, was) { root.classList.add('is-near'); panel.show(now, was); } });
   createScreen(top, sheet, { talk: talk || undefined });
   daybreakLabel(document.querySelector('.foot [data-now]'));
-  // the logo draws itself once in a visit; on the next page it is simply there
-  const logo = headerLogo(top.querySelector('.logo'), LOGO[site], { still: FILM || arriving });
+  // The logo draws itself once in a visit. On the next page it is simply there, and so it is where this
+  // script comes so late that it can be read already (shell.css).
+  const mark = top.querySelector('.logo'), logo = headerLogo(mark, LOGO[site], { still: FILM || arriving || Number(getComputedStyle(mark).opacity) > 0.1 });
   root.classList.add('is-dressed');
 
   // It goes out of the way on the way down and comes back as soon as the visitor turns round.

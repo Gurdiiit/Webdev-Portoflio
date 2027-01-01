@@ -13,7 +13,6 @@ body { position: relative; }
 .foot [aria-current] { color: var(--text); }
 /* The logo and the heading come in by themselves. They wait a moment for the script, and show
    anyway if it is late. */
-@media (scripting: enabled) { html:not(.is-dressed) .logo { visibility: hidden; animation: shows 0.01s 1.2s forwards; } }
 @keyframes shows { to { visibility: visible; } }
 
 /* the form keeps clear of the header, and stays under it and its menu */

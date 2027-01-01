@@ -59,10 +59,11 @@ export function go(it, a, e, { id = it.id, talk } = {}) {
   }, () => { if (o) o.C.turn(face.sheet, PAGE, ...from, 1, o.gone); });
 }
 
-/** the wall the page before this one left over the screen, or null. open() turns it over to this page. */
-export const landing = handed?.wall ? (() => {
+/** The wall the page before this one left over the screen, or null. open() turns it over to this page. Ask once, before the page is drawn. */
+export function land() {
+  if (!handed?.wall) return null;
   const { wall: w, cell, from } = handed, o = over(w.x0, w.y0); if (!o) return null;
   if (o.cell !== cell) { o.gone(); return null; } // the window went from wide to narrow in between
   const c = unpack(w, o.W, o.H, cell), face = o.C.sheet(1).from(c, c.width, c.height); o.C.lay(face);
   return { open: () => o.C.turn(face, PAGE, clamp(from[0], 0, o.W), clamp(from[1], 0, o.H), 1, o.gone) };
-})() : null;
+}

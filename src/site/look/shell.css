@@ -3,7 +3,7 @@
    that bears its name. This is the only place for either. It is read after a page's own styles
    (build.js), and asks nothing of them: type, colours and measures are set on the three boxes
    themselves, so a page may use the same names for its own things. */
-:root { --talk-z: 45; --top-h: var(--top); } /* header 40, what closes over a page 43, the lime button 45 */
+:root { --talk-z: 45; --top-h: var(--top); } /* what closes over a page 39, the header 40, the lime button 45, what flies into it 46 */
 .top, .sheet, .foot { font: 400 16px/1.5 var(--body); letter-spacing: normal; text-transform: none; text-align: left; text-wrap: wrap; text-rendering: optimizeLegibility; -webkit-font-smoothing: antialiased; color: var(--text); }
 body :where(.top, .sheet, .foot) :where(p, ul, figure, b, small) { margin: 0; padding: 0; letter-spacing: inherit; }
 body :where(.top, .sheet, .foot) :where(p, a, b, small) { text-wrap: inherit; } body :where(.top, .sheet, .foot) :where(ul) { list-style: none; }
@@ -14,12 +14,23 @@ body :where(.top, .sheet, .foot) :where(:focus-visible) { outline: 2px solid var
 
 /* ---- the header */
 .top { position: fixed; z-index: 40; left: 0; right: 0; top: 0; height: var(--top); margin: 0; padding: 0 var(--edge); display: flex; align-items: center; justify-content: space-between; background: none; border: 0; }
-.top.is-away:not(.has-menu, .has-sheet) { transform: translateY(-100%); } .top.is-away:has(:focus-visible) { transform: none; }
+/* out of the window with all of it, the shade under it too, which is twice as high. is-full: something on the page needs the room. is-bare: see src/browse/carry.js */
+.top.is-away:not(.has-menu, .has-sheet), :is(.is-full, .is-bare) .top:not(.has-menu, .has-sheet) { transform: translateY(-200%); } .top.top.top.top:has(:focus-visible) { transform: none; }
 .logo { display: flex; align-items: center; min-height: 44px; } .logo svg { height: var(--logo, 21.8px); width: auto; }
+/* The logo draws itself once in a visit. Until the script that does it is here (head.js) the plain one is held back, but not for long. */
+@media (scripting: enabled) { html:not(.is-dressed, .is-arriving) .top .logo { animation: logo-late .2s 1s backwards; } } @keyframes logo-late { from { opacity: 0; } }
 .top__nav { display: flex; align-items: center; gap: 6px; }
 .top__link { display: inline-flex; align-items: center; height: 44px; padding: 0 14px; font-size: 15px; font-weight: 500; line-height: 1.5; color: var(--soft); } .top__link:hover, .is-open > .top__link, .top__link[aria-current] { color: var(--text); }
 .top::before { content: ''; position: absolute; inset: 0 0 auto; height: 180%; pointer-events: none; opacity: 0; transition: opacity .3s; z-index: -1; } .top.is-solid::before, .top.has-menu::before, .top.has-sheet::before { opacity: 1; }
 .burger { display: none; height: 44px; padding: 0 4px; font-weight: 500; font-size: 15px; } .burger [data-close], .has-sheet .burger [data-open] { display: none; } .has-sheet .burger [data-close] { display: inline; }
+
+/* ---- from one page to the next */
+/* the next page takes over in one frame, and not before it has drawn that: src/browse/carry.js */
+@view-transition { navigation: auto; }
+::view-transition-group(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; } ::view-transition-old(root) { display: none; }
+.crossing { position: fixed; z-index: 39; inset: 0; overflow: hidden; pointer-events: none; }
+/* a browser that doesn't wait with the first picture shows the page when it is ready, or after a moment */
+.is-arriving:not(.is-dressed) :is(main, .foot, .foot__who) { animation: page-late .01s .9s backwards; } @keyframes page-late { from { opacity: 0; } }
 
 /* ---- the wide menu */
 .mm-panel { position: absolute; left: var(--edge); right: var(--edge); top: calc(var(--top) - 4px); visibility: hidden; pointer-events: none; }

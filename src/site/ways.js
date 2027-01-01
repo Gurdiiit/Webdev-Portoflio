@@ -32,9 +32,10 @@ export function ways({ talk, menus, find = ours, go = null, from = (a) => a.quer
   let code = null;
   const way = () => (code ||= go ? Promise.resolve({ go }) : CROSS[site]());
   onLinks(find, async (it, e, a) => {
-    menus.close();
+    menus.close(); if (it.page === 'contact') talk?.hold('away', { who: 'contact' }); // that page has none
     try { (await way()).go(it, a, e, { talk, from: from(a) }); } catch { location.href = it.href; } // no connection: as any link
   });
+  addEventListener('pageshow', (e) => { if (e.persisted) talk?.hold('', { who: 'contact' }); });
   if (go) return;
   // it is fetched once the page has nothing better to do, or when a finger comes near a link
   const idle = window.requestIdleCallback || ((f) => setTimeout(f, 300)), later = () => setTimeout(() => idle(way, { timeout: 4000 }), 1200);

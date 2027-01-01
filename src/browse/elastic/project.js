@@ -12,12 +12,12 @@ import { PAGE as T } from '../project/words.js';
 import { pages, behind, dashboard } from '../project/core.js';
 import { stand } from '../project/stand.js';
 import { nameplate } from './name.js';
-import { drop, go, landing, settle } from './go.js';
+import { drop, go, land, settle } from './go.js';
 import { stack } from './stack.js';
 import './elastic.css';
 import './project.css';
 
-const page = $('#page');
+const landing = land(), page = $('#page');
 const talk = shell({
   find: (a) => { const it = ours(a); return it?.page === 'project' ? null : it; }, // from one project to the next nothing is loaded
   go: (it, a, e) => go(it, a, e, { id: it.page === 'work' ? P.at : '', talk }),

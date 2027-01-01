@@ -71,7 +71,8 @@ export function rise(list, at = [0, 0]) {
 
 /** Any other page of this look, or the street again with a shop to step out of. at: the place of the press. */
 export function away(href, { id = '', at = [0, 0], talk, dawn } = {}) {
-  if (!id) return leave(href, (on) => { root.add('is-sinking'); after(0.17, () => on({ spot: at, sky: dawn?.now, lime: limeNow(talk) })); }, () => root.remove('is-sinking'));
+  const night = !/\/(work|solutions)\//.test(href); // only those have a sky
+  if (!id) return leave(href, (on) => { root.add('is-sinking'); root.toggle('is-night', night); after(0.17, () => on({ spot: at, sky: dawn?.now, lime: limeNow(talk) })); }, () => root.remove('is-sinking', 'is-night'));
   let c = null;
   leave(href, (on) => { c = cover(id, all()); c.shut(); after(0.44, () => on({ id, sky: dawn?.now, lime: limeNow(talk) })); }, () => { c.door.x.go(1.2); after(0.5, c.remove); });
 }

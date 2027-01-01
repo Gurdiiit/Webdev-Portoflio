@@ -16,11 +16,11 @@ import { plate } from './plate.js';
 import { write } from './settle.js';
 import { CELL, HIGH, nameOf, plain, spell } from './spell.js';
 import { panel, emptyPool } from './panel.js';
-import { go, landing } from './go.js';
+import { go, land } from './go.js';
 import './dots.css';
 import './project.css';
 
-const page = $('#page');
+const landing = land(), page = $('#page');
 const talk = shell({
   find: (a) => { const it = ours(a); return it?.page === 'project' ? null : it; }, // from one project to the next nothing is loaded
   go: (it, a, e) => go(it, a, e, { id: it.page === 'work' ? P.at : '', talk }),

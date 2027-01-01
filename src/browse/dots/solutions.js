@@ -12,13 +12,13 @@ import { sample, warm } from '../samples/index.js';
 import { visit } from '../samples/visit.js';
 import { wall, PAGE } from './wall.js';
 import { plate } from './plate.js';
-import { go, landing } from './go.js';
+import { go, land } from './go.js';
 import { dotsIn, write } from './settle.js';
 import './dots.css';
 import './solutions.css';
 
 const files = import.meta.glob('./sides/*.webp', { query: '?url', import: 'default', eager: true });
-const page = $('#page'), side = (t, i, s) => `<span class="num__s num__${t}"><i class="disc"></i><em>${i + 1}</em><b>${esc(t === 'a' ? s.before : s.after)}</b><small>${esc(t === 'a' ? s.pain : s.menu)}</small></span>`;
+const landing = land(), page = $('#page'), side = (t, i, s) => `<span class="num__s num__${t}"><i class="disc"></i><em>${i + 1}</em><b>${esc(t === 'a' ? s.before : s.after)}</b><small>${esc(t === 'a' ? s.pain : s.menu)}</small></span>`;
 page.innerHTML = `
   <section class="con con--nine"><h1>${T.title}</h1><p class="con__line">${T.line}</p>
     <div class="scr"><div class="scr__in"></div></div>

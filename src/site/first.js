@@ -8,5 +8,5 @@
   try { it = JSON.parse(sessionStorage.getItem('carry')); sessionStorage.removeItem('carry'); } catch (e) { /* a private window */ }
   if (!it || it.look !== root.dataset.look || it.to !== location.href || how === 'reload' || how === 'back_forward' || Date.now() - it.at > 9000) return;
   window.carried = it; root.classList.add('is-arriving');
-  if (me.dataset.cover) document.write('<script type="module" crossorigin blocking="render" src="' + me.dataset.cover + '"><\/script>');
+  if (me.dataset.cover) me.dataset.cover.split(' ').forEach(function (f, i) { document.write(i ? '<link rel="modulepreload" crossorigin href="' + f + '">' : '<script type="module" crossorigin blocking="render" src="' + f + '"><\/script>'); });
 })();

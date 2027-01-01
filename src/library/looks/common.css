@@ -36,4 +36,4 @@ body { overflow-x: clip; }
 .is-arriving :is(.room__model, .wall, .lb-open__line) { transition-duration: .1s; }
 /* The headline and the logo are held back for a moment, because the opening writes them. If the script
    takes longer than that they are simply there, and stay (see `read` in shell.js) */
-html:not(.is-on, .is-flat, .is-arriving) :is(.lb-say h1, .top .logo) { animation: lb-late .2s .45s backwards; } @keyframes lb-late { from { opacity: 0; } }
+html:not(.is-on, .is-flat, .is-arriving) .lb-say h1 { animation: lb-late .2s .45s backwards; } @keyframes lb-late { from { opacity: 0; } }

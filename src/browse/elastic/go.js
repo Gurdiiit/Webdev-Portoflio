@@ -45,8 +45,8 @@ export function go(it, a, e, { id = it.id, talk, from } = {}) {
   leave(it.href, (on) => { c = drop(word(it.page, id), from || a); c.swell(); after(0.46, () => on({ page: it.page, id, lime: limeNow(talk) })); }, () => c.shrink());
 }
 
-/** the drop the page before this one left over the screen, or null */
-export const landing = handed?.page ? drop(word(handed.page, handed.id)) : null;
+/** The drop the page before this one left over the screen, or null. Ask once, before the page is drawn. */
+export const land = () => (handed?.page ? drop(word(handed.page, handed.id)) : null);
 /** Its word finds its place on this page: at is where that is, and done takes over from it. */
 export function settle(c, at, done) {
   c.to(at, { response: 0.5, damp: 0.68 }); c.big.round.go(28, { response: 0.3, damp: 1 });

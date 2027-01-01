@@ -125,6 +125,6 @@ function draw(a, how) {
   return () => { off.forEach((f) => f()); stands.forEach((s) => s.destroy()); };
 }
 const P = pages('shutters', draw, handed?.rect, talk);
-if (handed) { dawn.from(handed.sky); const root = document.documentElement.classList; root.add('is-arriving'); after(0.3, () => root.remove('is-arriving')); }
+if (handed) dawn.from(handed.sky);
 if (handed?.lime) talk.enter(handed.lime); else after(1.15, () => talk.enter());
 window.__project = { P, talk, dawn };

@@ -13,6 +13,7 @@ import { kit } from '../talk/markup.js';
 import { reach } from '../talk/person.js';
 import { skyline } from '../../contact/skyline.js';
 import { SITES } from './table.js';
+import { plain } from './plain.js';
 
 const load = async (path) => (await import(pathToFileURL(resolve(path)))).default;
 const read = (path) => readFileSync(resolve(path), 'utf8');
@@ -71,13 +72,13 @@ const KINDS = {
     const main = between(html, '<!--header', '<!--footer-->').replace(/^<!--header.*?-->/, '').replace(/<!--talk:(full|next)-->/g, (_, what) => form[what]()).replace('<!--skyline-->', skyline);
     return { main: onContact(main), styles: [`/contact/${site}.css`], scripts: [`/src/site/contact/${site}.js`], body: ' id="top"', viewport: ', interactive-widget=resizes-content' };
   },
-  ...Object.fromEntries(['work', 'solutions', 'project', 'missing'].map((kind) => [kind, (site) => ({ main: '<main id="page"></main>', styles: [], scripts: [`/src/browse/${SITES[site].look}/${kind === 'missing' ? 'lost' : kind}.js`] })])),
+  ...Object.fromEntries(['work', 'solutions', 'project', 'missing'].map((kind) => [kind, async (site, page) => ({ main: `<main id="page">${await plain(page)}</main>`, styles: [], scripts: [`/src/browse/${SITES[site].look}/${kind === 'missing' ? 'lost' : kind}.js`] })])),
 };
 
 /** One page, whole. Its links are the plain addresses (/work/, /about/ …); build.js puts the site's folder in front. */
 export async function write(site, page) {
   const S = SITES[site], words = page.kind === 'missing' ? { title: `${SMALL.missing.title} · Daybreak Labs`, line: SMALL.missing.line } : WORDS[page.id], icons = `/src/brand/${S.brand}`;
-  const part = await KINDS[page.kind](site), contact = page.kind === 'contact' ? onContact : (html) => html;
+  const part = await KINDS[page.kind](site, page), contact = page.kind === 'contact' ? onContact : (html) => html;
   for (const f of [...part.styles, ...part.scripts]) if (!existsSync(resolve(f.slice(1)))) throw new Error(`${site} ${page.id}: ${f} is not there`);
   return `<!doctype html>
 <html lang="en" data-site="${site}" data-look="${S.look}" data-hand="${S.hand}" data-page="${page.kind}"${page.kind === 'project' ? ` data-project="${page.id}"` : ''}>

@@ -7,5 +7,5 @@ import './lost.css';
 /** key(href, words, first): a key of that look. sign: what stands on the rest of the screen */
 export function lost(key, sign) {
   const { missing: m } = SMALL;
-  $('#page').append(make(`<section class="lost"><div class="lost__say"><h1>${m.title}</h1><p>${m.line}</p><p class="lost__go">${key('/', m.home, true)}${key('/work/', m.work)}</p></div>${sign}</section>`));
+  $('#page').replaceChildren(make(`<section class="lost"><div class="lost__say"><h1>${m.title}</h1><p>${m.line}</p><p class="lost__go">${key('/', m.home, true)}${key('/work/', m.work)}</p></div>${sign}</section>`));
 }

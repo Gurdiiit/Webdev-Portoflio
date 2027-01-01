@@ -11,9 +11,9 @@ export const more = html`<section class="since"><b>Since 1947.</b><span>Chothu R
 
 export const homeCss = css`
 .hero { position: relative; height: 480px; margin: 0 24px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: var(--surface); }
-.copy { position: absolute; left: 60px; top: 66px; width: 470px; }
+.copy { position: absolute; left: 60px; top: 66px; width: min(470px, 50% - 70px); }
 h4 { font-weight: 600; letter-spacing: -.035em; line-height: 1.04; }
-.copy h4 { margin: 16px 0 18px; font-size: 62px; white-space: nowrap; } .copy h4 em { display: block; font-style: normal; color: var(--red); }
+.copy h4 { margin: 16px 0 18px; font-size: min(62px, 4.6cqw); white-space: nowrap; } .copy h4 em { display: block; font-style: normal; color: var(--red); }
 .copy > p:not(.eye) { color: var(--soft); font-size: 16px; } .row { display: flex; gap: 12px; margin-top: 26px; } .row .quiet { height: 46px; padding: 0 18px; border-radius: 14px; }
 .steel { position: absolute; right: 0; top: 0; bottom: 0; left: 50%; overflow: hidden; } .steel img { width: 100%; height: 100%; object-fit: cover; } .steel::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--surface), transparent 26%); }
 .shine { position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, #ffffff66 50%, transparent 62%); mix-blend-mode: overlay; transform: translateX(var(--sx, -60%)); }

@@ -523,9 +523,13 @@ export const ELEMENTS = [
   {
     id: 'back-to-top', group: 'reach', name: 'Back to the top', lay: 'cards', tall: [420, 440],
     does: 'Shows how far down the page a customer is, and one press goes back up.',
-    also: 'scroll, progress, reading ring',
-    more: ['Shiva Opticals’ ring is one SVG line, and the length of its dash is how far you have read.'],
-    in: ['khadi-india', 'shiva-opticals'],
+    also: 'scroll, progress, reading ring, scroll to top',
+    more: [
+      'Shiva Opticals’ ring is one SVG line, and the length of its dash is how far you have read.',
+      'At Tanjore a sprig of curry leaves grows up the side of the page, and folds away on the way back.',
+      'At Chothu Ram Sant Ram the button rolls out from behind the other three once the page has moved, and back in at the top.',
+    ],
+    in: ['khadi-india', 'shiva-opticals', 'tanjore', 'chothu-ram-sant-ram'],
   },
   {
     id: 'page-guide', group: 'reach', name: 'A guide on every page', lay: 'wide', tall: [600, 540],

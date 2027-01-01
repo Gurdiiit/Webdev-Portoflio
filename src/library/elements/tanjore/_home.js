@@ -13,8 +13,8 @@ export const food = html`<section class="food"><h4 class="serif">Podi. Chettinad
 
 export const homeCss = css`
 .hero { position: relative; height: 510px; }
-.copy { position: absolute; left: 9%; top: 48px; width: 440px; }
-.copy h4, .food h4, .again h4 { font-size: 58px; } .copy h4 { white-space: nowrap; } .copy h4 em { display: block; }
+.copy { position: absolute; left: 9%; top: 48px; width: min(440px, 39%); }
+.copy h4, .food h4, .again h4 { font-size: 58px; } .copy h4 { font-size: min(58px, 4.5cqw); white-space: nowrap; } .copy h4 em { display: block; }
 .copy > p { margin: 22px 0 28px; max-width: 25em; color: var(--muted); font-size: 16.5px; }
 .row { display: flex; align-items: center; gap: 26px; padding-left: 8px; }
 .big { height: 52px; font-size: 14.5px; }

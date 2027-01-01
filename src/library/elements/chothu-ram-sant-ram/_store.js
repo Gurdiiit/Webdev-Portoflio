@@ -11,6 +11,7 @@ export const ic = {
   close: (s = 20) => icon('m6 6 12 12M18 6 6 18', s, 1.7),
   menu: (s = 21) => icon('M4 7h16M4 12h16M4 17h16', s, 1.6),
   down: (s = 15) => icon('m6 9 6 6 6-6', s, 2),
+  up: (s = 21) => icon('m7 12 5-5 5 5M12 7v11', s, 1.7),
   tick: (s = 14) => icon('m5 12.5 4.5 4.5L19 7.5', s, 2.4),
 };
 export const red = (label, attrs = '', cls = '') => `<button type="button" class="red ${cls}" ${attrs}><span>${label}</span><i>↗</i></button>`;

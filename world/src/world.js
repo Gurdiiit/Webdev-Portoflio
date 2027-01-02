@@ -39,7 +39,14 @@ export const W = {
   east: uniform(new Vector2(1, 0)),  // where the day comes from
   eastTight: uniform(2),
   lowThin: uniform(9),
-  cloud: uniform(c('#0d1a26')),      // light the high clouds have caught
+  cloud: uniform(c('#0d1a26')),      // light the clouds have caught from the moon or the sun
+  cloudLow: uniform(c('#0d1a26')),   // and from the sky
+  cloudy: uniform(0.3),              // how thick a cloud must be to be seen: fewer and smaller when higher
+  cloudMost: uniform(0.6),           // how much the thickest hides
+  trail: uniform(0),                 // how far the stars have turned while the world stood still (radians)
+  point: uniform(new Vector3(0, -1, 0)), pointed: uniform(0),       // where the visitor points, and how much that counts
+  metA0: uniform(new Vector4(0, 1, 0, -99)), metB0: uniform(new Vector4(1, 0, 0, 1)),     // two shooting stars: from and when, to and how long
+  metA1: uniform(new Vector4(0, 1, 0, -99)), metB1: uniform(new Vector4(1, 0, 0, 1)),
   stars: uniform(1),
   haze: uniform(1 / 5200),
   amb: uniform(c('#2c4a63', 1)),     // light from the sky on things

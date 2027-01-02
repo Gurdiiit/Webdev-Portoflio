@@ -66,9 +66,9 @@ const PULL = [
 ];
 
 export function createFilm({ parts, sound, camera, look }) {
-  const { boy, rope, dock, pier, city, pour, burst, under, drops, veil, spark } = parts;
+  const { boy, rope, dock, pier, city, pour, burst, under, drops, veil, spark, birds } = parts;
   const S = {};
-  const input = { space: false, mx: 0, my: 0 };
+  const input = { space: false, mx: 0, my: 0, moved: -99 };    // moved: when the mouse last moved, on the visitor's clock
   const hint = { now: '' };
   const A = new Vector3(), B = new Vector3(), C = new Vector3(), D = new Vector3(), up = new Vector3(0, 1, 0);
   const cam = { p: new Vector3(), d: new Vector3(0, 0, -1), f: 32 }, from = { p: new Vector3(), d: new Vector3(), f: 32 };
@@ -81,18 +81,19 @@ export function createFilm({ parts, sound, camera, look }) {
       u: 0, flow: 0, q: 0, tip: 0, spill: 0, level: -1.03, fullAt: -1, cues: {}, glow: 1, wall: 0, swing: 0,
       enter: -1, flood: 0, surfaced: false,
       n: 0, side: '', w: 0, off1: 0, run: 0, running: false, vr: 0, runT: 0, x: BOY0, skid: -1, brace: 0, p: 0, c: 0, braceT: 0, rip: 0,
-      held: false, holdT: 0, slow: 0, yaw: 0, pitch: 0, letAt: -1, seat: false, rise: 0, mood: 0, cup: 0, sitT: 0,
-      kick: 0, kickT: 0, blend: 0, blendT: 1, tight: 0,
+      held: false, heldAt: 0, heldFor: 0, selfHold: 0, holdT: 0, slow: 0, yaw: 0, pitch: 0, letAt: -1, seat: false, rise: 0, mood: 0, cup: 0, sitT: 0,
+      kick: 0, kickT: 0, wake: 0.12, px: 0, py: 0, point: 0, trail: 0, next: 9, slot: 0, mark: '', marks: [0.3, 0.3, 0.3, 0.3, 0.3], blend: 0, blendT: 1, tight: 0,
     });
     setMood(0);
     for (const r of [W.rip, W.rip2]) r.value.set(9, 0, 9, 0);
-    W.open.value = 0; W.spin.value = 0; W.tilt.value = 0; W.speed.value = 0; W.under.value = 0; W.reach.value = 4000; W.awake.value = 0.05;
+    W.metA0.value.w = W.metA1.value.w = -99; W.trail.value = 0; birds?.stop(); on.mark?.('');
+    W.open.value = 0; W.spin.value = 0; W.tilt.value = 0; W.speed.value = 0; W.under.value = 0; W.reach.value = 4000; W.awake.value = 0.12;
   }
-  reset();
   const go = (beat, blend = 0) => {
     from.p.copy(cam.p); from.d.copy(cam.d); from.f = cam.f; S.blend = blend; S.blendT = 0;
     S.beat = beat; S.t = 0; S.idle = 0; on.beat?.(beat);
   };
+  reset();
   const say = (x) => { if (hint.now !== x) { hint.now = x; on.hint?.(x); } };
   const once = (name, fn) => { if (!S.cues[name]) { S.cues[name] = true; fn(); } };
   const kick = (k) => { S.kick = Math.max(S.kick * Math.exp(-S.kickT * 5), 0) + k; S.kickT = 0; };
@@ -118,8 +119,11 @@ export function createFilm({ parts, sound, camera, look }) {
     kick(0.10 * (1 - S.n / 20));
     if (S.n > HEAVY) { S.running = true; S.vr = 1.7; }
   }
-  // kind: 'any', 'space', 'enter', 'l', 'r'
+  // 'act' is the one press of the visitor, any key or any click; what it does depends on the scene.
+  // The tools that draw pictures of a moment still say exactly what they mean: 'any', 'space', 'enter', 'l', 'r'
+  const ACT = { pour: 'space', hold: 'space', ship: 'enter' };
   function press(kind) {
+    if (kind === 'act') kind = S.beat === 'pull' ? (S.side === 'l' ? 'r' : 'l') : ACT[S.beat] || 'any';
     S.idle = 0; S.auto = false;
     if (S.beat === 'door') { go('lights'); light(); return true; }
     if (S.beat === 'lights') { light(); return true; }
@@ -128,7 +132,7 @@ export function createFilm({ parts, sound, camera, look }) {
     if (S.beat === 'pull' && (kind === 'l' || kind === 'r')) { step(kind); return true; }
     return kind !== 'any';
   }
-  function release(kind) { if (kind === 'space') input.space = false; }
+  function release(kind) { if (kind === 'space' || kind === 'act') input.space = false; }
   function ship() { S.enter = 0; S.idle = 0; say(''); sound?.gate(); }
 
   // ---------------------------------------------------------------- the camera
@@ -263,10 +267,11 @@ export function createFilm({ parts, sound, camera, look }) {
     }
     if (S.beat === 'hold') {
       S.holdT += dt;
-      if (input.space) { if (!S.held) { S.held = true; S.heldAt = S.t; } } else if (S.held && S.t - S.heldAt > 0.25) release1();
+      if (input.space) { if (!S.held) { S.held = true; S.heldAt = S.t; S.selfHold = 0; } } else if (S.held) { if (S.heldFor > 0.55) release1(); else S.held = false; }   // whoever was still pulling has only tapped: that lets nothing go
+      if (S.held) S.heldFor = S.t - S.heldAt;
       if (S.beat === 'hold') {
         const held = S.held || S.selfHold;
-        if (!S.held && S.t > 6.5) S.selfHold = S.selfHold || S.t;
+        if (!S.held && ((S.t > 6.5 && S.idle > 4) || S.t > 16)) S.selfHold = S.selfHold || S.t;
         if (S.selfHold && S.t - S.selfHold > 3.4) release1();
         if (S.held && S.t - S.heldAt > 22) release1();
         S.slow = near(S.slow, held ? 1 : 0.93, 0.22, dt); rate = mix(1, 0, Math.pow(S.slow, 0.55)) + 0.004;
@@ -306,7 +311,7 @@ export function createFilm({ parts, sound, camera, look }) {
     const x0 = BOY0 + 0.7 * Math.min(S.w, HEAVY);
     S.ran = (S.ran || 0); if (!S.running) S.ran = 0; else if (S.skid < 0) S.ran += S.vr * S.run * wdt;
     let x = x0 + S.ran;
-    if (S.skid < 0 && x > END - 1.15) { S.skid = 0; S.skidFrom = x; sound?.rope(1); splash(); }
+    if (S.skid < 0 && x > END - 1.15) { S.skid = 0; S.skidFrom = x; sound?.rope(1); splash(); shoot(...FROZEN); }
     if (S.skid >= 0) { S.skid += wdt; x = mix(S.skidFrom, END, 1 - (1 - ramp(S.skid, 0, 0.5)) ** 2.2); S.brace = near(S.brace, 1, 0.07, wdt); S.braceT += wdt; }
     S.x = x; S.z = PIER.z; S.turn = 0;
     if (S.skid >= 0) { const k = ease(ramp(S.skid, 0, 0.5)); S.z = mix(PIER.z, ENDZ, k); S.turn = FACE * k; }
@@ -460,7 +465,10 @@ export function createFilm({ parts, sound, camera, look }) {
     veil.group.visible = b === 'rise' && S.riseT > 0 && W.sun.value.y < 270;
     under.group.visible = b === 'ship' && !!S.under; under.t.value = Math.max(0, S.enter - GATE.white);
     pier.group.visible = !(b === 'ship' && S.under); dock.group.visible = city.group.visible = !(b === 'ship' && S.under);
-    if (out) { setMood(S.mood); W.reach.value = mix(1, 0, ease(ramp(S.riseT, 2.6, 8.5))) * 620 - 40; W.awake.value = mix(0.05, 0.42, ease(ramp(S.riseT, 1, 5))) * (1 - 0.6 * ramp(S.riseT, 7, 12));
+    // the city wakes window by window while he works, and so do its landmarks
+    S.wake = near(S.wake, 0.12 + 0.016 * S.lit + (i >= 4 ? 0.10 + 0.004 * Math.min(S.n, 36) : i === 3 ? 0.06 : 0), 0.5, dt);
+    if (!out) W.awake.value = S.wake;
+    if (out) { setMood(S.mood); W.reach.value = mix(1, 0, ease(ramp(S.riseT, 2.6, 8.5))) * 620 - 40; W.awake.value = mix(S.wake, 0.5, ease(ramp(S.riseT, 1, 5))) * (1 - 0.6 * ramp(S.riseT, 7, 12));
       A.subVectors(W.sun.value, cam.p).normalize(); W.keyDir.value.copy(A); W.east.value.set(A.x, A.z).normalize(); }
 
     // the lens
@@ -469,16 +477,67 @@ export function createFilm({ parts, sound, camera, look }) {
     if (k < 1) { camera.position.lerpVectors(from.p, cam.p, k); D.copy(from.d).lerp(cam.d, k).normalize(); f = mix(from.f, cam.f, k); }
     const t = S.real, sh = S.kick * Math.exp(-S.kickT * 4.2) * 0.008, hand = 0.0011;
     A.crossVectors(D, up).normalize(); B.crossVectors(A, D);
-    const nx = hand * (Math.sin(t * 0.71) + 0.6 * Math.sin(t * 1.37 + 1)) + sh * Math.sin(S.kickT * 41), ny = hand * (Math.sin(t * 0.83 + 2) + 0.6 * Math.sin(t * 1.61)) + sh * Math.cos(S.kickT * 47);
+    // the picture leans a little towards the mouse
+    const lean = inDock && b !== 'ship' ? 0.014 : b === 'pull' ? 0.018 : 0; S.px = near(S.px, input.mx * lean, 0.5, dt); S.py = near(S.py, -input.my * lean * 0.5, 0.5, dt);
+    const nx = S.px + hand * (Math.sin(t * 0.71) + 0.6 * Math.sin(t * 1.37 + 1)) + sh * Math.sin(S.kickT * 41), ny = S.py + hand * (Math.sin(t * 0.83 + 2) + 0.6 * Math.sin(t * 1.61)) + sh * Math.cos(S.kickT * 47);
     D.addScaledVector(A, nx).addScaledVector(B, ny);
     if (!S.under && camera.position.y < 1.1 && !inDock) camera.position.y = 1.1;
     if (camera.aspect < 1.6) f = (Math.atan(Math.tan((f * RAD) / 2) * (1.6 / Math.max(camera.aspect, 0.9)) ** 0.8) * 2) / RAD;      // a narrow window sees as much from side to side
     camera.up.set(0, 1, 0); camera.lookAt(C.copy(camera.position).add(D)); if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); }
     camera.updateMatrixWorld();
+    discover(dt);
     look.exposure.value = b === 'door' ? DARK : mix(mix(1.0, 1.12, ease(ramp(S.fullAt, 1, 4))), 1.24, day); look.bloom.value = mix(0.17, 0.10, day);
     look.vignette.value = mix(0.28, 0.10, day);
     look.zoom.value = b === 'lights' && S.lit > 1 ? 0.30 * clamp((Math.max(0, S.lit - 1) - S.k) * 1.25) ** 1.3 : 0;
   }
+
+  // ---------------------------------------------------------------- the small things: shooting stars, stars that wake under the mouse, the landmarks, the birds
+  // the direction of a place in the picture: x and y from -1 to 1
+  const ray = (x, y, out) => out.set(x, y, 0.5).unproject(camera).sub(camera.position).normalize();
+  // a shooting star across the picture, from one place to another
+  function shoot(x0, y0, x1, y1, life = 1.3, ago = 0) {
+    const a = S.slot ? W.metA1 : W.metA0, b = S.slot ? W.metB1 : W.metB0; S.slot = 1 - S.slot;
+    ray(x0, y0, A); a.value.set(A.x, A.y, A.z, S.world - ago); ray(x1, y1, A); b.value.set(A.x, A.y, A.z, life); S.next = S.real + 11 + 7 * ((S.real * 7.77) % 1);
+  }
+  const P = new Vector3(), Q = new Vector3();
+  function discover(dt) {
+    const b = S.beat, night = 1 - S.mood, open = b === 'lights' || b === 'pull' || b === 'hold' || b === 'rise';
+    // planned: the sixth lamp, the first look at the sea, one in the middle of the run (and one that hangs still while the world does)
+    if (b === 'lights' && S.lit >= 6 && S.sinceLight > 0.55) once('star1', () => shoot(0.28, 0.93, 0.80, 0.56, 1.2));
+    if (b === 'pull' && S.t > 2.5) once('star2', () => shoot(0.98, 0.90, 0.56, 0.52, 1.5));
+    if (b === 'pull' && S.running && S.ran > 5) once('star3', () => shoot(-0.90, 0.94, -0.62, 0.50, 1.1));
+    if (open && night > 0.9 && S.real > S.next && b !== 'hold' && !(b === 'lights' && S.lit < 2)) { const s = (S.real * 13.7) % 1, x = s < 0.5 ? -0.95 + s * 0.5 : 0.5 + (s - 0.5) * 0.9; shoot(x, 0.95, x + (s < 0.5 ? 0.3 : -0.3), 0.6, 1.0); }
+    // while he holds on, the world stands still and the sky goes on turning
+    const held = b === 'hold' ? (S.held ? S.heldFor : S.selfHold ? S.t - S.selfHold : 0) || 0 : 0;
+    S.trail = near(S.trail, Math.min(0.16, 0.045 * Math.max(0, held - 0.3)), held ? 0.5 : 0.28, dt); W.trail.value = S.trail < 0.002 ? 0 : S.trail;
+    // the stars near the mouse wake up
+    const moving = S.real - input.moved < 2.5; S.point = near(S.point, moving && open ? 1 : 0, moving ? 0.25 : 0.8, dt); W.pointed.value = S.point;
+    if (S.point > 0.01) { ray(input.mx, -input.my, P); W.point.value.lerp(P, 1 - Math.exp(-dt / 0.10)).normalize(); }
+    // the landmarks light up one after the other as he pulls; the mouse finds their names
+    let found = '', fx = 0, fy = 0;
+    const seen = city.group.visible && b !== 'door' && !(b === 'ship') && !(b === 'pour');
+    city.marks.forEach((m, i) => {
+      let to = 0.34 + (b === 'lights' ? 0.05 * S.lit : 0.3); if ((b === 'pull' || b === 'hold' || b === 'rise')) { const at = ORDER_LIT.find((o) => o[0] === i); if (at && S.n >= at[1]) to = 1.0; }
+      if (seen && moving) {
+        P.copy(m.mid).project(camera); Q.copy(m.mid); Q.y = m.top; Q.project(camera);
+        const half = (m.r / camera.position.distanceTo(m.mid)) / Math.tan((camera.fov * RAD) / 2), w = Math.max(half / camera.aspect, 0.018) * 1.12, h = Math.max(Math.abs(Q.y - P.y), 0.03) * 1.35;
+        if (P.z < 1 && Math.abs(P.x) < 0.97 && Math.abs(input.mx - P.x) < w && Math.abs(-input.my - P.y) < h && !hidden(m.mid)) { found = m.name; fx = P.x; fy = Q.y; to = 1.9; }
+      }
+      S.marks[i] = near(S.marks[i], to, to > S.marks[i] ? 0.22 : 0.7, dt); m.on.value = S.marks[i];
+    });
+    if (found !== S.mark || found) { S.mark = found; on.mark?.(found, fx, fy); }
+    // the birds come over his shoulder with the day and go round the sun; after that they follow the mouse
+    if (birds && (b === 'rise' || b === 'morning')) {
+      if (S.riseT > 7.2 && !birds.on) { ray(-1.5, 0.05, P); P.multiplyScalar(95).add(camera.position); ray(0.6, 0.35, Q); birds.start(P, Q.clone().multiplyScalar(150).add(camera.position).sub(P).normalize()); }
+      if (birds.on) {
+        const t = S.riseT - 7.2, a = t * 0.17 - 1.2; let x = -0.05 + 0.85 * Math.sin(a), y = 0.22 + 0.16 * Math.sin(a * 2.1), far = 125 + 30 * Math.cos(a);
+        if (b === 'morning' && moving && -input.my > -0.02) { x = input.mx; y = -input.my; far = 110; }
+        ray(x, Math.max(0.05, y), P); P.multiplyScalar(far).add(camera.position); if (birds.lead.distanceTo(P) < 12) P.addScaledVector(Q.set(Math.sin(t), 0.1, Math.cos(t)), 30); P.y = Math.max(9, P.y); birds.update(dt, P);
+      }
+    }
+  }
+  // behind the ball?
+  const hidden = (p) => { Q.subVectors(p, camera.position).normalize(); P.subVectors(W.sun.value, camera.position); const k = P.dot(Q); return k > 0 && P.lengthSq() - k * k < R * R && k * k < p.distanceToSquared(camera.position); };
 
   function hear() {
     const b = S.beat, d = Math.exp(through(LIGHTS, Math.max(0, S.k), row)[0]);
@@ -503,6 +562,8 @@ export function createFilm({ parts, sound, camera, look }) {
   return { S, input, press, release, update, reset, skip, playTo, on, cam, hint, go };
 }
 
+const FROZEN = [0.97, 0.98, 0.62, 0.25, 1.5];       // the shooting star that stops with the world: where it starts and ends in the picture
+const ORDER_LIT = [[1, 3], [2, 5], [3, 7], [4, 9]];   // which landmark wakes at which step
 const DARK = 0.03;      // before the first lamp: nothing but the sparks of his hammer
 const GATE = { cut: 1.72, white: 5.45, up: 5.4 };
 const QUIET = 3.2, CLIMB = 12.5;

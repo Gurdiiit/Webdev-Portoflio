@@ -37,8 +37,8 @@ vec3 blockColor(vec3 p, vec3 n, vec2 q, vec2 size, float id, float w){
   float flash = pow(clamp(hash11(id * 41.0 + floor(q.y / 9.9)) - 0.25, 0.0, 1.0), 2.0);
   c += W.key * reach * side * pane * sharp * nl * flash * 1.6 * day;
   // street light from below
-  c += wall * vec3(1.0, 0.62, 0.30) * W.street * exp(-p.y / 7.0) * (0.4 + 0.8 * hash11(floor(p.x / 31.0))) ;
-  return c;
+  c += wall * vec3(1.0, 0.62, 0.30) * W.street * exp(-p.y / 7.0) * (0.4 + 0.8 * hash11(floor(p.x / 31.0)));
+  return c * (1.0 - 0.40 * day);
 }
 
 vec3 hillColor(vec3 p, vec3 n){
@@ -46,4 +46,21 @@ vec3 hillColor(vec3 p, vec3 n){
   vec3 a = vec3(0.10, 0.12, 0.10) * (0.7 + 0.6 * t);
   float reach = smoothstep(-60.0, 90.0, p.y - W.reach * 1.5);
   return a * (W.amb * 0.9 + W.key * clamp(dot(n, W.keyDir), 0.0, 1.0) * reach);
+}
+
+// a landmark: stone by day; at night lamps in the ground light it from below. glow = how much a surface shines by itself, on = how awake it is
+vec3 landColor(vec3 p, vec3 n0, vec3 tint, float glow, vec3 lamp, float on){
+  vec3 eye = normalize(cameraPosition - p);
+  vec3 n = n0 * sign(dot(n0, eye) + 0.0001);
+  float day = 1.0 - W.stars;
+  float reach = smoothstep(-8.0, 14.0, p.y - W.reach);
+  float nl = clamp(dot(n, normalize(W.keyDir + vec3(0.0, 0.0, 1.15 * day))), 0.0, 1.0);
+  vec3 stone = tint * (0.86 + 0.28 * hash11(floor(p.y * 0.31) * 7.1 + floor(p.x * 0.11)));
+  vec3 c = stone * (mix(W.ambLow, W.amb, 0.55 + 0.35 * n.y) * 0.8 + W.key * nl * reach);
+  c *= 1.0 - 0.72 * day * step(0.3, glow);             // openings are dark by day
+  float up = exp(-max(p.y - 4.0, 0.0) / 62.0);
+  float face = 0.35 + 0.65 * clamp(n.z * 0.8 + 0.2 - n.y * 0.35, 0.0, 1.0);
+  c += stone * lamp * W.windows * on * (0.16 + 0.62 * up) * face;
+  c += lamp * glow * W.windows * on * 1.15;
+  return c * (1.0 - 0.40 * day);
 }

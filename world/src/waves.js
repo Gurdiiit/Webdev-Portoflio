@@ -31,5 +31,7 @@ export const waves = /*@__PURE__*/ Fn(([p, w]) => {
     h.addAssign(f.mul(e.sub(0.42)).mul(s).div(r.z)); g.addAssign(r.xy.mul(f.mul(sl))); miss.addAssign(f.mul(f).oneMinus().mul(s).mul(s).mul(0.108));
     q.addAssign(r.xy.mul(sl.mul(l).mul(0.55)).add(vec2(r.y, r.x.negate()).mul(l.mul(0.11).mul(sin(ph.mul(0.31).add(float(i)))))));
   });
-  return vec4(h, g, miss);
+  // towards the city the bay lies in the lee and is smoother: that is where its lights stand in the water
+  const lee = mix(float(1), float(0.42), smoothstep(70, -240, p.y)).toVar();
+  return vec4(h.mul(lee), g.mul(lee), miss.mul(lee).mul(lee));
 });

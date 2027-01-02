@@ -1,6 +1,6 @@
 #import W from ../world.js
 #import hash11, hash12, noise2, fbm2 from ./common.glsl
-#import skyBase, ballAir, waterGlow from ./air.glsl
+#import skyBase, ballAir, waterGlow, cloudLight from ./air.glsl
 #import hullFar from ./hull.glsl
 #import cityMirror from ../city.js
 #import waves from ../waves.js
@@ -59,6 +59,8 @@ float foam(vec2 p, float w){
 // everything above the water as one ray from p sees it; blur = how wide the ray has become, in radians
 vec3 above(vec3 p, vec3 r, float blur){
   vec3 c = skyBase(r);
+  vec4 cl = cloudLight(r, blur);
+  c = mix(c, cl.xyz, cl.w);
   if (r.z < -0.05) { c = cityMirror(c, p, r, blur); }
   vec3 oc = p - W.sun;
   float b = dot(oc, r);
@@ -89,7 +91,7 @@ vec3 seaColor(vec3 p, vec3 eye, vec4 wv, float w, float grain){
   vec3 rd = v / dist;
   vec2 g = wv.yz;
   vec3 n = normalize(vec3(-g.x, 1.0, -g.y));
-  float sig = sqrt(wv.w + 0.00025);
+  float sig = sqrt(wv.w + 0.00006);
   float c = clamp(-dot(rd, n), 0.0, 1.0);
   float fres = 0.02 + 0.98 * pow(1.0 - c, 5.0 * exp(-2.69 * sig)) / (1.0 + 22.7 * pow(sig, 1.5));
 

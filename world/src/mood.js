@@ -3,20 +3,21 @@ import { Color } from 'three/webgpu';
 import { W } from './world.js';
 
 const C = (h, k = 1) => new Color(h).multiplyScalar(k);
-// night, first light (the sun has left the water), morning
+// night, the blue hour (the sun has left the water), the day: a deep clear blue, never a pale or a pink dawn
 const KEYS = [0, 0.42, 1];
 const SKY = {
-  skyTop: [C('#071120'), C('#1c4560'), C('#3f93c4')],
-  cloud: [C('#101e2b', 0.5), C('#e9c9a0', 0.42), C('#fff3df', 0.62)],
-  skyMid: [C('#10263c'), C('#4f8ba3'), C('#a8dbe6')],
-  skyLow: [C('#2b5068'), C('#a9c9c9'), C('#f6f3df', 1.12)],
-  skyEast: [C('#38647c'), C('#f2e7c6'), C('#fff1d0', 1.35)],
-  amb: [C('#2c4a63', 1), C('#6f9fb2', 1.0), C('#a9cbd6', 1.05)],
-  ambLow: [C('#0a141d', 1), C('#2d4c57', 1), C('#67888c', 1)],
-  key: [C('#a8c8ea', 0.75), C('#ffe2b0', 0.9), C('#fff0d0', 2.5)],
-  seaDeep: [C('#02070c'), C('#072631'), C('#0e4854')],
+  skyTop: [C('#06112b'), C('#0c2f78'), C('#0a4fae', 1.0)],
+  skyMid: [C('#0e2a55'), C('#1f5fb0'), C('#1f7ad8', 1.08)],
+  skyLow: [C('#24547c'), C('#6fa6d8'), C('#8cc8f0', 1.15)],
+  skyEast: [C('#2f5b78'), C('#a8cbe4'), C('#b4dcf4', 1.25)],
+  cloud: [C('#8fb4dc', 0.10), C('#ffe9cf', 0.55), C('#fff6e8', 1.45)],
+  cloudLow: [C('#182a42', 0.55), C('#4d77ad', 0.75), C('#8fb6e2', 1.05)],
+  amb: [C('#2c4a63', 1), C('#5585b4', 1.0), C('#8db9de', 1.05)],
+  ambLow: [C('#0a141d', 1), C('#234462', 1), C('#5d86a0', 1)],
+  key: [C('#a8c8ea', 0.75), C('#ffe2b0', 0.9), C('#fff0d6', 2.5)],
+  seaDeep: [C('#02070c'), C('#04233f'), C('#053f6a')],
 };
-const NUM = { stars: [1, 0.15, 0], windows: [1.6, 1.1, 0.18], street: [0.5, 0.42, 0], haze: [1 / 5200, 1 / 5600, 1 / 6400], eastTight: [2, 2.6, 3.2], lowThin: [9, 6.5, 5.2], chop: [0.66, 0.66, 0.72] };
+const NUM = { stars: [1, 0.22, 0], windows: [1.6, 1.1, 0.12], street: [0.5, 0.42, 0], haze: [1 / 5200, 1 / 6400, 1 / 9000], eastTight: [2, 2.6, 3.2], lowThin: [9, 7.5, 7.5], chop: [0.16, 0.30, 0.50], cloudy: [0.45, 0.24, 0.10], cloudMost: [0.34, 0.85, 1] };
 const tmp = new Color();
 export function setMood(k) {
   const i = k < KEYS[1] ? 0 : 1, t = Math.min(1, Math.max(0, (k - KEYS[i]) / (KEYS[i + 1] - KEYS[i])));

@@ -7,6 +7,7 @@ import { Fn, abs, attribute, cameraPosition, clamp, cross, exp, float, length, l
 import { W, col } from './world.js';
 import { blockColor, hillColor } from './shaders/city.glsl';
 import { throughAir } from './shaders/air.glsl';
+import { createLandmarks, gap } from './landmarks.js';
 
 const rnd = (i) => { const s = Math.sin(i * 91.7 + 47.3) * 43758.5453; return s - Math.floor(s); };
 
@@ -18,6 +19,9 @@ function shore(u) {
   const h = (a, b, c, d) => 0.5 * (2 * b + (c - a) * t + (2 * a - 5 * b + 4 * c - d) * t * t + (3 * b - a - 3 * c + d) * t * t * t);
   return [h(p(i - 1)[0], p(i)[0], p(i + 1)[0], p(i + 2)[0]), h(p(i - 1)[1], p(i)[1], p(i + 1)[1], p(i + 2)[1])];
 }
+
+// where the shore stands at x, and how it runs there
+function shoreAt(x) { let a = 0, b = 1; for (let i = 0; i < 40; i++) { const m = (a + b) / 2; if (shore(m)[0] < x) a = m; else b = m; } const [x0, z0] = shore(a), [x1, z1] = shore(Math.min(1, a + 0.002)); return [z0, Math.atan2(z1 - z0, x1 - x0)]; }
 
 const MIRROR = { from: [0, 3, 0], half: 62, high: 9, plane: -2300 };
 const mirrorRT = new RenderTarget(2048, 172, { type: HalfFloatType, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter });
@@ -31,7 +35,7 @@ export const cityMirror = /*@__PURE__*/ Fn(([c, p, r, blur]) => {
   const on = step(r.z, -0.05).mul(step(0, u)).mul(step(u, 1)).mul(step(v, 0.995));
   const lod = log2(max(blur.mul(2048 / (2 * tanH)), 1));
   const s = texture(mirrorRT.texture, vec2(u, v.oneMinus())).level(lod);
-  return c.mul(clamp(s.a, 0, 1).mul(on).oneMinus()).add(s.rgb.mul(on));
+  return c.mul(clamp(s.a, 0, 1).mul(on).oneMinus()).add(s.rgb.mul(on).mul(W.stars.mul(0.9).add(1)));      // lamps are far brighter than a picture of them: give the water its share back
 });
 
 export function createCity() {
@@ -49,6 +53,7 @@ export function createCity() {
       const h = tall ? 46 + rnd(k + 0.7) * 95 * (0.35 + centre) : 9 + rnd(k + 0.7) ** 2 * 24 + 9 * centre * rnd(k + 0.1);
       const w = tall ? 17 + rnd(k + 0.3) * 14 : 13 + rnd(k + 0.3) * 24, d = 13 + rnd(k + 0.4) * 17;
       const x = sx + Math.sin(a) * back + (rnd(k + 0.6) - 0.5) * 6, z = sz - Math.cos(a) * back, turn = -a + (rnd(k + 0.8) - 0.5) * 0.25;
+      if (gap(x)) { k += 3; continue; }      // room for a landmark
       box(x, z, w, d, h, 3, turn);
       if (tall && rnd(k + 0.15) < 0.6) box(x, z, w * 0.55, d * 0.6, 7 + rnd(k) * 12, 3 + h, turn);
       else if (!tall && rnd(k + 0.15) < 0.5) box(x + (rnd(k) - 0.5) * w * 0.5, z, 3.4, 3.4, 3.2 + rnd(k + 0.5) * 2, 3 + h, turn);
@@ -101,6 +106,12 @@ export function createCity() {
   })();
   const string = new Mesh(lg, lm); string.frustumCulled = false; string.renderOrder = 3; group.add(string);
 
+  // the landmarks, and the quays they stand on
+  const land = createLandmarks(shoreAt); group.add(land.group);
+  const qm = new MeshBasicNodeMaterial(), vQP = varying(positionLocal), vQN = varying(attribute('normal', 'vec3'));
+  qm.colorNode = Fn(() => vec4(throughAir(vec3(0.20, 0.19, 0.18).mul(W.amb.mul(0.8).add(W.key.mul(clamp(vQN.y, 0, 1)).mul(0.5)).add(vec3(1, 0.62, 0.3).mul(W.street).mul(0.25))), cameraPosition, vQP), 1))();
+  const quay = new Mesh(land.quay, qm); quay.frustumCulled = false; quay.renderOrder = -4; group.add(quay);
+
   // hills
   const hp = [], hi = [], nx = 220, nz = 14;
   const hill = (x, t) => { let y = 0, f = 1 / 2600, a = 420; for (let o = 0; o < 6; o++) { y += a * (0.5 + 0.5 * Math.sin(x * f * 6.28 + o * 2.1 + t * 2)) * (0.6 + 0.4 * Math.sin(x * f * 2.3 + o)); f *= 2.13; a *= 0.47; } return y * Math.sin(Math.PI * Math.min(1, t * 1.1)) * 0.62; };
@@ -122,5 +133,5 @@ export function createCity() {
     renderer.setRenderTarget(mirrorRT); renderer.render(scene, cam); renderer.setRenderTarget(null);
     renderer.setClearColor(old, oa); W.pixel.value = px; if (parent) parent.add(group);
   };
-  return { group, drawMirror, mirrorRT, count: ids.length, lamps: lampId.length };
+  return { group, drawMirror, marks: land.marks, mirrorRT, count: ids.length, lamps: lampId.length };
 }

@@ -19,58 +19,44 @@ const phone = matchMedia('(hover: none) and (pointer: coarse)').matches && !q.ha
 const sound = createSound({ base: './audio/' }); if (!phone) sound.load();
 let reel = null, film = null, stage = null, parts = null, early = null, started = 0;
 
-// ---- the line of help
-const hint = $('#hint'), KEY = { space: 'Space', enter: 'Enter', l: '←', r: '→' };
-const cap = (k, his, more = '') => `<kbd data-k="${k}" class="${his ? 'his' : ''} ${more}">${KEY[k] || k}</kbd>`;
-const LINES = {
-  again: () => `${cap('Any key', true)}<span>Again.</span>`, pour: () => `${cap('space', true, 'hold')}<span>Hold it. Pour.</span>`, ship: () => `${cap('enter', true)}<span>ships it.</span>`,
-  pull: () => `${cap('l', true)}${cap('r', false)}<span>Left. Right. Left. Right.</span>`, hold: () => `${cap('space', true, 'hold')}<span>Hold it.</span>`, letgo: () => `${cap('space', true, 'down')}<span>Now let go.</span>`,
-};
-const THUMB = { hold: '<i></i><span>Hold it.</span>', letgo: '<i class="down"></i><span>Now let go.</span>' };
-function say(x) { if (x) { hint.innerHTML = reel ? THUMB[x] : LINES[x](); hint.classList.add('on'); } else hint.classList.remove('on'); }
-const turn = (side) => hint.querySelectorAll('kbd').forEach((k) => k.classList.toggle('his', k.dataset.k !== side));
+// ---- the line of help: one dot that shows what the finger does (tap, hold, let go) and a few words
+const hint = $('#hint');
+const LINES = { again: ['tap', 'Again.'], pour: ['hold', 'Hold to pour.'], ship: ['tap', 'Press to ship it.'], pull: ['quick', 'Pull. Keep pressing.'], hold: ['hold', 'Hold.'], letgo: ['down', 'Now let go.'] };
+function say(x) { if (x) { const [how, words] = LINES[x]; hint.innerHTML = `<i class="${how}"></i><span>${words}</span>`; hint.classList.add('on'); } else hint.classList.remove('on'); }
 
 // ---- keys, mouse, fingers
-const KIND = { Space: 'space', Enter: 'enter', NumpadEnter: 'enter', ArrowLeft: 'l', KeyA: 'l', ArrowRight: 'r', KeyD: 'r' };
-const NOT = /^(Tab|Shift|Control|Alt|Meta|OS|CapsLock|NumLock|ScrollLock|Fn|F\d+|Dead|AudioVolume.*|MediaTrack.*|PrintScreen|Escape)/;
+// Everything is one and the same press: any key, or any click. What it does depends on where the film is.
+const NOT = /^(Tab|Shift|Control|Alt|Meta|OS|CapsLock|NumLock|ScrollLock|Fn|F\d+|Dead|AudioVolume.*|MediaTrack.*|PrintScreen|Escape|ContextMenu)/;
 const playing = () => film && !['morning'].includes(film.S.beat);
-function press(kind) {
+let held = null;                                     // the key or finger that is down
+function press(who) {
   if (reel) return;
   sound.wake();
-  if (!film || !root.classList.contains('ready')) { early = kind; return; }
+  if (!film || !root.classList.contains('ready')) { early = true; return; }
   if (film.S.beat === 'door') { started = performance.now(); body.classList.add('still'); }
-  film.press(kind);
-  const k = hint.querySelector(`[data-k="${kind}"]`); if (k) { k.classList.remove('hold'); k.classList.add('down'); }
-  if (kind === 'l' || kind === 'r') setTimeout(() => turn(kind), 60);
+  held = who; film.press('act'); hint.classList.add('hit'); setTimeout(() => hint.classList.remove('hit'), 90);
 }
-function release(kind) { film?.release(kind); const k = hint.querySelector(`[data-k="${kind}"]`); k?.classList.remove('down'); }
+function release(who) { if (who === held || who === null) { held = null; film?.release('act'); } }
 addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || NOT.test(e.code) || NOT.test(e.key)) return;
   const at = document.activeElement; if ((e.code === 'Enter' || e.code === 'Space') && at && at.matches('a, button')) return;
-  if (e.code === 'KeyM') { mute(); return; }
-  if (reel) return;
-  if (film && !playing()) return;
-  const kind = KIND[e.code] || 'any'; if (kind !== 'any') e.preventDefault();
-  if (!e.repeat) press(kind);
+  if (reel || (film && !playing())) return;
+  e.preventDefault(); if (!e.repeat) press(e.code || e.key);
 });
-addEventListener('keyup', (e) => { const kind = KIND[e.code]; if (kind) release(kind); });
-addEventListener('blur', () => film?.release('space'));
-let side = 'r';
+addEventListener('keyup', (e) => release(e.code || e.key));
+addEventListener('blur', () => release(null));
 const canvas = $('#c');
-canvas.addEventListener('pointerdown', (e) => {
-  if (e.button) return; const b = film?.S.beat;
-  if (b === 'pour' || b === 'hold') { canvas.setPointerCapture(e.pointerId); press('space'); } else if (b === 'ship') press('enter'); else if (b === 'pull') press(side = side === 'r' ? 'l' : 'r'); else if (!film || playing()) press('any');
-});
-for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, () => release('space'));
+canvas.addEventListener('pointerdown', (e) => { if (e.button > 0 || (film && !playing())) return; canvas.setPointerCapture(e.pointerId); press(e.pointerId); });
+for (const n of ['pointerup', 'pointercancel']) canvas.addEventListener(n, (e) => release(e.pointerId));
 let idle = 0;
-addEventListener('pointermove', (e) => { if (film) { film.input.mx = (e.clientX / innerWidth) * 2 - 1; film.input.my = (e.clientY / innerHeight) * 2 - 1; } if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) { body.classList.remove('still'); idle = performance.now(); } });
+addEventListener('pointermove', (e) => { if (film) { film.input.mx = (e.clientX / innerWidth) * 2 - 1; film.input.my = (e.clientY / innerHeight) * 2 - 1; film.input.moved = film.S.real; } if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) { body.classList.remove('still'); idle = performance.now(); } });
 
 // ---- sound, skip, again
 function mute() { const on = !sound.muted; sound.setMuted(on); reel?.mute(on); const b = $('#sound'); b.textContent = on ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', String(!on)); }
 for (const b of ['#sound', '#skip']) $(b).addEventListener('pointerdown', (e) => e.preventDefault());
 $('#sound').addEventListener('click', () => { if (!reel) sound.wake(); mute(); });
 $('#skip').addEventListener('click', () => { if (reel) { reel.skip(); return; } sound.wake(); film?.skip(); });
-$('#again').addEventListener('click', () => { if (reel) { end(false); reel.again(); return; } film.reset(); beat('door'); end(false); press('any'); $('#again').blur(); });
+$('#again').addEventListener('click', () => { if (reel) { end(false); reel.again(); return; } film.reset(); beat('door'); end(false); press('again'); release('again'); $('#again').blur(); });
 
 // ---- the end
 let run = 0, picture = null;
@@ -94,7 +80,7 @@ function beat(b) { body.dataset.beat = b; if (b === 'morning') { finished = perf
 // ---- the film
 async function asFilm() {
   const m = await import('./phone.js'); root.classList.add('phone');
-  $('#any').innerHTML = `<kbd>${matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Any key'}</kbd><span>starts the night shift</span>`;
+  $('#any').innerHTML = `<i class="tap"></i><span>${matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Click, or press any key,'} to start the night shift</span>`;
   reel = m.playFilm({ beat, say, root, started: () => { started = performance.now(); } }); picture = m.picture(); picture.catch(() => { picture = null; });
   await fonts; while (!root.classList.contains('said2')) await wait(60); await wait(q.has('fast') ? 0 : 400); root.classList.add('ready');
 }
@@ -102,10 +88,11 @@ if (phone) asFilm(); else try {
   const { build } = await import('./build.js');
   let warm; ({ stage, film, parts, warm } = await build(canvas, sound)); warm();
   film.on.beat = beat; film.on.hint = say;
+  const mark = $('#mark'); film.on.mark = (name, x, y) => { if (name) { mark.textContent = name; mark.style.translate = `calc(${((x + 1) / 2) * innerWidth}px - 50%) calc(${((1 - y) / 2) * innerHeight}px - 100% - 12px)`; } mark.classList.toggle('on', !!name); };
   film.on.keep = () => { import('./keep.js').then((m) => { picture = m.takePicture(stage); }).catch(() => {}); };
   const { start } = await import('./loop.js'); start({ stage, film, parts, still: () => { if (performance.now() - idle > 2600 && film.S.beat !== 'door' && film.S.beat !== 'morning') body.classList.add('still'); } });
   await fonts; while (!root.classList.contains('said2')) await wait(60); await wait(q.has('fast') ? 0 : 500);
-  root.classList.add('ready'); if (early) press(early);
+  root.classList.add('ready'); if (early) { press('early'); release('early'); }
   if (q.has('test')) Object.assign(window, { stage, film, parts, sound });
 } catch (err) {
   console.error(err); await asFilm();

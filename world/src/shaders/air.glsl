@@ -1,5 +1,6 @@
 #import W from ../world.js
 #import hash12, hash22, noise2, fbm2 from ./common.glsl
+#import cloudTex, milkyTex from ../skytex.js
 
 vec3 skyBase(vec3 rd){
   float y = clamp(rd.y, 0.0, 1.0);
@@ -49,34 +50,94 @@ vec3 throughAir(vec3 c, vec3 eye, vec3 p){
   return mix(c, hz, f) + ballAir(eye, rd, len) + lamps;
 }
 
-float starField(vec3 rd){
-  vec2 uv = vec2(atan(rd.z, rd.x), asin(clamp(rd.y, -1.0, 1.0))) * 46.0;
-  vec2 i = floor(uv);
-  vec2 h = hash22(i);
-  float m = hash12(i + 71.3);
-  vec2 q = (uv - i - 0.15 - 0.7 * h) * vec2(cos(asin(clamp(rd.y, -1.0, 1.0))), 1.0) / 46.0;
-  float r = max(W.pixel * 0.75, 0.00042);
-  float mag = pow(m, 11.0) * 1.5;
-  float tw = 0.75 + 0.25 * sin(W.real * (2.0 + 5.0 * h.x) + h.y * 40.0);
-  return mag * tw * exp(-dot(q, q) / (r * r)) * smoothstep(0.02, 0.2, rd.y);
+// One ring of stars round the pole. The sky turns about the pole star, 28.6 degrees up in the north, as it stands over Delhi.
+// de = angle from the pole, ra = angle round it, rows = rings in one radian, back = how many places behind this one to look for a star whose trail ends here
+vec3 starAt(float de, float ra, float rows, float back, float rare, float size, float flare){
+  float i = floor(de * rows);
+  float mid = (i + 0.5) / rows;
+  float n = floor(6.2831853 * sin(mid) * rows) + 1.0;
+  float cw = 6.2831853 / n;
+  float j0 = floor(ra / cw) - back;
+  float j = j0 - n * floor(j0 / n);
+  vec2 h = hash22(vec2(i, j) + rows);
+  float m = hash12(vec2(j + 71.3, i * 1.7 + rows));
+  float dd = de - (i + 0.15 + 0.7 * h.y) / rows;
+  float da = ra - (j0 + 0.15 + 0.7 * h.x) * cw;
+  da = (da - clamp(da, 0.0, W.trail)) * sin(mid);
+  float mag = pow(m, rare);
+  float r = max(W.pixel * 0.72, 0.00040) * size * (0.8 + 0.5 * mag);
+  float q = (dd * dd + da * da) / (r * r);
+  float beat = W.real * (1.6 + 5.0 * h.x) + h.y * 40.0;
+  float tw = 0.72 + 0.28 * sin(beat) * sin(beat * 0.37 + 2.0);
+  vec3 tone = mix(vec3(1.0, 0.80, 0.60), vec3(0.66, 0.80, 1.0), smoothstep(0.1, 0.62, hash12(vec2(j, i + 9.0))));
+  tone *= 1.0 + 0.22 * vec3(sin(beat * 1.9), sin(beat * 1.9 + 2.1), sin(beat * 1.9 + 4.2)) * step(3.0, size + 1.5);
+  return tone * mag * tw * flare * (exp(-q) + 0.020 * (size - 1.0) * exp(-sqrt(q) * 0.55));
 }
 
-float cloudAt(vec3 rd){
-  if (rd.y < 0.01) { return 0.0; }
-  vec2 q = rd.xz / (max(rd.y, 0.0) + 0.13);
-  q = vec2(q.x * 0.82 + q.y * 0.57, (q.y * 0.82 - q.x * 0.57) * 2.6) * 0.62 + vec2(W.real * 0.0016, 0.0);
-  float a = fbm2(q + 1.6 * vec2(noise2(q * 0.7 + 3.0), noise2(q * 0.7 + 8.0)));
-  float b = fbm2(q * vec2(1.3, 3.1) + 7.0);
-  return smoothstep(0.46, 0.86, a * 0.72 + b * 0.36) * smoothstep(0.015, 0.16, rd.y) * (1.0 - 0.55 * smoothstep(0.35, 0.9, rd.y));
+vec3 starField(vec3 rd){
+  float up = smoothstep(0.015, 0.16, rd.y);
+  vec3 c = vec3(0.0);
+  if (up > 0.0) {
+    float de = acos(clamp(dot(rd, vec3(0.0, 0.47869, -0.87798)), -0.9999, 0.9999));
+    float ra = atan(rd.y * 0.87798 + rd.z * 0.47869, rd.x) + 3.14159265 - W.real * 0.00022;
+    // where the visitor points, the stars wake up
+    float aim = 1.0 - dot(rd, W.point);
+    float flare = 1.0 + W.pointed * 2.2 * exp(-aim * 260.0);
+    c += starAt(de, ra, 52.0, 0.0, 9.0, 1.0, flare) * 1.5;
+    c += starAt(de, ra, 13.0, 0.0, 4.2, 1.7, flare) * 2.6;
+    if (W.trail > 0.001) {
+      for (int k = 1; k < 9; k++) { c += starAt(de, ra, 52.0, float(k), 9.0, 1.0, 1.0) * 1.1; }
+      c += starAt(de, ra, 13.0, 1.0, 3.4, 1.6, 1.0) * 2.0;
+      c += starAt(de, ra, 13.0, 2.0, 3.4, 1.6, 1.0) * 2.0;
+    }
+    // the Milky Way leans over the city
+    float la = asin(clamp(dot(rd, vec3(0.7431, 0.5150, 0.4274)), -1.0, 1.0));
+    float lo = atan(dot(rd, vec3(0.0, 0.6387, -0.7695)), dot(rd, vec3(0.6692, -0.5718, -0.4746)));
+    float mw = milkyTex(lo, la);
+    c += mix(vec3(0.012, 0.030, 0.070), vec3(0.060, 0.074, 0.105), mw) * mw * mw * 1.3;
+  }
+  return c * up;
+}
+
+// a shooting star from a to b. a.w = when it began on the world's clock, b.w = how long it takes: when the world stands still, so does it
+float meteor(vec3 rd, vec4 a, vec4 b){
+  float age = (W.time - a.w) / max(b.w, 0.01);
+  if (age < 0.0 || age > 1.9) { return 0.0; }
+  vec3 n = normalize(cross(a.xyz, b.xyz));
+  float off = dot(rd, n);
+  if (abs(off) > 0.05) { return 0.0; }
+  float u = atan(dot(rd, cross(n, a.xyz)), dot(rd, a.xyz)) / acos(clamp(dot(a.xyz, b.xyz), -1.0, 1.0));
+  float head = 1.0 - pow(1.0 - clamp(age, 0.0, 1.0), 1.5);
+  float tail = clamp((u - head + 0.62) / 0.62, 0.0, 1.0) * step(u, head) * smoothstep(-0.02, 0.10, u);
+  float r = max(W.pixel * 0.8, 0.00045);
+  float w = r * (0.5 + 1.1 * tail);
+  float gone = exp(-max(age - 0.75, 0.0) * 5.0) * smoothstep(0.0, 0.12, age);
+  float line = tail * tail * tail * (exp(-off * off / (w * w)) + 0.05 * exp(-abs(off) / (r * 7.0)));
+  float q = (off * off + pow((u - head) * 0.4, 2.0) ) / (r * r);
+  return (line * 2.6 + 3.0 * exp(-q * 0.28) * (1.0 - smoothstep(0.85, 1.1, age))) * gone;
+}
+
+// clouds in the colours of the hour: what they hide, and what they send. blur = radians that one sample covers
+vec4 cloudLight(vec3 rd, float blur){
+  vec4 t = cloudTex(rd, blur);
+  float to = clamp(dot(rd, W.keyDir) * 0.5 + 0.5, 0.0, 1.0);
+  vec3 c = W.cloudLow * (0.35 + 0.65 * t.z) + W.cloud * t.y * (0.65 + 0.6 * to * to);
+  // by day the sky to the left of the sun stays clear down to the roofs: that is where the words stand
+  float left = smoothstep(0.26, 0.50, W.east.y * rd.x - W.east.x * rd.z) * smoothstep(0.035, 0.11, rd.y) * (1.0 - W.stars);
+  float low = W.cloudy + left * 1.1;
+  float a = smoothstep(low, low + 0.55, t.x + 0.08);
+  return vec4(c, a * W.cloudMost);
 }
 
 vec3 skyColor(vec3 rd){
   if (W.under > 0.5) { return waterGlow(cameraPosition, rd, 400.0); }
   vec3 c = skyBase(rd);
-  float cl = cloudAt(rd);
-  c += vec3(0.75, 0.87, 1.0) * starField(rd) * W.stars * (1.0 - cl);
-  float to = clamp(dot(rd, W.keyDir) * 0.5 + 0.5, 0.0, 1.0);
-  c = mix(c, c * 0.86 + W.cloud * (0.35 + 0.65 * to * to) , cl * 0.72);
+  vec3 wob = vec3(noise2(rd.xy * 190.0 + rd.z * 60.0) - 0.5, noise2(rd.yz * 190.0 + rd.x * 60.0) - 0.5, 0.0) * 0.0030;
+  vec4 cl = cloudLight(normalize(rd + vec3(wob.x, wob.y, wob.x * 0.6)), W.pixel);
+  if (W.stars > 0.01) {
+    c += (starField(rd) + vec3(0.86, 0.94, 1.0) * (meteor(rd, W.metA0, W.metB0) + meteor(rd, W.metA1, W.metB1))) * W.stars * (1.0 - cl.w);
+  }
+  c = mix(c, cl.xyz, cl.w);
   c += W.mist * W.lampSum * 0.0052 * exp(-max(rd.y, 0.0) * 5.0);
   return c + ballAir(cameraPosition, rd, 2600.0);
 }

@@ -1,9 +1,8 @@
 // The camera's back: renderer, lens, bloom and development.
 import { HalfFloatType, PerspectiveCamera, RenderPipeline, Scene, Vector2, Vector3, WebGPURenderer, NoToneMapping } from 'three/webgpu';
-import { Fn, If, Loop, interleavedGradientNoise, pass, screenCoordinate, screenUV, uniform, vec2, vec3, vec4, length, smoothstep, float, fract, max, mix } from 'three/tsl';
+import { Fn, If, Loop, interleavedGradientNoise, pass, screenCoordinate, screenUV, uniform, vec2, vec3, vec4, length, smoothstep, float, mix, texture } from 'three/tsl';
 import { bloom } from 'three/examples/jsm/tsl/display/BloomNode.js';
 import { W } from './world.js';
-import { hash12 } from './shaders/common.glsl';
 import { develop, grain, toScreen } from './shaders/grade.glsl';
 import { foamTone, foamWipe, wetLens } from './shaders/post.glsl';
 
@@ -22,6 +21,7 @@ export async function createStage(canvas, { webgl = false, samples = 4 } = {}) {
   const image = p.getTextureNode();
   const glow = bloom(image, 1, 0.75, 1.0);
   glow.smoothWidth.value = 1.2;
+  const soft = texture(glow._renderTargetsVertical[0].texture);
   const pipeline = new RenderPipeline(renderer);
   pipeline.outputColorTransform = false;
   pipeline.outputNode = Fn(() => {
@@ -36,10 +36,11 @@ export async function createStage(canvas, { webgl = false, samples = 4 } = {}) {
     c.addAssign(glow.sample(at).rgb.mul(look.bloom));
     // light through the gaps, seen on its way: the bright places drawn out from the middle of the ball
     If(W.shafts.greaterThan(0.002), () => {
-      const k = hash12(screenCoordinate.xy.add(fract(W.real).mul(211))), way = at.sub(heart).toVar(), side = vec2(way.y.negate(), way.x).toVar(), sum = vec3(0).toVar();
-      Loop(22, ({ i }) => {
-        const u = float(i).add(k).div(22), s = image.sample(at.sub(way.mul(u.mul(0.42))).add(side.mul(fract(float(i).mul(0.618).add(k)).sub(0.5).mul(u).mul(0.11)))).rgb;
-        sum.addAssign(max(s.sub(0.9), vec3(0)).min(6).mul(u.oneMinus()));
+      // taken from the softened picture the glow makes first: then no grain is left on the steel between the gaps
+      const k = interleavedGradientNoise(screenCoordinate.xy), way = at.sub(heart).toVar(), sum = vec3(0).toVar();
+      Loop(20, ({ i }) => {
+        const u = float(i).add(k).div(20), s = soft.sample(at.sub(way.mul(u.mul(0.42)))).rgb;
+        sum.addAssign(s.min(6).mul(u.oneMinus()));
       });
       c.addAssign(sum.mul(vec3(1, 0.86, 0.66)).mul(W.shafts).mul(0.016));
     });

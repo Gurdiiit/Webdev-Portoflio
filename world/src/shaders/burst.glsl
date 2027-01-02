@@ -97,14 +97,17 @@ vec4 jetColor(vec3 p, vec3 n0, vec3 au, vec3 av, vec2 q, float s, float head, ve
   vec3 L = normalize(W.sun - p);
   vec3 r = reflect(rd, n);
   float fr = 0.15 + 0.85 * pow(1.0 - clamp(-dot(rd, n), 0.0, 1.0), 4.0);
-  vec3 c = dockSeen(p, through, 0.002 + 0.006 * rim) * mix(0.92, 0.78, rim) + dockSeen(p, r, 0.006) * fr * 1.4;
+  // as soft as the picture is coarse, so that thin lines of light never break up into dots
+  vec2 step1 = fwidth(q);
+  float foot = step1.x + step1.y;
+  vec3 c = dockSeen(p, through, clamp(0.002 + 0.006 * rim + foot * (0.06 + 0.5 * rim), 0.0, 0.03)) * mix(0.92, 0.78, rim) + dockSeen(p, r, clamp(0.018 + foot * 0.6, 0.0, 0.08)) * fr * 1.4;
   float beaten = fbm2(q * vec2(2.2, 1.0) + 3.0) * 0.75 + 0.25 * fbm2(q * vec2(9.0, 4.0));
   float fizz = noise2(q * vec2(46.0, 26.0)) * 0.5 + noise2(q * vec2(110.0, 60.0)) * 0.5;
   float w = smoothstep(0.72, 0.98, beaten + 0.16 * smoothstep(0.9, 0.0, s) + 0.16 * smoothstep(0.7, 1.0, head) + 0.16 * rod + 0.24 * (fizz - 0.5)) * 0.94;
   vec3 lamp = mix(W.ball, vec3(1.0, 0.95, 0.88), 0.35) * W.glow;
   c = mix(c, vec3(0.88, 0.92, 0.94) * (lamp * (0.25 + 0.85 * abs(dot(n, L))) * (0.6 + 0.8 * fizz) + W.amb * 0.5), w);
   // it glows a little where it is thick, lit from behind
-  c += lamp * vec3(0.9, 1.0, 1.0) * (0.012 + 0.05 * pow(clamp(dot(rd, L), 0.0, 1.0), 3.0)) * (0.3 + 1.4 * k);
+  c += lamp * mix(vec3(0.34, 0.62, 0.66), vec3(0.86, 0.96, 0.84), smoothstep(0.55, 1.15, k)) * (0.03 + 0.22 * pow(clamp(dot(rd, L), 0.0, 1.0), 4.0)) * (0.25 + 0.75 * in1) * smoothstep(0.3, 1.05, k);
   float sp = clamp(dot(r, L), 0.0, 1.0);
   c += W.core * W.glow * (pow(sp, 90.0) * 0.55 + pow(sp, 14.0) * 0.07);
   return vec4(c, a);

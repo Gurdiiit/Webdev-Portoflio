@@ -47,7 +47,14 @@ vec4 crownColor(vec3 p, vec3 n0, vec3 au, vec3 av, vec2 uv, float seed, float T,
   vec3 through = normalize(rd - fold * 0.030 - edge * 0.34);
   vec3 L = normalize(W.sun - p);
   float fr = 0.02 + 0.98 * pow(1.0 - clamp(-dot(rd, n), 0.0, 1.0), 5.0);
-  vec3 c = around(p, through, 0.0018 + 0.006 * rim) * mix(0.93, 0.80, rim) * (1.0 - fr) + (skyBase(reflect(rd, n)) + W.ball * W.glow * 0.16 * smoothstep(0.5, 0.95, dot(reflect(rd, n), L))) * fr;
+  // as soft as the picture is coarse, so that thin lines of light never break up into dots
+  vec2 step1 = fwidth(q);
+  float blur = clamp(0.0018 + 0.006 * rim + (step1.x + step1.y) * (0.03 + 0.45 * rim), 0.0, 0.03);
+  vec3 c = around(p, through, blur) * mix(0.93, 0.80, rim) * (1.0 - fr) + (skyBase(reflect(rd, n)) + W.ball * W.glow * 0.16 * smoothstep(0.5, 0.95, dot(reflect(rd, n), L))) * fr;
+  // the sun stands behind it: thick water drinks that light and glows
+  float ahead = clamp(dot(rd, L), 0.0, 1.0);
+  float thick = clamp(0.25 + 0.75 * in1, 0.0, 1.0) * smoothstep(0.35, 1.05, k);
+  c += W.ball * W.glow * (0.10 + 0.30 * pow(ahead, 6.0)) * mix(vec3(0.34, 0.62, 0.66), vec3(0.86, 0.96, 0.84), smoothstep(0.55, 1.15, k)) * thick * (0.45 + 0.55 * smoothstep(1.0, 0.1, uv.y));
   // white where air is beaten into it
   float beaten = fbm2(q * vec2(2.2, 1.0) + 3.0) * 0.75 + 0.25 * fbm2(q * vec2(9.0, 4.0));
   float fizz = noise2(q * vec2(46.0, 26.0)) * 0.5 + noise2(q * vec2(110.0, 60.0)) * 0.5;

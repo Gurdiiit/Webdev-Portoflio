@@ -1,0 +1,58 @@
+// Everything the shaders share. One object of numbers; film.js writes them, the shaders read them.
+// Metres, seconds. y up, x east (the horizon), z south (the camera's side). Sea level is y = 0.
+import { Color, Vector2, Vector3, Vector4 } from 'three/webgpu';
+import { uniform } from 'three/tsl';
+
+export const R = 60;                 // the sun's radius
+export const AFLOAT = 14;            // height of its centre, in the dock and afloat
+export const PIER = { z: 80, y: 2.2, half: 1.2, from: -84, to: 260 };
+
+const c = (hex, k = 1) => new Color(hex).multiplyScalar(k);
+
+export const W = {
+  time: uniform(0),                  // the world's clock: slows down and stops
+  real: uniform(0),                  // the visitor's clock: never stops
+  pixel: uniform(0.0006),            // width of one pixel at a distance of 1 m
+
+  // the ball
+  sun: uniform(new Vector3(-240, AFLOAT, 0)),
+  spin: uniform(0),                  // turned about its upright axis
+  tilt: uniform(0),                  // rolled back (+) or forward (-) along the way it travels
+  glow: uniform(1),                  // how bright the light inside is
+  level: uniform(1.1),               // how full it is: -1 empty, 1 full
+  open: uniform(0),                  // 0 closed, 1 every plate turned open
+  speed: uniform(0),                 // metres a second through the water
+  rip: uniform(new Vector4(9, 0, 9, 0)),     // two ripples over the plates: how far round (radians), how strong
+  rip2: uniform(new Vector4(9, 0, 9, 0)),
+  core: uniform(c('#ffd9a0', 7)),    // colour and strength of the light inside
+  halo: uniform(c('#ffd3a0', 0.034)),    // what the air does with it
+  ball: uniform(c('#ffc88c', 1)),    // the whole ball seen as one lamp
+
+  // sky
+  skyTop: uniform(c('#071120')),
+  skyMid: uniform(c('#10263c')),
+  skyLow: uniform(c('#2b5068')),
+  skyEast: uniform(c('#38647c')),
+  eastTight: uniform(2),
+  lowThin: uniform(9),
+  stars: uniform(1),
+  haze: uniform(1 / 5200),
+  amb: uniform(c('#2c4a63', 1)),     // light from the sky on things
+  ambLow: uniform(c('#0a141d', 1)),
+  keyDir: uniform(new Vector3(-0.45, 0.62, 0.64).normalize()),
+  key: uniform(c('#a8c8ea', 0.75)),   // moon at night, the risen sun by day
+
+  // city
+  awake: uniform(0.05),              // share of windows with a light on
+  windows: uniform(1.6),             // how bright they are
+  street: uniform(0.5),              // street lamps
+  reach: uniform(4000),              // the sun reaches everything higher than this (m)
+
+  // sea
+  seaDeep: uniform(c('#02070c')),
+  seaLit: uniform(c('#2f6a68')),     // colour the water gives to light inside it
+  chop: uniform(1),
+  drift: uniform(new Vector2(0, 0)), // the water moves past the ball
+};
+
+export const col = c;

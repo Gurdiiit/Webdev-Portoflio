@@ -21,9 +21,11 @@ export const W = {
   glow: uniform(1),                  // how bright the light inside is
   level: uniform(1.1),               // how full it is: -1 empty, 1 full
   open: uniform(0),                  // 0 closed, 1 every plate turned open
+  afloat: uniform(1),                // 1 when it stands in water
   speed: uniform(0),                 // metres a second through the water
   rip: uniform(new Vector4(9, 0, 9, 0)),     // two ripples over the plates: how far round (radians), how strong
   rip2: uniform(new Vector4(9, 0, 9, 0)),
+  tow: uniform(new Vector3(1, 0, 0)),        // where the rope is fastened, seen from the middle
   core: uniform(c('#ffd9a0', 7)),    // colour and strength of the light inside
   halo: uniform(c('#ffd3a0', 0.034)),    // what the air does with it
   ball: uniform(c('#ffc88c', 1)),    // the whole ball seen as one lamp
@@ -33,6 +35,7 @@ export const W = {
   skyMid: uniform(c('#10263c')),
   skyLow: uniform(c('#2b5068')),
   skyEast: uniform(c('#38647c')),
+  east: uniform(new Vector2(1, 0)),  // where the day comes from
   eastTight: uniform(2),
   lowThin: uniform(9),
   stars: uniform(1),
@@ -42,6 +45,12 @@ export const W = {
   keyDir: uniform(new Vector3(-0.45, 0.62, 0.64).normalize()),
   key: uniform(c('#a8c8ea', 0.75)),   // moon at night, the risen sun by day
 
+  // dock
+  lamp: Array.from({ length: 6 }, () => uniform(0)),   // the six floodlights
+  lampSum: uniform(0),
+  dry: uniform(1),                   // 1 while the sea is kept out of the dock
+  mist: uniform(c('#9fb6cc', 1)),
+
   // city
   awake: uniform(0.05),              // share of windows with a light on
   windows: uniform(1.6),             // how bright they are
@@ -49,6 +58,7 @@ export const W = {
   reach: uniform(4000),              // the sun reaches everything higher than this (m)
 
   // sea
+  under: uniform(0),                 // 1 while the camera is under water
   seaDeep: uniform(c('#02070c')),
   seaLit: uniform(c('#2f6a68')),     // colour the water gives to light inside it
   chop: uniform(1),

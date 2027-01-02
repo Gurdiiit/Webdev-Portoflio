@@ -6,6 +6,7 @@ import { createSky } from './sky.js';
 import { createSun } from './sun.js';
 import { createPier } from './pier.js';
 import { createCity } from './city.js';
+import { createDock } from './dock.js';
 import { createBoy } from './boy.js';
 import { createRope } from './rope.js';
 import { Vector3 } from 'three/webgpu';
@@ -14,18 +15,19 @@ import { W } from './world.js';
 const q = new URLSearchParams(location.search);
 const stage = await createStage(document.getElementById('c'), { webgl: q.has('gl'), samples: +(q.get('aa') ?? 4) });
 const sun = createSun(), sea = createSea(), sky = createSky();
-const pier = createPier(), boy = await createBoy(), rope = createRope(), city = createCity();
-stage.scene.add(sky.mesh, sun.group, sea.mesh, pier.group, boy.root, rope.mesh, city.group);
-const parts = { sun: sun.group, sea: sea.mesh, sky: sky.mesh, pier: pier.group, boy: boy.root, rope: rope.mesh, city: city.group };
+const pier = createPier(), boy = await createBoy(), rope = createRope(), city = createCity(), dock = createDock();
+stage.scene.add(sky.mesh, sun.group, sea.mesh, pier.group, boy.root, rope.mesh, city.group, dock.group);
+const parts = { sun: sun.group, sea: sea.mesh, sky: sky.mesh, pier: pier.group, boy: boy.root, rope: rope.mesh, city: city.group, dock: dock.group };
 
-window.look = async ({ w = 960, h = 540, cam = [0, 6, 300], at = [-20, 30, 0], fov = 32, time = 10, set = {}, look = {}, hide = [], boyX = 60, clip = 'pull', clipT = 0.2 }) => {
+window.look = async ({ w = 960, h = 540, cam = [0, 6, 300], at = [-20, 30, 0], fov = 32, time = 10, set = {}, look = {}, hide = [], boyX = 60, clip = 'pull', clipT = 0.2, lamps = [0, 0, 0, 0, 0, 0], plank = false }) => {
+  lamps.forEach((v, i) => { W.lamp[i].value = v; }); W.lampSum.value = lamps.reduce((a, b) => a + b, 0);
   stage.size(w, h, 1);
   stage.camera.position.set(...cam); stage.camera.fov = fov; stage.camera.lookAt(...at); stage.camera.updateProjectionMatrix();
   W.time.value = time; W.real.value = time;
   for (const [k, v] of Object.entries(set)) { const u = W[k]; if (typeof v === 'string') u.value.set(v); else if (Array.isArray(v)) u.value.set(...v); else u.value = v; }
   for (const [k, v] of Object.entries(look)) stage.look[k].value = v;
   for (const [k, o] of Object.entries(parts)) o.visible = !hide.includes(k);
-  boy.root.position.set(boyX, 2.2, 80); boy.pose(clip, clipT);
+  if (plank) { boy.root.position.copy(dock.seat); boy.root.rotation.y = dock.yaw; } else { boy.root.position.set(boyX, 2.2, 80); boy.root.rotation.y = 0; } boy.pose(clip, clipT); rope.mesh.visible = !plank;
   const S = W.sun.value, line = boy.info.bones.ropeLine[clip];
   if (line) {
     const near = line.map(([b, k]) => boy.at(b, k)), first = near[0];

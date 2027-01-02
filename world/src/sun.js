@@ -3,10 +3,11 @@ import {
   BufferAttribute, BufferGeometry, CanvasTexture, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter,
   Group, Mesh, MeshBasicNodeMaterial, NoColorSpace, SphereGeometry, DoubleSide,
 } from 'three/webgpu';
-import { Fn, attribute, cameraPosition, faceDirection, float, fract, mix, normalize, positionLocal, select, smoothstep, step, texture, varying, vec2, vec3, vec4, clamp } from 'three/tsl';
+import { Fn, attribute, cameraPosition, faceDirection, float, fract, length, mix, normalize, positionLocal, select, smoothstep, step, texture, varying, vec2, vec3, vec4, clamp } from 'three/tsl';
 import { W, R } from './world.js';
 import { drawLetter, setWord } from './letters.js';
-import { plateAngle, plateColor, plateNormal, platePlace, corePlace } from './shaders/plate.glsl';
+import { plateAngle, plateColor, plateNormal, platePlace, plateStuff, corePlace, rivets } from './shaders/plate.glsl';
+import { floods } from './floods.js';
 import { hullBack } from './shaders/hull.glsl';
 import { throughAir } from './shaders/air.glsl';
 
@@ -78,19 +79,25 @@ export function createSun() {
   const size = vec2(PL.z.mul(PL.x.cos()).mul(R).sub(0.075), DLAT * R * 0.5 - 0.075);
   const vUv = varying(A.xy.mul(size.sub(A.z)));
   const vSize = varying(size), vId = varying(PL.w), vAng = varying(plateAngle(PL));
+  const vEast = varying(plateNormal(vec3(1, 0, 0), PL, plateAngle(PL))), vNorth = varying(plateNormal(vec3(0, 1, 0), PL, plateAngle(PL)));
   const vSide = varying(smoothstep(-0.05, -0.12, A.w));
   const vAt = varying(vec2(PL.y, PL.x).add(vec2(A.x.mul(PL.z), A.y.mul(DLAT / 2))));
   const name = nameTexture();
   m.colorNode = Fn(() => {
     const n = normalize(vNor).toVar();
-    const v = normalize(cameraPosition.sub(vPos)).toVar();
+    const far = length(cameraPosition.sub(vPos));
+    const v = cameraPosition.sub(vPos).div(far).toVar();
+    const rv = rivets(vUv, vSize).mul(smoothstep(120, 30, far)).mul(vSide.oneMinus()).toVar();
+    n.assign(normalize(n.add(vEast.mul(rv.x).add(vNorth.mul(rv.y)).mul(0.75))));
     // longitude runs the other way round when you stand outside and read
     const s = float(Math.PI / 2).sub(vAt.x).div(NAME.wide).add(0.5);
     const t = vAt.y.sub(NAME.lat).div(NAME.high).add(0.5);
     const inside = step(0.0, s).mul(step(s, 1.0)).mul(step(0.0, t)).mul(step(t, 1.0));
     const letter = texture(name, vec2(clamp(s, 0, 1), clamp(t, 0, 1))).r.mul(inside);
     const back = step(faceDirection, 0.0);
-    const c = plateColor(vPos, n, v, vUv, vSize, vId, letter, vSide, vAng, back);
+    const stuff = plateStuff(vUv, vSize, vId, letter).toVar();
+    const c = plateColor(vPos, n, v, vUv, vSize, stuff.rgb, stuff.a, vSide, vAng, back).toVar();
+    c.addAssign(floods(vPos, n, v, stuff.rgb, stuff.a, float(0.3), { ao: clamp(n.y.mul(0.35).add(0.75), 0.3, 1) }));
     return vec4(throughAir(c, cameraPosition, vPos), 1);
   })();
   const plates = new Mesh(g, m); plates.frustumCulled = false;

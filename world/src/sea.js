@@ -1,5 +1,5 @@
 import { BufferAttribute, BufferGeometry, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
-import { Fn, attribute, cameraPosition, clamp, float, interleavedGradientNoise, length, max, screenCoordinate, sqrt, varying, vec2, vec3, vec4, abs } from 'three/tsl';
+import { Discard, Fn, attribute, cameraPosition, clamp, float, interleavedGradientNoise, length, max, screenCoordinate, sqrt, varying, vec2, vec3, vec4, abs } from 'three/tsl';
 import { W } from './world.js';
 import { bow, seaColor, waves } from './shaders/sea.glsl';
 import { throughAir } from './shaders/air.glsl';
@@ -39,6 +39,7 @@ export function createSea({ rings = 230, around = 300 } = {}) {
   m.positionNode = place;
   const world = varying(place);
   m.colorNode = Fn(() => {
+    Discard(W.dry.greaterThan(0.5).and(world.x.lessThan(-88)).and(world.x.greaterThan(-346)).and(abs(world.z).lessThan(80)));
     const v = world.sub(cameraPosition).toVar();
     const d = length(v).toVar();
     const slant = max(abs(v.y).div(d), 0.012);

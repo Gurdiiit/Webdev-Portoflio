@@ -42,11 +42,21 @@ vec3 plateNormal(vec3 nl, vec4 pl, float ang){
   return hullBack(swing(n, vec3(0.0), east, ang));
 }
 
-// uv = metres from the plate's middle, half = half its size, id = its random number, letter = paint (0 to 1)
-vec3 plateColor(vec3 p, vec3 n, vec3 v, vec2 uv, vec2 size, float id, float letter, float side, float ang, float back){
+// round rivet heads along the edges: slope x, slope y, and where they are
+vec3 rivets(vec2 uv, vec2 size){
+  vec2 a = vec2((fract(uv.x / 0.46) - 0.5) * 0.46, abs(uv.y) - (size.y - 0.27));
+  vec2 b = vec2(abs(uv.x) - (size.x - 0.27), (fract(uv.y / 0.46) - 0.5) * 0.46);
+  float la = length(a);
+  float lb = length(b);
+  float ma = smoothstep(0.062, 0.050, la);
+  float mb = smoothstep(0.062, 0.050, lb) * (1.0 - ma);
+  vec2 s = a / 0.062 * ma * vec2(1.0, sign(uv.y)) + b / 0.062 * mb * vec2(sign(uv.x), 1.0);
+  return vec3(s, max(ma, mb));
+}
+
+// what the plate is made of: colour and roughness. uv = metres from its middle, size = half its size
+vec4 plateStuff(vec2 uv, vec2 size, float id, float letter){
   float edge = max(min(size.x - abs(uv.x), size.y - abs(uv.y)), 0.0);
-  vec3 up = normalize(p - W.sun);
-  // steel: every plate its own shade, mill scale, wash marks running down, a few in old primer
   float shade = 0.72 + 0.56 * hash11(id * 91.7);
   float scale = fbm2(uv * 1.3 + id * 57.0);
   float runs = noise2(vec2(uv.x * 3.1 + id * 31.0, uv.y * 0.32));
@@ -54,15 +64,18 @@ vec3 plateColor(vec3 p, vec3 n, vec3 v, vec2 uv, vec2 size, float id, float lett
   steel = mix(steel, steel * 0.55, smoothstep(0.55, 0.85, runs) * 0.6);
   float primer = step(0.945, hash11(id * 17.3));
   steel = mix(steel, vec3(0.135, 0.060, 0.042) * (0.7 + 0.5 * scale), primer);
-  // weld bead and ground edge all the way round
-  float bead = smoothstep(0.34, 0.24, edge) * smoothstep(0.10, 0.2, edge);
+  float bead = smoothstep(0.20, 0.12, edge) * smoothstep(0.03, 0.10, edge);
   steel = mix(steel, vec3(0.16, 0.18, 0.2), bead * 0.35);
   float worn = smoothstep(0.52, 0.86, fbm2(uv * 2.4 + id * 11.0) + 0.16 * smoothstep(0.4, 0.05, edge));
   vec3 paint = vec3(0.80, 0.78, 0.72) * (0.86 + 0.14 * scale) * (1.0 - 0.3 * smoothstep(0.5, 0.9, runs));
   vec3 alb = mix(steel, paint, letter * (1.0 - 0.75 * worn));
-  float rough = mix(0.44 + 0.2 * scale, 0.62, letter);
-  vec3 c = litBy(p + up * 400.0, n, v, alb, rough, 0.25, 1.0) ;
+  return vec4(alb, mix(0.42 + 0.2 * scale, 0.62, letter));
+}
 
+vec3 plateColor(vec3 p, vec3 n, vec3 v, vec2 uv, vec2 size, vec3 alb, float rough, float side, float ang, float back){
+  float edge = max(min(size.x - abs(uv.x), size.y - abs(uv.y)), 0.0);
+  vec3 up = normalize(p - W.sun);
+  vec3 c = litBy(p + up * 400.0, n, v, alb, rough, 0.25, 1.0);
   // light of the gaps licking over the edge, more of it when the plate is open
   float fill = filled(up.y);
   float open = clamp(sin(ang), 0.0, 1.0);
@@ -74,9 +87,8 @@ vec3 plateColor(vec3 p, vec3 n, vec3 v, vec2 uv, vec2 size, float id, float lett
   c += W.core * W.glow * fill * side * 0.34;
   c = mix(c, W.core * W.glow * fill * vec3(0.5, 0.42, 0.34), back);
   // warm light coming up from the water
-  float wet = smoothstep(0.35, -0.7, n.y) * exp(-max(p.y, 0.0) / 26.0);
+  float wet = smoothstep(0.35, -0.7, n.y) * exp(-max(p.y, 0.0) / 26.0) * W.afloat;
   c += alb * W.ball * W.glow * wet * 0.5;
-  // below and just above the water line the steel is wet and dark
   return c;
 }
 

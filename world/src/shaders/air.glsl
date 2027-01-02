@@ -3,7 +3,7 @@
 
 vec3 skyBase(vec3 rd){
   float y = clamp(rd.y, 0.0, 1.0);
-  float e = clamp(rd.x * 0.5 + 0.5, 0.0, 1.0);
+  float e = clamp(dot(rd.xz, W.east) * 0.5 + 0.5, 0.0, 1.0);
   vec3 high = mix(W.skyMid, W.skyTop, 1.0 - exp(-y * 2.6));
   vec3 low = mix(W.skyLow, W.skyEast, pow(e, W.eastTight));
   return mix(low, high, 1.0 - exp(-y * W.lowThin));
@@ -27,7 +27,8 @@ vec3 throughAir(vec3 c, vec3 eye, vec3 p){
   vec3 rd = v / len;
   float f = 1.0 - exp(-len * W.haze);
   vec3 hz = skyBase(normalize(vec3(rd.x, 0.03, rd.z)));
-  return mix(c, hz, f) + ballAir(eye, rd, len);
+  vec3 lamps = W.mist * W.lampSum * 0.0052 * (1.0 - exp(-len / 260.0));
+  return mix(c, hz, f) + ballAir(eye, rd, len) + lamps;
 }
 
 float starField(vec3 rd){
@@ -45,5 +46,6 @@ float starField(vec3 rd){
 vec3 skyColor(vec3 rd){
   vec3 c = skyBase(rd);
   c += vec3(0.75, 0.87, 1.0) * starField(rd) * W.stars;
+  c += W.mist * W.lampSum * 0.0052 * exp(-max(rd.y, 0.0) * 5.0);
   return c + ballAir(cameraPosition, rd, 2600.0);
 }

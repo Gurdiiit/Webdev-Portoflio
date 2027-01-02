@@ -135,10 +135,11 @@ export function createFilm({ parts, sound, camera, look }) {
   const aim = (to) => { cam.d.subVectors(to, cam.p).normalize(); };
   const orbit = (mid, dist, az, el) => { const c = Math.cos(el * RAD); cam.p.set(mid.x + dist * c * Math.cos(az * RAD), mid.y + dist * Math.sin(el * RAD), mid.z + dist * c * Math.sin(az * RAD)); };
   const row = [];
+  const tall = () => camera.aspect < 0.8;             // an upright picture, for phones: further back, and the sun in the middle
 
   function camLights() {
     const r = through(LIGHTS, Math.max(0, S.k), row), drift = 1 + 0.012 * Math.min(S.sinceLight, 9);
-    orbit(A.copy(dock.seat).add(B.set(0, 0.6, 0)), Math.exp(r[0]) * drift, r[1] - S.sinceLight * 0.25, r[2]);
+    orbit(A.copy(dock.seat).add(B.set(0, 0.6, 0)), Math.exp(r[0]) * drift * (tall() ? mix(1.36, 0.94, ease(ramp(S.k, 3, 5))) : 1), r[1] - S.sinceLight * 0.25, r[2]);
     aim(B.set(r[3], r[4], r[5])); cam.f = r[6];
   }
   function camPour() {
@@ -151,7 +152,7 @@ export function createFilm({ parts, sound, camera, look }) {
     if (e >= GATE.cut && e < GATE.white) {
       // cut: beside the crack, the ball behind the water. The camera goes on at its own pace
       const k = ramp(e, GATE.cut, GATE.white), i = k + 0.25 * k * (1 - k);
-      cam.p.set(mix(-95, -103, i), mix(-42, -38, i), mix(17, 25, i)); B.copy(cam.p); B.x -= mix(0.70, 0.78, i); B.z -= mix(0.71, 0.62, i); B.y += mix(0.40, 0.46, i); aim(B); cam.f = mix(64, 70, k);
+      cam.p.set(mix(-95, -103, i), mix(-42, -38, i), mix(17, 25, i)); B.copy(cam.p); B.x -= mix(0.70, 0.78, i); B.z -= mix(0.71, 0.62, i); B.y += mix(0.40, 0.46, i); if (tall()) { B.x -= 0.16; B.z += 0.20; } aim(B); cam.f = mix(64, 70, k);
       return 0;
     }
     if (e < GATE.white) {
@@ -173,9 +174,9 @@ export function createFilm({ parts, sound, camera, look }) {
     const r = through(PULL, c, row), S0 = W.sun.value;
     A.set(S.x, PIER.y + 1.05, S.z ?? PIER.z);
     const opp = Math.atan2(A.z - S0.z, S.x - S0.x) / RAD;
-    orbit(A, Math.exp(r[0]), opp + r[1] + S.yaw, r[2] + S.pitch);
+    const up1 = tall(); orbit(A, Math.exp(r[0]) * (up1 ? 1 + 0.45 * ramp(c, 15, 22) : 1), opp + r[1] + S.yaw, r[2] + S.pitch);
     B.subVectors(A, cam.p).normalize(); D.subVectors(S0, cam.p).normalize();
-    cam.d.copy(B).lerp(D, r[3]).normalize(); cam.f = r[4];
+    cam.d.copy(B).lerp(D, up1 ? mix(0.94, r[3] * 1.25, ease(ramp(c, 2, 8))) : r[3]).normalize(); cam.f = r[4];
   }
   const fixed = { az: 130, set: false };
   function camRise() {
@@ -186,6 +187,7 @@ export function createFilm({ parts, sound, camera, look }) {
     B.subVectors(A, cam.p).normalize(); D.subVectors(S0, cam.p).normalize();
     const b = mix(mix(0.3, 0.62, ease(t / 3)), 0.5, late);
     cam.d.copy(B).lerp(D, b).normalize();
+    if (tall()) { const h = Math.hypot(cam.d.x, cam.d.z), y = mix(cam.d.y / h, 0.27, late), n = Math.hypot(1, y); cam.d.set(cam.d.x / h / n, y / n, cam.d.z / h / n); cam.f = mix(50, 46, late); return; }
     const yaw = late * 15 * RAD, c = Math.cos(yaw), s = Math.sin(yaw); cam.d.set(cam.d.x * c + cam.d.z * s, cam.d.y, cam.d.z * c - cam.d.x * s);
     cam.f = mix(50, 46, late);
   }

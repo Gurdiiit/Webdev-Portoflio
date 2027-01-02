@@ -27,7 +27,7 @@ export function createVeil() {
     const k = rope.mul(0.55).add(thin.mul(0.45)), body = smoothstep(need, need.add(0.16), k.add(bead.sub(0.5).mul(vF.mul(0.10).add(0.05)))).toVar();
     body.lessThan(0.01).discard();
     const d = length(vP.sub(W.sun)).sub(R), lit = float(1).div(d.mul(0.035).add(1));
-    const c = mix(W.ball, vec3(1), 0.4).mul(W.glow).mul(lit.mul(0.95)).mul(bead.mul(0.9).add(0.45)).add(W.amb.mul(0.35)).add(W.key.mul(0.08));
+    const c = mix(W.ball, vec3(1), 0.4).mul(W.glow).mul(lit.mul(0.95)).mul(bead.mul(0.9).add(0.45)).add(W.amb.mul(0.35)).add(W.key.mul(0.08)).mul(vec3(0.91, 1, 0.965));
     return vec4(throughAir(c, cameraPosition, vP), body.mul(0.72).mul(smoothstep(0, 1.5, vP.y)).mul(smoothstep(0.02, 0.75, vF)));
   })();
   const veil = new Mesh(g, m); veil.frustumCulled = false; veil.renderOrder = 6; group.add(veil);
@@ -43,7 +43,7 @@ export function createVeil() {
   const vQ = varying(Q.xy), vPP = varying(pp), vK = varying(K.w);
   pm.colorNode = Fn(() => {
     const d = length(vQ), f = fbm2(vQ.mul(1.5).add(vK.mul(60)).add(vec2(0, W.time.mul(-0.12)))), a = smoothstep(1, 0.1, d.add(f.sub(0.5).mul(0.9))).mul(smoothstep(0, 2.5, vPP.y));
-    const h = length(vPP.sub(W.sun)).sub(R), col = mix(W.ball, vec3(1), 0.45).mul(W.glow).mul(float(0.62).div(max(h, 0).mul(0.012).add(1))).mul(f.mul(0.8).add(0.55)).add(W.amb.mul(0.55)).add(W.key.mul(0.10));
+    const h = length(vPP.sub(W.sun)).sub(R), col = mix(W.ball, vec3(1), 0.45).mul(W.glow).mul(float(0.62).div(max(h, 0).mul(0.012).add(1))).mul(f.mul(0.8).add(0.55)).add(W.amb.mul(0.55)).add(W.key.mul(0.10)).mul(vec3(0.91, 1, 0.965));
     return vec4(throughAir(col, cameraPosition, vPP), a.mul(dens).mul(0.20));
   })();
   const spray = new Mesh(pg, pm); spray.frustumCulled = false; spray.renderOrder = 5; group.add(spray);

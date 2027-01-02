@@ -1,7 +1,7 @@
-// node tools/sheet.cjs out.png "0.5,2,4" [--w 480] [--gl] [--cols 4]     a sheet of moments of the film, played alone
+// node tools/sheet.cjs out.png "0.5,2,4" [--w 480] [--h 270] [--gl] [--cols 4]     a sheet of moments of the film, played alone
 const { chromium } = require('playwright'); const fs = require('fs'), path = require('path');
 (async () => {
-  const a = process.argv.slice(2), out = a[0], gl = a.includes('--gl'), val = (n, d) => (a.includes(n) ? +a[a.indexOf(n) + 1] : d), w = val('--w', 480), h = Math.round((w * 9) / 16), cols = val('--cols', 4);
+  const a = process.argv.slice(2), out = a[0], gl = a.includes('--gl'), val = (n, d) => (a.includes(n) ? +a[a.indexOf(n) + 1] : d), w = val('--w', 480), h = val('--h', Math.round((w * 9) / 16)), cols = val('--cols', 4);
   const list = a[1].split(',').map((x) => (x.includes(':') ? { beat: x.split(':')[0], t: +x.split(':')[1] } : { t: +x }));
   const args = gl ? ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist', '--disable-gpu-watchdog']
     : ['--enable-unsafe-webgpu', '--use-webgpu-adapter=swiftshader', '--enable-features=Vulkan,VulkanFromANGLE,DefaultANGLEVulkan', '--use-angle=vulkan', '--use-vulkan=swiftshader', '--disable-vulkan-surface', '--ignore-gpu-blocklist', '--disable-gpu-watchdog'];

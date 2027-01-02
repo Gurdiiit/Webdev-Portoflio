@@ -14,8 +14,10 @@ if (after) $('#due').textContent = `The next one is due at ${clock(after, where.
 const fonts = Promise.race([document.fonts.load('620 40px Archivo').catch(() => {}), wait(1500)]);
 fonts.then(async () => { await wait(250); root.classList.add('said1'); await wait(q.has('fast') ? 0 : 1700); root.classList.add('said2'); });
 
-const sound = createSound({ base: './audio/' }); sound.load();
-let film = null, stage = null, parts = null, early = null, started = 0;
+// no keys, or too little memory for the real thing: these get the same night as a film
+const phone = matchMedia('(hover: none) and (pointer: coarse)').matches && !q.has('test') || q.has('phone');
+const sound = createSound({ base: './audio/' }); if (!phone) sound.load();
+let reel = null, film = null, stage = null, parts = null, early = null, started = 0;
 
 // ---- the line of help
 const hint = $('#hint'), KEY = { space: 'Space', enter: 'Enter', l: '←', r: '→' };
@@ -24,7 +26,8 @@ const LINES = {
   again: () => `${cap('Any key', true)}<span>Again.</span>`, pour: () => `${cap('space', true, 'hold')}<span>Hold it. Pour.</span>`, ship: () => `${cap('enter', true)}<span>ships it.</span>`,
   pull: () => `${cap('l', true)}${cap('r', false)}<span>Left. Right. Left. Right.</span>`, hold: () => `${cap('space', true, 'hold')}<span>Hold it.</span>`, letgo: () => `${cap('space', true, 'down')}<span>Now let go.</span>`,
 };
-function say(x) { if (x) { hint.innerHTML = LINES[x](); hint.classList.add('on'); } else hint.classList.remove('on'); }
+const THUMB = { hold: '<i></i><span>Hold it.</span>', letgo: '<i class="down"></i><span>Now let go.</span>' };
+function say(x) { if (x) { hint.innerHTML = reel ? THUMB[x] : LINES[x](); hint.classList.add('on'); } else hint.classList.remove('on'); }
 const turn = (side) => hint.querySelectorAll('kbd').forEach((k) => k.classList.toggle('his', k.dataset.k !== side));
 
 // ---- keys, mouse, fingers
@@ -32,6 +35,7 @@ const KIND = { Space: 'space', Enter: 'enter', NumpadEnter: 'enter', ArrowLeft: 
 const NOT = /^(Tab|Shift|Control|Alt|Meta|OS|CapsLock|NumLock|ScrollLock|Fn|F\d+|Dead|AudioVolume.*|MediaTrack.*|PrintScreen|Escape)/;
 const playing = () => film && !['morning'].includes(film.S.beat);
 function press(kind) {
+  if (reel) return;
   sound.wake();
   if (!film || !root.classList.contains('ready')) { early = kind; return; }
   if (film.S.beat === 'door') { started = performance.now(); body.classList.add('still'); }
@@ -44,6 +48,7 @@ addEventListener('keydown', (e) => {
   if (e.metaKey || e.ctrlKey || e.altKey || NOT.test(e.code) || NOT.test(e.key)) return;
   const at = document.activeElement; if ((e.code === 'Enter' || e.code === 'Space') && at && at.matches('a, button')) return;
   if (e.code === 'KeyM') { mute(); return; }
+  if (reel) return;
   if (film && !playing()) return;
   const kind = KIND[e.code] || 'any'; if (kind !== 'any') e.preventDefault();
   if (!e.repeat) press(kind);
@@ -61,11 +66,11 @@ let idle = 0;
 addEventListener('pointermove', (e) => { if (film) { film.input.mx = (e.clientX / innerWidth) * 2 - 1; film.input.my = (e.clientY / innerHeight) * 2 - 1; } if (Math.abs(e.movementX) + Math.abs(e.movementY) > 2) { body.classList.remove('still'); idle = performance.now(); } });
 
 // ---- sound, skip, again
-function mute() { const on = !sound.muted; sound.setMuted(on); const b = $('#sound'); b.textContent = on ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', String(!on)); }
+function mute() { const on = !sound.muted; sound.setMuted(on); reel?.mute(on); const b = $('#sound'); b.textContent = on ? 'Sound off' : 'Sound on'; b.setAttribute('aria-pressed', String(!on)); }
 for (const b of ['#sound', '#skip']) $(b).addEventListener('pointerdown', (e) => e.preventDefault());
-$('#sound').addEventListener('click', () => { sound.wake(); mute(); });
-$('#skip').addEventListener('click', () => { sound.wake(); film?.skip(); });
-$('#again').addEventListener('click', () => { film.reset(); beat('door'); end(false); press('any'); $('#again').blur(); });
+$('#sound').addEventListener('click', () => { if (!reel) sound.wake(); mute(); });
+$('#skip').addEventListener('click', () => { if (reel) { reel.skip(); return; } sound.wake(); film?.skip(); });
+$('#again').addEventListener('click', () => { if (reel) { end(false); reel.again(); return; } film.reset(); beat('door'); end(false); press('any'); $('#again').blur(); });
 
 // ---- the end
 let run = 0, picture = null;
@@ -86,9 +91,14 @@ async function end(on) {
 let finished = 0;
 function beat(b) { body.dataset.beat = b; if (b === 'morning') { finished = performance.now(); end(true); } }
 
-// ---- the film. A phone has no keys and too little memory for it
-const phone = matchMedia('(hover: none) and (pointer: coarse)').matches && !q.has('test');
-if (phone) { await fonts; $('#any').textContent = 'Building it takes a keyboard. Open this on a computer.'; root.classList.add('ready', 'flat'); } else try {
+// ---- the film
+async function asFilm() {
+  const m = await import('./phone.js'); root.classList.add('phone');
+  $('#any').innerHTML = `<kbd>${matchMedia('(pointer: coarse)').matches ? 'Tap' : 'Any key'}</kbd><span>starts the night shift</span>`;
+  reel = m.playFilm({ beat, say, root, started: () => { started = performance.now(); } }); picture = m.picture(); picture.catch(() => { picture = null; });
+  await fonts; while (!root.classList.contains('said2')) await wait(60); await wait(q.has('fast') ? 0 : 400); root.classList.add('ready');
+}
+if (phone) asFilm(); else try {
   const { build } = await import('./build.js');
   let warm; ({ stage, film, parts, warm } = await build(canvas, sound)); warm();
   film.on.beat = beat; film.on.hint = say;
@@ -98,5 +108,5 @@ if (phone) { await fonts; $('#any').textContent = 'Building it takes a keyboard.
   root.classList.add('ready'); if (early) press(early);
   if (q.has('test')) Object.assign(window, { stage, film, parts, sound });
 } catch (err) {
-  console.error(err); root.classList.add('ready', 'flat'); $('#any').textContent = 'This computer cannot draw it.';
+  console.error(err); await asFilm();
 }

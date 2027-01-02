@@ -31,6 +31,14 @@ vec3 flood(vec3 p, vec3 n, vec3 v, vec3 alb, float rough, float metal, vec3 at, 
   return vec3(0.90, 0.95, 1.0) * (power * spot * hot * nl * fall) * (alb * (1.0 - metal * 0.7) + f0 * sp);
 }
 
+// the melt falling into the top of the ball
+vec3 spill(vec3 p, vec3 n, vec3 alb){
+  vec3 L = vec3(-240.0, 80.0, 0.0) - p;
+  float d = length(L);
+  L = L / d;
+  return W.core * 0.14 * W.spill * alb * (clamp(dot(n, L), 0.0, 1.0) * 0.9 + 0.1) * 500.0 / (d * d + 60.0) * ballShadow(p + n * 2.0, L, d - 8.0);
+}
+
 // light of all the lamps that has already bounced around the dock
 vec3 bounce(vec3 p, vec3 n, float sum){
   float deep = smoothstep(8.0, -52.0, p.y);
@@ -57,8 +65,8 @@ vec3 lattice(vec3 p, vec3 n){
   float open = clamp(sin(turned(dir, 0.5)), 0.0, 1.0);
   float s = seams(hullTurn(dir), 0.22 + 0.10 * max(d / 60.0 - 1.0, 0.0), open * 0.6);
   float flat1 = ballShare(dot(n, -dir), s2);
-  float lines = s * c * s2 * on;
-  return W.ball * W.glow * (flat1 * 0.16 + lines * 2.3);
+  float lines = s * c * pow(s2, 0.72) * on;
+  return W.ball * W.glow * (flat1 * 0.20 + lines * 5.2);
 }
 
 vec3 wallStone(vec3 p, vec3 n, vec3 v, float id){

@@ -1,10 +1,10 @@
 // The dry dock: stepped basin, gate, scaffold, cranes, lamps, and him on a plank.
 import {
-  AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CanvasTexture, CylinderGeometry, DoubleSide, Group, InstancedBufferAttribute, InstancedBufferGeometry,
+  AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, CircleGeometry, CylinderGeometry, LatheGeometry, Vector2, DoubleSide, Group, InstancedBufferAttribute, InstancedBufferGeometry,
   Matrix4, Mesh, MeshBasicNodeMaterial, PlaneGeometry, Quaternion, Vector3,
 } from 'three/webgpu';
 import {
-  Fn, If, abs, attribute, cameraPosition, clamp, cross, dot, exp, float, fract, length, max, mix, modelWorldMatrix, normalize, positionLocal, positionWorld, normalWorld, pow, smoothstep, sqrt, step, uniform, varying, vec2, vec3, vec4, sin, uv,
+  Fn, If, abs, attribute, cameraPosition, clamp, cross, dot, exp, faceDirection, float, fract, length, max, mix, modelWorldMatrix, normalize, positionLocal, positionWorld, normalWorld, pow, smoothstep, sqrt, step, texture, uniform, varying, vec2, vec3, vec4, sin, uv,
 } from 'three/tsl';
 import { AFLOAT, R, W } from './world.js';
 import { LAMPS, ballAO, floods } from './floods.js';
@@ -12,13 +12,14 @@ import { floorMirror, lattice, wallStone } from './shaders/dock.glsl';
 import { throughAir } from './shaders/air.glsl';
 import { fbm2, hash11, noise2 } from './shaders/common.glsl';
 import { litBy } from './shaders/lit.glsl';
+import { gateWord } from './paint.js';
 
 export const DOCK = { west: -330, east: -90, floor: -50, quay: 5, half: 66, rim: 78, x: -240 };
 const rnd = (i) => { const s = Math.sin(i * 78.233 + 12.9898) * 43758.5453; return s - Math.floor(s); };
 const V = (x, y, z) => new Vector3(x, y, z);
 
 // ---- many boxes in one call. kind: 0 concrete, 1 dark steel, 2 crane paint, 3 timber
-function createBoxes(list) {
+function createBoxes(list, stencil) {
   const b = new BoxGeometry(1, 1, 1), g = new InstancedBufferGeometry(); g.setIndex(b.index); g.setAttribute('position', b.attributes.position); g.setAttribute('normal', b.attributes.normal);
   const at = [], size = [], rot = [];
   for (const o of list) { const q = o.q || new Quaternion(); at.push(o.p.x, o.p.y, o.p.z, o.kind ?? 0); size.push(...o.s, rnd(at.length)); rot.push(q.x, q.y, q.z, q.w); }
@@ -28,7 +29,7 @@ function createBoxes(list) {
   const P = attribute('position', 'vec3'), N = attribute('normal', 'vec3'), A = attribute('at', 'vec4'), S = attribute('size', 'vec4'), Q = attribute('rot', 'vec4');
   const local = turn(P.mul(S.xyz), Q).add(A.xyz), m = new MeshBasicNodeMaterial();
   m.positionNode = local;
-  const vP = varying(modelWorldMatrix.mul(vec4(local, 1)).xyz), vN = varying(modelWorldMatrix.mul(vec4(turn(N, Q), 0)).xyz), vL = varying(P.mul(S.xyz)), vLN = varying(N), vS = varying(S), vK = varying(A.w);
+  const vP = varying(modelWorldMatrix.mul(vec4(local, 1)).xyz), vN = varying(modelWorldMatrix.mul(vec4(turn(N, Q), 0)).xyz), vAt = varying(local), vL = varying(P.mul(S.xyz)), vLN = varying(N), vS = varying(S), vK = varying(A.w);
   m.colorNode = Fn(() => {
     const p = vP, n = normalize(vN).toVar(), v = normalize(cameraPosition.sub(p)).toVar();
     const q = mix(mix(vec2(vL.x, vL.y), vec2(vL.z, vL.y), step(0.5, abs(vLN.x))), vec2(vL.x, vL.z), step(0.5, abs(vLN.y))).add(vS.w.mul(37)).toVar();
@@ -38,11 +39,15 @@ function createBoxes(list) {
     const paint = mix(vec3(0.23, 0.145, 0.045), vec3(0.10, 0.060, 0.040), smoothstep(0.45, 0.75, run.mul(0.6).add(fine.mul(0.5)))).mul(big.mul(0.5).add(0.7));
     const wood = vec3(0.30, 0.20, 0.115).mul(noise2(vec2(q.x.mul(0.5), q.y.mul(9))).mul(0.6).add(0.6));
     const alb = mix(mix(concrete, steel, step(0.5, vK)), mix(paint, wood, step(2.5, vK)), step(1.5, vK)).toVar();
+    // 4: the gate, once painted pale, with rust running from every rib
+    const worn = smoothstep(0.58, 0.86, run.mul(0.55).add(fine.mul(0.30)).add(big.mul(0.25)));
+    alb.assign(mix(alb, mix(vec3(0.20, 0.215, 0.22).mul(big.mul(0.5).add(0.66)), vec3(0.090, 0.050, 0.032), worn), step(3.5, vK)));
+    if (stencil) alb.assign(mix(alb, vec3(0.74, 0.72, 0.66).mul(fine.mul(0.3).add(0.8)), stencil(vAt).mul(worn.mul(0.7).oneMinus())));
     const rough = mix(float(0.8), float(0.5), step(0.5, vK).mul(step(vK, 2.5)));
     const ao = ballAO(p, n).toVar();
     const c = litBy(p.add(n.mul(600)), n, v, alb, rough, float(0.1), ao.mul(0.8)).toVar();
     c.addAssign(floods(p, n, v, alb, rough, float(0.1), { ao }));
-    c.addAssign(alb.mul(lattice(p, n)));
+    c.addAssign(alb.mul(lattice(p, n)).mul(step(3.5, vK).mul(1.3).add(1)));
     return vec4(throughAir(c, cameraPosition, p), 1);
   })();
   const mesh = new Mesh(g, m); mesh.frustumCulled = false; return mesh;
@@ -113,7 +118,7 @@ export function createDock() {
   m.colorNode = Fn(() => {
     const p = positionWorld, n = normalize(normalWorld).toVar(), d = length(cameraPosition.sub(p)), v = cameraPosition.sub(p).div(d).toVar();
     const alb = wallStone(p, n, v, float(0)).toVar(), flat2 = smoothstep(0.7, 0.95, n.y);
-    const wet = smoothstep(0.42, 0.60, fbm2(p.xz.mul(0.055).add(3))).mul(flat2).toVar();
+    const floor1 = step(p.y, -49.5), wet = smoothstep(mix(float(0.42), float(0.20), floor1), mix(float(0.60), float(0.44), floor1), fbm2(p.xz.mul(0.055).add(3))).mul(flat2).toVar();
     alb.mulAssign(mix(float(1), float(0.5), wet));
     const ao = ballAO(p, n).toVar();
     // darker where floor and steps meet the wall
@@ -121,9 +126,9 @@ export function createDock() {
     c.addAssign(floods(p, n, v, alb, mix(float(0.75), float(0.16), wet), float(0), { ao }));
     c.addAssign(alb.mul(lattice(p, n)));
     If(wet.greaterThan(0.01), () => {
-      const rip = vec3(noise2(p.xz.mul(1.1).add(W.time.mul(0.15))).sub(0.5), 0, noise2(p.xz.mul(1.1).add(40)).sub(0.5)).mul(0.03);
+      const rip = vec3(noise2(p.xz.mul(1.1).add(W.time.mul(0.15))).sub(0.5), 0, noise2(p.xz.mul(1.1).add(40)).sub(0.5)).mul(0.016);
       const fr = pow(clamp(dot(n, v), 0, 1).oneMinus(), 5).mul(0.9).add(0.03);
-      c.addAssign(floorMirror(p, normalize(n.add(rip)), v, float(0.02)).mul(fr).mul(wet));
+      c.addAssign(floorMirror(p, normalize(n.add(rip)), v, float(0.005)).mul(fr).mul(wet));
     });
     return vec4(throughAir(c, cameraPosition, p), 1);
   })();
@@ -135,15 +140,18 @@ export function createDock() {
   for (const s of [1, -1]) { box(-211, 5.25, s * 78.7, 244, 0.5, 1.4); for (let i = 0; i < 13; i++) box(-98 - i * 18.6, 5.75, s * 82.5, 0.9, 1.0, 0.9, 1); for (const r of [86.5, 93.5]) box(-240, 5.1, s * r, 330, 0.18, 0.35, 1); }
   box(-342.7, 5.25, 0, 1.4, 0.5, 158);
   for (let i = -3; i <= 3; i++) for (let j = -2; j <= 2; j++) if (Math.hypot(i * 5, j * 6.5) < 19) box(-240 + i * 5, -48, j * 6.5, 2.6, 4 + Math.hypot(i * 5, j * 6.5) ** 2 / 120, 4.2, j % 2 ? 0 : 3);
-  // the big crane: a box girder on two pairs of legs, right over the middle
-  box(-240, 104, 0, 9, 12, 206, 2);
+  // the big portal crane: a box girder on two pairs of legs, over the west end
+  const GX = -322;
+  box(GX, 104, 0, 9, 12, 206, 2);
   for (const s of [1, -1]) for (const e of [1, -1]) {
-    const a = V(-240 + e * 17, 5.5, s * 90), b = V(-240 + e * 3.4, 99, s * 90), d = b.clone().sub(a);
+    const a = V(GX + e * 17, 5.5, s * 92), b = V(GX + e * 3.4, 99, s * 92), d = b.clone().sub(a);
     boxes.push({ p: a.clone().add(b).multiplyScalar(0.5), s: [3.6, d.length(), 4.6], kind: 2, q: new Quaternion().setFromUnitVectors(up, d.normalize()) });
-    box(-240 + e * 17, 6.6, s * 90, 9, 2.4, 5.6, 1);
+    box(GX + e * 17, 6.6, s * 92, 9, 2.4, 5.6, 1);
   }
-  for (const s of [1, -1]) box(-240, 46, s * 90, 23, 2.4, 2.6, 2);
-  box(-240, 97, 0, 12, 3, 12, 1);
+  for (const s of [1, -1]) box(GX, 46, s * 92, 23, 2.4, 2.6, 2);
+  box(GX, 96, 34, 12, 4, 10, 1);
+  // the crane that carries the ladle: a mast on the north quay, its arm reaching over the middle
+  box(-240, 117.6, -124, 7, 6.5, 13, 0); box(-240, 108.5, -92, 4.6, 5, 5.2, 2); box(-240, 112.3, 0, 4.4, 2.2, 7, 1);
   // sheds, containers, stacked plate along the south quay
   for (let i = 0; i < 46; i++) { const big = rnd(i) < 0.3, x = -420 + rnd(i + 0.1) * 320, z = (rnd(i + 0.2) < 0.72 ? 128 + rnd(i + 0.3) * 56 : -(118 + rnd(i + 0.3) * 50)), h = big ? 9 + rnd(i + 0.4) * 9 : 2.6 * (1 + Math.floor(rnd(i + 0.4) * 3)); if (z > 0 && x > -262 && x < -96) continue; box(x, 5 + h / 2, z, big ? 26 + rnd(i + 0.5) * 20 : 12.2, h, big ? 15 : 2.5, big ? 1 : rnd(i + 0.6) < 0.25 ? 2 : 1, big ? 0 : rnd(i + 0.7) * 0.5); }
 
@@ -172,33 +180,54 @@ export function createDock() {
     box(x - d.x * 15, h - 1.4, z - d.z * 15, 4.5, 3.2, 3.2, 0, turn);
     const hook = a.clone().addScaledVector(d, jib * 0.52); thin.push({ a: hook, b: hook.clone().setY(h - 34), r: 0.05 });
   }
-  for (const [x, z] of [[-4, -4], [4, -4], [4, 4], [-4, 4]]) thin.push({ a: V(-240 + x, 96, z), b: V(-240 + x * 0.8, 89.5, z * 0.8), r: 0.14 });
+  mast(thin, V(-240, 5, -98), V(-240, 112, -98), 5.2, 5.2, 0.34, 0.15); mast(thin, V(-240, 114, -132), V(-240, 114, 26), 3.6, 3.9, 0.26, 0.11);
+  thin.push({ a: V(-240, 116, -98), b: V(-240, 131, -98), r: 0.5 }, { a: V(-240, 131, -98), b: V(-240, 116, 8), r: 0.12 }, { a: V(-240, 131, -98), b: V(-240, 116, -128), r: 0.12 });
   const lattice2 = createTubes(thin); solid.add(lattice2);
-  solid.add(createBoxes(boxes));
 
-  // ---- the ladle
-  const lg = new CylinderGeometry(5.2, 3.9, 7.5, 40, 1); lg.translate(-240, 86, 0);
-  const lm = new MeshBasicNodeMaterial(); const hot = uniform(0);
-  lm.colorNode = Fn(() => { const p = positionWorld, n = normalize(normalWorld).toVar(), v = normalize(cameraPosition.sub(p)).toVar(), alb = vec3(0.05, 0.055, 0.06); const c = litBy(p.add(n.mul(600)), n, v, alb, float(0.5), float(0.4), float(1)).add(floods(p, n, v, alb, float(0.5), float(0.4))).add(W.core.mul(hot).mul(exp(p.y.sub(82.2).mul(-0.9))).mul(0.35)); return vec4(throughAir(c, cameraPosition, p), 1); })();
-  const ladle = new Mesh(lg, lm); solid.add(ladle);
+  // ---- the ladle: hangs beside the middle and tips towards it. side = along the picture, seen from the pour camera
+  const side = V(0.581, 0, -0.814), ladle = new Group(), lx = new Vector3(-240, 91.6, 0).addScaledVector(side, -6.0);
+  const bowl = [[3.5, -7.6], [4.0, -7.2], [5.3, 0.0], [5.55, 0.0], [5.55, -0.7], [5.3, -0.9], [5.2, -2.6], [5.42, -2.8], [5.36, -3.3], [5.1, -3.5], [4.25, -7.7], [3.4, -8.1], [0, -8.1]].map(([x, y]) => new Vector2(x, y));
+  const lg = new LatheGeometry(bowl, 56), lm = new MeshBasicNodeMaterial({ side: DoubleSide }); const hot = uniform(0), tip = uniform(0);
+  const spec = (y0) => Fn(() => {
+    const p = positionWorld, n = normalize(normalWorld).mul(faceDirection).toVar(), v = normalize(cameraPosition.sub(p)).toVar(), alb = mix(vec3(0.030, 0.031, 0.034), vec3(0.085, 0.050, 0.034), smoothstep(0.45, 0.7, fbm2(vec2(p.x.add(p.z).mul(0.9), p.y.mul(0.35)))));
+    const c = litBy(p.add(n.mul(600)), n, v, alb, float(0.5), float(0.3), float(1)).toVar(); c.addAssign(floods(p, n, v, alb, float(0.5), float(0.3)));
+    // the inside and the lip glow
+    const q = positionLocal, r = length(q.xz), inside = smoothstep(5.36, 5.28, r.sub(q.y.mul(0.17)).sub(0)).mul(step(-7.5, q.y));
+    return vec4(throughAir(c.add(W.core.mul(hot.mul(0.5).add(0.5)).mul(tip).mul(inside.mul(0.5))), cameraPosition, p), 1);
+  })();
+  lm.colorNode = spec();
+  const pot = new Mesh(lg, lm); pot.frustumCulled = false;
+  const pool = new CircleGeometry(5.0, 48); pool.rotateX(-Math.PI / 2); const pm = new MeshBasicNodeMaterial({ side: DoubleSide });
+  pm.colorNode = Fn(() => vec4(W.core.mul(noise2(positionLocal.xz.mul(0.9).add(W.time.mul(0.6))).mul(0.6).add(0.75)).mul(1.3), 1))();
+  const melt = new Mesh(pool, pm); ladle.add(pot, melt); ladle.position.copy(lx); solid.add(ladle);
+  const sling = createTubes([1, -1].flatMap((e) => { const ax = V(side.z, 0, -side.x).multiplyScalar(e * 6.0), a = lx.clone().add(ax); return [{ a: a.clone().add(V(0, 0.3, 0)), b: a.clone().add(V(0, 9, 0)), r: 0.2 }, { a: a.clone().add(V(0, 9, 0)), b: lx.clone().add(V(0, 9, 0)), r: 0.32 }, { a: lx.clone().add(V(0, 9, 0)), b: V(-240, 111.5, 0), r: 0.11 }]; }));
+  solid.add(sling);
+  // how far it is tipped, 0 to 1; the melt inside stays level
+  const axis = V(side.z, 0, -side.x), tq = new Quaternion();
+  const setLadle = (k) => { const a = -1.12 * k; tq.setFromAxisAngle(axis, -a); ladle.quaternion.copy(tq); melt.quaternion.copy(tq).invert(); melt.position.set(0, -1.2 - 1.6 * k, 0); melt.scale.setScalar(1 - 0.25 * k); tip.value = k; };
+  setLadle(0);
 
   // ---- gate: two leaves that meet in a flat V towards the sea
   const leaf = (s) => {
-    const list = [], gl = new Group(), L = 68.6, b = (x, y, z, w, h, d, kind = 1) => list.push({ p: V(x, y, z), s: [w, h, d], kind });
-    b(0, -22, -s * L / 2, 1.2, 56, L);
-    for (let i = 0; i <= 10; i++) b(-1.7, -49.4 + i * 5.5, -s * L / 2, 2.6, 0.7, L);
-    for (let i = 0; i <= 11; i++) b(-1.5, -22, -s * (0.6 + i * (L - 1.2) / 11), 2.0, 56, 0.55);
+    const list = [], gl = new Group(), L = 68.6, b = (x, y, z, w, h, d, kind = 4) => list.push({ p: V(x, y, z), s: [w, h, d], kind });
+    // half of KEEP SHUT, painted straight over plating and ribs
+    const word = gateWord(s > 0 ? 'SHUT' : 'KEEP'), paint = (q) => { const st = vec2(q.z.sub(s > 0 ? -33 : 33).div(56).add(0.5), q.y.add(20).div(27).add(0.5)).toVar(), on = step(0, st.x).mul(step(st.x, 1)).mul(step(0, st.y)).mul(step(st.y, 1)); return texture(word, st).r.mul(on); };
+    b(0.2, -22.5, -s * L / 2, 1.0, 57, L);
+    for (let i = 0; i <= 8; i++) b(-0.95, -49.4 + i * 6.9, -s * L / 2, 1.3, 0.6, L);
+    for (let i = 0; i <= 8; i++) b(-0.8, -22, -s * (0.6 + i * (L - 1.2) / 8), 0.9, 56, 0.45);
     b(0.2, 6.4, -s * L / 2, 3.2, 0.3, L, 3);
-    gl.add(createBoxes(list)); gl.position.set(DOCK.east, 0, s * 67.5); gl.userData.rest = s * -0.2; gl.rotation.y = gl.userData.rest; gate.add(gl); return gl;
+    gl.add(createBoxes(list, paint)); gl.position.set(DOCK.east, 0, s * 67.5); gl.userData.rest = s * -0.2; gl.rotation.y = gl.userData.rest; gate.add(gl); return gl;
   };
   const leaves = [leaf(1), leaf(-1)];
+  for (const s of [1, -1]) box(-87, -23, s * 71.5, 11, 58, 9.5);
+  solid.add(createBoxes(boxes));
 
   // ---- lamps: a frame of twelve, and the cone of light in the mist
   const heads = new Group(); group.add(heads);
   const hg = new PlaneGeometry(1, 1), lampNodes = [];
   LAMPS.forEach((l, i) => {
     const hm = new MeshBasicNodeMaterial({ side: DoubleSide }), w = i === 5 ? 9 : 6.4, h = i === 5 ? 6 : 4.4;
-    hm.colorNode = Fn(() => { const q = uv().mul(vec2(4, 3)), f = fract(q).sub(0.5), r = length(f); const lens = smoothstep(0.42, 0.34, r); return vec4(throughAir(vec3(0.018).add(vec3(0.92, 0.96, 1).mul(lens).mul(W.lamp[i]).mul(smoothstep(0.5, 0, r).mul(1.4).add(0.6)).mul(34)), cameraPosition, positionWorld), 1); })();
+    hm.colorNode = Fn(() => { const q = uv().mul(vec2(4, 3)), f = fract(q).sub(0.5), r = length(f); const lens = smoothstep(0.42, 0.34, r); return vec4(throughAir(vec3(0.018).add(vec3(0.92, 0.96, 1).mul(lens).mul(W.lamp[i]).mul(smoothstep(0.5, 0, r).mul(1.4).add(0.6)).mul(34).mul(smoothstep(-0.35, 0.95, dot(normalize(cameraPosition.sub(positionWorld)), vec3(l.aim.x, l.aim.y, l.aim.z))).mul(0.9).add(0.1))), cameraPosition, positionWorld), 1); })();
     const head = new Mesh(hg, hm); head.scale.set(w, h, 1); head.position.copy(l.at); head.lookAt(l.at.clone().add(l.aim)); heads.add(head);
     const len = i === 5 ? 120 : 150, rad = Math.tan((l.half * 0.72 * Math.PI) / 180) * len, cg = new CylinderGeometry(rad, 2.6, len, 48, 1, true); cg.translate(0, len / 2, 0);
     const cm = new MeshBasicNodeMaterial({ transparent: true, blending: AdditiveBlending, depthWrite: false, side: DoubleSide });
@@ -221,5 +250,5 @@ export function createDock() {
   for (const z of [1.45, -1.45]) { const loc = (x, y) => V(x, y, z).applyAxisAngle(up, yaw).add(seat); lines.push({ a: loc(-0.24, -0.08), b: loc(0.02, 1.9), r: 0.011 }, { a: loc(0.22, -0.08), b: loc(0.02, 1.9), r: 0.011 }, { a: loc(0.02, 1.9), b: loc(0.3, 17), r: 0.014 }, { a: loc(0.3, 17), b: loc(6, 36), r: 0.014 }); }
   const hang = createTubes(lines); group.add(stage, hang);
 
-  return { group, solid, gate, leaves, heads, scaffold, deck, hang, stage, seat, yaw, out, fall: fall.on, hot, count: { boxes: boxes.length + decks.length, tubes: pipes.length + thin.length } };
+  return { group, solid, gate, leaves, setLadle, side, heads, scaffold, deck, hang, stage, seat, yaw, out, fall: fall.on, hot, count: { boxes: boxes.length + decks.length, tubes: pipes.length + thin.length } };
 }

@@ -32,6 +32,9 @@ vec3 platePlace(vec4 a, vec4 pl, float ang){
   vec3 c = onBall(pl.x + 0.024, pl.y) * 60.0;
   vec3 east = vec3(-sin(pl.y), 0.0, cos(pl.y));
   p = swing(p, c, east, ang);
+  // the lid: the top three rows fold outwards
+  float lid = W.hatch * smoothstep(1.41, 1.42, pl.x);
+  p = swing(p, onBall(pl.x - 0.0285, pl.y) * 60.0, east, lid * -2.15);
   return hullBack(p) + W.sun;
 }
 vec3 plateNormal(vec3 nl, vec4 pl, float ang){
@@ -39,7 +42,8 @@ vec3 plateNormal(vec3 nl, vec4 pl, float ang){
   vec3 east = vec3(-sin(pl.y), 0.0, cos(pl.y));
   vec3 north = cross(up, east);
   vec3 n = normalize(east * nl.x + north * nl.y + up * nl.z);
-  return hullBack(swing(n, vec3(0.0), east, ang));
+  float lid = W.hatch * smoothstep(1.41, 1.42, pl.x);
+  return hullBack(swing(swing(n, vec3(0.0), east, ang), vec3(0.0), east, lid * -2.15));
 }
 
 // round rivet heads along the edges: slope x, slope y, and where they are

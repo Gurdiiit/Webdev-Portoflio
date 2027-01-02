@@ -21,14 +21,15 @@ export const W = {
   glow: uniform(1),                  // how bright the light inside is
   level: uniform(1.1),               // how full it is: -1 empty, 1 full
   open: uniform(0),                  // 0 closed, 1 every plate turned open
+  hatch: uniform(0),                 // the lid at the top, 1 open
   afloat: uniform(1),                // 1 when it stands in water
   speed: uniform(0),                 // metres a second through the water
   rip: uniform(new Vector4(9, 0, 9, 0)),     // two ripples over the plates: how far round (radians), how strong
   rip2: uniform(new Vector4(9, 0, 9, 0)),
   tow: uniform(new Vector3(1, 0, 0)),        // where the rope is fastened, seen from the middle
-  core: uniform(c('#ffd9a0', 7)),    // colour and strength of the light inside
-  halo: uniform(c('#ffd3a0', 0.034)),    // what the air does with it
-  ball: uniform(c('#ffc88c', 1)),    // the whole ball seen as one lamp
+  core: uniform(c('#ffdfae', 7)),    // colour and strength of the light inside
+  halo: uniform(c('#ffe0b8', 0.026)),    // what the air does with it
+  ball: uniform(c('#ffd9ab', 1)),    // the whole ball seen as one lamp
 
   // sky
   skyTop: uniform(c('#071120')),
@@ -48,6 +49,8 @@ export const W = {
   // dock
   lamp: Array.from({ length: 6 }, () => uniform(0)),   // the six floodlights
   lampSum: uniform(0),
+  spill: uniform(0),                 // the melt pouring into the top of the ball
+  shafts: uniform(0),                // light through the gaps, seen in mist or water
   dry: uniform(1),                   // 1 while the sea is kept out of the dock
   mist: uniform(c('#9fb6cc', 1)),
 

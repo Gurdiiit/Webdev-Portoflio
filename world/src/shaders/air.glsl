@@ -20,8 +20,26 @@ vec3 ballAir(vec3 ro, vec3 rd, float len){
   return W.halo * W.glow * max(a1 - a0, 0.0) * (54.77 / h) * (0.25 + 0.75 * far);
 }
 
+// what the water between the eye and the distance len adds and takes
+vec3 waterGlow(vec3 eye, vec3 rd, float len){
+  vec3 deep = mix(vec3(0.0010, 0.0036, 0.0066), vec3(0.008, 0.024, 0.034), clamp(rd.y * 0.5 + 0.5, 0.0, 1.0));
+  vec3 oc = eye - W.sun;
+  float b = dot(oc, rd);
+  float h = sqrt(max(dot(oc, oc) - b * b, 3200.0));
+  float a = atan((b + min(len, 160.0)) / h) - atan(b / h);
+  float near1 = exp(-(h - 56.57) * 0.026);
+  vec3 tone = vec3(0.105, 0.098, 0.066) * near1 * near1 + vec3(0.010, 0.042, 0.050) * near1 + vec3(0.0004, 0.0032, 0.0052);
+  return deep * (1.0 - exp(-len * 0.03)) + W.ball * W.glow * tone * max(a, 0.0) * (56.57 / h);
+}
+vec3 throughWater(vec3 c, vec3 eye, vec3 p){
+  vec3 v = p - eye;
+  float len = length(v);
+  return c * exp(-len * vec3(0.0165, 0.0100, 0.0092)) + waterGlow(eye, v / len, len);
+}
+
 // a surface colour seen from the camera: haze over distance, and the ball's glow in the air in front of it
 vec3 throughAir(vec3 c, vec3 eye, vec3 p){
+  if (W.under > 0.5) { return throughWater(c, eye, p); }
   vec3 v = p - eye;
   float len = length(v);
   vec3 rd = v / len;
@@ -44,6 +62,7 @@ float starField(vec3 rd){
 }
 
 vec3 skyColor(vec3 rd){
+  if (W.under > 0.5) { return waterGlow(cameraPosition, rd, 400.0); }
   vec3 c = skyBase(rd);
   c += vec3(0.75, 0.87, 1.0) * starField(rd) * W.stars;
   c += W.mist * W.lampSum * 0.0052 * exp(-max(rd.y, 0.0) * 5.0);

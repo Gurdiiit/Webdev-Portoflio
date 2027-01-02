@@ -1,6 +1,6 @@
 #import W from ../world.js
 #import hash11, hash12, noise2, fbm2 from ./common.glsl
-#import skyBase, ballAir from ./air.glsl
+#import skyBase, ballAir, waterGlow from ./air.glsl
 #import hullFar from ./hull.glsl
 #import cityMirror from ../city.js
 
@@ -155,3 +155,23 @@ vec3 seaColor(vec3 p, vec3 eye, vec4 wv, float w, float grain){
   return mix(col, fc, fo * 0.85);
 }
 
+
+// the surface seen from below: a round window on the night, and around it a mirror of everything in the water
+vec3 seaFromBelow(vec3 p, vec3 eye, vec4 wv){
+  vec3 rd = normalize(p - eye);
+  vec3 n = normalize(vec3(wv.y * 1.6, -1.0, wv.z * 1.6));
+  float c = clamp(-dot(rd, n), 0.0, 1.0);
+  vec3 t = refract(rd, n, 1.333);
+  float out1 = step(0.01, dot(t, t));
+  float fr = mix(1.0, 0.02 + 0.98 * pow(1.0 - c, 4.0), smoothstep(0.66, 0.74, c)) ;
+  vec3 r = reflect(rd, n);
+  vec3 oc = p - W.sun;
+  float b = dot(oc, r);
+  float h2 = dot(oc, oc) - b * b;
+  float hit = smoothstep(61.5, 58.5, sqrt(h2)) * step(b, 0.0);
+  float td = max(-b - sqrt(max(3600.0 - h2, 0.0)), 0.0);
+  vec3 d = normalize(oc + r * td);
+  vec3 mirror = mix(vec3(0.0), hullFar(d, 0.8 + td * (0.05 + 1.6 * sqrt(wv.w + 0.0006)), 0.7), hit) * exp(-td * vec3(0.0165, 0.0100, 0.0092)) + waterGlow(p, r, mix(300.0, td, hit));
+  vec3 win = above(p + vec3(0.0, 0.3, 0.0), normalize(mix(vec3(0.0, 1.0, 0.0), t, out1)), 0.02) * 1.4;
+  return mix(win, mirror, max(fr, 1.0 - out1));
+}

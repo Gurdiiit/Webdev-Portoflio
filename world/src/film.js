@@ -16,7 +16,7 @@ const near = (v, to, tau, dt) => v + (to - v) * (1 - Math.exp(-dt / tau));
 const RAD = Math.PI / 180;
 
 export const ORDER = ['door', 'lights', 'pour', 'ship', 'pull', 'hold', 'rise', 'morning'];
-const BOY0 = 227, END = PIER.to + 0.275, BALL0 = 157, BALL1 = END + 62, HEAVY = 12;
+const BOY0 = 227, END = PIER.to + 0.275, BALL0 = 227 - 57, BALL1 = END + 57, HEAVY = 12;
 const DOCKED = new Vector3(-240, AFLOAT, 0);
 
 // smooth curve through rows of numbers at the places k[0]
@@ -40,10 +40,10 @@ const LIGHTS = [
   [0, L(7.4), 78, 9, -211.9, 15.9, 53.4, 32],
   [1, L(30), 76, 1, -213.5, 20.5, 50, 36],
   [2, L(88), 78, -2, -222, 23, 34, 38],
-  [3, L(190), 70, 7, -231, 21, 12, 38],
-  [4, L(330), 62, 12, -234, 16, 0, 36],
-  [5, L(560), 54, 15, -226, 16, -30, 33],
-  [6, L(600), 52, 15.4, -226, 16, -30, 33],
+  [3, L(178), 74, 5, -231, 22, 12, 38],
+  [4, L(290), 68, 6.2, -232, 27, 0, 36],
+  [5, L(425), 59, 4.3, -212, 34, -30, 34],
+  [6, L(455), 57, 4.2, -212, 34, -30, 34],
 ];
 // ---- the pour: place, look, lens
 const POUR = [
@@ -66,7 +66,7 @@ const PULL = [
 ];
 
 export function createFilm({ parts, sound, camera, look }) {
-  const { boy, rope, dock, pier, city } = parts;
+  const { boy, rope, dock, pier, city, pour, burst, under } = parts;
   const S = {};
   const input = { space: false, mx: 0, my: 0 };
   const hint = { now: '' };
@@ -78,7 +78,7 @@ export function createFilm({ parts, sound, camera, look }) {
     Object.assign(S, {
       beat, t: 0, real: S.real || 0, world: S.world || 0, rate: 1, idle: 0, auto: false,
       lit: 0, lampAt: [-9, -9, -9, -9, -9, -9], off: [0, 0, 0, 0, 0, 0], lamps: [0, 0, 0, 0, 0, 0], k: 0, sinceLight: 0, work: 0, notice: -1,
-      u: 0, flow: 0, q: 0, level: -1.03, fullAt: -1, cues: {}, glow: 1,
+      u: 0, flow: 0, q: 0, tip: 0, spill: 0, level: -1.03, fullAt: -1, cues: {}, glow: 1, wall: 0, swing: 0,
       enter: -1, flood: 0, surfaced: false,
       n: 0, side: '', w: 0, off1: 0, run: 0, running: false, vr: 0, runT: 0, x: BOY0, skid: -1, brace: 0, p: 0, c: 0, braceT: 0, rip: 0,
       held: false, holdT: 0, slow: 0, yaw: 0, pitch: 0, letAt: -1, seat: false, rise: 0, mood: 0, cup: 0, sitT: 0,
@@ -151,11 +151,11 @@ export function createFilm({ parts, sound, camera, look }) {
     if (e < GATE.white) {
       const k = ease5(ramp(e, 0.05, 1.5)), m = ramp(e, 1.4, GATE.white);
       const r = through(POUR, 4, row);
-      A.set(r[0], r[1], r[2] - 2); B.set(-141, -43.5, 9 - 20 * m); C.copy(A).lerp(B, k); cam.p.copy(C);
+      A.set(r[0], r[1], r[2] - 2); B.set(mix(-131, -110, ease(m * 1.2)), mix(-42, -40, m), 7 - 15 * m); C.copy(A).lerp(B, k); cam.p.copy(C);
       // the long way round: over the south wall to the gate
-      const a = mix(Math.atan2(0 - r[2], -240 - r[0]), 0.02 - 0.05 * m, k), pitch = mix(0.40, 0.42 - 0.12 * m, k);
+      const a = mix(Math.atan2(0 - r[2], -240 - r[0]), 0.02 - 0.05 * m, k), pitch = mix(0.40, 0.50 - 0.16 * m, k);
       const a0 = Math.atan2(r[5] - r[2], r[3] - r[0]), a1 = Math.atan2(0 - cam.p.z, -90 - cam.p.x), az = mix(a0 < 0 ? a0 + Math.PI * 2 : a0, a1, k);
-      cam.d.set(Math.cos(az) * Math.cos(pitch), Math.sin(pitch), Math.sin(az) * Math.cos(pitch)); cam.f = mix(r[6], 64, k);
+      cam.d.set(Math.cos(az) * Math.cos(pitch), Math.sin(pitch), Math.sin(az) * Math.cos(pitch)); cam.f = mix(r[6], 68, k);
       return a;
     }
     // under water, in the bay: the hull goes over, then up into the air
@@ -205,13 +205,16 @@ export function createFilm({ parts, sound, camera, look }) {
       const want = input.space || (S.idle > 5.5 && S.t > 6) || S.autoPour;
       if (!input.space && want) S.autoPour = true; if (input.space) S.autoPour = false;
       S.pouring = want && there && S.u < 1;
-      S.flow = near(S.flow, S.pouring ? 1 : 0, S.pouring ? 0.18 : 0.12, dt);
-      if (S.flow > 0.5 && S.u < 1) S.u = Math.min(1, S.u + dt / 7.2);
-      S.level = mix(-1.03, 1.06, ramp(S.u, 0.11, 1));
-      const qt = S.u < 0.09 ? 0 : S.u < 0.42 ? ease(ramp(S.u, 0.09, 0.44)) * 3 : 3 + ease(ramp(S.u, 0.42, 1));
-      S.q = near(S.q, qt, 0.28, dt);
+      const was = S.flow > 0.5;
+      S.tip = near(S.tip, S.pouring ? 1 : S.u > 0 ? 0.55 : 0, S.pouring ? 0.30 : 0.22, dt);
+      S.flow = S.pouring && S.tip > 0.72 ? 1 : 0;
+      if (S.flow > 0.5 && !was) pour.on.value = S.world; if (was && S.flow < 0.5) pour.off.value = S.world; if (S.flow > 0.5) pour.off.value = S.world + 99;
+      if (S.flow > 0.5) S.u = Math.min(1, S.u + dt / 8.8);
+      S.level = mix(-1.03, 1.06, ramp(S.u, 0.24, 1));
+      const qt = S.u < 0.19 ? 0 : S.u < 0.32 ? ease(ramp(S.u, 0.19, 0.32)) * 3 : 3 + ease(ramp(S.u, 0.5, 1));
+      S.q = near(S.q, qt, 0.16, dt);
       say(S.t > 1.2 && S.u < 1 && !S.pouring ? 'pour' : '');
-      if (S.u >= 1 && S.fullAt < 0) { S.fullAt = 0; S.flow = 0; say(''); sound?.full(); kick(0.5); }
+      if (S.u >= 1 && S.fullAt < 0) { S.fullAt = 0; S.flow = 0; pour.off.value = S.world; say(''); sound?.full(); kick(0.5); }
       if (S.fullAt >= 0) {
         S.fullAt += dt;
         for (let i = 0; i < 6; i++) if (S.fullAt > 0.95 + i * 0.3) once('off' + i, () => { const j = [5, 3, 1, 4, 2, 0][i]; S.off[j] = S.real; sound?.lightOff(j); });
@@ -224,11 +227,12 @@ export function createFilm({ parts, sound, camera, look }) {
       if (S.enter < 0) { say(S.t > 0.3 ? 'ship' : ''); if (S.idle > 7) ship(); }
       else {
         S.enter += dt; const e = S.enter;
-        if (e > 1.5) once('crack', () => kick(1.6));
-        S.slow = e < 1.62 ? 0 : e < 4.3 ? ease(ramp(e, 1.62, 1.9)) : 1 - ease(ramp(e, 4.3, 4.75));
+        if (e > 1.5) once('crack', () => { kick(1.6); burst.born.value = S.world; });
+        S.slow = e < 1.70 ? 0 : e < 4.3 ? ease(ramp(e, 1.70, 1.95)) : 1 - ease(ramp(e, 4.3, 4.75));
         rate = mix(1, 0.055, S.slow);
         if (e > 4.3) once('burst', () => kick(1.5));
         S.flood = e < 4.3 ? 0.03 * ramp(e, 1.5, 4.3) : mix(0.03, 1, ramp(e, 4.3, GATE.white + 0.2));
+        const w = ramp(e, 4.3, GATE.white + 0.15); S.wall = w * w * 0.55 + w * 0.45; S.swing = ease(ramp(e, 1.5, 1.6)) * 0.02 + ease(ramp(e, 4.3, 5.2)) * 0.10;
         const t = e - GATE.white; S.under = t > 0 && t < GATE.up ? 1 : 0;
         if (t > GATE.up) { S.slow = 0; once('surface', () => { S.surfaced = true; sound?.surface(); }); }
         if (t > GATE.up + 1.3) { go('pull', 2.2); }
@@ -292,7 +296,7 @@ export function createFilm({ parts, sound, camera, look }) {
     if (S.skid >= 0) { S.skid += wdt; x = mix(S.skidFrom, END, 1 - (1 - ramp(S.skid, 0, 0.5)) ** 2.2); S.brace = near(S.brace, 1, 0.07, wdt); S.braceT += wdt; }
     S.x = x;
     const p = ramp(x, BOY0, END); S.p = near(S.p, p, 0.5, wdt);
-    const g = 0.1 * S.p + 0.9 * S.p ** 1.9, was = W.sun.value.x;
+    const taut = (END - BOY0) / (BALL1 - BALL0), g = taut * S.p + (1 - taut) * ramp(S.p, 0.2, 1) ** 2, was = W.sun.value.x;
     W.sun.value.set(mix(BALL0, BALL1, g), AFLOAT, 0);
     if (wdt > 1e-6) W.speed.value = near(W.speed.value, (W.sun.value.x - was) / wdt, 0.2, wdt);
     S.c = near(S.c, S.running ? HEAVY + 12 * ramp(x, x0, END) : S.w, 0.3, dt);
@@ -410,12 +414,14 @@ export function createFilm({ parts, sound, camera, look }) {
     const light = i >= 3 ? 1 : fill;
     W.ball.value.copy(WARM).multiplyScalar(light * mix(1, 1.9, day)); W.halo.value.copy(HALO).multiplyScalar(light * mix(1, 2.2, day) * (inDock ? 0.55 : 1));
     W.glow.value = mix(1, 1.25, day);
-    if (inDock) { W.sun.value.copy(DOCKED); W.speed.value = 0; W.spin.value = 0; W.tilt.value = 0; }
+    if (inDock) { W.sun.value.copy(DOCKED); W.speed.value = 0; W.spin.value = -0.34; W.tilt.value = 0; }
+    W.shafts.value = inDock ? 0.55 * fill : b === 'ship' && S.under ? 1.6 : b === 'pull' || b === 'hold' ? 0.3 : 0.3 * (1 - day);
     W.dry.value = inDock ? 1 : 0; W.afloat.value = inDock ? 0 : 1;
-    dock.group.visible = true; dock.hot.value = S.flow; S.drop = S.flow;
+    S.spill = near(S.spill, S.flow && S.world - pour.on.value > 0.9 ? 1 : 0, 0.15, dt); W.spill.value = inDock ? S.spill : 0;
+    dock.hot.value = S.flow; dock.setLadle(b === 'pour' ? S.tip * (S.fullAt > 0 ? 1 - ease(ramp(S.fullAt, 0, 1.2)) : 1) : 0); pour.group.visible = b === 'pour';
     // the hatch at the top: open for the pour, shut with a clunk
     const hatch = b === 'pour' ? ease(ramp(S.t, 0.6, 2.0)) * (S.fullAt > 2.9 ? 1 - ramp(S.fullAt, 2.9, 3.3) ** 2 : 1) : 0;
-    W.open.value = hatch * 0.022;
+    W.hatch.value = hatch; W.open.value = 0;
     if (out) W.open.value = 1.06 * ease(ramp(S.riseT, 1.3, 7.5));
     // ripples of light from the rope round the hull
     for (let k = 0; k < 4; k++) if (S['r' + k] !== undefined) {
@@ -423,8 +429,16 @@ export function createFilm({ parts, sound, camera, look }) {
       if (k % 2) { u.z = a * 2.1; u.w = st; } else { u.x = a * 2.1; u.y = st; }
     }
     W.under.value = b === 'ship' && S.under ? 1 : 0;
+    const e = b === 'ship' ? S.enter : -1, breaking = e > 1.5 && e < GATE.white;
+    burst.group.visible = breaking; burst.rate.value = S.rate; burst.wall.value = S.wall || 0; burst.sea.visible = e > 4.3; if (e < 0) burst.born.value = 1e6;
+    dock.leaves[0].rotation.y = -0.2 + (S.swing || 0); dock.leaves[1].rotation.y = 0.2 - (S.swing || 0);
+    // foam takes the whole picture, then clears under water; later the sea runs off the lens
+    const white = e - GATE.white, up1 = e - GATE.white - GATE.up;
+    look.foam.value = e < 0 ? 0 : white < 0 ? ease(ramp(white, -0.52, -0.16)) : Math.exp(-Math.max(0, white - 0.12) * 2.6) * (white > 2.4 ? 0 : 1);
+    look.wet.value = b === 'ship' && up1 > 0 ? Math.exp(-up1 * 1.5) : b === 'pull' ? Math.exp(-(S.t + 1.3) * 1.5) : white < 0 && e > 4.6 ? 0.55 * ramp(e, 4.6, GATE.white) : 0;
     if (b === 'ship' && S.enter >= GATE.white) { const t = S.enter - GATE.white; W.sun.value.set(mix(40, BALL0, 1 - (1 - ramp(t, -0.4, GATE.up + 1.8)) ** 1.7), AFLOAT, 0); W.speed.value = 5 * (1 - ramp(t, GATE.up - 1, GATE.up + 1.5)); }
-    pier.group.visible = !(b === 'ship' && S.under);
+    under.group.visible = b === 'ship' && !!S.under; under.t.value = Math.max(0, S.enter - GATE.white);
+    pier.group.visible = !(b === 'ship' && S.under); dock.group.visible = city.group.visible = !(b === 'ship' && S.under);
     if (out) { setMood(S.mood); W.reach.value = mix(1, 0, ease(ramp(S.riseT, 2.6, 8.5))) * 620 - 40; W.awake.value = mix(0.05, 0.42, ease(ramp(S.riseT, 1, 5))) * (1 - 0.6 * ramp(S.riseT, 7, 12));
       A.subVectors(W.sun.value, cam.p).normalize(); W.keyDir.value.copy(A); W.east.value.set(A.x, A.z).normalize(); }
 
@@ -462,10 +476,11 @@ const GATE = { white: 5.45, up: 5.4 };
 const QUIET = 3.2, CLIMB = 12.5;
 const UNDER = [
   // seconds after the water has the lens: place, look, lens
-  [0, 92, -66, 20, 52, -8, 0, 66],
-  [1.8, 104, -62, 26, 74, -6, 0, 66],
-  [3.6, 138, -40, 66, 108, 2, 2, 60],
-  [5.0, 176, -7, 150, 132, 10, 6, 52],
-  [5.4, 184, 1.3, 186, 140, 16, 8, 46],
-  [6.7, 200, 7.0, 250, 178, 18, 20, 39],
+  [0, 97, -58, 12, 60, -16, 0, 66],
+  [1.2, 103, -58, 11, 78, -18, 0, 68],
+  [2.2, 111, -57, 16, 100, -18, -2, 68],
+  [3.2, 126, -48, 42, 122, -12, -2, 64],
+  [4.5, 158, -17, 116, 142, 4, 6, 56],
+  [5.4, 176, 1.3, 172, 148, 15, 10, 48],
+  [6.7, 200, 7.0, 250, 190, 18, 20, 39],
 ];

@@ -1,7 +1,7 @@
 import { BufferAttribute, BufferGeometry, Mesh, MeshBasicNodeMaterial } from 'three/webgpu';
-import { Discard, Fn, attribute, cameraPosition, clamp, float, interleavedGradientNoise, length, max, screenCoordinate, sqrt, varying, vec2, vec3, vec4, abs } from 'three/tsl';
+import { Discard, Fn, If, attribute, cameraPosition, clamp, float, interleavedGradientNoise, length, max, screenCoordinate, sqrt, varying, vec2, vec3, vec4, abs } from 'three/tsl';
 import { W } from './world.js';
-import { bow, seaColor, waves } from './shaders/sea.glsl';
+import { bow, seaColor, seaFromBelow, waves } from './shaders/sea.glsl';
 import { throughAir } from './shaders/air.glsl';
 
 // A disc of water around the camera: rings close together at your feet and far apart at the
@@ -27,7 +27,7 @@ function disc(rings, around, near, far) {
 }
 
 export function createSea({ rings = 230, around = 300 } = {}) {
-  const m = new MeshBasicNodeMaterial();
+  const m = new MeshBasicNodeMaterial({ side: 2 });
   const at = attribute('at', 'vec2');
   const xz = at.add(vec2(cameraPosition.x, cameraPosition.z));
   const place = Fn(() => {
@@ -50,7 +50,8 @@ export function createSea({ rings = 230, around = 300 } = {}) {
     const gx = bow(world.xz.add(vec2(e, 0))).sub(b0).div(e), gz = bow(world.xz.add(vec2(0, e))).sub(b0).div(e);
     const all = vec4(wv.x, wv.y.add(gx), wv.z.add(gz), wv.w);
     const grain = interleavedGradientNoise(screenCoordinate.xy);
-    const c = seaColor(world, cameraPosition, all, w, grain);
+    const c = vec3(0).toVar();
+    If(W.under.greaterThan(0.5), () => { c.assign(seaFromBelow(world, cameraPosition, all)); }).Else(() => { c.assign(seaColor(world, cameraPosition, all, w, grain)); });
     return vec4(throughAir(c, cameraPosition, world), 1);
   })();
   const mesh = new Mesh(disc(rings, around, 0.6, 14000), m);

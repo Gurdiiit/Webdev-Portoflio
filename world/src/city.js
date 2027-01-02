@@ -11,7 +11,7 @@ import { throughAir } from './shaders/air.glsl';
 const rnd = (i) => { const s = Math.sin(i * 91.7 + 47.3) * 43758.5453; return s - Math.floor(s); };
 
 // the shore, west to east, then away to the north-east
-const SHORE = [[-5200, -1250], [-3600, -1480], [-2200, -1750], [-900, -1960], [300, -2150], [1400, -2500], [2500, -3200], [3500, -4250], [4300, -5600], [4900, -7300]];
+const SHORE = [[-11000, -500], [-8000, -820], [-5200, -1250], [-3600, -1480], [-2200, -1750], [-900, -1960], [300, -2150], [1400, -2500], [2500, -3200], [3500, -4250], [4300, -5600], [4900, -7300]];
 function shore(u) {
   const f = u * (SHORE.length - 1), i = Math.min(SHORE.length - 2, Math.floor(f)), t = f - i;
   const p = (k) => SHORE[Math.max(0, Math.min(SHORE.length - 1, k))];

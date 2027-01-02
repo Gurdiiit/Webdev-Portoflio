@@ -3,13 +3,14 @@ import {
   BufferAttribute, BufferGeometry, CanvasTexture, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter,
   Group, Mesh, MeshBasicNodeMaterial, NoColorSpace, SphereGeometry, DoubleSide,
 } from 'three/webgpu';
-import { Fn, attribute, cameraPosition, faceDirection, float, fract, length, mix, normalize, positionLocal, select, smoothstep, step, texture, varying, vec2, vec3, vec4, clamp } from 'three/tsl';
+import { Fn, attribute, cameraPosition, faceDirection, float, fract, length, max, mix, normalize, positionLocal, select, smoothstep, step, texture, varying, vec2, vec3, vec4, clamp } from 'three/tsl';
 import { W, R } from './world.js';
 import { drawLetter, setWord } from './letters.js';
 import { plateAngle, plateColor, plateNormal, platePlace, plateStuff, corePlace, rivets } from './shaders/plate.glsl';
 import { floods } from './floods.js';
 import { hullBack } from './shaders/hull.glsl';
 import { throughAir } from './shaders/air.glsl';
+import { hullWords } from './paint.js';
 
 export const ROWS = 52, DLAT = Math.PI / ROWS;
 export const rowCount = (lat) => Math.max(6, Math.floor((2 * Math.PI * Math.cos(lat) * R) / 4.6 + 0.5));
@@ -82,7 +83,7 @@ export function createSun() {
   const vEast = varying(plateNormal(vec3(1, 0, 0), PL, plateAngle(PL))), vNorth = varying(plateNormal(vec3(0, 1, 0), PL, plateAngle(PL)));
   const vSide = varying(smoothstep(-0.05, -0.12, A.w));
   const vAt = varying(vec2(PL.y, PL.x).add(vec2(A.x.mul(PL.z), A.y.mul(DLAT / 2))));
-  const name = nameTexture();
+  const name = nameTexture(), words = hullWords(ROWS, rowCount, DLAT);
   m.colorNode = Fn(() => {
     const n = normalize(vNor).toVar();
     const far = length(cameraPosition.sub(vPos));
@@ -93,7 +94,8 @@ export function createSun() {
     const s = float(Math.PI / 2).sub(vAt.x).div(NAME.wide).add(0.5);
     const t = vAt.y.sub(NAME.lat).div(NAME.high).add(0.5);
     const inside = step(0.0, s).mul(step(s, 1.0)).mul(step(0.0, t)).mul(step(t, 1.0));
-    const letter = texture(name, vec2(clamp(s, 0, 1), clamp(t, 0, 1))).r.mul(inside);
+    const letter = texture(name, vec2(clamp(s, 0, 1), clamp(t, 0, 1))).r.mul(inside).toVar();
+    letter.assign(max(letter, words(vAt, far.mul(W.pixel).mul(1.4))));
     const back = step(faceDirection, 0.0);
     const stuff = plateStuff(vUv, vSize, vId, letter).toVar();
     const c = plateColor(vPos, n, v, vUv, vSize, stuff.rgb, stuff.a, vSide, vAng, back).toVar();

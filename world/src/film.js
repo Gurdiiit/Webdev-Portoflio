@@ -41,9 +41,9 @@ const LIGHTS = [
   [1, L(30), 76, 1, -213.5, 20.5, 50, 36],
   [2, L(88), 78, -2, -222, 23, 34, 38],
   [3, L(178), 74, 5, -231, 22, 12, 38],
-  [4, L(290), 68, 6.2, -232, 27, 0, 36],
-  [5, L(425), 59, 4.3, -212, 34, -30, 34],
-  [6, L(455), 57, 4.2, -212, 34, -30, 34],
+  [4, L(262), 69, 5.6, -232, 27, 0, 36],
+  [5, L(352), 60, 4.6, -222, 32, -20, 34],
+  [6, L(372), 58.5, 4.5, -222, 32, -20, 34],
 ];
 // ---- the pour: place, look, lens
 const POUR = [
@@ -364,7 +364,7 @@ export function createFilm({ parts, sound, camera, look }) {
     pts.length = 0;
     const first = hands[0]; ring(first, A);
     W.tow.value.copy(B.copy(A).sub(W.sun.value).normalize());
-    const span = A.distanceTo(first), slack = clamp(LEN + 0.6 - span, 0.15, 3.2) * (1 - 0.97 * S.tight), sag = Math.sqrt(0.375 * slack * span);
+    const span = A.distanceTo(first), slack = clamp(LEN + 0.6 - span, 0.15, 0.42) * (1 - 0.97 * S.tight), sag = Math.sqrt(0.375 * slack * span);
     pts.push(A.clone());
     for (const u of [0.07, 0.15, 0.25, 0.37, 0.5, 0.63, 0.75, 0.85, 0.93]) {
       const p = A.clone().lerp(first, u); p.y -= 4 * sag * u * (1 - u);
@@ -462,6 +462,7 @@ export function createFilm({ parts, sound, camera, look }) {
     camera.updateMatrixWorld();
     look.exposure.value = b === 'door' ? 0 : mix(mix(1.0, 1.12, ease(ramp(S.fullAt, 1, 4))), 1.0, day); look.bloom.value = mix(0.17, 0.10, day);
     look.vignette.value = mix(0.28, 0.10, day);
+    look.zoom.value = b === 'lights' && S.lit > 1 ? 0.30 * clamp((Math.max(0, S.lit - 1) - S.k) * 1.25) ** 1.3 : 0;
   }
 
   function hear() {

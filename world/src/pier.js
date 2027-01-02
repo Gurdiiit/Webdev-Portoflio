@@ -43,9 +43,9 @@ export function createPier() {
     for (let i = 0; i < 6; i++) s.mulAssign(shade1(p, n, balls.element(i), L, float(0.90)));
     return vec4(throughAir(stoneColor(p, n, v, s), cameraPosition, p), 1);
   })();
-  const walk = new Mesh(wg, wm); walk.frustumCulled = false; group.add(walk);
+  const walk = new Mesh(wg, wm); walk.frustumCulled = false; walk.renderOrder = -8; group.add(walk);
   const hg = new CylinderGeometry(PIER.head, PIER.head, 2.6, 72, 1); hg.translate(PIER.to, PIER.y - 1.299, PIER.z);
-  const head = new Mesh(hg, wm); head.frustumCulled = false; group.add(head);
+  const head = new Mesh(hg, wm); head.frustumCulled = false; head.renderOrder = -8; group.add(head);
 
   const t = tetrapod(), g = new InstancedBufferGeometry();
   g.setAttribute('position', new BufferAttribute(new Float32Array(t.pos), 3));
@@ -81,6 +81,6 @@ export function createPier() {
     const v = normalize(cameraPosition.sub(vP));
     return vec4(throughAir(podColor(vP, normalize(vN), v, vD, vI), cameraPosition, vP), 1);
   })();
-  const pods = new Mesh(g, pm); pods.frustumCulled = false; group.add(pods);
+  const pods = new Mesh(g, pm); pods.frustumCulled = false; pods.renderOrder = -8; group.add(pods);
   return { group, balls: balls.array, count: g.instanceCount };
 }

@@ -7,7 +7,7 @@ import { dropColor } from './shaders/drop.glsl';
 import { crown, crownColor } from './shaders/splash.glsl';
 import { throughAir } from './shaders/air.glsl';
 
-const SEEDS = [0.11, 0.37, 0.62, 0.84, 0.95];
+const SEEDS = [0.11, 0.84, 0.95, 0.62, 0.37];      // the nearest sheet first
 export function createDrops(N = 5200) {
   const group = new Group(), at = uniform(0), mid = uniform(new Vector3()), way = uniform(new Vector3(1, 0, 0)), T = max(W.time.sub(at), 0);
   let seed = 11; const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };

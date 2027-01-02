@@ -36,7 +36,7 @@ function createBoxes(list, stencil) {
     const big = fbm2(q.mul(0.22)), fine = fbm2(q.mul(2.6)), run = noise2(vec2(q.x.mul(1.4), q.y.mul(0.12)));
     const concrete = vec3(0.24, 0.235, 0.22).mul(big.mul(0.7).add(0.55)).mul(fine.mul(0.3).add(0.85));
     const steel = vec3(0.050, 0.060, 0.070).mul(big.mul(0.8).add(0.6));
-    const paint = mix(vec3(0.23, 0.145, 0.045), vec3(0.10, 0.060, 0.040), smoothstep(0.45, 0.75, run.mul(0.6).add(fine.mul(0.5)))).mul(big.mul(0.5).add(0.7));
+    const paint = mix(vec3(0.205, 0.225, 0.235), vec3(0.105, 0.060, 0.042), smoothstep(0.60, 0.84, run.mul(0.55).add(fine.mul(0.5)))).mul(big.mul(0.5).add(0.7));
     const wood = vec3(0.30, 0.20, 0.115).mul(noise2(vec2(q.x.mul(0.5), q.y.mul(9))).mul(0.6).add(0.6));
     const alb = mix(mix(concrete, steel, step(0.5, vK)), mix(paint, wood, step(2.5, vK)), step(1.5, vK)).toVar();
     // 4: the gate, once painted pale, with rust running from every rib
@@ -227,7 +227,7 @@ export function createDock() {
   const hg = new PlaneGeometry(1, 1), lampNodes = [];
   LAMPS.forEach((l, i) => {
     const hm = new MeshBasicNodeMaterial({ side: DoubleSide }), w = i === 5 ? 9 : 6.4, h = i === 5 ? 6 : 4.4;
-    hm.colorNode = Fn(() => { const q = uv().mul(vec2(4, 3)), f = fract(q).sub(0.5), r = length(f); const lens = smoothstep(0.42, 0.34, r); return vec4(throughAir(vec3(0.018).add(vec3(0.92, 0.96, 1).mul(lens).mul(W.lamp[i]).mul(smoothstep(0.5, 0, r).mul(1.4).add(0.6)).mul(34).mul(smoothstep(-0.35, 0.95, dot(normalize(cameraPosition.sub(positionWorld)), vec3(l.aim.x, l.aim.y, l.aim.z))).mul(0.9).add(0.1))), cameraPosition, positionWorld), 1); })();
+    hm.colorNode = Fn(() => { const q = uv().mul(vec2(4, 3)), f = fract(q).sub(0.5), r = length(f); const lens = smoothstep(0.42, 0.34, r); return vec4(throughAir(vec3(0.018).add(vec3(0.92, 0.96, 1).mul(lens).mul(W.lamp[i]).mul(smoothstep(0.5, 0, r).mul(1.4).add(0.6)).mul(15).mul(smoothstep(-0.35, 0.95, dot(normalize(cameraPosition.sub(positionWorld)), vec3(l.aim.x, l.aim.y, l.aim.z))).mul(0.9).add(0.1))), cameraPosition, positionWorld), 1); })();
     const head = new Mesh(hg, hm); head.scale.set(w, h, 1); head.position.copy(l.at); head.lookAt(l.at.clone().add(l.aim)); heads.add(head);
     const len = i === 5 ? 120 : 150, rad = Math.tan((l.half * 0.72 * Math.PI) / 180) * len, cg = new CylinderGeometry(rad, 2.6, len, 48, 1, true); cg.translate(0, len / 2, 0);
     const cm = new MeshBasicNodeMaterial({ transparent: true, blending: AdditiveBlending, depthWrite: false, side: DoubleSide });

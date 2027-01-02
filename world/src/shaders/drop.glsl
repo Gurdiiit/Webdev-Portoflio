@@ -38,6 +38,6 @@ vec3 dropColor(vec3 p, vec2 uv, vec3 right, vec3 up, vec3 view, float blur){
   float rim = smoothstep(0.72, 0.99, s);
   // it gathers the light like a burning glass
   vec3 col = around(p, thro, blur + 0.10 * s * s * s) * (1.0 - fr) * (1.0 - 0.55 * rim) * (1.0 + 3.2 * (1.0 - s * s) * (1.0 - s * s));
-  col += around(p, reflect(view, n), blur + 0.05) * fr;
+  col += skyBase(reflect(view, n)) * fr;
   return col;
 }

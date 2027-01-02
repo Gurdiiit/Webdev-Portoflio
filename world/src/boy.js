@@ -11,7 +11,7 @@ export async function createBoy(base = './models/') {
   const [gltf, info] = await Promise.all([loader.loadAsync(base + 'boy.glb'), fetch(base + 'boy.json').then((r) => r.json())]);
   const root = new Group(); root.add(gltf.scene);
   let mesh; gltf.scene.traverse((o) => { if (o.isSkinnedMesh) mesh = o; });
-  mesh.frustumCulled = false;
+  mesh.frustumCulled = false; mesh.renderOrder = -9;
   const old = mesh.material, m = new MeshBasicNodeMaterial();
   const lamp = { at: uniform(new Vector3(0, 30, 0)), power: uniform(0) };   // the floodlight that hits him
   m.colorNode = Fn(() => {

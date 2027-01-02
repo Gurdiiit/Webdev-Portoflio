@@ -3,42 +3,9 @@
 #import skyBase, ballAir, waterGlow from ./air.glsl
 #import hullFar from ./hull.glsl
 #import cityMirror from ../city.js
+#import waves from ../waves.js
 
 float filledLow(){ return smoothstep(-0.9, -0.1, W.level); }
-
-// How much the water steepens for wave number i (0 is 19 m long, each next one 0.73 as long)
-float steep(float i){ return 0.022 + 0.062 * exp(-pow((i - 9.5) / 4.2, 2.0)); }
-
-// Height and slope of the water. w = metres that one pixel covers: shorter waves are left out of
-// the shape and come back as roughness. Returns height, slope x, slope z, left-out variance.
-vec4 waves(vec2 p, float w){
-  float len = 19.0;
-  float h = 0.0;
-  vec2 g = vec2(0.0);
-  float miss = 0.0;
-  vec2 q = p - W.drift;
-  // wind is never even: patches of ruffled and of smooth water, and no wave runs quite straight
-  float gust = noise2(q * vec2(0.011, 0.026) + W.time * 0.012) * 0.65 + noise2(q * vec2(0.037, 0.085) - W.time * 0.02) * 0.35;
-  gust = 0.45 + 1.1 * smoothstep(0.2, 0.8, gust);
-  q += 5.0 * (vec2(noise2(q * 0.045 + 4.0), noise2(q * 0.045 + 31.0)) - 0.5);
-  for (int i = 0; i < 16; i++) {
-    float fi = float(i);
-    float an = 0.55 + 3.4 * (hash11(fi * 7.13 + 1.7) - 0.5) * (0.55 + fi * 0.05);
-    vec2 d = vec2(cos(an), sin(an));
-    float k = 6.2831853 / len;
-    float s = W.chop * steep(fi) * mix(1.0, gust, smoothstep(2.0, 7.0, fi));
-    float ph = dot(d, q) * k - W.time * sqrt(9.81 * k) + fi * 1.9;
-    float e = exp(sin(ph) - 1.0);
-    float f = 1.0 - smoothstep(0.2, 0.62, w / len);
-    float sl = e * cos(ph) * s;
-    h += f * (e - 0.42) * s / k;
-    g += f * d * sl;
-    miss += (1.0 - f * f) * s * s * 0.108;
-    q += d * sl * len * 0.55 + vec2(d.y, -d.x) * len * 0.11 * sin(ph * 0.31 + fi);
-    len *= 0.73;
-  }
-  return vec4(h, g, miss);
-}
 
 // radius of the ball where it stands in the water; nothing once it has left
 float girth(){ return sqrt(max(3600.0 - W.sun.y * W.sun.y, 0.0)); }
@@ -47,6 +14,8 @@ float girth(){ return sqrt(max(3600.0 - W.sun.y * W.sun.y, 0.0)); }
 float bow(vec2 p){
   vec2 q = p - W.sun.xz;
   float r = length(q);
+  float away = W.sun.y * 0.8 + 130.0;
+  if (r > away) { return 0.0; }
   float out1 = max(r - girth(), 0.0);
   float front = q.x / max(r, 1.0);
   float v = clamp(W.speed / 6.0, 0.0, 1.4);
@@ -77,6 +46,7 @@ float foam(vec2 p, float w){
   float along = smoothstep(-90.0, -80.0, p.x) * smoothstep(269.0, 262.0, p.x);
   float lap = 0.5 + 0.5 * sin(W.time * 1.1 + noise2(vec2(p.x * 0.11, 2.0)) * 9.0);
   a += along * exp(-pier / (0.35 + 0.5 * lap)) * (0.25 + 0.4 * lap);
+  if (a < 0.03) { return 0.0; }
   vec2 s = p - W.drift;
   float n = noise2(s * 1.7 + W.time * 0.2) * 0.5 + noise2(s * 4.1 - W.time * 0.25) * 0.3 + noise2(s * 9.3) * 0.2;
   float web = abs(noise2(s * 0.9 + W.time * 0.11) * 2.0 - 1.0);
@@ -88,26 +58,28 @@ float foam(vec2 p, float w){
 // everything above the water as one ray from p sees it; blur = how wide the ray has become, in radians
 vec3 above(vec3 p, vec3 r, float blur){
   vec3 c = skyBase(r);
-  c = cityMirror(c, p, r, blur);
+  if (r.z < -0.05) { c = cityMirror(c, p, r, blur); }
   vec3 oc = p - W.sun;
   float b = dot(oc, r);
-  float h2 = dot(oc, oc) - b * b;
-  float near = max(-b, 1.0);
-  float wide = max(near * blur, 0.02);
-  float h = sqrt(h2);
+  float h = sqrt(max(dot(oc, oc) - b * b, 0.0));
+  float wide = max(-b * blur, 0.02);
   float hit = smoothstep(60.0 + wide, 60.0 - wide, h) * step(b, 0.0);
-  float t = -b - sqrt(max(3600.0 - h2, 0.0));
-  vec3 d = normalize(oc + r * max(t, 0.0));
-  float facing = clamp(-dot(d, r), 0.0, 1.0);
-  c = mix(c, hullFar(d, wide * 1.6 / max(facing, 0.25), facing), hit);
-  c += ballAir(p, r, mix(2600.0, max(t, 0.0), hit));
+  if (hit > 0.002) {
+    float t = -b - sqrt(max(3600.0 - h * h, 0.0));
+    vec3 d = normalize(oc + r * max(t, 0.0));
+    float facing = clamp(-dot(d, r), 0.0, 1.0);
+    c = mix(c, hullFar(d, wide * 1.6 / max(facing, 0.25), facing), hit);
+  }
   // the breakwater stands between the near water and everything low behind it
-  float tz = (85.0 - p.z) / min(r.z, -0.0001);
-  float px = p.x + r.x * tz;
-  float py = r.y * tz;
-  float top = 1.5 + 1.1 * noise2(vec2(px * 0.55, 7.0)) + 0.5 * noise2(vec2(px * 1.7, 3.0));
-  float pier = step(85.0, p.z) * smoothstep(-86.0, -84.0, px) * smoothstep(264.0, 262.0, px) * smoothstep(top + tz * blur + 0.1, top - tz * blur - 0.1, py);
-  return mix(c, W.ambLow * 0.35, pier);
+  if (p.z > 85.0) {
+    float tz = (85.0 - p.z) / min(r.z, -0.0001);
+    float px = p.x + r.x * tz;
+    float py = r.y * tz;
+    float top = 1.5 + 1.1 * noise2(vec2(px * 0.55, 7.0)) + 0.5 * noise2(vec2(px * 1.7, 3.0));
+    float pier = smoothstep(-86.0, -84.0, px) * smoothstep(264.0, 262.0, px) * smoothstep(top + tz * blur + 0.1, top - tz * blur - 0.1, py);
+    c = mix(c, W.ambLow * 0.35, pier);
+  }
+  return c;
 }
 
 vec3 seaColor(vec3 p, vec3 eye, vec4 wv, float w, float grain){
@@ -123,17 +95,18 @@ vec3 seaColor(vec3 p, vec3 eye, vec4 wv, float w, float grain){
   vec2 dir = normalize(rd.xz);
   vec3 refl = vec3(0.0);
   float sum = 0.0;
-  for (int i = 0; i < 5; i++) {
-    float q = (float(i) - 2.0 + grain - 0.5) * 0.66;
+  for (int i = 0; i < 3; i++) {
+    float q = (float(i) - 1.0 + grain - 0.5) * 1.05;
     float wg = exp(-0.5 * q * q);
-    vec2 sl = g + dir * q * sig + vec2(-dir.y, dir.x) * sig * 0.35 * sin(q * 5.0 + grain * 6.0);
+    vec2 sl = g + dir * q * sig + vec2(-dir.y, dir.x) * sig * 0.4 * sin(q * 5.0 + grain * 6.0);
     vec3 nn = normalize(vec3(-sl.x, 1.0, -sl.y));
     vec3 r = reflect(rd, nn);
     r = normalize(vec3(r.x, abs(r.y) + 0.003, r.z));
-    refl += wg * above(p, r, 0.003 + sig * 0.28);
+    refl += wg * above(p, r, 0.003 + sig * 0.42);
     sum += wg;
   }
-  refl = refl / sum;
+  vec3 r0 = reflect(rd, n);
+  refl = refl / sum + ballAir(p, normalize(vec3(r0.x, abs(r0.y) + 0.01, r0.z)), 700.0);
 
   // light inside the water
   vec3 t = refract(rd, n, 0.7519);
@@ -146,10 +119,11 @@ vec3 seaColor(vec3 p, vec3 eye, vec4 wv, float w, float grain){
   float b = dot(oc, t);
   float disc = b * b - dot(oc, oc) + 3600.0;
   float td = -b - sqrt(max(disc, 0.0));
-  float seen = step(0.0, disc) * step(0.0, td);
-  vec3 hd = normalize(oc + t * max(td, 0.0));
-  vec3 hull = hullFar(hd, 0.35 + td * 0.14, 0.8) * exp(-max(td, 0.0) * vec3(0.20, 0.085, 0.10));
-  under = mix(under, under * 0.6 + hull, seen * exp(-max(td, 0.0) * 0.06));
+  if (disc > 0.0 && td > 0.0 && td < 60.0) {
+    vec3 hd = normalize(oc + t * td);
+    vec3 hull = hullFar(hd, 0.35 + td * 0.14, 0.8) * exp(-td * vec3(0.20, 0.085, 0.10));
+    under = mix(under, under * 0.6 + hull, exp(-td * 0.06) * smoothstep(60.0, 40.0, td));
+  }
 
   vec3 col = mix(under, refl, clamp(fres, 0.0, 1.0));
 
@@ -178,7 +152,7 @@ vec3 seaFromBelow(vec3 p, vec3 eye, vec4 wv){
   float hit = smoothstep(61.5, 58.5, sqrt(h2)) * step(b, 0.0);
   float td = max(-b - sqrt(max(3600.0 - h2, 0.0)), 0.0);
   vec3 d = normalize(oc + r * td);
-  vec3 mirror = mix(vec3(0.0), hullFar(d, 0.8 + td * (0.05 + 1.6 * sqrt(wv.w + 0.0006)), 0.7), hit) * exp(-td * vec3(0.0165, 0.0100, 0.0092)) + waterGlow(p, r, mix(300.0, td, hit));
+  vec3 mirror = mix(vec3(0.0), hullFar(d, 0.8 + td * (0.05 + 1.6 * sqrt(wv.w + 0.0006)), 0.7), hit) * exp(-td * vec3(0.0175, 0.0098, 0.0066)) + waterGlow(p, r, mix(300.0, td, hit));
   vec3 win = above(p + vec3(0.0, 0.3, 0.0), normalize(mix(vec3(0.0, 1.0, 0.0), t, out1)), 0.02) * 1.4;
   return mix(win, mirror, max(fr, 1.0 - out1));
 }

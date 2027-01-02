@@ -1,6 +1,7 @@
 #import W from ../world.js
 #import hash11, noise2, fbm2 from ./common.glsl
 #import around from ./drop.glsl
+#import skyBase from ./air.glsl
 
 // A wave breaks on the round end of the breakwater and is thrown up, for less than half a second.
 // u: 0 to 1 round the stones. v: 0 the last of the water, 1 the first, above 1 the drops that flew ahead. T: seconds since.
@@ -44,10 +45,10 @@ vec4 crownColor(vec3 p, vec3 n0, vec3 au, vec3 av, vec2 uv, float seed, float T,
   vec3 edge = (tu * e.x + tv * e.y) * cos(in1 * 3.14159) * step(in1, 0.999);
   vec3 n = normalize(n0 * (-sign(dot(n0, rd))) - fold * 0.30 - edge * 1.1);
   vec3 through = normalize(rd - fold * 0.030 - edge * 0.34);
-  float fr = 0.02 + 0.98 * pow(1.0 - clamp(-dot(rd, n), 0.0, 1.0), 5.0);
-  vec3 c = around(p, through, 0.0018 + 0.006 * rim) * mix(0.93, 0.80, rim) * (1.0 - fr) + around(p, reflect(rd, n), 0.03) * fr;
-  // white where air is beaten into it
   vec3 L = normalize(W.sun - p);
+  float fr = 0.02 + 0.98 * pow(1.0 - clamp(-dot(rd, n), 0.0, 1.0), 5.0);
+  vec3 c = around(p, through, 0.0018 + 0.006 * rim) * mix(0.93, 0.80, rim) * (1.0 - fr) + (skyBase(reflect(rd, n)) + W.ball * W.glow * 0.16 * smoothstep(0.5, 0.95, dot(reflect(rd, n), L))) * fr;
+  // white where air is beaten into it
   float beaten = fbm2(q * vec2(2.2, 1.0) + 3.0) * 0.75 + 0.25 * fbm2(q * vec2(9.0, 4.0));
   float fizz = noise2(q * vec2(46.0, 26.0)) * 0.5 + noise2(q * vec2(110.0, 60.0)) * 0.5;
   float w = smoothstep(0.60, 0.86, beaten + 0.26 * smoothstep(0.4, 0.0, uv.y) + 0.10 * rod + 0.22 * (fizz - 0.5)) * 0.92;

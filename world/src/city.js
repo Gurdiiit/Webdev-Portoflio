@@ -1,7 +1,7 @@
 // The sleeping city on the north shore, its hills, and its picture for the water to mirror.
 import {
-  AdditiveBlending, BoxGeometry, BufferAttribute, BufferGeometry, Group, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter,
-  Mesh, MeshBasicNodeMaterial, PerspectiveCamera, RenderTarget, Scene, Color, PlaneGeometry,
+  BoxGeometry, BufferAttribute, BufferGeometry, Group, HalfFloatType, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter,
+  Mesh, MeshBasicNodeMaterial, PerspectiveCamera, RenderTarget, Scene, Color, PlaneGeometry, CustomBlending, OneFactor, ZeroFactor,
 } from 'three/webgpu';
 import { Fn, abs, attribute, cameraPosition, clamp, cross, exp, float, length, log2, max, mix, normalize, positionLocal, smoothstep, step, texture, uniform, varying, vec2, vec3, vec4, sin } from 'three/tsl';
 import { W, col } from './world.js';
@@ -71,7 +71,7 @@ export function createCity() {
     const c = blockColor(vP, normalize(vN), vQ, vS, vI, w);
     return vec4(throughAir(c, cameraPosition, vP), 1);
   })();
-  const blocks = new Mesh(g, bm); blocks.frustumCulled = false; group.add(blocks);
+  const blocks = new Mesh(g, bm); blocks.frustumCulled = false; blocks.renderOrder = -4; group.add(blocks);
 
   // the road along the water: a low wall and a string of lamps
   const wall = [], wi = [], lamps = [], lampId = [];
@@ -84,11 +84,11 @@ export function createCity() {
   const wm = new MeshBasicNodeMaterial({ side: 2 });
   const vW = varying(positionLocal);
   wm.colorNode = Fn(() => vec4(throughAir(vec3(0.16, 0.15, 0.14).mul(W.amb.add(vec3(1, 0.62, 0.3).mul(W.street).mul(0.5)).add(W.key.mul(0.25))), cameraPosition, vW), 1))();
-  const road = new Mesh(wg, wm); road.frustumCulled = false; group.add(road);
+  const road = new Mesh(wg, wm); road.frustumCulled = false; road.renderOrder = -4; group.add(road);
 
   const lg = new InstancedBufferGeometry(), pl = new PlaneGeometry(2, 2); lg.setIndex(pl.index); lg.setAttribute('position', pl.attributes.position);
   lg.setAttribute('at', new InstancedBufferAttribute(new Float32Array(lamps), 3)); lg.setAttribute('id', new InstancedBufferAttribute(new Float32Array(lampId), 1)); lg.instanceCount = lampId.length;
-  const lm = new MeshBasicNodeMaterial({ transparent: true, blending: AdditiveBlending, premultipliedAlpha: true, depthWrite: false });
+  const lm = new MeshBasicNodeMaterial({ transparent: true, blending: CustomBlending, blendSrc: OneFactor, blendDst: OneFactor, blendSrcAlpha: ZeroFactor, blendDstAlpha: OneFactor, depthWrite: false });
   const LP = attribute('at', 'vec3'), LI = attribute('id', 'float'), dist = length(LP.sub(cameraPosition));
   const r = max(float(3.4), dist.mul(W.pixel).mul(2.6));
   const right = normalize(cross(LP.sub(cameraPosition), vec3(0, 1, 0)));
@@ -109,7 +109,7 @@ export function createCity() {
   const hg = new BufferGeometry(); hg.setAttribute('position', new BufferAttribute(new Float32Array(hp), 3)); hg.setIndex(hi); hg.computeVertexNormals();
   const hm = new MeshBasicNodeMaterial({ side: 2 }); const vH = varying(positionLocal), vHN = varying(attribute('normal', 'vec3'));
   hm.colorNode = Fn(() => vec4(throughAir(hillColor(vH, normalize(vHN)), cameraPosition, vH), 1))();
-  const hills = new Mesh(hg, hm); hills.frustumCulled = false; group.add(hills);
+  const hills = new Mesh(hg, hm); hills.frustumCulled = false; hills.renderOrder = -4; group.add(hills);
 
   // its picture for the water
   const cam = new PerspectiveCamera((Math.atan(tanV) * 360) / Math.PI, 2048 / 172, 10, 30000);

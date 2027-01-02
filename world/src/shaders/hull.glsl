@@ -35,6 +35,7 @@ float train(float x, float p, float g, float w){
 
 // how far the plate at this world direction is turned open, in radians
 float turned(vec3 c, float h){
+  if (W.rip.y + W.rip.w + W.rip2.y + W.rip2.w + W.open < 0.0005) { return 0.0; }
   float s = acos(clamp(dot(c, W.tow), -1.0, 1.0));
   float a = W.rip.y * exp(-pow((s - W.rip.x) * 3.6, 2.0));
   a += W.rip.w * exp(-pow((s - W.rip.z) * 3.6, 2.0));

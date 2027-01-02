@@ -3,7 +3,7 @@ import {
   BufferAttribute, BufferGeometry, CanvasTexture, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter,
   Group, Mesh, MeshBasicNodeMaterial, NoColorSpace, SphereGeometry, DoubleSide,
 } from 'three/webgpu';
-import { Fn, attribute, cameraPosition, faceDirection, float, fract, length, max, mix, normalize, positionLocal, select, smoothstep, step, texture, varying, vec2, vec3, vec4, clamp } from 'three/tsl';
+import { Fn, If, attribute, cameraPosition, faceDirection, float, fract, length, max, mix, normalize, positionLocal, select, smoothstep, step, texture, varying, vec2, vec3, vec4, clamp } from 'three/tsl';
 import { W, R } from './world.js';
 import { drawLetter, setWord } from './letters.js';
 import { plateAngle, plateColor, plateNormal, platePlace, plateStuff, corePlace, rivets } from './shaders/plate.glsl';
@@ -99,10 +99,10 @@ export function createSun() {
     const back = step(faceDirection, 0.0);
     const stuff = plateStuff(vUv, vSize, vId, letter).toVar();
     const c = plateColor(vPos, n, v, vUv, vSize, stuff.rgb, stuff.a, vSide, vAng, back, letter.mul(stuff.r.mul(1.25))).toVar();
-    c.addAssign(floods(vPos, n, v, stuff.rgb, stuff.a, float(0.3), { ao: clamp(n.y.mul(0.35).add(0.75), 0.3, 1) }));
+    If(W.lampSum.greaterThan(0.001), () => { c.addAssign(floods(vPos, n, v, stuff.rgb, stuff.a, float(0.3), { ao: clamp(n.y.mul(0.35).add(0.75), 0.3, 1) })); });
     return vec4(throughAir(c, cameraPosition, vPos), 1);
   })();
-  const plates = new Mesh(g, m); plates.frustumCulled = false;
+  const plates = new Mesh(g, m); plates.frustumCulled = false; plates.renderOrder = -6;
   group.add(plates);
 
   // the light inside
@@ -115,7 +115,7 @@ export function createSun() {
     const v = normalize(cameraPosition.sub(vC));
     return vec4(throughAir(corePlace(normalize(vD), v, float(1)), cameraPosition, vC), 1);
   })();
-  const core = new Mesh(new SphereGeometry(1, 96, 64), cm); core.frustumCulled = false;
+  const core = new Mesh(new SphereGeometry(1, 96, 64), cm); core.frustumCulled = false; core.renderOrder = -7;      // first: it hides the plates of the far side
   group.add(core);
   return { group, plates, core, count: list.length / 4 };
 }

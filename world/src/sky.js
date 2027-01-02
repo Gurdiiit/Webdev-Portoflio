@@ -8,6 +8,6 @@ export function createSky() {
   const d = varying(positionLocal);
   m.colorNode = Fn(() => vec4(skyColor(normalize(d)), 1))();
   const mesh = new Mesh(new SphereGeometry(1, 48, 32), m);
-  mesh.frustumCulled = false; mesh.renderOrder = -10;
+  mesh.frustumCulled = false; mesh.renderOrder = -2;      // last of the solid things: only where nothing stands in front of it
   return { mesh };
 }

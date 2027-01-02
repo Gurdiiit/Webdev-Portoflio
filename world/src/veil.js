@@ -28,7 +28,7 @@ export function createVeil() {
     body.lessThan(0.01).discard();
     const d = length(vP.sub(W.sun)).sub(R), lit = float(1).div(d.mul(0.035).add(1));
     const c = mix(W.ball, vec3(1), 0.4).mul(W.glow).mul(lit.mul(0.95)).mul(bead.mul(0.9).add(0.45)).add(W.amb.mul(0.35)).add(W.key.mul(0.08));
-    return vec4(throughAir(c, cameraPosition, vP), body.mul(0.72).mul(smoothstep(0, 1.5, vP.y)));
+    return vec4(throughAir(c, cameraPosition, vP), body.mul(0.72).mul(smoothstep(0, 1.5, vP.y)).mul(smoothstep(0.02, 0.75, vF)));
   })();
   const veil = new Mesh(g, m); veil.frustumCulled = false; veil.renderOrder = 6; group.add(veil);
 

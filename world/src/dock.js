@@ -42,12 +42,15 @@ function createBoxes(list, stencil) {
     // 4: the gate, once painted pale, with rust running from every rib
     const worn = smoothstep(0.58, 0.86, run.mul(0.55).add(fine.mul(0.30)).add(big.mul(0.25)));
     alb.assign(mix(alb, mix(vec3(0.20, 0.215, 0.22).mul(big.mul(0.5).add(0.66)), vec3(0.090, 0.050, 0.032), worn), step(3.5, vK)));
-    if (stencil) alb.assign(mix(alb, vec3(0.74, 0.72, 0.66).mul(fine.mul(0.3).add(0.8)), stencil(vAt).mul(worn.mul(0.7).oneMinus())));
+    const word = stencil ? stencil(vAt).mul(worn.mul(0.6).oneMinus()).toVar() : float(0);
+    if (stencil) alb.assign(mix(alb, vec3(0.86, 0.84, 0.78).mul(fine.mul(0.3).add(0.8)), word));
     const rough = mix(float(0.8), float(0.5), step(0.5, vK).mul(step(vK, 2.5)));
     const ao = ballAO(p, n).toVar();
     const c = litBy(p.add(n.mul(600)), n, v, alb, rough, float(0.1), ao.mul(0.8)).toVar();
     c.addAssign(floods(p, n, v, alb, rough, float(0.1), { ao }));
     c.addAssign(alb.mul(lattice(p, n)).mul(step(3.5, vK).mul(1.3).add(1)));
+    if (stencil) c.addAssign(W.ball.mul(W.glow).mul(word).mul(0.085).mul(smoothstep(-1, 0.9, W.level)));
+    c.addAssign(vec3(1, 0.74, 0.42).mul(step(4.5, vK)).mul(1.5));       // 5: a window with somebody's light on
     return vec4(throughAir(c, cameraPosition, p), 1);
   })();
   const mesh = new Mesh(g, m); mesh.frustumCulled = false; return mesh;
@@ -125,6 +128,7 @@ export function createDock() {
     const c = litBy(p.add(n.mul(600)), n, v, alb, float(0.8), float(0), ao).toVar();
     c.addAssign(floods(p, n, v, alb, mix(float(0.75), float(0.16), wet), float(0), { ao }));
     c.addAssign(alb.mul(lattice(p, n)));
+    c.addAssign(alb.mul(vec3(1, 0.68, 0.36)).mul(flat2).mul(exp(length(p.sub(vec3(-201.4, 5, 151.6))).div(-3.2))).mul(2.6));      // the hut's window on the ground
     If(wet.greaterThan(0.01), () => {
       const rip = vec3(noise2(p.xz.mul(1.1).add(W.time.mul(0.15))).sub(0.5), 0, noise2(p.xz.mul(1.1).add(40)).sub(0.5)).mul(0.016);
       const fr = pow(clamp(dot(n, v), 0, 1).oneMinus(), 5).mul(0.9).add(0.03);
@@ -154,6 +158,11 @@ export function createDock() {
   box(-240, 117.6, -124, 7, 6.5, 13, 0); box(-240, 108.5, -92, 4.6, 5, 5.2, 2); box(-240, 112.3, 0, 4.4, 2.2, 7, 1);
   // sheds, containers, stacked plate along the south quay
   for (let i = 0; i < 46; i++) { const big = rnd(i) < 0.3, x = -420 + rnd(i + 0.1) * 320, z = (rnd(i + 0.2) < 0.72 ? 128 + rnd(i + 0.3) * 56 : -(118 + rnd(i + 0.3) * 50)), h = big ? 9 + rnd(i + 0.4) * 9 : 2.6 * (1 + Math.floor(rnd(i + 0.4) * 3)); if (z > 0 && x > -262 && x < -96) continue; box(x, 5 + h / 2, z, big ? 26 + rnd(i + 0.5) * 20 : 12.2, h, big ? 15 : 2.5, big ? 1 : rnd(i + 0.6) < 0.25 ? 2 : 1, big ? 0 : rnd(i + 0.7) * 0.5); }
+
+  for (const [x, z, n, ry] of [[-176, 121, 7, 0.06], [-169, 127.5, 4, -0.1], [-181, 128, 9, 0.12], [-246, 117, 6, 0.02], [-252, 123.4, 10, -0.06], [-152, 166, 5, 0.3]]) for (let i = 0; i < n; i++) box(x + rnd(x + i) * 0.5, 5.35 + i * 0.27, z + rnd(z + i) * 0.5, 4.5, 0.19, 3.5, 1, ry + (rnd(i * 3.1 + x) - 0.5) * 0.12);
+  for (const [x, z, y, ry, k] of [[-132, 132, 0, 0.1, 1], [-131, 135, 0, 0.1, 2], [-132, 133.4, 1, 0.14, 1], [-112, 158, 0, 1.2, 2], [-222, 160, 0, -0.05, 1]]) box(x, 6.3 + y * 2.6, z, 12.2, 2.6, 2.5, k, ry);
+  box(-203, 6.55, 148, 7.2, 2.7, 3.2, 1, 0.16); box(-203, 8.0, 148, 7.8, 0.22, 3.8, 1, 0.16);
+  { const q = new Quaternion().setFromAxisAngle(up, 0.16), w = V(1.1, 0.25, 1.62).applyQuaternion(q); boxes.push({ p: V(-203, 6.55, 148).add(w), s: [2.3, 1.15, 0.06], kind: 5, q }); }
 
   // ---- scaffold round the lower half
   const pipes = [], decks = [], N = 46, y0 = DOCK.floor, tier = 4, T = 15;
@@ -211,7 +220,7 @@ export function createDock() {
   const leaf = (s) => {
     const list = [], gl = new Group(), L = 68.6, b = (x, y, z, w, h, d, kind = 4) => list.push({ p: V(x, y, z), s: [w, h, d], kind });
     // half of KEEP SHUT, painted straight over plating and ribs
-    const word = gateWord(s > 0 ? 'SHUT' : 'KEEP'), paint = (q) => { const st = vec2(q.z.sub(s > 0 ? -33 : 33).div(56).add(0.5), q.y.add(20).div(27).add(0.5)).toVar(), on = step(0, st.x).mul(step(st.x, 1)).mul(step(0, st.y)).mul(step(st.y, 1)); return texture(word, st).r.mul(on); };
+    const word = gateWord(s > 0 ? 'SHUT' : 'KEEP'), paint = (q) => { const st = vec2(q.z.sub(s > 0 ? -52.5 : 52.5).div(25).add(0.5), q.y.add(18).div(15.5).add(0.5)).toVar(), on = step(0, st.x).mul(step(st.x, 1)).mul(step(0, st.y)).mul(step(st.y, 1)); return texture(word, st).r.mul(on); };
     b(0.2, -22.5, -s * L / 2, 1.0, 57, L);
     for (let i = 0; i <= 8; i++) b(-0.95, -49.4 + i * 6.9, -s * L / 2, 1.3, 0.6, L);
     for (let i = 0; i <= 8; i++) b(-0.8, -22, -s * (0.6 + i * (L - 1.2) / 8), 0.9, 56, 0.45);
@@ -250,5 +259,5 @@ export function createDock() {
   for (const z of [1.45, -1.45]) { const loc = (x, y) => V(x, y, z).applyAxisAngle(up, yaw).add(seat); lines.push({ a: loc(-0.24, -0.08), b: loc(0.02, 1.9), r: 0.011 }, { a: loc(0.22, -0.08), b: loc(0.02, 1.9), r: 0.011 }, { a: loc(0.02, 1.9), b: loc(0.3, 17), r: 0.014 }, { a: loc(0.3, 17), b: loc(6, 36), r: 0.014 }); }
   const hang = createTubes(lines); group.add(stage, hang);
 
-  return { group, solid, gate, leaves, setLadle, side, heads, scaffold, deck, hang, stage, seat, yaw, out, fall: fall.on, hot, count: { boxes: boxes.length + decks.length, tubes: pipes.length + thin.length } };
+  return { group, solid, gate, leaves, setLadle, plank: stage, side, heads, scaffold, deck, hang, stage, seat, yaw, out, fall: fall.on, hot, count: { boxes: boxes.length + decks.length, tubes: pipes.length + thin.length } };
 }

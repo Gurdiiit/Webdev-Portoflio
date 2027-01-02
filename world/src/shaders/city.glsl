@@ -4,12 +4,17 @@
 // One block of flats, mostly asleep. q = metres along the wall and up, size = its width and height
 vec3 blockColor(vec3 p, vec3 n, vec2 q, vec2 size, float id, float w){
   float side = 1.0 - step(0.5, n.y);
-  vec3 wall = mix(vec3(0.34, 0.31, 0.28), vec3(0.25, 0.28, 0.31), hash11(id * 13.1)) * (0.6 + 0.6 * hash11(id * 5.7));
+  float h1 = hash11(id * 13.1);
+  float day = 1.0 - W.stars;
+  vec3 wall = mix(vec3(0.34, 0.31, 0.28), vec3(0.25, 0.28, 0.31), h1);
+  // by day you see that every house was painted another colour
+  vec3 fresh = mix(mix(vec3(0.74, 0.66, 0.53), vec3(0.74, 0.74, 0.71), step(0.36, h1)), mix(vec3(0.60, 0.37, 0.27), vec3(0.46, 0.60, 0.63), step(0.84, h1)), step(0.70, h1));
+  wall = mix(wall, fresh, day * 0.9) * (0.6 + 0.6 * hash11(id * 5.7));
   // daylight and sky
   float up = clamp(p.y / 90.0, 0.0, 1.0);
   vec3 amb = mix(W.ambLow, W.amb, 0.35 + 0.65 * up * 0.6 + 0.3 * n.y);
   float reach = smoothstep(-8.0, 14.0, p.y - W.reach);
-  float nl = clamp(dot(n, W.keyDir), 0.0, 1.0);
+  float nl = clamp(dot(n, normalize(W.keyDir + vec3(0.0, 0.0, 1.15 * day))), 0.0, 1.0);      // the light comes round the corner a little, or the whole shore would stand in its own shade
   vec3 c = wall * (amb * 0.8 + W.key * nl * reach);
   // windows: a grid of 3.2 m. Far away it becomes its own average
   vec2 cell = vec2(3.1, 3.3);
@@ -30,7 +35,7 @@ vec3 blockColor(vec3 p, vec3 n, vec2 q, vec2 size, float id, float w){
   c += mix(far, near, sharp) * in1 * W.windows;
   // glass catches the morning
   float flash = pow(clamp(hash11(id * 41.0 + floor(q.y / 9.9)) - 0.25, 0.0, 1.0), 2.0);
-  c += W.key * reach * side * pane * sharp * clamp(n.x, 0.0, 1.0) * flash * 1.6;
+  c += W.key * reach * side * pane * sharp * nl * flash * 1.6 * day;
   // street light from below
   c += wall * vec3(1.0, 0.62, 0.30) * W.street * exp(-p.y / 7.0) * (0.4 + 0.8 * hash11(floor(p.x / 31.0))) ;
   return c;

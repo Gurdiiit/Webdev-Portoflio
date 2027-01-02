@@ -120,7 +120,7 @@ export function createFilm({ parts, sound, camera, look }) {
   }
   // kind: 'any', 'space', 'enter', 'l', 'r'
   function press(kind) {
-    S.idle = 0;
+    S.idle = 0; S.auto = false;
     if (S.beat === 'door') { go('lights'); light(); return true; }
     if (S.beat === 'lights') { light(); return true; }
     if (kind === 'space') input.space = true;
@@ -148,6 +148,12 @@ export function createFilm({ parts, sound, camera, look }) {
   function camShip() {
     const e = S.enter;
     if (e < 0) { const r = through(POUR, 4, row), d = Math.min(S.t, 12) * 0.35; cam.p.set(r[0] - d * 0.4, r[1] + d * 0.05, r[2] - d); aim(B.set(r[3], r[4], r[5])); cam.f = r[6]; return; }
+    if (e >= GATE.cut && e < GATE.white) {
+      // cut: beside the crack, the ball behind the water. The camera goes on at its own pace
+      const k = ramp(e, GATE.cut, GATE.white), i = k + 0.25 * k * (1 - k);
+      cam.p.set(mix(-95, -103, i), mix(-42, -38, i), mix(17, 25, i)); B.copy(cam.p); B.x -= mix(0.70, 0.78, i); B.z -= mix(0.71, 0.62, i); B.y += mix(0.40, 0.46, i); aim(B); cam.f = mix(64, 70, k);
+      return 0;
+    }
     if (e < GATE.white) {
       const k = ease5(ramp(e, 0.05, 1.5)), m = ramp(e, 1.4, GATE.white);
       const r = through(POUR, 4, row);
@@ -228,8 +234,8 @@ export function createFilm({ parts, sound, camera, look }) {
       else {
         S.enter += dt; const e = S.enter;
         if (e > 1.5) once('crack', () => { kick(1.6); burst.born.value = S.world; });
-        S.slow = e < 1.70 ? 0 : e < 4.3 ? ease(ramp(e, 1.70, 1.95)) : 1 - ease(ramp(e, 4.3, 4.75));
-        rate = mix(1, 0.055, S.slow);
+        S.slow = e < 2.2 ? 0 : e < 4.3 ? ease(ramp(e, 2.2, 2.5)) : 1 - ease(ramp(e, 4.3, 4.75));
+        rate = mix(1, 0.06, S.slow);
         if (e > 4.3) once('burst', () => kick(1.5));
         S.flood = e < 4.3 ? 0.03 * ramp(e, 1.5, 4.3) : mix(0.03, 1, ramp(e, 4.3, GATE.white + 0.2));
         const w = ramp(e, 4.3, GATE.white + 0.15); S.wall = w * w * 0.55 + w * 0.45; S.swing = ease(ramp(e, 1.5, 1.6)) * 0.02 + ease(ramp(e, 4.3, 5.2)) * 0.10;
@@ -243,7 +249,7 @@ export function createFilm({ parts, sound, camera, look }) {
     if (S.beat === 'pull') {
       if (S.n < 1) say(S.t > 1.1 ? 'pull' : ''); else if (S.n > 3) say('');
       // alone: first after five seconds, then in a steady walk
-      const wait = S.auto ? mix(0.88, 0.42, S.n / HEAVY) : S.n ? 3.2 : 6;
+      const wait = !S.n ? (S.auto ? 3.6 : 6) : S.auto ? mix(0.88, 0.42, S.n / HEAVY) : 3.2;
       if (S.idle > wait && !S.running) { const was = S.idle; step(S.side === 'l' ? 'r' : 'l', true); S.auto = true; if (was === S.idle) S.idle = 0; }
       camPull();
       if (S.skid >= 0 && S.skid > 0.34) { go('hold'); S.held = false; sound?.hold(); S.idle = 0; }
@@ -364,7 +370,7 @@ export function createFilm({ parts, sound, camera, look }) {
     pts.length = 0;
     const first = hands[0]; ring(first, A);
     W.tow.value.copy(B.copy(A).sub(W.sun.value).normalize());
-    const span = A.distanceTo(first), slack = clamp(LEN + 0.6 - span, 0.15, 0.42) * (1 - 0.97 * S.tight), sag = Math.sqrt(0.375 * slack * span);
+    const span = A.distanceTo(first), slack = clamp(LEN + 0.6 - span, 0.04, 0.14) * (1 - 0.97 * S.tight), sag = Math.sqrt(0.375 * slack * span);
     pts.push(A.clone());
     for (const u of [0.07, 0.15, 0.25, 0.37, 0.5, 0.63, 0.75, 0.85, 0.93]) {
       const p = A.clone().lerp(first, u); p.y -= 4 * sag * u * (1 - u);
@@ -422,6 +428,7 @@ export function createFilm({ parts, sound, camera, look }) {
     W.shafts.value = inDock ? 0.55 * fill : b === 'ship' && S.under ? 1.6 : b === 'pull' || b === 'hold' ? 0.3 : 0.3 * (1 - day);
     W.dry.value = inDock ? 1 : 0; W.afloat.value = inDock ? 0 : 1;
     S.spill = near(S.spill, S.flow && S.world - pour.on.value > 0.9 ? 1 : 0, 0.15, dt); W.spill.value = inDock ? S.spill : 0;
+    dock.hang.visible = dock.plank.visible = inDock;
     dock.hot.value = S.flow; dock.setLadle(b === 'pour' ? S.tip * (S.fullAt > 0 ? 1 - ease(ramp(S.fullAt, 0, 1.2)) : 1) : 0); pour.group.visible = b === 'pour';
     // the hatch at the top: open for the pour, shut with a clunk
     const hatch = b === 'pour' ? ease(ramp(S.t, 0.6, 2.0)) * (S.fullAt > 2.9 ? 1 - ramp(S.fullAt, 2.9, 3.3) ** 2 : 1) : 0;
@@ -460,7 +467,7 @@ export function createFilm({ parts, sound, camera, look }) {
     if (camera.aspect < 1.6) f = (Math.atan(Math.tan((f * RAD) / 2) * (1.6 / Math.max(camera.aspect, 0.9)) ** 0.8) * 2) / RAD;      // a narrow window sees as much from side to side
     camera.up.set(0, 1, 0); camera.lookAt(C.copy(camera.position).add(D)); if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); }
     camera.updateMatrixWorld();
-    look.exposure.value = b === 'door' ? 0 : mix(mix(1.0, 1.12, ease(ramp(S.fullAt, 1, 4))), 1.0, day); look.bloom.value = mix(0.17, 0.10, day);
+    look.exposure.value = b === 'door' ? 0 : mix(mix(1.0, 1.12, ease(ramp(S.fullAt, 1, 4))), 1.24, day); look.bloom.value = mix(0.17, 0.10, day);
     look.vignette.value = mix(0.28, 0.10, day);
     look.zoom.value = b === 'lights' && S.lit > 1 ? 0.30 * clamp((Math.max(0, S.lit - 1) - S.k) * 1.25) ** 1.3 : 0;
   }
@@ -488,7 +495,7 @@ export function createFilm({ parts, sound, camera, look }) {
   return { S, input, press, release, update, reset, skip, playTo, on, cam, hint, go };
 }
 
-const GATE = { white: 5.45, up: 5.4 };
+const GATE = { cut: 1.72, white: 5.45, up: 5.4 };
 const QUIET = 3.2, CLIMB = 12.5;
 const UNDER = [
   // seconds after the water has the lens: place, look, lens

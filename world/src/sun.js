@@ -6,7 +6,7 @@ import {
 import { Fn, If, attribute, cameraPosition, faceDirection, float, fract, length, max, mix, normalize, positionLocal, select, smoothstep, step, texture, varying, vec2, vec3, vec4, clamp } from 'three/tsl';
 import { W, R } from './world.js';
 import { drawLetter, setWord } from './letters.js';
-import { plateAngle, plateColor, plateNormal, platePlace, plateStuff, corePlace, rivets } from './shaders/plate.glsl';
+import { plateAngle, plateColor, plateNormal, platePlace, plateSpot, plateStuff, corePlace, rivets } from './shaders/plate.glsl';
 import { floods } from './floods.js';
 import { hullBack } from './shaders/hull.glsl';
 import { throughAir } from './shaders/air.glsl';
@@ -82,7 +82,7 @@ export function createSun() {
   const vSize = varying(size), vId = varying(PL.w), vAng = varying(plateAngle(PL));
   const vEast = varying(plateNormal(vec3(1, 0, 0), PL, plateAngle(PL))), vNorth = varying(plateNormal(vec3(0, 1, 0), PL, plateAngle(PL)));
   const vSide = varying(smoothstep(-0.05, -0.12, A.w));
-  const vAt = varying(vec2(PL.y, PL.x).add(vec2(A.x.mul(PL.z), A.y.mul(DLAT / 2))));
+  const vAt = varying(plateSpot(A, PL));
   const name = nameTexture(), words = hullWords(ROWS, rowCount, DLAT);
   m.colorNode = Fn(() => {
     const n = normalize(vNor).toVar();

@@ -16,7 +16,7 @@ const SKY = {
   key: [C('#a8c8ea', 0.75), C('#ffe2b0', 0.9), C('#fff0d0', 2.5)],
   seaDeep: [C('#02070c'), C('#072631'), C('#0e4854')],
 };
-const NUM = { stars: [1, 0.15, 0], windows: [1.6, 1.1, 0.18], street: [0.5, 0.42, 0], haze: [1 / 5200, 1 / 5600, 1 / 6400], eastTight: [2, 2.6, 3.2], lowThin: [9, 6.5, 5.2], chop: [1, 0.85, 0.72] };
+const NUM = { stars: [1, 0.15, 0], windows: [1.6, 1.1, 0.18], street: [0.5, 0.42, 0], haze: [1 / 5200, 1 / 5600, 1 / 6400], eastTight: [2, 2.6, 3.2], lowThin: [9, 6.5, 5.2], chop: [0.66, 0.66, 0.72] };
 const tmp = new Color();
 export function setMood(k) {
   const i = k < KEYS[1] ? 0 : 1, t = Math.min(1, Math.max(0, (k - KEYS[i]) / (KEYS[i + 1] - KEYS[i])));

@@ -13,8 +13,8 @@ const arrow = (g, x, y, s) => { g.beginPath(); g.moveTo(x, y - s / 2); g.lineTo(
 // text, longitude and latitude in radians, height of a letter in metres, true = sits inside one plate
 const LINES = [
   ['THIS SIDE UP^', 1.386, 0.047, 0.46, true],
-  ['^POUR HERE', 0.93, 1.338, 1.3, false],
-  ['DAYS SINCE LAST SUNRISE: 0', 1.60, -0.151, 1.25, false],
+  ['^POUR HERE', 0.93, 1.2989, 1.9, false],
+  ['DAYS SINCE LAST SUNRISE: 0', 1.592, -0.151, 1.25, false],
   ['MADE IN INDIA, AT NIGHT', 2.12, -0.0906, 2.62, false],
   ['DO NOT STARE', 0.98, -0.0906, 2.5, false],
   ['IF YOU CAN READ THIS, YOU ARE UNDER WATER', 0.62, -0.60, 2.5, false],

@@ -52,7 +52,8 @@ float foam(vec2 p, float w){
   float web = abs(noise2(s * 0.9 + W.time * 0.11) * 2.0 - 1.0);
   n = mix(n, 1.0 - web, 0.4);
   float soft = 0.10 + clamp(w * 0.35, 0.0, 0.5);
-  return clamp(a, 0.0, 1.0) * smoothstep(1.0 - a - soft, 1.0 - a + soft, n) ;
+  a = a / (1.0 + 0.32 * a);
+  return clamp(a * 1.1, 0.0, 1.0) * smoothstep(1.0 - a - soft, 1.0 - a + soft, n);
 }
 
 // everything above the water as one ray from p sees it; blur = how wide the ray has become, in radians
@@ -108,6 +109,19 @@ vec3 seaColor(vec3 p, vec3 eye, vec4 wv, float w, float grain){
   vec3 r0 = reflect(rd, n);
   refl = refl / sum + ballAir(p, normalize(vec3(r0.x, abs(r0.y) + 0.01, r0.z)), 700.0);
 
+  // the path of light the small high sun lays on the water
+  if (W.stars < 0.6) {
+    vec3 Lb = W.sun - p;
+    float dl = length(Lb);
+    Lb = Lb / dl;
+    vec3 hv = normalize(Lb - rd);
+    vec2 miss = -hv.xz / max(hv.y, 0.06) - g;
+    float sg2 = wv.w + 0.0035;
+    float dd = exp(-dot(miss, miss) / (2.0 * sg2)) / (6.2832 * sg2);
+    float ff = 0.02 + 0.98 * pow(1.0 - clamp(dot(Lb, hv), 0.0, 1.0), 5.0);
+    refl += W.core * W.glow * min(dd * 0.7854 / max(-rd.y, 0.05), 60.0) * ff / max(fres, 0.02) * min(3600.0 / (dl * dl), 1.0) * (0.6 - W.stars) * 1.3;
+  }
+
   // light inside the water
   vec3 t = refract(rd, n, 0.7519);
   vec3 q1 = p + t * 4.0;
@@ -132,8 +146,10 @@ vec3 seaColor(vec3 p, vec3 eye, vec4 wv, float w, float grain){
   vec3 L = W.sun + vec3(0.0, 10.0, 0.0) - p;
   float d2 = dot(L, L);
   float fe = min(3600.0 / d2, 1.0) * (0.35 + 0.65 * clamp(dot(normalize(L), n), 0.0, 1.0));
-  vec3 fc = vec3(0.72, 0.78, 0.8) * (W.amb * 1.1 + W.ball * W.glow * lit * fe * 0.55 + W.key * clamp(W.keyDir.y, 0.0, 1.0));
-  return mix(col, fc, fo * 0.85);
+  float puff = 0.5;
+  if (fo > 0.01) { puff = noise2(p.xz * 2.1 - W.time * 0.3) * 0.5 + noise2(p.xz * 6.3 + W.time * 0.4) * 0.5; }
+  vec3 fc = vec3(0.72, 0.78, 0.8) * (0.35 + 1.25 * puff) * (W.amb * 1.1 + W.ball * W.glow * lit * fe * 0.95 + W.key * clamp(W.keyDir.y, 0.0, 1.0) * (1.0 - 0.72 * W.stars));
+  return mix(col, fc, fo * 0.88);
 }
 
 

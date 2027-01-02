@@ -17,7 +17,7 @@ vec3 swing(vec3 p, vec3 c, vec3 axis, float a){
 
 // a = place on the plate (-1 to 1 both ways), how far in from its edge (m), height over the hull (m)
 // Hand-built: no plate sits exactly where the drawing says.
-vec3 platePlace(vec4 a, vec4 pl, float ang){
+vec2 plateSpot(vec4 a, vec4 pl){
   float inset = a.z + 0.075;
   float r1 = hash11(pl.w * 53.1) - 0.5;
   float r2 = hash11(pl.w * 71.9) - 0.5;
@@ -26,9 +26,11 @@ vec3 platePlace(vec4 a, vec4 pl, float ang){
   float u = a.x * (pl.z * 60.0 * cl - inset);
   float w = a.y * (1.8125 - inset);
   vec2 q = vec2(u - w * r3 * 0.022 + r1 * 0.13, w + u * r3 * 0.022 + r2 * 0.12);
-  float lat = pl.x + q.y / 60.0;
-  float lon = pl.y + q.x / (60.0 * cl);
-  vec3 p = onBall(lat, lon) * (60.0 + a.w + r1 * 0.10);
+  return vec2(pl.y + q.x / (60.0 * cl), pl.x + q.y / 60.0);       // longitude, latitude: the words were painted when the plates were on
+}
+vec3 platePlace(vec4 a, vec4 pl, float ang){
+  vec2 at = plateSpot(a, pl);
+  vec3 p = onBall(at.y, at.x) * (60.0 + a.w + (hash11(pl.w * 53.1) - 0.5) * 0.10);
   vec3 c = onBall(pl.x + 0.024, pl.y) * 60.0;
   vec3 east = vec3(-sin(pl.y), 0.0, cos(pl.y));
   p = swing(p, c, east, ang);
@@ -71,7 +73,7 @@ vec4 plateStuff(vec2 uv, vec2 size, float id, float letter){
   float bead = smoothstep(0.20, 0.12, edge) * smoothstep(0.03, 0.10, edge);
   steel = mix(steel, vec3(0.16, 0.18, 0.2), bead * 0.35);
   float worn = smoothstep(0.52, 0.86, fbm2(uv * 2.4 + id * 11.0) + 0.16 * smoothstep(0.4, 0.05, edge));
-  vec3 paint = vec3(0.80, 0.78, 0.72) * (0.86 + 0.14 * scale) * (1.0 - 0.3 * smoothstep(0.5, 0.9, runs));
+  vec3 paint = vec3(0.62, 0.605, 0.56) * (0.86 + 0.14 * scale) * (1.0 - 0.3 * smoothstep(0.5, 0.9, runs));
   vec3 alb = mix(steel, paint, letter * (1.0 - 0.75 * worn));
   return vec4(alb, mix(0.42 + 0.2 * scale, 0.62, letter));
 }

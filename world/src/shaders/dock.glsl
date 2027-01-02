@@ -86,7 +86,13 @@ vec3 wallStone(vec3 p, vec3 n, vec3 v, float id){
   alb = mix(alb, vec3(0.085, 0.060, 0.045), smoothstep(0.34, 0.62, run) * (1.0 - top) * 0.55);
   // the old water mark
   float tide = smoothstep(-4.0, -10.0, p.y + 2.5 * mid) * (1.0 - top * 0.5);
-  alb = mix(alb, alb * vec3(0.52, 0.62, 0.56), tide);
+  alb = mix(alb, alb * vec3(0.56, 0.60, 0.60), tide);
+  // lines painted on the quay, worn by wheels
+  float yard = top * step(4.0, p.y) * smoothstep(0.34, 0.62, fbm2(q * 0.8) + 0.12);
+  float az = abs(p.z);
+  float mark = smoothstep(0.24, 0.16, abs(az - 99.5)) + smoothstep(0.24, 0.16, abs(az - 112.5)) * step(0.45, fract(p.x / 7.0));
+  mark += smoothstep(0.2, 0.12, abs(abs(fract(p.x / 24.0) - 0.5) * 24.0 - 11.8)) * step(113.0, az) * step(az, 140.0);
+  alb = mix(alb, vec3(0.50, 0.475, 0.38), clamp(mark, 0.0, 1.0) * yard * 0.8);
   return alb;
 }
 

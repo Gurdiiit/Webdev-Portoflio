@@ -7,7 +7,7 @@ import { ballAO, bounce, flood, spill } from './shaders/dock.glsl';
 const v = (...a) => new Vector3(...a);
 // where each lamp hangs, what it looks at, half its opening in degrees, strength
 export const LAMPS = [
-  { at: v(-231, 33, 103), to: v(-211, 15, 54), half: 20, power: 2.1 },
+  { at: v(-246, 33, 101), to: v(-211, 15, 54), half: 20, power: 2.3 },
   { at: v(-128, 42, 104), to: v(-214, 26, 45), half: 26, power: 3.4 },
   { at: v(-338, 46, 100), to: v(-252, 22, 40), half: 30, power: 3.6 },
   { at: v(-104, 30, -94), to: v(-215, -22, -40), half: 38, power: 4.2 },

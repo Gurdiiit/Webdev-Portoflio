@@ -3,6 +3,7 @@ import { ORDER } from './film.js';
 import { RGBAFormat, RenderTarget, UnsignedByteType } from 'three/webgpu';
 export async function shoot(stage, w, h, raw = false) {
   const rt = new RenderTarget(w, h, { type: UnsignedByteType, format: RGBAFormat, depthBuffer: false });
+  stage.renderer._nodes?.nodeFrame?.update();      // the scene is drawn once for each picture on the screen: this is another picture
   stage.renderer.setRenderTarget(rt); stage.draw(); stage.renderer.setRenderTarget(null);
   const px = await stage.renderer.readRenderTargetPixelsAsync(rt, 0, 0, w, h), stride = px.length / h;
   const copy = new OffscreenCanvas(w, h), im = new ImageData(w, h), flip = stage.kind === 'webgl2';

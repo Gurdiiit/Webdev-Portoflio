@@ -3,7 +3,7 @@ import {
   BufferAttribute, BufferGeometry, CanvasTexture, InstancedBufferAttribute, InstancedBufferGeometry, LinearFilter, LinearMipmapLinearFilter,
   Group, Mesh, MeshBasicNodeMaterial, NoColorSpace, SphereGeometry, DoubleSide,
 } from 'three/webgpu';
-import { Fn, If, attribute, cameraPosition, faceDirection, float, fract, length, max, mix, normalize, positionLocal, select, smoothstep, step, texture, varying, vec2, vec3, vec4, clamp } from 'three/tsl';
+import { Fn, If, attribute, cameraPosition, dot, faceDirection, float, fract, length, max, mix, normalize, positionLocal, select, smoothstep, step, texture, varying, vec2, vec3, vec4, clamp } from 'three/tsl';
 import { W, R } from './world.js';
 import { drawLetter, setWord } from './letters.js';
 import { plateAngle, plateColor, plateNormal, platePlace, plateSpot, plateStuff, corePlace, rivets } from './shaders/plate.glsl';
@@ -100,6 +100,10 @@ export function createSun() {
     const stuff = plateStuff(vUv, vSize, vId, letter).toVar();
     const c = plateColor(vPos, n, v, vUv, vSize, stuff.rgb, stuff.a, vSide, vAng, back, letter.mul(stuff.r.mul(1.25))).toVar();
     If(W.lampSum.greaterThan(0.001), () => { c.addAssign(floods(vPos, n, v, stuff.rgb, stuff.a, float(0.3), { ao: clamp(n.y.mul(0.35).add(0.75), 0.3, 1) })); });
+    If(W.spark.greaterThan(0.0005), () => {
+      const to = W.sparkAt.sub(vPos), d2 = dot(to, to), L = to.div(d2.sqrt()), nl = max(dot(n, L), 0), hv = normalize(L.add(v)), sp = max(dot(n, hv), 0).pow(38).mul(0.5);
+      c.addAssign(vec3(1, 0.74, 0.46).mul(W.spark).mul(stuff.rgb.mul(nl).add(sp)).mul(float(1.15).div(d2.add(0.05))));
+    });
     return vec4(throughAir(c, cameraPosition, vPos), 1);
   })();
   const plates = new Mesh(g, m); plates.frustumCulled = false; plates.renderOrder = -6;

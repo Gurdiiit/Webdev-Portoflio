@@ -1,8 +1,9 @@
 // Him. One skinned figure with nine clips, lit by the same lamps as everything else.
 import { AnimationMixer, Group, LoopOnce, LoopRepeat, MeshBasicNodeMaterial, Vector3 } from 'three/webgpu';
-import { Fn, cameraPosition, cameraWorldMatrix, float, mix, normalMap, normalize, positionWorld, smoothstep, step, texture, uniform, uv, vec3, vec4, vertexColor } from 'three/tsl';
+import { Fn, cameraPosition, cameraWorldMatrix, dot, float, max, mix, normalMap, normalize, positionWorld, smoothstep, step, texture, uniform, uv, vec3, vec4, vertexColor } from 'three/tsl';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
+import { W } from './world.js';
 import { boyColor } from './shaders/boy.glsl';
 import { throughAir } from './shaders/air.glsl';
 
@@ -22,7 +23,10 @@ export async function createBoy(base = './models/') {
     const p = positionWorld, v = normalize(cameraPosition.sub(p)).toVar();
     const band = step(0.25, c.a).oneMinus(), skin = step(0.25, c.a).mul(step(0.75, c.a).oneMinus());
     const col = boyColor(p, n, v, c.rgb, rm.g, rm.b, band, skin, lamp.at, lamp.power);
-    return vec4(throughAir(col, cameraPosition, p), 1);
+    // the blink of his own hammer
+    const to = W.sparkAt.sub(p), d2 = dot(to, to), nl = max(dot(n, to.div(d2.sqrt())), 0).mul(0.95).add(0.05);
+    const lit = col.add(vec3(1, 0.74, 0.46).mul(W.spark).mul(c.rgb.add(0.03)).mul(nl).mul(float(1.0).div(d2.add(0.06))));
+    return vec4(throughAir(lit, cameraPosition, p), 1);
   })();
   mesh.material = m;
   const mixer = new AnimationMixer(gltf.scene), clips = {};

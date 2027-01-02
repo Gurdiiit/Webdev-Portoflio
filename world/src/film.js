@@ -66,7 +66,7 @@ const PULL = [
 ];
 
 export function createFilm({ parts, sound, camera, look }) {
-  const { boy, rope, dock, pier, city, pour, burst, under, drops, veil } = parts;
+  const { boy, rope, dock, pier, city, pour, burst, under, drops, veil, spark } = parts;
   const S = {};
   const input = { space: false, mx: 0, my: 0 };
   const hint = { now: '' };
@@ -193,10 +193,15 @@ export function createFilm({ parts, sound, camera, look }) {
   // ---------------------------------------------------------------- every frame
   function update(dt) {
     dt = clamp(dt, 0, 0.1);
-    S.real += dt; S.t += dt; S.idle += dt; S.kickT += dt; S.blendT += dt;
+    S.real += dt; S.t += dt; S.idle = input.space ? 0 : S.idle + dt; S.kickT += dt; S.blendT += dt;
     const b = S.beat;
     let rate = 1;
 
+    if (b === 'door') {
+      // he works low on the right, clear of the opening line; drifting in, slowly
+      orbit(A.copy(spark.at), 6.4 - Math.min(S.t, 40) * 0.02, 84 + Math.min(S.t, 40) * 0.1, 5); aim(A); cam.f = 32;
+      B.crossVectors(cam.d, up).normalize(); cam.d.addScaledVector(B, -0.27).addScaledVector(up, 0.12).normalize();
+    }
     if (b === 'lights') {
       S.sinceLight += dt;
       if (S.lit < 6 && S.sinceLight > (S.auto ? 1.55 : S.lit === 1 ? 7 : 5)) { S.auto = true; light(); S.auto = true; }
@@ -332,7 +337,7 @@ export function createFilm({ parts, sound, camera, look }) {
       boy.root.visible = b !== 'ship'; boy.root.position.copy(dock.seat); boy.root.rotation.y = dock.yaw; rope.mesh.visible = false;
       if (S.notice >= 0) { S.notice += dt; if (S.notice > 2.2) { S.notice = -1; S.work = 0; } }
       if (S.notice >= 0) boy.pose('notice', S.notice);
-      else { const was = S.work; S.work = (S.work + dt) % 4; boy.pose('work', S.work); if (S.lit) [33, 54, 75].forEach((f, i) => { const h = f / 30; if (was < h && S.work >= h) sound?.hammer(i); }); }
+      else { const was = S.work; S.work = (S.work + dt) % 4; boy.pose('work', S.work); [33, 54, 75].forEach((f, i) => { const h = f / 30; if (was < h && S.work >= h) { spark.hit(); if (S.lit) sound?.hammer(i); } }); }
       boy.lamp.at.value.copy(LAMPS[0].at); boy.lamp.power.value = S.lamps[0] * 1.15;
       return;
     }
@@ -440,6 +445,7 @@ export function createFilm({ parts, sound, camera, look }) {
       if (k % 2) { u.z = a * 2.1; u.w = st; } else { u.x = a * 2.1; u.y = st; }
     }
     W.under.value = b === 'ship' && S.under ? 1 : 0;
+    spark.update(dt, b === 'door' ? 1 / DARK : 1, b === 'door' || b === 'lights');
     const e = b === 'ship' ? S.enter : -1, breaking = e > 1.5 && e < GATE.white;
     burst.group.visible = breaking; burst.rate.value = S.rate; burst.wall.value = S.wall || 0; burst.sea.visible = e > 4.3; if (e < 0) burst.born.value = 1e6;
     dock.leaves[0].rotation.y = -0.2 + (S.swing || 0); dock.leaves[1].rotation.y = 0.2 - (S.swing || 0);
@@ -467,7 +473,7 @@ export function createFilm({ parts, sound, camera, look }) {
     if (camera.aspect < 1.6) f = (Math.atan(Math.tan((f * RAD) / 2) * (1.6 / Math.max(camera.aspect, 0.9)) ** 0.8) * 2) / RAD;      // a narrow window sees as much from side to side
     camera.up.set(0, 1, 0); camera.lookAt(C.copy(camera.position).add(D)); if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); }
     camera.updateMatrixWorld();
-    look.exposure.value = b === 'door' ? 0 : mix(mix(1.0, 1.12, ease(ramp(S.fullAt, 1, 4))), 1.24, day); look.bloom.value = mix(0.17, 0.10, day);
+    look.exposure.value = b === 'door' ? DARK : mix(mix(1.0, 1.12, ease(ramp(S.fullAt, 1, 4))), 1.24, day); look.bloom.value = mix(0.17, 0.10, day);
     look.vignette.value = mix(0.28, 0.10, day);
     look.zoom.value = b === 'lights' && S.lit > 1 ? 0.30 * clamp((Math.max(0, S.lit - 1) - S.k) * 1.25) ** 1.3 : 0;
   }
@@ -495,6 +501,7 @@ export function createFilm({ parts, sound, camera, look }) {
   return { S, input, press, release, update, reset, skip, playTo, on, cam, hint, go };
 }
 
+const DARK = 0.03;      // before the first lamp: nothing but the sparks of his hammer
 const GATE = { cut: 1.72, white: 5.45, up: 5.4 };
 const QUIET = 3.2, CLIMB = 12.5;
 const UNDER = [

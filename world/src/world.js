@@ -50,6 +50,8 @@ export const W = {
   // dock
   lamp: Array.from({ length: 6 }, () => uniform(0)),   // the six floodlights
   lampSum: uniform(0),
+  spark: uniform(0),                 // the blink where his hammer meets the plate
+  sparkAt: uniform(new Vector3(0, -900, 0)),
   spill: uniform(0),                 // the melt pouring into the top of the ball
   shafts: uniform(0),                // light through the gaps, seen in mist or water
   dry: uniform(1),                   // 1 while the sea is kept out of the dock

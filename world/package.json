@@ -1,0 +1,19 @@
+{
+  "name": "daybreak-world",
+  "version": "1.0.0",
+  "description": "Somebody has to build tomorrow's sun. A playable film.",
+  "private": true,
+  "type": "module",
+  "license": "UNLICENSED",
+  "scripts": {
+    "dev": "vite --port 5190",
+    "build": "vite build",
+    "preview": "vite preview --port 5191"
+  },
+  "dependencies": {
+    "three": "^0.188.0"
+  },
+  "devDependencies": {
+    "vite": "^8.4.6"
+  }
+}

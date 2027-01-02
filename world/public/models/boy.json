@@ -1,0 +1,353 @@
+{
+ "units": "m",
+ "up": "+y",
+ "faces": "+x",
+ "hisLeft": "-z",
+ "fps": 30,
+ "root": "on the ground between the feet; in work and notice on top of the plank under his seat; in brace, letgo, sit, cup and sitcup on top of the stone, at the place where he ends up sitting",
+ "model": {
+  "file": "boy.glb",
+  "bytes": 865936,
+  "triangles": 29702,
+  "vertices": 17589,
+  "joints": 103,
+  "drawCalls": 1,
+  "needs": [
+   "EXT_meshopt_compression (MeshoptDecoder)",
+   "KHR_mesh_quantization"
+  ],
+  "hint": "one SkinnedMesh; set frustumCulled = false, three.js measures its bounds only once"
+ },
+ "clips": {
+  "work": {
+   "frames": 120,
+   "seconds": 4.0,
+   "loop": true,
+   "hits": [
+    33,
+    54,
+    75
+   ],
+   "hitPoint": [
+    0.7,
+    0.575,
+    0.205
+   ],
+   "wallX": 0.7,
+   "plank": {
+    "topY": 0,
+    "frontX": 0.16,
+    "backX": -0.19,
+    "depth": 0.35,
+    "thickness": "0.03 to 0.05: the fingers of his left hand curl round the front edge and end under it"
+   },
+   "leftHand": "on the plank, fingers over its front edge",
+   "note": "hit = the frame in which the face of the hammer touches the wall; the last third is a rest"
+  },
+  "notice": {
+   "frames": 66,
+   "seconds": 2.2,
+   "loop": false,
+   "startsIn": "work frame 0",
+   "endsIn": "work frame 0",
+   "lightOn": 0,
+   "flinch": 4,
+   "looksRound": 24,
+   "handUp": 28,
+   "shakesHead": [
+    39,
+    52
+   ],
+   "handDown": [
+    52,
+    63
+   ],
+   "light": "behind his left shoulder: direction about (-0.6, 0.35, -0.7) seen from his head"
+  },
+  "pull": {
+   "frames": 48,
+   "seconds": 1.6,
+   "loop": true,
+   "stride": 1.4,
+   "speed": 0.875,
+   "contacts": {
+    "right": {
+     "down": 0,
+     "up": 30.7
+    },
+    "left": {
+     "down": 24,
+     "up": 6.7
+    }
+   },
+   "strongest": [
+    5,
+    29
+   ],
+   "note": "stride = way covered in one full loop (two steps); move the ground or the root by this much"
+  },
+  "run": {
+   "frames": 20,
+   "seconds": 0.667,
+   "loop": true,
+   "stride": 2.0,
+   "speed": 3.0,
+   "contacts": {
+    "right": {
+     "down": 0,
+     "up": 7.2
+    },
+    "left": {
+     "down": 10,
+     "up": 17.2
+    }
+   }
+  },
+  "brace": {
+   "frames": 75,
+   "seconds": 2.5,
+   "loop": true,
+   "edgeX": 0.325,
+   "heels": {
+    "right": [
+     0.26,
+     0,
+     0.135
+    ],
+    "left": [
+     0.155,
+     0,
+     -0.145
+    ]
+   },
+   "note": "the weight pulls him towards +x; coming from run or pull the feet stand about 0.25 in front of the root, let the root make up for it while he skids"
+  },
+  "letgo": {
+   "frames": 62,
+   "seconds": 2.067,
+   "loop": false,
+   "startsIn": "brace frame 0",
+   "endsIn": "sit frame 0",
+   "edgeX": 0.325,
+   "ropeGone": 5,
+   "stepBack": [
+    7,
+    15
+   ],
+   "seatHits": 23,
+   "handsLand": 25,
+   "legsOverEdge": [
+    34,
+    44
+   ]
+  },
+  "sit": {
+   "frames": 120,
+   "seconds": 4.0,
+   "loop": true,
+   "seatHeight": 0,
+   "edgeX": 0.325,
+   "leftHand": [
+    -0.2772,
+    0.0699,
+    -0.2647
+   ],
+   "lowestPoint": -0.56
+  },
+  "cup": {
+   "frames": 120,
+   "seconds": 4.0,
+   "loop": false,
+   "startsIn": "sitcup frame 0",
+   "endsIn": "sitcup frame 0",
+   "edgeX": 0.325,
+   "atLips": [
+    36,
+    62
+   ],
+   "sip": [
+    47,
+    55
+   ],
+   "downAgain": 94
+  },
+  "sitcup": {
+   "frames": 120,
+   "seconds": 4.0,
+   "loop": true,
+   "seatHeight": 0,
+   "edgeX": 0.325,
+   "note": "sit with the tumbler standing on his thigh"
+  }
+ },
+ "sameRoot": "brace, letgo, sit, cup and sitcup share one root and one stone edge (edgeX): start them one after the other without moving him. work and notice share the plank.",
+ "notes": [
+  "brace: the free end of the rope has to drop straight down behind the right fist (rope_hand_back); drawn on in a straight line it would go through his belly",
+  "sit -> sitcup: the tumbler appears by its scale, so cut instead of fading (or change while the right hand is out of sight)",
+  "work and notice start and end in the same pose, as do brace -> letgo -> sit and sitcup -> cup -> sitcup: a fade of 0.1 s or none at all is enough"
+ ],
+ "bones": {
+  "rope_shoulder": "middle of the rope where it lies on the right shoulder; follows the clothes in pull and run",
+  "rope_hand_back": "middle of the right fist",
+  "rope_hand_front": "middle of the left fist",
+  "ropeAxis": "local +y of the rope bones points along the rope towards the weight",
+  "ropeRadius": 0.0125,
+  "ropeLine": {
+   "how": "points for a curve through them (CatmullRomCurve3, centripetal), from the weight to the loose end: [joint, metres along its local +y]. Put the weight before the first point and let the loose end hang after the last one",
+   "pull": [
+    [
+     "rope_shoulder",
+     0.25
+    ],
+    [
+     "rope_shoulder",
+     0
+    ],
+    [
+     "rope_hand_back",
+     0.05
+    ],
+    [
+     "rope_hand_back",
+     0
+    ],
+    [
+     "rope_hand_back",
+     -0.05
+    ],
+    [
+     "rope_hand_front",
+     0.05
+    ],
+    [
+     "rope_hand_front",
+     0
+    ],
+    [
+     "rope_hand_front",
+     -0.06
+    ]
+   ],
+   "run": [
+    [
+     "rope_shoulder",
+     0.25
+    ],
+    [
+     "rope_shoulder",
+     0
+    ],
+    [
+     "rope_hand_back",
+     0.05
+    ],
+    [
+     "rope_hand_back",
+     0
+    ],
+    [
+     "rope_hand_back",
+     -0.06
+    ]
+   ],
+   "brace": [
+    [
+     "rope_hand_front",
+     0.06
+    ],
+    [
+     "rope_hand_front",
+     0
+    ],
+    [
+     "rope_hand_front",
+     -0.04
+    ],
+    [
+     "rope_hand_back",
+     0.05
+    ],
+    [
+     "rope_hand_back",
+     0
+    ],
+    [
+     "rope_hand_back",
+     -0.05
+    ]
+   ],
+   "letgo": "as brace until ropeGone"
+  },
+  "cup": "middle of the steel tumbler in the right hand, local +y = its axis, upwards; scale 0 outside cup and sitcup",
+  "cupSize": {
+   "radius": 0.0365,
+   "height": 0.1
+  },
+  "hammer": "middle of the right fist, local +y = along the handle to the head, +x = the side that strikes; scale 0 outside work and notice",
+  "hammerHead": [
+   0.066,
+   0.25,
+   0
+  ],
+  "cloth": [
+   "tee_hem_front",
+   "tee_hem_back",
+   "tee_hem_left",
+   "tee_hem_right",
+   "tee_belly_left",
+   "tee_belly_right",
+   "tee_back_left",
+   "tee_back_right",
+   "tee_chest",
+   "sleeve_left_front",
+   "sleeve_left_back",
+   "sleeve_right_front",
+   "sleeve_right_back",
+   "sleeve_left_under",
+   "sleeve_right_under",
+   "tee_side_left",
+   "tee_side_right",
+   "tee_shoulder_left",
+   "tee_shoulder_right",
+   "vest_flap_left",
+   "vest_flap_right",
+   "vest_back_left",
+   "vest_back_right",
+   "vest_hip_left",
+   "vest_hip_right",
+   "vest_chest_left",
+   "vest_chest_right",
+   "vest_back",
+   "vest_neck",
+   "vest_shoulder_left",
+   "vest_shoulder_right",
+   "vest_edge_left",
+   "vest_edge_right",
+   "vest_arm_left",
+   "vest_arm_right",
+   "shorts_lap_left",
+   "shorts_lap_right",
+   "shorts_hem_left",
+   "shorts_hem_right",
+   "shorts_seat_left",
+   "shorts_seat_right",
+   "shorts_out_left",
+   "shorts_out_right"
+  ]
+ },
+ "masks": {
+  "where": "alpha of the vertex colour (COLOR_0.a, vColor.a in three.js); the material is opaque, so it has no other effect",
+  "band": 0.0,
+  "skin": 0.5,
+  "rest": 1.0,
+  "glsl": "float band = 1.0 - step(0.25, vColor.a); float skin = step(0.25, vColor.a) * (1.0 - step(0.75, vColor.a));"
+ },
+ "material": {
+  "color": "vertex colour (linear)",
+  "normalMap": "1024 px, folds, seams, beard, boots",
+  "metalnessRoughnessMap": "512 px",
+  "lime": "#d2ff3a",
+  "band": "#c3c8cc",
+  "patka": "#0f1013"
+ }
+}

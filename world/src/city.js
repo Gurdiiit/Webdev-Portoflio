@@ -31,7 +31,7 @@ export const cityMirror = /*@__PURE__*/ Fn(([c, p, r, blur]) => {
   const on = step(r.z, -0.05).mul(step(0, u)).mul(step(u, 1)).mul(step(v, 0.995));
   const lod = log2(max(blur.mul(2048 / (2 * tanH)), 1));
   const s = texture(mirrorRT.texture, vec2(u, v.oneMinus())).level(lod);
-  return mix(c, mix(c, vec3(0), s.a.mul(on)).add(s.rgb.mul(on)), 1);
+  return c.mul(clamp(s.a, 0, 1).mul(on).oneMinus()).add(s.rgb.mul(on));
 });
 
 export function createCity() {
@@ -88,7 +88,7 @@ export function createCity() {
 
   const lg = new InstancedBufferGeometry(), pl = new PlaneGeometry(2, 2); lg.setIndex(pl.index); lg.setAttribute('position', pl.attributes.position);
   lg.setAttribute('at', new InstancedBufferAttribute(new Float32Array(lamps), 3)); lg.setAttribute('id', new InstancedBufferAttribute(new Float32Array(lampId), 1)); lg.instanceCount = lampId.length;
-  const lm = new MeshBasicNodeMaterial({ transparent: true, blending: AdditiveBlending, depthWrite: false });
+  const lm = new MeshBasicNodeMaterial({ transparent: true, blending: AdditiveBlending, premultipliedAlpha: true, depthWrite: false });
   const LP = attribute('at', 'vec3'), LI = attribute('id', 'float'), dist = length(LP.sub(cameraPosition));
   const r = max(float(3.4), dist.mul(W.pixel).mul(2.6));
   const right = normalize(cross(LP.sub(cameraPosition), vec3(0, 1, 0)));
@@ -97,7 +97,7 @@ export function createCity() {
   lm.colorNode = Fn(() => {
     const d = length(vL), spot = exp(d.mul(d).mul(-9)).add(exp(d.mul(-3.2)).mul(0.06)).mul(smoothstep(1, 0.7, d));
     const tone = mix(vec3(1, 0.70, 0.38), vec3(0.92, 0.95, 1), step(0.86, vLI));
-    return vec4(tone.mul(spot).mul(W.street).mul(vG.pow(1.1)).mul(float(26)).mul(clamp(exp(length(vLP.sub(cameraPosition)).mul(-1 / 5200)), 0, 1)), 1);
+    return vec4(tone.mul(spot).mul(W.street).mul(vG.pow(1.1)).mul(float(26)).mul(clamp(exp(length(vLP.sub(cameraPosition)).mul(-1 / 5200)), 0, 1)), 0);
   })();
   const string = new Mesh(lg, lm); string.frustumCulled = false; string.renderOrder = 3; group.add(string);
 
@@ -122,5 +122,5 @@ export function createCity() {
     renderer.setRenderTarget(mirrorRT); renderer.render(scene, cam); renderer.setRenderTarget(null);
     renderer.setClearColor(old, oa); W.pixel.value = px; if (parent) parent.add(group);
   };
-  return { group, drawMirror, count: ids.length, lamps: lampId.length };
+  return { group, drawMirror, mirrorRT, count: ids.length, lamps: lampId.length };
 }

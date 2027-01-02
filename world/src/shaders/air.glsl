@@ -28,7 +28,7 @@ vec3 waterGlow(vec3 eye, vec3 rd, float len){
   float h = sqrt(max(dot(oc, oc) - b * b, 3200.0));
   float a = atan((b + min(len, 160.0)) / h) - atan(b / h);
   float near1 = exp(-(h - 56.57) * 0.026);
-  vec3 tone = vec3(0.105, 0.098, 0.066) * near1 * near1 + vec3(0.010, 0.042, 0.050) * near1 + vec3(0.0004, 0.0032, 0.0052);
+  vec3 tone = vec3(0.040, 0.052, 0.050) * near1 * near1 + vec3(0.003, 0.028, 0.042) * near1 + vec3(0.0003, 0.0030, 0.0056);
   return deep * (1.0 - exp(-len * 0.03)) + W.ball * W.glow * tone * max(a, 0.0) * (56.57 / h);
 }
 vec3 throughWater(vec3 c, vec3 eye, vec3 p){
@@ -61,10 +61,21 @@ float starField(vec3 rd){
   return mag * tw * exp(-dot(q, q) / (r * r)) * smoothstep(0.02, 0.2, rd.y);
 }
 
+float cloudAt(vec3 rd){
+  vec2 q = rd.xz / (max(rd.y, 0.0) + 0.13);
+  q = vec2(q.x * 0.82 + q.y * 0.57, (q.y * 0.82 - q.x * 0.57) * 2.6) * 0.62 + vec2(W.real * 0.0016, 0.0);
+  float a = fbm2(q + 1.6 * vec2(noise2(q * 0.7 + 3.0), noise2(q * 0.7 + 8.0)));
+  float b = fbm2(q * vec2(1.3, 3.1) + 7.0);
+  return smoothstep(0.46, 0.86, a * 0.72 + b * 0.36) * smoothstep(0.015, 0.16, rd.y) * (1.0 - 0.55 * smoothstep(0.35, 0.9, rd.y));
+}
+
 vec3 skyColor(vec3 rd){
   if (W.under > 0.5) { return waterGlow(cameraPosition, rd, 400.0); }
   vec3 c = skyBase(rd);
-  c += vec3(0.75, 0.87, 1.0) * starField(rd) * W.stars;
+  float cl = cloudAt(rd);
+  c += vec3(0.75, 0.87, 1.0) * starField(rd) * W.stars * (1.0 - cl);
+  float to = clamp(dot(rd, W.keyDir) * 0.5 + 0.5, 0.0, 1.0);
+  c = mix(c, c * 0.86 + W.cloud * (0.35 + 0.65 * to * to) , cl * 0.72);
   c += W.mist * W.lampSum * 0.0052 * exp(-max(rd.y, 0.0) * 5.0);
   return c + ballAir(cameraPosition, rd, 2600.0);
 }

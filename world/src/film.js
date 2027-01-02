@@ -16,7 +16,7 @@ const near = (v, to, tau, dt) => v + (to - v) * (1 - Math.exp(-dt / tau));
 const RAD = Math.PI / 180;
 
 export const ORDER = ['door', 'lights', 'pour', 'ship', 'pull', 'hold', 'rise', 'morning'];
-const BOY0 = 227, END = PIER.to + 0.275, BALL0 = 227 - 57, BALL1 = END + 57, HEAVY = 12;
+const BOY0 = 227, FACE = Math.atan2(PIER.z, 57), END = PIER.to + Math.cos(FACE) * (PIER.head - 0.325), ENDZ = PIER.z - Math.sin(FACE) * (PIER.head - 0.325), BALL0 = 227 - 57, BALL1 = PIER.to + 57, HEAVY = 12;
 const DOCKED = new Vector3(-240, AFLOAT, 0);
 
 // smooth curve through rows of numbers at the places k[0]
@@ -61,12 +61,12 @@ const PULL = [
   [9, L(15), -28, 2.6, 0.16, 38],
   [12, L(8.2), -34, 4.0, 0.10, 40],
   [17, L(7.4), -12, 5.0, 0.10, 44],
-  [21, L(6.6), 10, 6.5, 0.16, 47],
-  [24, L(5.4), 17, 9.5, 0.3, 50],
+  [21, L(6.2), 8, 4.5, 0.2, 48],
+  [24, L(4.7), 15, 1.5, 0.36, 52],
 ];
 
 export function createFilm({ parts, sound, camera, look }) {
-  const { boy, rope, dock, pier, city, pour, burst, under } = parts;
+  const { boy, rope, dock, pier, city, pour, burst, under, drops, veil } = parts;
   const S = {};
   const input = { space: false, mx: 0, my: 0 };
   const hint = { now: '' };
@@ -165,8 +165,8 @@ export function createFilm({ parts, sound, camera, look }) {
   }
   function camPull(c = S.c) {
     const r = through(PULL, c, row), S0 = W.sun.value;
-    A.set(S.x, PIER.y + 1.05, PIER.z);
-    const opp = Math.atan2(PIER.z - S0.z, S.x - S0.x) / RAD;
+    A.set(S.x, PIER.y + 1.05, S.z ?? PIER.z);
+    const opp = Math.atan2(A.z - S0.z, S.x - S0.x) / RAD;
     orbit(A, Math.exp(r[0]), opp + r[1] + S.yaw, r[2] + S.pitch);
     B.subVectors(A, cam.p).normalize(); D.subVectors(S0, cam.p).normalize();
     cam.d.copy(B).lerp(D, r[3]).normalize(); cam.f = r[4];
@@ -174,9 +174,9 @@ export function createFilm({ parts, sound, camera, look }) {
   const fixed = { az: 130, set: false };
   function camRise() {
     const t = Math.max(0, S.letAt), S0 = W.sun.value, late = ease(ramp(S.riseT, 7.5, 13.5));
-    A.set(END, PIER.y + 0.75, PIER.z);
-    if (!fixed.set) { fixed.az = Math.atan2(PIER.z - S0.z, END - S0.x) / RAD + 4; fixed.set = true; }
-    orbit(A, mix(6.4, 8.2, ease(t / 9)), fixed.az + mix(0, 10, ease(t / 14)) + S.yaw * (1 - late * 0.8), mix(8.5, 3.0, ease(t / 7)) + S.pitch * (1 - late * 0.7));
+    A.set(END, PIER.y + 0.75, ENDZ);
+    if (!fixed.set) { fixed.az = Math.atan2(ENDZ - S0.z, END - S0.x) / RAD + 4; fixed.set = true; }
+    orbit(A, mix(mix(4.9, 7.6, ease(t / 9)), 9.2, late), fixed.az + mix(0, 10, ease(t / 14)) + S.yaw * (1 - late * 0.8), mix(mix(2.5, 3.5, ease(t / 7)), 11, late) + S.pitch * (1 - late * 0.7));
     B.subVectors(A, cam.p).normalize(); D.subVectors(S0, cam.p).normalize();
     const b = mix(mix(0.3, 0.62, ease(t / 3)), 0.44, late);
     cam.d.copy(B).lerp(D, b).normalize();
@@ -233,8 +233,8 @@ export function createFilm({ parts, sound, camera, look }) {
         if (e > 4.3) once('burst', () => kick(1.5));
         S.flood = e < 4.3 ? 0.03 * ramp(e, 1.5, 4.3) : mix(0.03, 1, ramp(e, 4.3, GATE.white + 0.2));
         const w = ramp(e, 4.3, GATE.white + 0.15); S.wall = w * w * 0.55 + w * 0.45; S.swing = ease(ramp(e, 1.5, 1.6)) * 0.02 + ease(ramp(e, 4.3, 5.2)) * 0.10;
-        const t = e - GATE.white; S.under = t > 0 && t < GATE.up ? 1 : 0;
-        if (t > GATE.up) { S.slow = 0; once('surface', () => { S.surfaced = true; sound?.surface(); }); }
+        const t = e - GATE.white; S.under = t > 0 && !S.surfaced ? 1 : 0;
+        if (t > 2 && cam.p.y > 0.25) { S.slow = 0; once('surface', () => { S.surfaced = true; sound?.surface(); }); }
         if (t > GATE.up + 1.3) { go('pull', 2.2); }
       }
       camShip();
@@ -281,7 +281,7 @@ export function createFilm({ parts, sound, camera, look }) {
     sound?.update(dt, hear());
   }
 
-  function release1() { S.letAt = 0; S.riseT = 0; S.relX = W.sun.value.x; fixed.set = false; go('rise', 0.6); say(''); sound?.letGo(); kick(1.2); W.tow.value.copy(A.set(-62, -10, 80).normalize()); }
+  function release1() { S.letAt = 0; S.riseT = 0; S.relX = W.sun.value.x; fixed.set = false; go('rise', 0.6); say(''); sound?.letGo(); kick(1.2); W.tow.value.copy(A.set(-57, -10, 80).normalize()); }
 
   // ---------------------------------------------------------------- him and the rope
   function pull(dt) {
@@ -292,9 +292,10 @@ export function createFilm({ parts, sound, camera, look }) {
     const x0 = BOY0 + 0.7 * Math.min(S.w, HEAVY);
     S.ran = (S.ran || 0); if (!S.running) S.ran = 0; else if (S.skid < 0) S.ran += S.vr * S.run * wdt;
     let x = x0 + S.ran;
-    if (S.skid < 0 && x > END - 1.15) { S.skid = 0; S.skidFrom = x; sound?.rope(1); }
+    if (S.skid < 0 && x > END - 1.15) { S.skid = 0; S.skidFrom = x; sound?.rope(1); splash(); }
     if (S.skid >= 0) { S.skid += wdt; x = mix(S.skidFrom, END, 1 - (1 - ramp(S.skid, 0, 0.5)) ** 2.2); S.brace = near(S.brace, 1, 0.07, wdt); S.braceT += wdt; }
-    S.x = x;
+    S.x = x; S.z = PIER.z; S.turn = 0;
+    if (S.skid >= 0) { const k = ease(ramp(S.skid, 0, 0.5)); S.z = mix(PIER.z, ENDZ, k); S.turn = FACE * k; }
     const p = ramp(x, BOY0, END); S.p = near(S.p, p, 0.5, wdt);
     const taut = (END - BOY0) / (BALL1 - BALL0), g = taut * S.p + (1 - taut) * ramp(S.p, 0.2, 1) ** 2, was = W.sun.value.x;
     W.sun.value.set(mix(BALL0, BALL1, g), AFLOAT, 0);
@@ -314,6 +315,8 @@ export function createFilm({ parts, sound, camera, look }) {
     return out;
   }
 
+  // the rope jumps out of the water: where its drops hang when the world stops
+  function splash() { A.set(END, PIER.y + 1.1, ENDZ); B.set(57, 0, -80).normalize(); drops.mid.value.copy(A); drops.way.value.copy(B); drops.at.value = S.world; }
   const pts = [], tail = new Vector3();
   function dress(dt) {
     // him
@@ -326,8 +329,8 @@ export function createFilm({ parts, sound, camera, look }) {
       boy.lamp.at.value.copy(LAMPS[0].at); boy.lamp.power.value = S.lamps[0] * 1.15;
       return;
     }
-    boy.root.visible = true; boy.root.rotation.y = 0; boy.lamp.power.value = 0;
-    boy.root.position.set(b === 'rise' || b === 'morning' ? END : S.x, PIER.y, PIER.z);
+    boy.root.visible = true; boy.lamp.power.value = 0; const there = b === 'rise' || b === 'morning';
+    boy.root.rotation.y = there ? FACE : S.turn || 0; boy.root.position.set(there ? END : S.x, PIER.y, there ? ENDZ : S.z ?? PIER.z);
     rope.mesh.visible = true;
     if (b === 'ship' || b === 'pull' || b === 'hold') {
       const tp = ((S.w + S.off1) * 0.8) % 1.6, tr = S.runT % 0.6667;
@@ -360,11 +363,11 @@ export function createFilm({ parts, sound, camera, look }) {
     pts.length = 0;
     const first = hands[0]; ring(first, A);
     W.tow.value.copy(B.copy(A).sub(W.sun.value).normalize());
-    const span = A.distanceTo(first), slack = Math.max(0.15, LEN + 0.6 - span) * (1 - 0.97 * S.tight), sag = Math.sqrt(0.375 * slack * span);
+    const span = A.distanceTo(first), slack = clamp(LEN + 0.6 - span, 0.15, 3.2) * (1 - 0.97 * S.tight), sag = Math.sqrt(0.375 * slack * span);
     pts.push(A.clone());
     for (const u of [0.07, 0.15, 0.25, 0.37, 0.5, 0.63, 0.75, 0.85, 0.93]) {
       const p = A.clone().lerp(first, u); p.y -= 4 * sag * u * (1 - u);
-      const stone = Math.abs(p.z - PIER.z) < 1.3 ? PIER.y + 0.02 : Math.abs(p.z - PIER.z) < 5 ? 0.9 : 0.05;
+      const stone = p.x < PIER.to && Math.abs(p.z - PIER.z) < 1.3 ? PIER.y + 0.02 : Math.hypot(Math.max(0, p.x - PIER.to), p.z - PIER.z) < 5 ? 0.9 : 0.05;
       p.y = Math.max(p.y, stone); p.y += 0.02 * Math.sin(S.world * 9 + u * 20) * (1 - S.tight * 0.6);
       pts.push(p);
     }
@@ -412,7 +415,7 @@ export function createFilm({ parts, sound, camera, look }) {
     const fill = ease(ramp(S.level, -1.05, 0.9)), day = S.mood, out = i >= 6 ? 1 : 0;
     W.level.value = i >= 3 ? 1.1 : S.level;
     const light = i >= 3 ? 1 : fill;
-    W.ball.value.copy(WARM).multiplyScalar(light * mix(1, 1.9, day)); W.halo.value.copy(HALO).multiplyScalar(light * mix(1, 2.2, day) * (inDock ? 0.55 : 1));
+    W.ball.value.copy(WARM).multiplyScalar(light * mix(1, 1.9, day)); W.halo.value.copy(HALO).multiplyScalar(light * mix(1, 2.2, day) * (inDock ? 0.55 : mix(mix(0.42, 1, ease(ramp(cam.p.distanceTo(W.sun.value), 95, 190))), 1, day)));
     W.glow.value = mix(1, 1.25, day);
     if (inDock) { W.sun.value.copy(DOCKED); W.speed.value = 0; W.spin.value = -0.34; W.tilt.value = 0; }
     W.shafts.value = inDock ? 0.55 * fill : b === 'ship' && S.under ? 1.6 : b === 'pull' || b === 'hold' ? 0.3 : 0.3 * (1 - day);
@@ -437,6 +440,8 @@ export function createFilm({ parts, sound, camera, look }) {
     look.foam.value = e < 0 ? 0 : white < 0 ? ease(ramp(white, -0.52, -0.16)) : Math.exp(-Math.max(0, white - 0.12) * 2.6) * (white > 2.4 ? 0 : 1);
     look.wet.value = b === 'ship' && up1 > 0 ? Math.exp(-up1 * 1.5) : b === 'pull' ? Math.exp(-(S.t + 1.3) * 1.5) : white < 0 && e > 4.6 ? 0.55 * ramp(e, 4.6, GATE.white) : 0;
     if (b === 'ship' && S.enter >= GATE.white) { const t = S.enter - GATE.white; W.sun.value.set(mix(40, BALL0, 1 - (1 - ramp(t, -0.4, GATE.up + 1.8)) ** 1.7), AFLOAT, 0); W.speed.value = 5 * (1 - ramp(t, GATE.up - 1, GATE.up + 1.5)); }
+    drops.group.visible = (b === 'pull' && S.skid > 0) || b === 'hold' || (b === 'rise' && S.letAt < 2.2);
+    veil.group.visible = b === 'rise' && S.riseT > 0 && W.sun.value.y < 290;
     under.group.visible = b === 'ship' && !!S.under; under.t.value = Math.max(0, S.enter - GATE.white);
     pier.group.visible = !(b === 'ship' && S.under); dock.group.visible = city.group.visible = !(b === 'ship' && S.under);
     if (out) { setMood(S.mood); W.reach.value = mix(1, 0, ease(ramp(S.riseT, 2.6, 8.5))) * 620 - 40; W.awake.value = mix(0.05, 0.42, ease(ramp(S.riseT, 1, 5))) * (1 - 0.6 * ramp(S.riseT, 7, 12));
@@ -453,7 +458,7 @@ export function createFilm({ parts, sound, camera, look }) {
     if (!S.under && camera.position.y < 1.1 && !inDock) camera.position.y = 1.1;
     camera.up.set(0, 1, 0); camera.lookAt(C.copy(camera.position).add(D)); if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); }
     camera.updateMatrixWorld();
-    look.exposure.value = b === 'door' ? 0 : mix(mix(1.0, 1.12, ease(ramp(S.fullAt, 1, 4))), 0.92, day); look.bloom.value = mix(0.17, 0.10, day);
+    look.exposure.value = b === 'door' ? 0 : mix(mix(1.0, 1.12, ease(ramp(S.fullAt, 1, 4))), 1.0, day); look.bloom.value = mix(0.17, 0.10, day);
     look.vignette.value = mix(0.28, 0.10, day);
   }
 

@@ -1,8 +1,9 @@
 // The camera's back: renderer, lens, bloom and development.
 import { HalfFloatType, PerspectiveCamera, RenderPipeline, Scene, Vector2, Vector3, WebGPURenderer, NoToneMapping } from 'three/webgpu';
-import { Fn, If, Loop, interleavedGradientNoise, pass, screenCoordinate, screenUV, uniform, vec3, vec4, length, smoothstep, float, max, mix } from 'three/tsl';
+import { Fn, If, Loop, interleavedGradientNoise, pass, screenCoordinate, screenUV, uniform, vec3, vec4, length, smoothstep, float, fract, max, mix } from 'three/tsl';
 import { bloom } from 'three/examples/jsm/tsl/display/BloomNode.js';
 import { W } from './world.js';
+import { hash12 } from './shaders/common.glsl';
 import { develop, grain, toScreen } from './shaders/grade.glsl';
 import { foamTone, foamWipe, wetLens } from './shaders/post.glsl';
 
@@ -35,7 +36,7 @@ export async function createStage(canvas, { webgl = false, samples = 4 } = {}) {
     c.addAssign(glow.sample(at).rgb.mul(look.bloom));
     // light through the gaps, seen on its way: the bright places drawn out from the middle of the ball
     If(W.shafts.greaterThan(0.002), () => {
-      const k = interleavedGradientNoise(screenCoordinate.xy), way = at.sub(heart).toVar(), sum = vec3(0).toVar();
+      const k = hash12(screenCoordinate.xy.add(fract(W.real).mul(211))), way = at.sub(heart).toVar(), sum = vec3(0).toVar();
       Loop(22, ({ i }) => {
         const u = float(i).add(k).div(22), s = image.sample(at.sub(way.mul(u.mul(0.42)))).rgb;
         sum.addAssign(max(s.sub(0.9), vec3(0)).min(6).mul(u.oneMinus()));

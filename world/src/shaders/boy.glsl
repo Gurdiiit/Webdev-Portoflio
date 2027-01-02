@@ -5,7 +5,7 @@ vec3 boyColor(vec3 p, vec3 n, vec3 v, vec3 alb, float rough, float metal, float 
   // the lime glows a little in cold light, as real hi-vis cloth does
   float lime = smoothstep(0.25, 0.5, alb.g - alb.b) * (1.0 - skin);
   vec3 c = litBy(p, n, v, alb, max(rough, 0.2), metal, 1.0);
-  c += alb * lime * (W.amb * 0.9 + W.key * 0.25);
+  c += alb * lime * (W.amb * (0.16 + 0.60 * W.stars) + W.key * 0.05);
   // thin skin at the edge lets the warm light through
   vec3 L = normalize(W.sun - p);
   float rim = pow(1.0 - clamp(dot(n, v), 0.0, 1.0), 2.5) * clamp(dot(L, -v) * 0.7 + 0.45, 0.0, 1.0);

@@ -40,31 +40,38 @@ vec4 waves(vec2 p, float w){
   return vec4(h, g, miss);
 }
 
-// The water the ball pushes in front of it and the trough beside it
+// radius of the ball where it stands in the water; nothing once it has left
+float girth(){ return sqrt(max(3600.0 - W.sun.y * W.sun.y, 0.0)); }
+
+// The water the ball pushes in front of it and the trough beside it, and the ring it leaves when it goes
 float bow(vec2 p){
   vec2 q = p - W.sun.xz;
   float r = length(q);
-  float out1 = max(r - 58.3, 0.0);
+  float out1 = max(r - girth(), 0.0);
   float front = q.x / max(r, 1.0);
   float v = clamp(W.speed / 6.0, 0.0, 1.4);
   float crest = exp(-out1 / 5.0) * smoothstep(-0.1, 1.0, front) * 2.1;
   float side = -exp(-out1 / 9.0) * exp(-pow(front * 2.2, 2.0)) * 0.8;
   float tail = exp(-out1 / 12.0) * smoothstep(0.3, 1.0, -front) * 0.7;
-  return (crest + side + tail) * v * v;
+  float gone = W.sun.y - 14.0;
+  float ring = exp(-pow((r - 60.0 - gone * 0.62) / 9.0, 2.0)) * 1.5 - exp(-pow((r - 38.0 - gone * 0.5) / 12.0, 2.0)) * 0.9;
+  return (crest + side + tail) * v * v + ring * smoothstep(2.0, 30.0, gone) * (1.0 - smoothstep(60.0, 280.0, gone));
 }
 
 // white water, 0 to 1
 float foam(vec2 p, float w){
   vec2 q = p - W.sun.xz;
   float r = length(q);
-  float out1 = max(r - 58.3, 0.0);
+  float out1 = max(r - girth(), 0.0);
   float v = clamp(W.speed / 6.0, 0.0, 1.4);
   float front = q.x / max(r, 1.0);
-  float a = exp(-out1 / (0.5 + 2.6 * v)) * (0.35 + 0.75 * v);
-  a += v * exp(-out1 / 7.0) * smoothstep(0.1, 0.95, front) * 0.7;
+  float gone = W.sun.y - 14.0;
+  float a = (1.0 - smoothstep(30.0, 70.0, gone)) * exp(-out1 / (0.5 + 2.6 * v)) * (0.35 + 0.75 * v);
+  a += v * exp(-out1 / 7.0) * smoothstep(0.1, 0.95, front) * 0.7 * (1.0 - smoothstep(4.0, 30.0, gone));
+  a += 0.95 * smoothstep(64.0 + gone * 0.1, 46.0, r) * smoothstep(0.5, 12.0, gone) * (1.0 - smoothstep(40.0, 260.0, gone));
   float behind = -q.x;
   float lane = smoothstep(62.0, 40.0, abs(q.y) - behind * 0.04);
-  a += v * lane * smoothstep(20.0, 60.0, behind) * exp(-behind / 140.0) * 0.62;
+  a += v * lane * smoothstep(20.0, 60.0, behind) * exp(-behind / 140.0) * 0.62 * (1.0 - smoothstep(4.0, 60.0, gone));
   // along the breakwater
   float pier = max(abs(p.y - 80.0) - 5.4 - 1.3 * noise2(p * vec2(0.5, 0.0) + 3.0), 0.0);
   float along = smoothstep(-90.0, -80.0, p.x) * smoothstep(269.0, 262.0, p.x);

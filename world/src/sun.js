@@ -98,7 +98,7 @@ export function createSun() {
     letter.assign(max(letter, words(vAt, far.mul(W.pixel).mul(1.4))));
     const back = step(faceDirection, 0.0);
     const stuff = plateStuff(vUv, vSize, vId, letter).toVar();
-    const c = plateColor(vPos, n, v, vUv, vSize, stuff.rgb, stuff.a, vSide, vAng, back).toVar();
+    const c = plateColor(vPos, n, v, vUv, vSize, stuff.rgb, stuff.a, vSide, vAng, back, letter.mul(stuff.r.mul(1.25))).toVar();
     c.addAssign(floods(vPos, n, v, stuff.rgb, stuff.a, float(0.3), { ao: clamp(n.y.mul(0.35).add(0.75), 0.3, 1) }));
     return vec4(throughAir(c, cameraPosition, vPos), 1);
   })();

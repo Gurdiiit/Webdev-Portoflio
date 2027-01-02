@@ -21,7 +21,7 @@ vec3 stoneColor(vec3 p, vec3 n, vec3 v, float shadow){
   float slab = abs(fract(p.x / 3.2) - 0.5) * 3.2;
   float id = floor(p.x / 3.2);
   float joint = smoothstep(0.022, 0.05, 1.6 - slab);
-  vec3 alb = vec3(0.19, 0.185, 0.175) * (0.72 + 0.5 * big) * (0.86 + 0.28 * hash11(id * 3.7)) * (0.8 + 0.4 * fine);
+  vec3 alb = vec3(0.15, 0.146, 0.138) * (0.72 + 0.5 * big) * (0.86 + 0.28 * hash11(id * 3.7)) * (0.8 + 0.4 * fine);
   float wet = smoothstep(0.40, 0.62, big + 0.10 * hash11(id * 9.1) - 0.05) * top;
   float lowwet = smoothstep(1.6, 0.4, p.y);
   wet = max(wet * 0.95, lowwet);
@@ -37,9 +37,10 @@ vec3 stoneColor(vec3 p, vec3 n, vec3 v, float shadow){
 
 vec3 podColor(vec3 p, vec3 n, vec3 v, float deep, float id){
   float fine = fbm2(p.xy * 2.1 + p.z * 1.7 + id * 20.0);
-  vec3 alb = vec3(0.20, 0.195, 0.185) * (0.65 + 0.7 * fine) * (0.8 + 0.4 * hash11(id * 77.0));
-  float tide = smoothstep(1.25, 0.25, p.y + 0.35 * fine);
-  alb = mix(alb, vec3(0.032, 0.040, 0.030), tide * 0.9);
+  float pit = noise3(p * 7.0 + id * 9.0);
+  vec3 alb = vec3(0.115, 0.112, 0.106) * (0.55 + 0.9 * fine) * (0.7 + 0.6 * hash11(id * 77.0)) * (0.75 + 0.5 * pit);
+  float tide = smoothstep(1.7, 0.5, p.y + 0.5 * fine);
+  alb = mix(alb, vec3(0.022, 0.028, 0.021), tide * 0.9);
   float rough = mix(0.82, 0.22, tide);
   float ao = deep * smoothstep(-1.6, 1.9, p.y);
   return litBy(p, n, v, alb, rough, 0.0, ao);

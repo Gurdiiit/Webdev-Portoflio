@@ -76,7 +76,7 @@ vec4 plateStuff(vec2 uv, vec2 size, float id, float letter){
   return vec4(alb, mix(0.42 + 0.2 * scale, 0.62, letter));
 }
 
-vec3 plateColor(vec3 p, vec3 n, vec3 v, vec2 uv, vec2 size, vec3 alb, float rough, float side, float ang, float back){
+vec3 plateColor(vec3 p, vec3 n, vec3 v, vec2 uv, vec2 size, vec3 alb, float rough, float side, float ang, float back, float letter){
   float edge = max(min(size.x - abs(uv.x), size.y - abs(uv.y)), 0.0);
   vec3 up = normalize(p - W.sun);
   vec3 c = litBy(p + up * 400.0, n, v, alb, rough, 0.25, 1.0);
@@ -89,6 +89,8 @@ vec3 plateColor(vec3 p, vec3 n, vec3 v, vec2 uv, vec2 size, vec3 alb, float roug
   c += W.core * W.glow * fill * lick * (0.4 + alb * 4.0) * (1.0 - side);
   // the cut edges and the inside face look straight at it
   c += W.core * W.glow * fill * side * 0.34;
+  // the paint drinks the light and gives it back
+  c += letter * (1.0 - side) * mix(W.ball, vec3(1.0), 0.5) * W.glow * fill * 0.20 * W.afloat;
   c = mix(c, W.core * W.glow * fill * vec3(0.5, 0.42, 0.34), back);
   // warm light coming up from the water
   float wet = smoothstep(0.35, -0.7, n.y) * exp(-max(p.y, 0.0) / 26.0) * W.afloat;

@@ -5,7 +5,7 @@ import { uniform } from 'three/tsl';
 
 export const R = 60;                 // the sun's radius
 export const AFLOAT = 14;            // height of its centre, in the dock and afloat
-export const PIER = { z: 80, y: 2.2, half: 1.2, from: -84, to: 260 };
+export const PIER = { z: 80, y: 2.2, half: 1.2, from: -84, to: 260, head: 3.1 };
 
 const c = (hex, k = 1) => new Color(hex).multiplyScalar(k);
 
@@ -39,6 +39,7 @@ export const W = {
   east: uniform(new Vector2(1, 0)),  // where the day comes from
   eastTight: uniform(2),
   lowThin: uniform(9),
+  cloud: uniform(c('#0d1a26')),      // light the high clouds have caught
   stars: uniform(1),
   haze: uniform(1 / 5200),
   amb: uniform(c('#2c4a63', 1)),     // light from the sky on things

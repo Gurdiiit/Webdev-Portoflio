@@ -1,5 +1,5 @@
 // The breakwater: a smooth walkway on a line of tetrapods, straight out to sea.
-import { BoxGeometry, BufferAttribute, BufferGeometry, Group, InstancedBufferAttribute, InstancedBufferGeometry, Matrix4, Mesh, MeshBasicNodeMaterial, Quaternion, Vector3, Vector4, Euler } from 'three/webgpu';
+import { BoxGeometry, BufferAttribute, BufferGeometry, CylinderGeometry, Group, InstancedBufferAttribute, InstancedBufferGeometry, Matrix4, Mesh, MeshBasicNodeMaterial, Quaternion, Vector3, Vector4, Euler } from 'three/webgpu';
 import { Fn, attribute, cameraPosition, normalWorld, normalize, positionWorld, uniformArray, varying, vec3, vec4, float } from 'three/tsl';
 import { PIER, W } from './world.js';
 import { podColor, shade1, stoneColor } from './shaders/pier.glsl';
@@ -44,6 +44,8 @@ export function createPier() {
     return vec4(throughAir(stoneColor(p, n, v, s), cameraPosition, p), 1);
   })();
   const walk = new Mesh(wg, wm); walk.frustumCulled = false; group.add(walk);
+  const hg = new CylinderGeometry(PIER.head, PIER.head, 2.6, 72, 1); hg.translate(PIER.to, PIER.y - 1.299, PIER.z);
+  const head = new Mesh(hg, wm); head.frustumCulled = false; group.add(head);
 
   const t = tetrapod(), g = new InstancedBufferGeometry();
   g.setAttribute('position', new BufferAttribute(new Float32Array(t.pos), 3));
@@ -54,14 +56,17 @@ export function createPier() {
   const row = (z, y, step, size) => {
     for (let x = PIER.from - 1; x < PIER.to + 4; x += step) {
       k++;
-      if (x > PIER.to + 0.2 && Math.abs(z - PIER.z) < 0.4) continue;
+      if (Math.hypot(x - PIER.to, z - PIER.z) < PIER.head + 1.2) continue;
       at.push(x + (rnd(k) - 0.5) * 0.7, y + (rnd(k + 0.3) - 0.5) * 0.5, z + (rnd(k + 0.6) - 0.5) * 0.7, size * (0.94 + 0.12 * rnd(k + 0.9)));
       q.setFromEuler(e.set(rnd(k + 0.1) * 6.3, rnd(k + 0.2) * 6.3, rnd(k + 0.4) * 6.3)); rot.push(q.x, q.y, q.z, q.w);
     }
   };
   for (const s of [1, -1]) { row(PIER.z + s * 2.75, 0.55, 2.15, 0.84); row(PIER.z + s * 4.6, -0.55, 2.3, 0.9); if (s > 0) row(PIER.z + s * 6.4, -1.55, 2.5, 0.95); }
-  for (const [x, z, y] of [[2.2, -2.4, 0.1], [2.5, -0.2, -0.5], [2.3, 2.2, 0.0], [4.2, -3, -1.1], [4.4, -1, -1.3], [4.3, 1.2, -1.2], [4.1, 3.2, -1.0]]) {
-    k++; at.push(PIER.to + x, y, PIER.z + z, 0.9); q.setFromEuler(e.set(rnd(k) * 6.3, rnd(k + 0.2) * 6.3, rnd(k + 0.4) * 6.3)); rot.push(q.x, q.y, q.z, q.w);
+  // round the head: two rings, lower where he sits and looks out
+  for (const [r, y, size, n] of [[4.5, -0.25, 0.86, 12], [6.3, -1.2, 0.92, 16], [8.0, -1.9, 0.95, 19]]) for (let i = 0; i < n; i++) {
+    const a = -Math.PI * 0.62 + (i / (n - 1)) * Math.PI * 1.24; k++;
+    at.push(PIER.to + Math.cos(a) * (r + rnd(k) * 0.4), y - 0.35 * Math.max(0, Math.cos(a + 0.9)) + (rnd(k + 0.3) - 0.5) * 0.4, PIER.z + Math.sin(a) * (r + rnd(k) * 0.4), size * (0.94 + 0.12 * rnd(k + 0.9)));
+    q.setFromEuler(e.set(rnd(k + 0.1) * 6.3, rnd(k + 0.2) * 6.3, rnd(k + 0.4) * 6.3)); rot.push(q.x, q.y, q.z, q.w);
   }
   g.setAttribute('at', new InstancedBufferAttribute(new Float32Array(at), 4));
   g.setAttribute('rot', new InstancedBufferAttribute(new Float32Array(rot), 4));

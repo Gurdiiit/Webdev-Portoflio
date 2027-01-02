@@ -6,10 +6,11 @@ const C = (h, k = 1) => new Color(h).multiplyScalar(k);
 // night, first light (the sun has left the water), morning
 const KEYS = [0, 0.42, 1];
 const SKY = {
-  skyTop: [C('#071120'), C('#1c4560'), C('#4b9cc2')],
-  skyMid: [C('#10263c'), C('#4f8ba3'), C('#9fd3df')],
-  skyLow: [C('#2b5068'), C('#a9c9c9'), C('#eef0dc')],
-  skyEast: [C('#38647c'), C('#f2e7c6'), C('#fff0d2')],
+  skyTop: [C('#071120'), C('#1c4560'), C('#3f93c4')],
+  cloud: [C('#101e2b', 0.5), C('#e9c9a0', 0.42), C('#fff3df', 0.62)],
+  skyMid: [C('#10263c'), C('#4f8ba3'), C('#a8dbe6')],
+  skyLow: [C('#2b5068'), C('#a9c9c9'), C('#f6f3df', 1.12)],
+  skyEast: [C('#38647c'), C('#f2e7c6'), C('#fff1d0', 1.35)],
   amb: [C('#2c4a63', 1), C('#6f9fb2', 1.0), C('#a9cbd6', 1.05)],
   ambLow: [C('#0a141d', 1), C('#2d4c57', 1), C('#67888c', 1)],
   key: [C('#a8c8ea', 0.75), C('#ffe2b0', 0.9), C('#fff0d0', 2.5)],

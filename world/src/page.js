@@ -86,8 +86,9 @@ async function end(on) {
 let finished = 0;
 function beat(b) { body.dataset.beat = b; if (b === 'morning') { finished = performance.now(); end(true); } }
 
-// ---- the film
-try {
+// ---- the film. A phone has no keys and too little memory for it
+const phone = matchMedia('(hover: none) and (pointer: coarse)').matches && !q.has('test');
+if (phone) { await fonts; $('#any').textContent = 'Building it takes a keyboard. Open this on a computer.'; root.classList.add('ready', 'flat'); } else try {
   const { build } = await import('./build.js');
   let warm; ({ stage, film, parts, warm } = await build(canvas, sound)); warm();
   film.on.beat = beat; film.on.hint = say;

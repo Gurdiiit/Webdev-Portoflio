@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Four sounds for one night</title>
+  <title>Three quiet endings</title>
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#04070b">
   <link rel="icon" href="../icon.svg" type="image/svg+xml">
@@ -16,11 +16,11 @@
     <button type="button" id="play" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="go" d="M7 4.5v15l12.5-7.5z"/><path class="stop" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/></svg></button>
   </div>
   <main>
-    <h1>Four sounds for one night</h1>
-    <p class="how">Press play, then switch while it runs. The film keeps its place.</p>
+    <h1>Three quiet endings</h1>
+    <p class="how">Your original sound, with a new ending from the sunrise on. Press play and switch while it runs.</p>
     <div id="list" role="radiogroup" aria-label="Sound"></div>
     <div id="scenes" aria-label="Jump to a scene"></div>
-    <p class="note">The picture is still the first version. The new sky, skyline and clouds come next.</p>
+    <div id="run" role="radiogroup" aria-label="The run"><span>The run before it</span><button type="button" role="radio" value="" aria-checked="true">Original drums</button><button type="button" role="radio" value="-bare" aria-checked="false">Boots, rope, one low beat</button></div>
   </main>
   <script type="module" src="/src/options.js"></script>
 </body>

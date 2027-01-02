@@ -181,6 +181,8 @@ export function createFilm({ parts, sound, camera, look }) {
     const up1 = tall(); orbit(A, Math.exp(r[0]) * (up1 ? 1 + 0.45 * ramp(c, 15, 22) : 1), opp + r[1] + S.yaw, r[2] + S.pitch);
     B.subVectors(A, cam.p).normalize(); D.subVectors(S0, cam.p).normalize();
     cam.d.copy(B).lerp(D, up1 ? mix(0.94, r[3] * 1.25, ease(ramp(c, 2, 8))) : r[3]).normalize(); cam.f = r[4];
+    // an upright picture has no room for the skyline beside the ball: it starts there and turns to the ball
+    if (up1 && S.beat === 'pull' && S.t < 4) { const a = 0.34 * (1 - ease(ramp(S.t, 1.1, 3.6))), x = cam.d.x, z = cam.d.z; cam.d.x = x * Math.cos(a) - z * Math.sin(a); cam.d.z = x * Math.sin(a) + z * Math.cos(a); }
   }
   const fixed = { az: 130, set: false };
   function camRise() {
@@ -525,14 +527,16 @@ export function createFilm({ parts, sound, camera, look }) {
       }
       S.marks[i] = near(S.marks[i], to, to > S.marks[i] ? 0.22 : 0.7, dt); m.on.value = S.marks[i];
     });
+    if (found && found !== S.mark) sound?.found?.(city.marks.findIndex((m) => m.name === found));
     if (found !== S.mark || found) { S.mark = found; on.mark?.(found, fx, fy); }
     // the birds come over his shoulder with the day and go round the sun; after that they follow the mouse
     if (birds && (b === 'rise' || b === 'morning')) {
       if (S.riseT > 7.2 && !birds.on) { ray(-1.5, 0.05, P); P.multiplyScalar(95).add(camera.position); ray(0.6, 0.35, Q); birds.start(P, Q.clone().multiplyScalar(150).add(camera.position).sub(P).normalize()); }
       if (birds.on) {
         const t = S.riseT - 7.2, a = t * 0.17 - 1.2; let x = -0.05 + 0.85 * Math.sin(a), y = 0.22 + 0.16 * Math.sin(a * 2.1), far = 125 + 30 * Math.cos(a);
+        if (tall()) { x *= 0.7; y = 0.02 + (y - 0.22) * 0.3; }       // under the sun, clear of the words
         if (b === 'morning' && moving && -input.my > -0.02) { x = input.mx; y = -input.my; far = 110; }
-        ray(x, Math.max(0.05, y), P); P.multiplyScalar(far).add(camera.position); if (birds.lead.distanceTo(P) < 12) P.addScaledVector(Q.set(Math.sin(t), 0.1, Math.cos(t)), 30); P.y = Math.max(9, P.y); birds.update(dt, P);
+        ray(x, tall() ? y : Math.max(0.05, y), P); P.multiplyScalar(far).add(camera.position); if (birds.lead.distanceTo(P) < 12) P.addScaledVector(Q.set(Math.sin(t), 0.1, Math.cos(t)), 30); P.y = Math.max(9, P.y); birds.update(dt, P);
       }
     }
   }

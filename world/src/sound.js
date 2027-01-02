@@ -6,6 +6,8 @@
 //
 // Nothing in here may ever stop the film: no file, no AudioContext, no gesture simply means no sound.
 
+import { createEnding } from './ending.js';
+
 /* made by audio/build.py: [start, length, 1 if it is a loop], in seconds */
 const FILES = {
   first: {key:[0.25,0.050125],relay0:[0.360125,0.116292],relay1:[0.536417,0.118896],relay2:[0.715313,0.110854],thunk0:[0.886167,0.977563],thunk1:[1.923729,0.9955],thunk2:[2.979229,1.004875],thunkBig:[4.044104,1.532896],off0:[5.637,1.193104],off1:[6.890104,1.173125],toneLo:[8.203229,4.0,1],toneHi:[12.423229,4.0,1],hum:[16.643229,2.0,1],city:[18.863229,9.0,1],hammer0:[28.003229,0.871188],hammer1:[28.934417,0.841063],hammer2:[29.835479,0.848958],plank:[30.744438,0.62],dog:[31.424437,1.112354]},
@@ -101,7 +103,9 @@ function makeRoom(r, seed, RATE) {
   return out;
 }
 
-export function createSound({ base = './audio/', context = null, rate = RATE } = {}) {
+// ending: 'original' (the recorded sunrise), or one of the quiet ones: 'lamps', 'beat', 'breath'
+export function createSound({ base = './audio/', context = null, rate = RATE, ending = 'original' } = {}) {
+  if (!['lamps', 'beat', 'breath'].includes(ending)) ending = 'original';
   const buf = {}, sync = {}, rooms = {};
   let ctx = null, g = null, muted = false, dead = false, away = false, loading = null, early = null;
   const offline = !!context;
@@ -329,11 +333,12 @@ export function createSound({ base = './audio/', context = null, rate = RATE } =
       scene: '', clock: 0, lamps: [0, 0, 0, 0, 0, 0], lastLight: -1, offs: 0, dog: false, poured: false, flow: [], pour: 0, full: false, still: false, stillAt: -9,
       gateAt: -1, flood: 0, rush: 0, slow: 0, under: 0, moaned: false, surfaced: -1, train: false, nextGulp: 0,
       n: 0, beat: -1, last: -9, iv: 0.62, good: 0, mode: 'q', pend: [], seq: null, ropeN: 0,
-      holding: false, heart: 0, tick: 0, drop: 0, hush: false, music: 0, self: false, morningAt: -1, next: {}, koel: 0, phrase: 0,
+      holding: false, heart: 0, tick: 0, drop: 0, hush: false, music: 0, self: false, morningAt: -1, next: {}, koel: 0, phrase: 0, end: null, end0: null, found: -9,
     };
   }
   m = fresh();
 
+  function endEnding() { if (m.end) { m.end.stop(); m.end = null; } }
   function silence(tau) { // everything that sounds, loops and shots, ends now
     const t = ctx.currentTime;
     for (const id in beds) if (beds[id].on) { cut(beds[id].out.gain, 0, tau, t); beds[id].level = 0; }
@@ -345,6 +350,7 @@ export function createSound({ base = './audio/', context = null, rate = RATE } =
     if (ORDER.indexOf(m.scene) < 2) return;
     silence(0.3);
     const c = m.clock;
+    endEnding(); m.end0?.stop();
     m = fresh();
     m.clock = c; m.scene = sc;
   }
@@ -532,12 +538,14 @@ export function createSound({ base = './audio/', context = null, rate = RATE } =
 
   function sun() {
     m.hush = false; m.holding = false;
+    if (ending !== 'original') { endEnding(); m.end = createEnding(ctx, g.master, g.bay.send, ending, between); m.end.sun(ctx.currentTime + 0.004); m.music = ctx.currentTime + 18.8; m.self = false; return; }
     const v = play('sun', { t: ctx.currentTime + 0.004, gain: G.sun, bus: g.direct });
     m.music = v ? v.end - 1.2 : ctx.currentTime + 16.5;
     m.self = !v;
   }
 
-  function cup() { play('cup', { gain: G.cup, pan: 0.12, bus: g.direct, bay: 0.05 }); }
+  function cup() { play('cup', { gain: G.cup, pan: 0.12, bus: g.direct, bay: 0.05 }); m.end?.cup(ctx.currentTime); }
+  function found(i) { if (ctx.currentTime - m.found > 0.9) { m.found = ctx.currentTime; (m.end || (m.end0 ||= ending === 'original' ? null : createEnding(ctx, g.master, g.bay.send, ending, between)))?.found(i, ctx.currentTime + 0.01); } }
   function key() { play('key', { gain: G.key, rate: between(0.94, 1.06), bus: g.direct }); }
 
   // ---------------------------------------------------------------- every frame
@@ -637,17 +645,18 @@ export function createSound({ base = './audio/', context = null, rate = RATE } =
     // --- it rises
     const up = is('rise') ? rise : 0;
     if (up > 0.004) m.hush = false;
-    const away_ = music ? 0.34 : 1;
-    setBed(bed('falls', 'falls', { wide: 0.5, bus: () => g.direct, bay: 0.12 }), G.falls * ease(up / 0.10) * (1 - 0.86 * ease((up - 0.30) / 0.60)) * away_, { tau: 0.15, lp: 10500 - 8200 * ease((up - 0.15) / 0.7) });
-    setBed(bed('swell', 'swell', { wide: 0.3, bus: () => g.direct }), G.swell * ease(up / 0.22) * (1 - ease((up - 0.62) / 0.38)) * (music ? 0.16 : 1), { tau: 0.2, rate: 0.96 + 0.06 * up });
+    const away_ = music ? 0.34 : 1, lift = m.end ? 1.25 : 1;        // under a quiet ending the sea may come nearer
+    setBed(bed('falls', 'falls', { wide: 0.5, bus: () => g.direct, bay: 0.12 }), lift * G.falls * ease(up / 0.10) * (1 - 0.86 * ease((up - 0.30) / 0.60)) * away_, { tau: 0.15, lp: 10500 - 8200 * ease((up - 0.15) / 0.7) });
+    setBed(bed('swell', 'swell', { wide: 0.3, bus: () => g.direct }), lift * G.swell * ease(up / 0.22) * (1 - ease((up - 0.62) / 0.38)) * (music ? 0.16 : 1), { tau: 0.2, rate: 0.96 + 0.06 * up });
     const few = ease((up - 0.06) / 0.14) * (1 - ease((up - 0.90) / 0.10)), many = ease((up - 0.20) / 0.30) * (1 - ease((up - 0.74) / 0.24));
-    setBed(bed('few', 'platesFew', { wide: 0.8, bus: () => g.direct, bay: 0.25 }), G.plates * few * (music ? 0.5 : 1), { tau: 0.15, rate: 0.9 + 0.2 * up });
-    setBed(bed('many', 'platesMany', { wide: 0.9, bus: () => g.direct, bay: 0.15 }), G.plates * many * (music ? 0.42 : 1), { tau: 0.2, rate: 0.84 + 0.34 * up, lp: 4200 + 6000 * up });
+    setBed(bed('few', 'platesFew', { wide: 0.8, bus: () => g.direct, bay: 0.25 }), lift * G.plates * few * (music ? 0.5 : 1), { tau: 0.15, rate: 0.9 + 0.2 * up });
+    setBed(bed('many', 'platesMany', { wide: 0.9, bus: () => g.direct, bay: 0.15 }), lift * G.plates * many * (music ? 0.42 : 1), { tau: 0.2, rate: 0.84 + 0.34 * up, lp: 4200 + 6000 * up });
 
     // --- morning
     const m1 = is('morning') || (is('rise') && dawn > 0.6);
     setBed(bed('air', 'air', { wide: 0.8, hp: 90, bus: () => g.direct }), m1 ? G.air * (music ? 0.35 : 1) : 0, { tau: 1.6 });
     if (m1 && !music) morning(now);
+    if (is('morning')) m.end?.morning(now);
   }
 
   // the molten note inside the roar: a few resonances that climb as the vessel fills. At the end a flat second rubs against them
@@ -689,6 +698,7 @@ export function createSound({ base = './audio/', context = null, rate = RATE } =
       m.koel = (m.koel + 1) % 3;
       m.next.koel = now + (m.koel ? between(1.5, 1.9) : between(24, 46));
     }
+    if (ending !== 'original') return;               // the quiet ending keeps only the birds and the sea
     if (due('scooter', 38, 80)) play('scooter', { ...o, gain: G.scooter * between(0.6, 1), rate: between(0.92, 1.1), pan: between(0.2, 0.9), bay: 0.1 });
     if (due('glass', 21, 50)) play('glass', { ...o, gain: G.glass * between(0.6, 1), rate: between(0.92, 1.06), pan: 0.5, lp: 7000, bay: 0.05 });
     if (due('cooker', 1e9, 1e9)) play('cooker', { ...o, gain: G.cooker, pan: 0.75, bay: 0.08 });
@@ -770,7 +780,7 @@ export function createSound({ base = './audio/', context = null, rate = RATE } =
     light: cue((i) => { if (!buf.first) { early = [Date.now(), i]; m.lamps[clamp(Math.round(num(i)), 0, 5)] = 1; } else light(i); }), lightOff: cue(lightOff), hammer: cue(hammer), notice: cue(notice),
     full: cue(full), lastPlate: cue(lastPlate), gate: cue(gate), surface: cue(surface),
     step: cue(step), rope: cue(rope), hold: cue(hold), letGo: cue(letGo), seat: cue(seat),
-    sun: cue(sun), cup: cue(cup), key: cue(key),
+    sun: cue(sun), cup: cue(cup), found: cue(found), key: cue(key),
     dispose,
     CRACK_AFTER, // seconds between gate() and the crack, for the picture
   };

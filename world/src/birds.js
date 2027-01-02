@@ -27,7 +27,7 @@ export function createBirds() {
 
   const pos = Array.from({ length: N }, () => new Vector3()), vel = Array.from({ length: N }, () => new Vector3()), A = new Vector3(), B = new Vector3(); let t = 0, on = false;
   // leader: where the first one wants to be; each of the others keeps its place in a loose arrow behind the one before
-  const spot = (i, out) => { const row = Math.ceil(i / 2), s = i % 2 ? 1 : -1; return out.set(-row * 3.1 - rnd(i) * 1.6, (rnd(i + 3) - 0.5) * 2.6 - row * 0.15, s * row * 2.5 + (rnd(i + 9) - 0.5) * 1.8); };
+  const spot = (i, out) => { const row = Math.ceil(i / 2), s = i % 2 ? 1 : -1; return out.set(-row * 3.1 - rnd(i) * 3.4, (rnd(i + 3) - 0.5) * 4.6 - row * 0.15, s * row * 2.1 + (rnd(i + 9) - 0.5) * 4.2); };
   return {
     mesh, size,
     start(from, dir) { t = 0; on = true; mesh.visible = true; for (let i = 0; i < N; i++) { spot(i, A); pos[i].copy(from).addScaledVector(dir, A.x).add(B.set(-dir.z, 0, dir.x).multiplyScalar(A.z)); pos[i].y += A.y; vel[i].copy(dir).multiplyScalar(13); } },

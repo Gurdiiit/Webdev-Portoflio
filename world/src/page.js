@@ -16,7 +16,7 @@ fonts.then(async () => { await wait(250); root.classList.add('said1'); await wai
 
 // no keys, or too little memory for the real thing: these get the same night as a film
 const phone = matchMedia('(hover: none) and (pointer: coarse)').matches && !q.has('test') || q.has('phone');
-const sound = createSound({ base: './audio/' }); if (!phone) sound.load();
+const sound = createSound({ base: './audio/', ending: q.get('ending') || undefined }); if (!phone) sound.load();
 let reel = null, film = null, stage = null, parts = null, early = null, started = 0;
 
 // ---- the line of help: one dot that shows what the finger does (tap, hold, let go) and a few words

@@ -6,7 +6,7 @@
     "dev": "vite",
     "build": "vite build",
     "dev:group": "vite --mode group",
-    "build:group": "vite build --mode group",
+    "build:group": "node tools/build-group.mjs",
     "preview": "vite preview"
   },
   "repository": {

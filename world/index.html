@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Somebody has to build tomorrow's sun</title>
+  <meta name="description" content="A short playable film by Gurdit Singh of Daybreak Labs. Lights on, pour, ship, pull, let go: you build a sunrise.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#04070b">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="preload" href="./fonts/archivo.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/src/page.css">
+</head>
+<body data-beat="door">
+  <canvas id="c" aria-label="A boy builds the sun at night, tows it out to sea and lets it go."></canvas>
+
+  <main>
+    <section id="door">
+      <h1><span id="first">Sunrise is on its way.</span> <span id="second">It isn't finished.</span></h1>
+      <p id="any"><kbd>Any key</kbd><span>starts the night shift</span></p>
+    </section>
+
+    <p id="hint" role="status" aria-live="polite"></p>
+
+    <section id="end" hidden>
+      <h2><span class="a">Most of what's there when you wake up was built overnight by somebody.</span> <span class="b">I'm Gurdit. I'm one of them.</span></h2>
+      <p class="go"><a class="talk" href="https://daybreaklabs.pages.dev/#contact">Let's talk</a><a href="https://daybreaklabs.pages.dev/#work">See the work</a><button type="button" id="again">Again</button></p>
+      <p class="due" id="due"></p>
+    </section>
+    <a id="print" hidden download="sunrise.png"><img alt=""><span>Yours to keep</span></a>
+  </main>
+
+  <nav id="side"><button type="button" id="sound" aria-pressed="true">Sound on</button><button type="button" id="skip">Skip to morning</button></nav>
+  <script type="module" src="/src/page.js"></script>
+</body>
+</html>

@@ -1,14 +1,14 @@
 // Pictures for checking: still({ at, w, h }) plays the film alone to that second and draws one picture of it.
 import { ORDER } from './film.js';
 import { RGBAFormat, RenderTarget, UnsignedByteType } from 'three/webgpu';
-export async function shoot(stage, w, h) {
+export async function shoot(stage, w, h, raw = false) {
   const rt = new RenderTarget(w, h, { type: UnsignedByteType, format: RGBAFormat, depthBuffer: false });
   stage.renderer.setRenderTarget(rt); stage.draw(); stage.renderer.setRenderTarget(null);
   const px = await stage.renderer.readRenderTargetPixelsAsync(rt, 0, 0, w, h), stride = px.length / h;
   const copy = new OffscreenCanvas(w, h), im = new ImageData(w, h), flip = stage.kind === 'webgl2';
   for (let y = 0; y < h; y++) im.data.set(px.subarray((flip ? h - 1 - y : y) * stride, (flip ? h - 1 - y : y) * stride + w * 4), y * w * 4);
   for (let i = 3; i < im.data.length; i += 4) im.data[i] = 255;
-  copy.getContext('2d').putImageData(im, 0, 0); rt.dispose();
+  copy.getContext('2d').putImageData(im, 0, 0); rt.dispose(); if (raw) return copy;
   const bytes = new Uint8Array(await (await copy.convertToBlob({ type: 'image/png' })).arrayBuffer());
   let bin = ''; for (let i = 0; i < bytes.length; i += 32768) bin += String.fromCharCode(...bytes.subarray(i, i + 32768));
   return btoa(bin);

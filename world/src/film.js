@@ -178,7 +178,7 @@ export function createFilm({ parts, sound, camera, look }) {
     if (!fixed.set) { fixed.az = Math.atan2(ENDZ - S0.z, END - S0.x) / RAD + 4; fixed.set = true; }
     orbit(A, mix(mix(4.9, 7.6, ease(t / 9)), 9.2, late), fixed.az + mix(0, 10, ease(t / 14)) + S.yaw * (1 - late * 0.8), mix(mix(2.5, 3.5, ease(t / 7)), 11, late) + S.pitch * (1 - late * 0.7));
     B.subVectors(A, cam.p).normalize(); D.subVectors(S0, cam.p).normalize();
-    const b = mix(mix(0.3, 0.62, ease(t / 3)), 0.44, late);
+    const b = mix(mix(0.3, 0.62, ease(t / 3)), 0.5, late);
     cam.d.copy(B).lerp(D, b).normalize();
     const yaw = late * 15 * RAD, c = Math.cos(yaw), s = Math.sin(yaw); cam.d.set(cam.d.x * c + cam.d.z * s, cam.d.y, cam.d.z * c - cam.d.x * s);
     cam.f = mix(50, 46, late);
@@ -268,6 +268,7 @@ export function createFilm({ parts, sound, camera, look }) {
       if (t > 23 / 30) once('seat', () => { S.seat = true; sound?.seat(); kick(0.35); });
       S.riseT = Math.max(0, t - QUIET);
       if (S.riseT > 0) once('sun', () => sound?.sun());
+      if (S.riseT > 4.5 && S.riseT < 6) once('keep', () => on.keep?.());
       S.rise = clamp(S.riseT / CLIMB); S.mood = ease(ramp(S.riseT, 1.6, 11));
       if (S.beat === 'rise' && S.riseT > CLIMB) go('morning');
       if (S.riseT > 12.2) once('cup', () => { S.cup = 1e-4; });
@@ -310,7 +311,7 @@ export function createFilm({ parts, sound, camera, look }) {
     // along the water it slows down first, then the air takes it
     const s = (19 * t * (1 - 0.018 * Math.min(t, 12))) / 620 + 0.62 * k, q = clamp(s);
     const x0 = S.relX, x1 = x0 + 110, x2 = 560, x3 = 790, z1 = 0, z2 = -170, z3 = -440, a = (1 - q) ** 3, b = 3 * (1 - q) ** 2 * q, c = 3 * (1 - q) * q * q, d = q ** 3;
-    W.sun.value.set(a * x0 + b * x1 + c * x2 + d * x3, AFLOAT + 300 * k, b * z1 + c * z2 + d * z3);
+    W.sun.value.set(a * x0 + b * x1 + c * x2 + d * x3, AFLOAT + 268 * k, b * z1 + c * z2 + d * z3);
     W.speed.value = r > 0 ? 7 * (1 - ramp(r, 0, 2.5)) : 8; W.tilt.value = 0.05 * Math.sin(t * 0.9) * Math.exp(-t * 0.25); W.spin.value = 0.16 * r * ease(r / 6);
     return out;
   }
@@ -441,7 +442,7 @@ export function createFilm({ parts, sound, camera, look }) {
     look.wet.value = b === 'ship' && up1 > 0 ? Math.exp(-up1 * 1.5) : b === 'pull' ? Math.exp(-(S.t + 1.3) * 1.5) : white < 0 && e > 4.6 ? 0.55 * ramp(e, 4.6, GATE.white) : 0;
     if (b === 'ship' && S.enter >= GATE.white) { const t = S.enter - GATE.white; W.sun.value.set(mix(40, BALL0, 1 - (1 - ramp(t, -0.4, GATE.up + 1.8)) ** 1.7), AFLOAT, 0); W.speed.value = 5 * (1 - ramp(t, GATE.up - 1, GATE.up + 1.5)); }
     drops.group.visible = (b === 'pull' && S.skid > 0) || b === 'hold' || (b === 'rise' && S.letAt < 2.2);
-    veil.group.visible = b === 'rise' && S.riseT > 0 && W.sun.value.y < 290;
+    veil.group.visible = b === 'rise' && S.riseT > 0 && W.sun.value.y < 270;
     under.group.visible = b === 'ship' && !!S.under; under.t.value = Math.max(0, S.enter - GATE.white);
     pier.group.visible = !(b === 'ship' && S.under); dock.group.visible = city.group.visible = !(b === 'ship' && S.under);
     if (out) { setMood(S.mood); W.reach.value = mix(1, 0, ease(ramp(S.riseT, 2.6, 8.5))) * 620 - 40; W.awake.value = mix(0.05, 0.42, ease(ramp(S.riseT, 1, 5))) * (1 - 0.6 * ramp(S.riseT, 7, 12));
@@ -456,6 +457,7 @@ export function createFilm({ parts, sound, camera, look }) {
     const nx = hand * (Math.sin(t * 0.71) + 0.6 * Math.sin(t * 1.37 + 1)) + sh * Math.sin(S.kickT * 41), ny = hand * (Math.sin(t * 0.83 + 2) + 0.6 * Math.sin(t * 1.61)) + sh * Math.cos(S.kickT * 47);
     D.addScaledVector(A, nx).addScaledVector(B, ny);
     if (!S.under && camera.position.y < 1.1 && !inDock) camera.position.y = 1.1;
+    if (camera.aspect < 1.6) f = (Math.atan(Math.tan((f * RAD) / 2) * (1.6 / Math.max(camera.aspect, 0.9)) ** 0.8) * 2) / RAD;      // a narrow window sees as much from side to side
     camera.up.set(0, 1, 0); camera.lookAt(C.copy(camera.position).add(D)); if (camera.fov !== f) { camera.fov = f; camera.updateProjectionMatrix(); }
     camera.updateMatrixWorld();
     look.exposure.value = b === 'door' ? 0 : mix(mix(1.0, 1.12, ease(ramp(S.fullAt, 1, 4))), 1.0, day); look.bloom.value = mix(0.17, 0.10, day);
@@ -470,11 +472,19 @@ export function createFilm({ parts, sound, camera, look }) {
     };
   }
 
+  // straight to the morning
+  function skip() {
+    if (S.beat === 'morning') return;
+    const lit = S.lit; reset('rise'); S.lit = lit || 6; S.level = 1.1; S.letAt = QUIET + CLIMB - 0.4; S.riseT = CLIMB - 0.4; S.relX = BALL1; S.seat = true; S.surfaced = true; fixed.set = false; S.brace = 1; S.skid = 1;
+    for (const k of ['seat', 'cup', 'sip']) S.cues[k] = true; S.cup = 4;
+    hint.now = ''; on.hint?.(''); on.beat?.('rise');
+  }
+
   // for pictures: play alone to the second t, in steps of a sixtieth
   function playTo(t, { keys } = {}) {
     for (let i = 0, n = Math.round(t * 60); i < n; i++) { if (S.beat === 'door') press('any'); update(1 / 60); keys?.(S); }
   }
-  return { S, input, press, release, update, reset, playTo, on, cam, hint, go };
+  return { S, input, press, release, update, reset, skip, playTo, on, cam, hint, go };
 }
 
 const GATE = { white: 5.45, up: 5.4 };

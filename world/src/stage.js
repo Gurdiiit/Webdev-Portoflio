@@ -62,5 +62,5 @@ export async function createStage(canvas, { webgl = false, samples = 4 } = {}) {
     tmp.copy(W.sun.value).project(camera); heart.value.set(tmp.x * 0.5 + 0.5, 0.5 - tmp.y * 0.5); if (tmp.z > 1) heart.value.set(1 - heart.value.x, 1 - heart.value.y);
     pipeline.render();
   };
-  return { renderer, scene, camera, look, size, draw, glow, kind: renderer.backend.isWebGPUBackend ? 'webgpu' : 'webgl2' };
+  return { renderer, scene, camera, look, size, now: () => [w, h, dpr], draw, glow, kind: renderer.backend.isWebGPUBackend ? 'webgpu' : 'webgl2' };
 }
